@@ -46,6 +46,45 @@ function setCors(req, res){
   res.setHeader("Access-Control-Max-Age", "86400");
 }
 
+function tgApi(method, payload){
+  return fetch("https://api.telegram.org/bot" + db.tg.token + "/" + method, {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload || {})
+  }).then(r => r.json()).catch(e => ({ok: false, description: String(e.message || e)}));
+}
+let tgLastUpdate = 0;
+async function tgPoll(){
+  if(!db.tg.token) return;
+  let r;
+  try{
+    r = await fetch("https://api.telegram.org/bot" + db.tg.token + "/getUpdates?offset=" + (tgLastUpdate + 1) + "&timeout=25&limit=20&allowed_updates=%5B%22callback_query%22%5D");
+  }catch(e){ return; }
+  let j;
+  try{ j = await r.json(); }catch(e){ return; }
+  if(!j || !j.ok || !Array.isArray(j.result)) return;
+  for(const up of j.result){
+    if(up.update_id > tgLastUpdate) tgLastUpdate = up.update_id;
+    const cq = up.callback_query;
+    if(!cq || !cq.data) continue;
+    const parts = String(cq.data).split(":");
+    if(parts[0] !== "ord") continue;
+    const act = parts[1], id = parts[2];
+    const o = db.orders.find(x => x.id === id);
+    let answer = "";
+    if(!o){ answer = "Заказ не найден"; }
+    else if(act === "ok"){ o.status = "paid"; o.updated = Date.now(); saveDb(); answer = "Оплата подтверждена — " + id; }
+    else if(act === "no"){ o.status = "cancelled"; o.updated = Date.now(); saveDb(); answer = "Заказ отменён — " + id; }
+    else { answer = "Неизвестное действие"; }
+    await tgApi("answerCallbackQuery", {callback_query_id: cq.id, text: answer});
+    if(cq.message && o){
+      const mark = o.status === "paid" ? "\n\n✅ ОПЛАЧЕН" : (o.status === "cancelled" ? "\n\n❌ ОТМЕНЁН" : "\n\n⌛ ОЖИДАЕТ");
+      await tgApi("editMessageText", {chat_id: cq.message.chat.id, message_id: cq.message.message_id, text: String(cq.message.text || "").split("\n\n✅")[0].split("\n\n❌")[0] + mark, parse_mode: "HTML", disable_web_page_preview: true});
+    }
+  }
+}
+function tgLoop(){
+  tgPoll().then(() => setTimeout(tgLoop, 1500)).catch(() => setTimeout(tgLoop, 3000));
+}
+
 function json(res, code, obj){
   const body = JSON.stringify(obj);
   res.writeHead(code, {"Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store"});
@@ -205,6 +244,13 @@ const server = http.createServer(async function(req, res){
     }catch(e){ return json(res, 500, {ok: false, error: String(e.message || e)}); }
   }
 
+  if(p === "/api/tg/poll" && req.method === "POST"){
+    if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
+    if(!db.tg.token) return json(res, 503, {error: "not configured"});
+    await tgPoll();
+    return json(res, 200, {ok: true, lastUpdate: tgLastUpdate, orders: db.orders.map(o => ({id: o.id, status: o.status}))});
+  }
+
   if(p === "/api/tg/updates" && req.method === "GET"){
     if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
     if(!db.tg.token) return json(res, 503, {error: "not configured"});
@@ -236,3 +282,5 @@ server.listen(PORT, function(){
   console.log("Админ-пароль: " + ADMIN_PASSWORD);
   console.log("Заявки: " + db.orders.length + ", чатов: " + Object.keys(db.chats).length);
 });
+
+tgLoop();
