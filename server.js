@@ -7,7 +7,7 @@ const fs = require("fs");
 const path = require("path");
 
 const PORT = process.env.PORT || 3000;
-const ROOT = path.join(__dirname, "public");
+const ROOT = fs.existsSync(path.join(__dirname, "public", "index.html")) ? path.join(__dirname, "public") : __dirname;
 const DATA_FILE = path.join(__dirname, "data.json");
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "Dematrix2026";
 
