@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<meta name="theme-color" content="#0f1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dematrix Admin">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DematrixShop — магазин</title>
@@ -45,10 +51,13 @@
   .header-in{display:flex;align-items:center;gap:14px;padding:14px 0}
   .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:.2px;flex-shrink:0}
   .logo .mark{
-    width:34px;height:34px;border-radius:9px;
-    background:linear-gradient(135deg,var(--accent),var(--accent2));
-    display:grid;place-items:center;font-size:17px;color:#0b0e1a;
+    width:34px;height:34px;border-radius:10px;overflow:hidden;display:grid;place-items:center;
+    background:linear-gradient(135deg,#ffb347,#ff7a2f);
+    box-shadow:0 3px 10px rgba(255,122,47,.35);flex-shrink:0;
   }
+  .logo .mark img{width:34px;height:34px;display:block;border-radius:10px}
+  .logo{transition:opacity .15s}
+  .logo:hover{opacity:.85}
   .search{flex:1;display:flex;gap:8px;max-width:520px}
   .search input{
     flex:1;background:var(--panel2);border:1px solid var(--line);
@@ -417,12 +426,29 @@
   #adminModal .modal-head{background:linear-gradient(135deg,rgba(108,92,231,.18),rgba(0,210,168,.10));border-bottom:1px solid var(--line)}
   #adminModal .modal-head h2{font-size:18px;display:flex;align-items:center;gap:8px}
   .adm-shell{display:flex;flex-direction:column;gap:14px}
-  .adm-hero{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(108,92,231,.16),rgba(0,210,168,.08));border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-  .adm-hero-ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.06);border:1px solid var(--line);flex-shrink:0}
-  .adm-hero b{display:block;font-size:15px}
-  .adm-hero small{color:var(--muted);font-size:12px}
-  .adm-live{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--accent2);font-weight:700}
-  .adm-live i{width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2)}
+  .adm-hero{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 18px;border:1px solid rgba(108,92,231,.35);border-radius:16px;background:radial-gradient(120% 140% at 0% 0%,rgba(108,92,231,.35),transparent 55%),radial-gradient(110% 130% at 100% 100%,rgba(0,210,168,.22),transparent 55%),var(--panel2)}
+  .adm-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.045) 50%,transparent 60%);pointer-events:none}
+  .adm-hero-ico{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(108,92,231,.5),rgba(0,210,168,.3));border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 22px rgba(108,92,231,.35);flex-shrink:0}
+  .adm-hero-ico img{width:32px;height:32px;object-fit:contain}
+  .adm-hero-main{flex:1;min-width:150px}
+  .adm-hero-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .adm-hero-title b{font-size:16px;letter-spacing:-.2px}
+  .adm-badge-role{font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:rgba(0,210,168,.18);color:var(--accent2);border:1px solid rgba(0,210,168,.35)}
+  .adm-hero-sub{margin-top:3px;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+  .adm-hero-sub b{color:var(--text);font-weight:700}
+  .adm-hero-side{display:flex;align-items:center;gap:8px;margin-left:auto}
+  .adm-live{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--accent2);font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:6px 10px;border-radius:99px;background:rgba(0,210,168,.12);border:1px solid rgba(0,210,168,.3)}
+  .adm-live i{width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2);animation:admPulse 1.8s infinite}
+  @keyframes admPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.85)}}
+  .adm-refresh{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--muted);cursor:pointer;font-size:15px;font-family:inherit;transition:.15s}
+  .adm-refresh:hover{color:var(--text);border-color:var(--accent);transform:rotate(90deg)}
+  .adm-hero-chips{display:flex;gap:8px;flex-wrap:wrap;width:100%;margin-top:2px;padding-top:13px;border-top:1px dashed rgba(255,255,255,.1)}
+  .adm-hchip{display:flex;align-items:baseline;gap:7px;background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:9px;padding:7px 11px}
+  .adm-hchip span{font-size:11px;color:var(--muted);white-space:nowrap}
+  .adm-hchip b{font-size:13.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap}
+  .adm-hchip.warn b{color:var(--star)}
+  .adm-hchip.ok b{color:var(--accent2)}
+
   .adm-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
   .adm-stat{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:13px 14px;overflow:hidden}
   .adm-stat::after{content:"";position:absolute;right:-18px;top:-18px;width:64px;height:64px;border-radius:50%;background:rgba(108,92,231,.12)}
@@ -452,6 +478,44 @@
   .adm-tool.danger .ti{background:rgba(255,92,108,.14)}
   .adm-tool.danger .tt b{color:var(--danger)}
   @media (min-width:560px){ .adm-stats{grid-template-columns:repeat(4,1fr)} }
+  /* ---------- admin tabs ---------- */
+  .adm-tabs{display:flex;gap:4px;overflow-x:auto;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:5px;position:sticky;top:0;z-index:3;scrollbar-width:none}
+  .adm-tabs::-webkit-scrollbar{display:none}
+  .adm-tab{display:flex;align-items:center;gap:7px;padding:9px 13px;border:none;background:none;color:var(--muted);font-family:inherit;font-size:13px;font-weight:600;border-radius:9px;cursor:pointer;white-space:nowrap;transition:.15s}
+  .adm-tab:hover{color:var(--text);background:rgba(108,92,231,.10)}
+  .adm-tab.on{background:linear-gradient(135deg,var(--accent),#8b7bf0);color:#fff;box-shadow:0 4px 14px rgba(108,92,231,.35)}
+  .adm-tab .cnt{font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:99px;background:rgba(255,255,255,.18)}
+  .adm-tab .cnt.warnc{background:var(--star);color:#1a1a1a}
+  .adm-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  @media (min-width:520px){ .adm-kpis{grid-template-columns:repeat(3,1fr)} }
+  .adm-kpi{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px;overflow:hidden}
+  .adm-kpi .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+  .adm-kpi .val{font-size:23px;font-weight:800;letter-spacing:-.6px;margin-top:6px;line-height:1.1}
+  .adm-kpi .sub{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .adm-kpi::after{content:"";position:absolute;right:-20px;bottom:-20px;width:70px;height:70px;border-radius:50%;background:rgba(108,92,231,.10)}
+  .adm-kpi.ok .val{color:var(--accent2)}
+  .adm-kpi.warn .val{color:var(--star)}
+  .adm-kpi.bad .val{color:var(--danger)}
+  .adm-chart{display:flex;align-items:flex-end;gap:6px;height:132px;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:13px}
+  .adm-chart .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+  .adm-chart .bar i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--accent),rgba(108,92,231,.25));min-height:3px;transition:.25s}
+  .adm-chart .bar.empty i{background:rgba(255,255,255,.08)}
+  .adm-chart .bar span{font-size:10px;color:var(--muted);white-space:nowrap}
+  .adm-chart .bar b{font-size:10.5px;font-weight:700}
+  .adm-sect{margin-top:16px}
+  .adm-sect-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .adm-sect-head h3{margin:0;font-size:14px}
+  .adm-sect-head small{color:var(--muted);font-size:11.5px}
+  .adm-top-row{display:flex;align-items:center;gap:10px;padding:9px 11px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin-bottom:7px}
+  .adm-top-row .pos{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:800;background:rgba(108,92,231,.18);color:var(--accent);flex-shrink:0}
+  .adm-top-row .pos.gold{background:rgba(255,200,87,.2);color:var(--star)}
+  .adm-top-row .nm{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .adm-top-row .vl{font-size:12.5px;font-weight:700;color:var(--accent2);white-space:nowrap}
+  .adm-empty{text-align:center;padding:28px 16px;color:var(--muted);font-size:13px;background:var(--panel2);border:1px dashed var(--line);border-radius:12px}
+  .adm-empty b{display:block;color:var(--text);font-size:14px;margin-bottom:5px}
+  .adm-search{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 13px;font-size:13.5px;font-family:inherit;outline:none;margin-bottom:10px}
+  .adm-search:focus{border-color:var(--accent)}
+
   /* admin chats */
   .adm-chat-list{display:flex;flex-direction:column;gap:8px}
   .adm-chat-row{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 13px;cursor:pointer}
@@ -519,35 +583,35 @@
     --text:#dbe4f5; --muted:#8296b8; --accent:#3d7bff; --accent2:#22d3ee; --star:#ffc857;
     background:radial-gradient(1000px 500px at 85% -10%, rgba(61,123,255,.22), transparent 60%), var(--bg);
   }
-  body.theme-midnight .mark{background:linear-gradient(135deg,#3d7bff,#22d3ee)}
+  body.theme-midnight .mark{background:linear-gradient(135deg,#ffb347,#ff7a2f) !important;background:linear-gradient(135deg,#3d7bff,#22d3ee)}
 
   body.theme-coffee{
     --bg:#191210; --panel:#241a16; --panel2:#2e211b; --line:#3d2c24;
     --text:#f1e4d8; --muted:#ab8f7c; --accent:#c98a3e; --accent2:#e8b57a; --star:#ffc857;
     background:radial-gradient(1000px 500px at 85% -10%, rgba(201,138,62,.18), transparent 60%), var(--bg);
   }
-  body.theme-coffee .mark{background:linear-gradient(135deg,#8a5a2b,#e8b57a)}
+  body.theme-coffee .mark{background:linear-gradient(135deg,#ffb347,#ff7a2f) !important;background:linear-gradient(135deg,#8a5a2b,#e8b57a)}
 
   body.theme-sakura{
     --bg:#1d1420; --panel:#271a2c; --panel2:#332038; --line:#452c4b;
     --text:#f7e8f2; --muted:#b08fb7; --accent:#e2749a; --accent2:#f2b8cf; --star:#ffc857;
     background:radial-gradient(1000px 500px at 85% -10%, rgba(226,116,154,.20), transparent 60%), var(--bg);
   }
-  body.theme-sakura .mark{background:linear-gradient(135deg,#e2749a,#f2b8cf)}
+  body.theme-sakura .mark{background:linear-gradient(135deg,#ffb347,#ff7a2f) !important;background:linear-gradient(135deg,#e2749a,#f2b8cf)}
 
   body.theme-forest{
     --bg:#0c1512; --panel:#12201b; --panel2:#182b24; --line:#244035;
     --text:#dff0e7; --muted:#82a596; --accent:#2fa572; --accent2:#8fe3b5; --star:#ffd166;
     background:radial-gradient(1000px 500px at 85% -10%, rgba(47,165,114,.20), transparent 60%), var(--bg);
   }
-  body.theme-forest .mark{background:linear-gradient(135deg,#2fa572,#8fe3b5)}
+  body.theme-forest .mark{background:linear-gradient(135deg,#ffb347,#ff7a2f) !important;background:linear-gradient(135deg,#2fa572,#8fe3b5)}
 
   body.theme-mono{
     --bg:#0d0d0d; --panel:#161616; --panel2:#1f1f1f; --line:#2e2e2e;
     --text:#f0f0f0; --muted:#8f8f8f; --accent:#e5e5e5; --accent2:#9a9a9a; --star:#d0d0d0;
     background:var(--bg);
   }
-  body.theme-mono .mark{background:linear-gradient(135deg,#666,#ddd);color:#111}
+  body.theme-mono .mark{background:linear-gradient(135deg,#ffb347,#ff7a2f) !important;background:linear-gradient(135deg,#666,#ddd);color:#111}
   body.theme-mono .primary-btn,body.theme-mono .cart-btn{color:#111}
   body.theme-mono .category-pill.active{color:#111}
 
@@ -566,7 +630,7 @@
       radial-gradient(700px 400px at -10% 110%, rgba(230,57,70,.20), transparent 60%),
       #0b1224;
   }
-  body.season-ny .mark{background:linear-gradient(135deg,#e63946,#ffd166)}
+  body.season-ny .mark{background:linear-gradient(135deg,#ffb347,#ff7a2f) !important;background:linear-gradient(135deg,#e63946,#ffd166)}
   body.season-ny .tile-cover{box-shadow:0 8px 26px rgba(255,209,102,.18)}
 
   /* падающий снег только в новогоднем сезоне */
@@ -708,14 +772,14 @@
       radial-gradient(700px 400px at -10% 110%, rgba(178,107,255,.20), transparent 60%),
       #0e0916;
   }
-  body.season-hw .mark{background:linear-gradient(135deg,#ff7518,#b26bff)}
+  body.season-hw .mark{background:linear-gradient(135deg,#ffb347,#ff7a2f) !important;background:linear-gradient(135deg,#ff7518,#b26bff)}
   body.season-hw .tile-cover{box-shadow:0 8px 26px rgba(255,117,24,.20)}
 
   body.season-bf{
     --accent:#c6ff00; --accent2:#00e5a0; --star:#c6ff00; --line:#2c2c2c; --panel:#111; --panel2:#1b1b1b;
     background:radial-gradient(900px 420px at 80% -10%, rgba(198,255,0,.16), transparent 60%), #000;
   }
-  body.season-bf .mark{background:linear-gradient(135deg,#c6ff00,#00e5a0);color:#000}
+  body.season-bf .mark{background:linear-gradient(135deg,#ffb347,#ff7a2f) !important;background:linear-gradient(135deg,#c6ff00,#00e5a0);color:#000}
   body.season-bf .cart-btn,body.season-bf .primary-btn{color:#000}
 
   body.large-text{font-size:18px}
@@ -797,6 +861,13 @@
     cursor:pointer;font-family:inherit;transition:.15s;
   }
   .demo-btn:hover{border-color:var(--accent2);color:var(--accent2)}
+  .dmi-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#2a1600;background:linear-gradient(135deg,#ffb347,#ff7a2f);border-radius:7px;padding:3px 8px;vertical-align:2px}
+  .dmi-row{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+  .dmi-row code{font-size:14px;font-weight:800;letter-spacing:1px;color:var(--text);flex:1}
+  .dmi-row button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:7px;padding:4px 9px;font-size:11.5px;cursor:pointer;font-family:inherit}
+  .dmi-tabs{display:flex;gap:6px;margin-bottom:14px}
+  .dmi-tabs button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:8px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .dmi-tabs button.on{background:rgba(108,92,231,.18);border-color:var(--accent);color:var(--text)}
   .switch-line{text-align:center;font-size:14px;color:var(--muted);margin-top:16px}
   .switch-line button{background:none;border:none;color:var(--accent2);font-weight:600;cursor:pointer;font-size:14px}
   .hint-box{background:var(--panel2);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--muted);margin-top:14px}
@@ -839,6 +910,21 @@
   .qr-wait-ico{font-size:46px;line-height:1}
   .qr-wait h3{margin:10px 0 4px;font-size:19px}
   .qr-wait-sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+  .qr-wait-ico{display:inline-block;font-size:46px;line-height:1;animation:qrFlip 2.4s ease-in-out infinite;filter:drop-shadow(0 6px 14px rgba(255,193,7,.28))}
+  @keyframes qrFlip{
+    0%{transform:rotate(0) scale(1)}
+    45%{transform:rotate(180deg) scale(1.06)}
+    55%{transform:rotate(180deg) scale(1.06)}
+    100%{transform:rotate(360deg) scale(1)}
+  }
+  .qr-wait-sub{position:relative}
+  .qr-wait-sub::after{content:"";display:inline-block;width:1px;height:1px}
+  .qr-dots span{display:inline-block;animation:qrDot 1.4s infinite;opacity:.35}
+  .qr-dots span:nth-child(2){animation-delay:.2s}
+  .qr-dots span:nth-child(3){animation-delay:.4s}
+  @keyframes qrDot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+  .qr-pulse{animation:qrPulse 1.8s ease-in-out infinite}
+  @keyframes qrPulse{0%,100%{box-shadow:0 0 0 rgba(0,210,168,0)}50%{box-shadow:0 0 0 6px rgba(0,210,168,.12)}}
   .qr-order-box{
     text-align:left;background:var(--panel2);border:1px solid var(--line);
     border-radius:12px;padding:13px 15px;margin-bottom:14px;
@@ -877,6 +963,28 @@
   .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
   .toast.err{background:var(--danger);color:#fff}
 
+  /* ---- всплывающие уведомления (стек) ---- */
+  .pop-stack{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:5000;display:flex;flex-direction:column;gap:8px;width:min(94vw,420px);pointer-events:none}
+  .pop{pointer-events:auto;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:rgba(23,27,46,.97);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.45);color:var(--text);transform:translateY(-16px);opacity:0;transition:.25s cubic-bezier(.2,.8,.2,1)}
+  .pop.show{transform:translateY(0);opacity:1}
+  .pop-ico{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:15px;flex-shrink:0;background:rgba(108,92,231,.22)}
+  .pop-body{flex:1;min-width:0}
+  .pop-title{display:block;font-size:13px;font-weight:800;margin-bottom:2px}
+  .pop-text{font-size:12.5px;color:var(--muted);line-height:1.45;word-break:break-word}
+  .pop-close{background:none;border:none;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;padding:0 2px;font-family:inherit}
+  .pop.ok{border-color:rgba(0,210,168,.45)}
+  .pop.ok .pop-ico{background:rgba(0,210,168,.18)}
+  .pop.err{border-color:rgba(255,77,109,.5)}
+  .pop.err .pop-ico{background:rgba(255,77,109,.18)}
+  .pop.new{border-color:rgba(108,92,231,.55)}
+  .pop.new .pop-ico{background:rgba(108,92,231,.26)}
+  .pop-in{animation:popIn .25s cubic-bezier(.2,.8,.2,1)}
+  @keyframes popIn{from{transform:translateY(-16px);opacity:0}to{transform:translateY(0);opacity:1}}
+  @media (max-width:560px){
+    .pop-stack{top:8px;width:94vw}
+    .pop{padding:11px 12px;border-radius:12px}
+  }
+
   footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:13px;text-align:center}
 
   @media (max-width:720px){
@@ -912,12 +1020,47 @@
   .tg-set input:focus{border-color:var(--accent)}
   .tg-set-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
   .tg-set-hint{font-size:11.5px;color:var(--muted);line-height:1.5}
+.tg-last{font-size:12px;color:var(--muted);line-height:1.5;min-height:0}
+.tg-last:empty{display:none}
+  /* ---- техработы ---- */
+  html.maint-on body{overflow:hidden}
+  .maint-screen{position:fixed;inset:0;z-index:4000;display:none;place-items:center;padding:24px;background:radial-gradient(120% 100% at 50% 0%,rgba(108,92,231,.22),transparent 60%),radial-gradient(90% 90% at 100% 100%,rgba(0,210,168,.14),transparent 60%),var(--bg)}
+  .maint-screen.show{display:grid}
+  .maint-card{width:100%;max-width:430px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:30px 24px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  .maint-ico{width:62px;height:62px;margin:0 auto 16px;border-radius:18px;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,rgba(108,92,231,.45),rgba(0,210,168,.25));border:1px solid rgba(255,255,255,.14)}
+  .maint-card h2{font-size:19px;margin:0 0 8px;letter-spacing:-.3px}
+  .maint-card p{color:var(--muted);font-size:13.5px;line-height:1.65;margin:0}
+  .maint-timer{margin-top:14px;font-size:12.5px;font-weight:700;color:var(--accent2)}
+  .maint-timer:empty{display:none}
+  .maint-admin{margin-top:22px;background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
+  .maint-admin:hover{color:var(--text)}
+  .maint-bar{position:fixed;left:0;right:0;top:0;z-index:3999;display:none;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:9px 14px;font-size:12.5px;font-weight:700;background:linear-gradient(90deg,rgba(230,57,70,.92),rgba(255,117,24,.92));color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+  .maint-bar.show{display:flex}
+  .maint-bar button{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:7px;padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .maint-switch{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;cursor:pointer}
+  .maint-switch input{width:17px;height:17px;accent-color:var(--accent2);cursor:pointer}
+  .maint-ta{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px 12px;font-size:13px;font-family:inherit;resize:vertical;min-height:70px}
+  .maint-ta:focus{border-color:var(--accent);outline:none}
+  .task-xp{display:inline-block;font-size:10.5px;font-weight:800;color:var(--accent2);background:rgba(0,210,168,.14);border:1px solid rgba(0,210,168,.3);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+  .task-row small{display:block;margin-top:2px}
+  .tg-state{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;padding:5px 9px;border-radius:99px;white-space:nowrap}
+  .tg-state.on{color:var(--accent2);background:rgba(0,210,168,.12);border:1px solid rgba(0,210,168,.32)}
+  .tg-state.off{color:#ff8fa0;background:rgba(255,77,109,.12);border:1px solid rgba(255,77,109,.32)}
+  .tg-link-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
+  /* ---- режим приложения: только админ-панель ---- */
+  html.admin-app body > header,
+  html.admin-app body > footer,
+  html.admin-app body > main{display:none !important}
+  html.admin-app #adminModal{opacity:1;pointer-events:auto;background:var(--bg);z-index:2000;padding:0}
+  html.admin-app #adminModal .modal{width:100%;max-width:100%;height:100%;max-height:100%;border:none;border-radius:0;transform:none;display:flex;flex-direction:column}
+  html.admin-app #adminModal .modal-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px 28px}
+  html.admin-app #admExitApp{display:inline-block}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap header-in">
-    <a class="logo" href="#" onclick="return false"><span class="mark">D</span>DematrixShop</a>
+    <a class="logo" href="#" id="logoHome" title="На главную" aria-label="DematrixShop — на главную" onclick="return false"><span class="mark"><img src="logo.svg" alt="" width="34" height="34"></span>DematrixShop</a>
     <div class="search">
       <input id="searchInput" type="search" placeholder="Поиск по товарам…" aria-label="Поиск по товарам">
     </div>
@@ -1288,7 +1431,10 @@ addP("cr","80 гемов",96,199,"gem");
     settings: {},
     purchased: {},
     saved: {},
-    balance: 10000
+    balance: 10000,
+    admTab: "overview",
+    admOrderFilter: "created",
+    admSearch: ""
   };
 
   function money(n){ return n.toLocaleString("ru-RU") + " ₽"; }
@@ -1315,6 +1461,11 @@ addP("cr","80 гемов",96,199,"gem");
   }
   function loadAll(){
     state.user = safeGet("dematrix-user", null);
+    if(state.user && state.user.email && !(accounts || []).some(function(x){ return x.email === state.user.email; })){
+      accounts.push({email: state.user.email, pass: "", name: state.user.name || "Гость", uid: state.user.uid || 0, created: Date.now(), lastLogin: Date.now(), logins: 1});
+      saveAccounts();
+    }
+    if(state.user){ state.user.name = state.user.name || "Гость"; }
     state.cart = safeGet("dematrix-cart-" + userKey(), {}) || {};
     var stored = safeGet("dematrix-reviews", null);
     state.reviews = stored || JSON.parse(JSON.stringify(SEED_REVIEWS));
@@ -1354,6 +1505,35 @@ addP("cr","80 гемов",96,199,"gem");
     var reg = safeGet("dematrix-id-registry", {}) || {};
     reg[uid] = {email: email, ts: Date.now()};
     safeSet("dematrix-id-registry", reg);
+  }
+
+  function accountById(rawId){
+    var id = String(rawId || "").replace(/[^0-9]/g, "");
+    if(!id) return null;
+    var acc = (accounts || []).filter(function(a){ return String(a.uid) === id; })[0];
+    if(acc) return acc;
+    var reg = safeGet("dematrix-id-registry", {}) || {};
+    var hit = reg[id];
+    if(!hit) return null;
+    return (accounts || []).filter(function(a){ return a.email === hit.email; })[0] || {email: hit.email, name: (hit.email || "").split("@")[0], uid: Number(id), pass: ""};
+  }
+
+  function loginById(rawId){
+    var id = String(rawId || "").replace(/[^0-9]/g, "");
+    if(id.length < 6){ setErr("logIdErr", "DematrixID — минимум 6 цифр"); return; }
+    var acc = accountById(id);
+    if(!acc){ setErr("logIdErr", "Аккаунт с таким DematrixID не найден"); return; }
+    if(!acc.uid){ acc.uid = Number(id); }
+    acc.lastLogin = Date.now();
+    acc.logins = (acc.logins || 0) + 1;
+    saveAccounts();
+    state.user = {email: acc.email, name: acc.name, uid: acc.uid};
+    saveAll();
+    reloadPurchased();
+    renderUserArea();
+    try{ renderGrid(); }catch(e){}
+    closeModal("authModal");
+    toast("Вы вошли по DematrixID " + id + " — " + acc.name);
   }
   function ensureUserIds(){
     var changed = false;
@@ -1541,13 +1721,37 @@ addP("cr","80 гемов",96,199,"gem");
     } else {
       title.textContent = "Вход в DematrixShop";
       body.innerHTML = [
-        '<div class="field"><label for="logEmail">Email</label><input id="logEmail" type="email" autocomplete="email" placeholder="you@example.com"><div class="err" id="logEmailErr"></div></div>',
-        '<div class="field"><label for="logPass">Пароль</label><input id="logPass" type="password" autocomplete="current-password" placeholder="Ваш пароль"><div class="err" id="logPassErr"></div></div>',
-        '<button class="primary-btn" id="logSubmit">Войти</button>',
-        '<div class="switch-line">Нет аккаунта? <button data-switch="register">Зарегистрироваться</button></div>',
+        '<div class="dmi-tabs"><button type="button" id="tabEmail" class="on">Почта</button><button type="button" id="tabId">DematrixID</button></div>',
+        '<div id="paneEmail">' +
+          '<div class="field"><label for="logEmail">Email</label><input id="logEmail" type="email" autocomplete="email" placeholder="you@example.com"><div class="err" id="logEmailErr"></div></div>' +
+          '<div class="field"><label for="logPass">Пароль</label><input id="logPass" type="password" autocomplete="current-password" placeholder="Ваш пароль"><div class="err" id="logPassErr"></div></div>' +
+          '<button class="primary-btn" id="logSubmit">Войти</button>' +
+        '</div>' +
+        '<div id="paneId" style="display:none">' +
+          '<div class="field"><label for="logId">DematrixID</label><input id="logId" type="text" inputmode="numeric" autocomplete="username" placeholder="Например, 970123"><div class="err" id="logIdErr"></div></div>' +
+          '<button class="primary-btn" id="logIdSubmit">Войти по ID</button>' +
+          '<div class="lvl-till" style="margin-top:8px;text-align:center">Найдите свой ID в профиле — он присвоен аккаунту.</div>' +
+        '</div>' +
+        '<div class="switch-line">Нет аккаунта? <button data-switch="register">Зарегистрироваться</button></div>'
       ].join("");
       body.querySelector('[data-switch="register"]').addEventListener("click", function(){ openAuth("register"); });
+      var tabE = document.getElementById("tabEmail"), tabI = document.getElementById("tabId");
+      var paneE = document.getElementById("paneEmail"), paneI = document.getElementById("paneId");
+      function showTab(which){
+        var isId = which === "id";
+        paneE.style.display = isId ? "none" : "block";
+        paneI.style.display = isId ? "block" : "none";
+        tabE.classList.toggle("on", !isId);
+        tabI.classList.toggle("on", isId);
+        var target = isId ? document.getElementById("logId") : document.getElementById("logEmail");
+        if(target){ try{ target.focus(); }catch(e){} }
+      }
+      tabE.addEventListener("click", function(){ showTab("email"); });
+      tabI.addEventListener("click", function(){ showTab("id"); });
       document.getElementById("logSubmit").addEventListener("click", doLogin);
+      document.getElementById("logIdSubmit").addEventListener("click", function(){ loginById(document.getElementById("logId").value); });
+      var li = document.getElementById("logId");
+      if(li) li.addEventListener("keydown", function(e){ if(e.key === "Enter"){ loginById(this.value); } });
     }
     openModal("authModal");
     var first = body.querySelector("input");
@@ -1572,7 +1776,7 @@ addP("cr","80 гемов",96,199,"gem");
     if(!ok) return;
 
     var newUid = newUserId();
-    accounts.push({email:email, pass:sha(pass), name:name, uid:newUid, created:Date.now()});
+    accounts.push({email:email, pass:sha(pass), name:name, uid:newUid, created:Date.now(), lastLogin:Date.now(), logins:1});
     saveAccounts();
     registerId(newUid, email);
     state.user = {email:email, name:name, uid:newUid};
@@ -1592,6 +1796,7 @@ addP("cr","80 гемов",96,199,"gem");
     if(!acc){ setErr("logEmailErr","Аккаунт с таким email не найден"); return; }
     if(acc.pass !== sha(pass)){ setErr("logPassErr","Неверный пароль"); return; }
     if(!acc.uid){ acc.uid = newUserId(); registerId(acc.uid, acc.email); saveAccounts(); }
+    acc.lastLogin = Date.now(); acc.logins = (acc.logins || 0) + 1; saveAccounts();
     state.user = {email:acc.email, name:acc.name, uid:acc.uid};
     saveAll();
     reloadPurchased();
@@ -2130,14 +2335,17 @@ function askGameId(ref, productName, onOk){
     try{ inp.focus(); }catch(e){}
   }
   function addItem(id){
-    var p = PRODUCTS.find(function(x){ return x.id === Number(id); });
-    if(p && gameNeedsId(p.ref)){
-      askGameId(p.ref, cartItemName(p), function(){
-        state.cart[id] = (state.cart[id]||0) + 1;
-      });
+    id = Number(id);
+    var p = PRODUCTS.find(function(x){ return x.id === id; });
+    if(!p){ toast("Товар не найден", true); return; }
+    if(gameNeedsId(p.ref) && !gameIdOf(p.ref)){
+      askGameId(p.ref, cartItemName(p), function(){ addItem(id); });
       return;
     }
-    state.cart[id] = (state.cart[id]||0) + 1;
+    state.cart[id] = (state.cart[id] || 0) + 1;
+    saveAll();
+    renderCart();
+    toast("Добавлено в корзину: " + cartItemName(p));
   }
   function cartSubtotal(){
     var t = 0;
@@ -2340,9 +2548,15 @@ function askGameId(ref, productName, onOk){
     btn.disabled = true; btn.textContent = "Обработка…";
     var boughtIds = Object.keys(state.cart).map(Number);
     var finalSum = base;
+    var orderId = (payMethod === "sbp" ? "QR" : "TB") + Date.now().toString().slice(-6);
+    try{
+      tgNotify({id: orderId, sum: finalSum, method: payMethod,
+        user: state.user ? state.user.name : "", email: state.user ? state.user.email : "",
+        items: boughtIds, names: itemNames(boughtIds)});
+    }catch(e){}
 
     if(payMethod === "sbp"){
-      requestAdminApproval(boughtIds, finalSum);
+      requestAdminApproval(boughtIds, finalSum, orderId);
       return;
     }
 
@@ -2352,9 +2566,11 @@ function askGameId(ref, productName, onOk){
         state.orders.push({ts: Date.now(), total: money(finalSum), method: "tbank", items: JSON.parse(JSON.stringify(state.cart)), status: "redirect"});
         safeSet("dematrix-orders", state.orders);
       }catch(e){}
-      tgNotify({id: "TB" + Date.now().toString().slice(-6), sum: finalSum, method: "tbank",
+
+      tgNotify({id: orderId, sum: finalSum, method: "tbank",
         user: state.user ? state.user.name : "", email: state.user ? state.user.email : "",
         items: boughtIds, names: itemNames(boughtIds)});
+
       toast("Переходим на страницу оплаты Т-Банка");
       window.location.href = TBANK_PAY_URL;
       return;
@@ -2418,41 +2634,498 @@ function askGameId(ref, productName, onOk){
   }
   function tgNotify(order){
     var t = TG_CFG.token, c = TG_CFG.chat;
-    if(!t || !c) return;
-    var lines = [];
-    lines.push("Новый заказ DematrixShop");
-    lines.push("Номер: " + order.id);
-    lines.push("Сумма: " + money(order.sum));
-    lines.push("Способ: " + (order.method === "sbp" ? "СБП / перевод" : "Т-Банк"));
-    if(order.user) lines.push("Покупатель: " + order.user);
-    if(order.email) lines.push("Почта: " + order.email);
-    lines.push("");
-    lines.push("Товары:");
-    order.names.forEach(function(n){ lines.push("• " + n); });
-    var ids = gameIdsLine(order.items);
+    if(!t || !c){ tgDebug("нет токена или chat ID"); return; }
+    if(!order || !order.names){ tgDebug("пустой состав заказа"); return; }
+    var isSbp = order.method === "sbp";
+    var when = new Date().toLocaleString("ru-RU", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
+    var L = [];
+    L.push("<b>" + (isSbp ? "НОВАЯ ЗАЯВКА СБП" : "НОВЫЙ ЗАКАЗ") + "</b>");
+    L.push("———————————————");
+    L.push("Заказ: <code>" + tgEsc(order.id) + "</code>");
+    L.push("Сумма: <b>" + tgEsc(money(order.sum)) + "</b>");
+    L.push("Способ: " + (isSbp ? "СБП, перевод по QR" : "Т-Банк, карта"));
+    L.push("Время: " + when);
+    if(order.user) L.push("Покупатель: " + tgEsc(order.user));
+    if(order.email) L.push("Почта: " + tgEsc(order.email));
+    L.push("");
+    L.push("<b>Товары</b>");
+    order.names.forEach(function(n){ L.push("• " + tgEsc(n)); });
+    var ids = [];
+    try{ ids = gameIdsLine(order.items || []); }catch(e){ ids = []; }
     if(ids.length){
-      lines.push("");
-      lines.push("Данные для зачисления:");
-      ids.forEach(function(x){ lines.push("• " + x); });
+      L.push("");
+      L.push("<b>Данные для зачисления</b>");
+      ids.forEach(function(x){ L.push("• " + tgEsc(x)); });
     }
-    lines.push("");
-    lines.push("Проверьте оплату и выдайте товар.");
-    var text = lines.join("\n");
-    try{
-      fetch("https://api.telegram.org/bot" + t + "/sendMessage", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({chat_id: c, text: text})
-      }).then(function(r){ return r.json(); }).then(function(j){
-        state.tgLast = j && j.ok ? "ok" : ((j && j.description) || "ошибка");
-        safeSet("dematrix-tg-last", state.tgLast);
-      }).catch(function(){ state.tgLast = "сеть недоступна"; });
-    }catch(e){}
+    L.push("");
+    L.push(isSbp ? "Проверьте перевод и подтвердите заявку." : "Проверьте оплату и выдайте товар.");
+    tgQueue({
+      chat_id: c,
+      text: L.join("\n"),
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+      reply_markup: {inline_keyboard: [[
+        {text: "Оплата получена", callback_data: "ord:ok:" + order.id},
+        {text: "Отменить", callback_data: "ord:no:" + order.id}
+      ], [
+        {text: "📊 Статистика", callback_data: "nav:stats"},
+        {text: "🛒 Все заказы", callback_data: "nav:orders"}
+      ]]}
+    });
+    tgDebug("Заказ " + order.id + " поставлен в очередь: " + tgPending());
   }
 
-  function requestAdminApproval(items, sum){
+  function tgDebug(msg){
+    state.tgLast = msg;
+    try{ localStorage.setItem("dematrix-tg-last", msg); }catch(e){}
+    if(window.console && console.info){ console.info("[telegram]", msg); }
+  }
+
+  function tgEsc(s){
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  /* ===== прочное соединение: тайм-аут, повторы, очередь ===== */
+  var TG_API = "https://api.telegram.org/bot";
+  var TG_TIMEOUT = 15000;
+  var TG_RETRIES = 3;
+  var TG_OUTBOX = "dematrix-tg-outbox";
+  var tgOnline = null;
+  var tgBusy = false;
+
+  function tgAbort(){
+    try{ if(window.AbortController) return new AbortController(); }catch(e){}
+    return null;
+  }
+
+  function tgCall(method, payload, attempt){
+    var tk = TG_CFG.token;
+    if(!tk) return Promise.reject(new Error("нет токена"));
+    attempt = attempt || 0;
+    var ctl = tgAbort();
+    var opts = {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload || {}),
+      cache: "no-store",
+      keepalive: true
+    };
+    if(ctl) opts.signal = ctl.signal;
+    var timer = setTimeout(function(){ if(ctl) ctl.abort(); }, TG_TIMEOUT);
+    function retry(ms){
+      if(attempt >= TG_RETRIES) return null;
+      return new Promise(function(ok){ setTimeout(ok, ms); }).then(function(){
+        return tgCall(method, payload, attempt + 1);
+      });
+    }
+    return fetch(TG_API + tk + "/" + method, opts).then(function(r){
+      return r.text();
+    }).then(function(txt){
+      var j = null;
+      try{ j = JSON.parse(txt); }catch(e){ j = null; }
+      if(!j){
+        var q1 = retry(500);
+        if(q1) return q1;
+        return {ok:false, description:"неверный ответ", network:true};
+      }
+      if(!j.ok && j.error_code === 429 && j.parameters && j.parameters.retry_after){
+        var q2 = retry(Math.min(30, Number(j.parameters.retry_after) || 3) * 1000);
+        if(q2) return q2;
+      }
+      if(!j.ok && j.error_code >= 500){
+        var q3 = retry(800 * (attempt + 1));
+        if(q3) return q3;
+      }
+      if(j.ok) tgOnline = true;
+      return j;
+    }).catch(function(e){
+      var q4 = retry(900 * (attempt + 1));
+      if(q4) return q4;
+      tgOnline = false;
+      return {ok:false, description: (e && e.message) || "нет связи", network:true};
+    }).then(function(res){
+      clearTimeout(timer);
+      if(res && res.network) tgOnline = false;
+      return res;
+    }, function(e){ clearTimeout(timer); tgOnline = false; throw e; });
+  }
+
+  function tgApi(method, payload){
+    return tgCall(method, payload, 0);
+  }
+
+  function tgOutbox(){
+    var q = safeGet(TG_OUTBOX, []);
+    return Array.isArray(q) ? q : [];
+  }
+  function tgSaveOutbox(q){ safeSet(TG_OUTBOX, q.slice(-40)); }
+  function tgPending(){ return tgOutbox().length; }
+
+  function tgQueue(payload){
+    var q = tgOutbox();
+    var txt = String((payload && payload.text) || "");
+    if(txt && q.some(function(it){ return String((it.payload && it.payload.text) || "") === txt; })) return;
+    var lastAt = Number(safeGet("dematrix-tg-last-send", 0)) || 0;
+    if(txt && txt === String(safeGet("dematrix-tg-last-text", "")) && Date.now() - lastAt < 30000) return;
+    q.push({payload: payload, ts: Date.now()});
+    tgSaveOutbox(q);
+    tgFlush();
+  }
+
+  function tgFlush(){
+    if(tgBusy || !TG_CFG.token) return;
+    var q = tgOutbox();
+    if(!q.length) return;
+    tgBusy = true;
+    tgCall("sendMessage", q[0].payload, 0).then(function(j){
+      tgBusy = false;
+      if(j && j.ok){ q.shift(); tgSaveOutbox(q); if(q.length) tgFlush(); }
+      else if(j && !j.network){ q.shift(); tgSaveOutbox(q); tgDebug("Telegram: " + ((j && j.description) || "ошибка")); }
+      else { tgDebug("Нет связи: " + q.length + " в очереди"); }
+    });
+  }
+
+  function supChatId(){ return TG_CFG.supChat || TG_CFG.chat; }
+
+  function supNotify(from, text){
+    var c = supChatId();
+    if(!TG_CFG.token || !c){
+      pushMsg("auto", "Сообщение сохранено на сайте. Telegram-поддержка не подключена: администратор ещё не указал токен и Chat ID в админ-панели.");
+      if(chatOpen) renderProfile();
+      return;
+    }
+    var when = new Date().toLocaleString("ru-RU", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
+    var mail = state.user && state.user.email ? state.user.email : "";
+    var L = [];
+    L.push("<b>Сообщение в поддержку</b>");
+    L.push("———————————————");
+    L.push("От: " + tgEsc(from));
+    if(mail) L.push("Почта: " + tgEsc(mail));
+    L.push("Время: " + when);
+    L.push("");
+    L.push(tgEsc(text));
+    L.push("");
+    L.push("<i>Ответьте на это сообщение — текст уйдёт покупателю в чат на сайте.</i>");
+    var supPayload = {chat_id: c, text: L.join("\n"), parse_mode: "HTML", disable_web_page_preview: true};
+    tgApi("sendMessage", supPayload).then(function(j){
+      if(j && j.ok){ safeSet("dematrix-sup-last", String(j.result.message_id)); return; }
+      if(j && j.network){
+        tgQueue(supPayload);
+        pushMsg("auto", "Связь с Telegram пропала — сообщение отправится автоматически, когда она восстановится.");
+        if(chatOpen) renderProfile();
+        return;
+      }
+      pushMsg("auto", "Не удалось отправить в Telegram: " + ((j && j.description) || "неизвестная ошибка") + ". Сообщение сохранено на сайте.");
+      if(chatOpen) renderProfile();
+    }).catch(function(){
+      tgQueue(supPayload);
+      pushMsg("auto", "Нет связи с Telegram. Сообщение отправится автоматически после восстановления.");
+      if(chatOpen) renderProfile();
+    });
+  }
+
+  function supWhoFrom(m){
+    if(!m.reply_to_message || !m.reply_to_message.text) return "";
+    var src = String(m.reply_to_message.text);
+    var mm = src.match(/От:\s*([^\n]+)/);
+    if(mm) return mm[1].trim();
+    var i = src.indexOf(": ");
+    if(i > 0) return src.slice(0, i).trim();
+    return "";
+  }
+
+  /* ================= БОТ: меню, команды, сводки ================= */
+  function botKeyboard(){
+    return {keyboard: [
+      [{text: "📊 Статистика"}, {text: "🛒 Заказы"}],
+      [{text: "💬 Поддержка"}, {text: "🛠 Техработы"}],
+      [{text: "⚙️ Статус"}, {text: "❓ Помощь"}]
+    ], resize_keyboard: true, is_persistent: true};
+  }
+
+  function botSay(text, extra){
+    var payload = {chat_id: TG_CFG.chat, text: text, parse_mode: "HTML", disable_web_page_preview: true};
+    if(extra){ Object.keys(extra).forEach(function(k){ payload[k] = extra[k]; }); }
+    var lastTxt = String(safeGet("dematrix-bot-last", "") || "");
+    var lastTs = Number(safeGet("dematrix-bot-last-ts", 0)) || 0;
+    if(text && text === lastTxt && Date.now() - lastTs < 30000){ return Promise.resolve(null); }
+    safeSet("dematrix-bot-last", text);
+    safeSet("dematrix-bot-last-ts", Date.now());
+    return tgApi("sendMessage", payload).then(function(j){ if(j && j.ok && j.result) botRemember(j.result.message_id); safeSet("dematrix-tg-last-text", text); safeSet("dematrix-tg-last-send", Date.now()); }).catch(function(){});
+  }
+
+  var BOT_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAMhUlEQVR42u3d55Ic1R2HYV2Dy59c5ZyNQIDBxhn7csCAAQNGWAJLFsk5h3tUWK2CA651zU7NSDPTPTt9Qvc5fZ5/1e8OeF5JaNXn3DnnnHPOOeecc84555xzzrlZ30d/f/bko78t9oP9++v2vr+x//5l37633J/P2J9W+27v/vPH7X1nc3/Yt28v9/v9+/fvVvtW/367vWc295t9++bp/vXrM/ar1b7Rvw+39/TO7n+wOf/VN3D/+8ezJ4udAt83+JvCv7mnTu6/3z+KqsH+w5PNwQ9/HP713lvs6+vRVix6+OHPi397FI6N/p996OGHf1z8997dHJ254cMPf6H477375Hq0pkYPP/yV4F/v2nIUB8H/0Qn88NeO/+FRDT/8jeIXgYPhww//PPHfu/bEyb1fLkd7J3z44Z8//ocHP/zwN4q/6Qhswocf/jbxr3b3akMhgB9++Dfx3736+Onghx/+RvHPPgLwww//fvyzjQD88MN/GP7TXZlRBOCHH/5h+FeDH374G8VffQTghx/+OPx3r1w4Hfzww98o/uoiAD/88KfFf/cXy8EPP/yN4i8+AvDDD39e/MVGAH744R8H/3KPnRQcAPjhhz8n/jvvFBQA+OGHf1z8q8EPP/yN4i8iAvDDD/90+CcNAPzwwz8t/kkjAD/88E+Pf5IAwA8//GXgv/P2Yo+ewA8//I3iX22kAMAPP/yl4R8lAPDDD3+Z+EeJAPzww18u/vECAD/88BeH/87ljAGAH374y8a/Wr4AwA8//EXjzxIA+OGHvw78y51PGwH44Ye/HvwjBgB++OEvDX/SAMAPP/x14V/s+FKiCMAPP/z14c8YAPjhh790/EkCAD/88NeJP0kE4Icf/nrxJwwA/PDDXxv+RAGAH374a8R/fOmR2ADADz/8teI//nlEAOCHH/668a8WHAD44Ye/bvzBAYAffvjrx58nAPDDD38V+NMHAH744a8Gf9oAwA8//FXhTxcA+OGHvzr8aQIAP/zwV4n/+K3YAMAPP/zV4j9+62sRAYAffvirxh8UAPjhh38e+IMiAD/88M8Hf0AA4Icf/rngTxsA+OGHvyr86QIAP/zwV4c/TQDghx/+KvHfvhgbAPg39rGPf2KywQ//UPxxAYB/51f+KQNwcCjgh/9ibADg7/xtfw0B2B787eIPCwD8vX/mrzEAO0GAvxn8ty9+dWAA4N/7P/zmEIC9IYB/VvgjAwD/9v/tn1MAdmIA/+zwRwQA/q6/6ptrANYhgH9W+AMDAH/f3/PPPQBdIYC/Xvy33xwcAPj3/ZBPKwFYRQD+uvFHBQD+3Z/waykAq8FfL/7gAMDf/eO9LQZgGQH4a8QfFAD4+3+2v9UA7IQA/irwDw4A/Pv/YU/rATiNAPzV4E8YAPgF4KwIwF8a/kQBgF8AzgoB/CXiv/3mV2IDAL8AnBUB+EvFHxkA+Lc/5gF8TwTgLxL/7Z8FBwD+ri/5wD48AvBPhz8wAPD3fcYL9GERgH9a/AEBgH/fN/wgPzwC8E+PPywA8Pd+wBPwwwIAfxn4hwcA/r1f7wX8sMFfBv60AfDpbrhjIwD/qPjTBQB+AYiNAPyj408TAPgFIDYA8E+C/+iN2ADALwCxEYB/MvxxAYB/57kuoFNEAP6x8B+98eXAAMDf+VYfzLEBgH9M/GEBgL/3oU6YYyIA/9j4hwcA/r2v9IKcKALwj4I/MADw9z3RDXGCAMA/Gv6AAMDfh3/qAOx7tKOqCMA/Gv5kAYC/zABsf7e/3gDAnwN/kgDAX2YAznq0o54IwJ8L/9HrkQGAv8wAHPpiT/kBgD8n/qgAwL+1D8sIQMhzXWUGAP7c+IMDAP8u/hICEPNWX2kRgD8//qAAwN+Nf+oApHios6oAwB+N/+j1Lw0LAPz9+MsKQPhbfVVEAP4k+CMDAP/mnp7NK71FBwD+ZPgjAgD/Nv4yApDuld4iAwB/UvyBAYC/C//0AUj/RHdRAYA/Of6j1wYHAP4+/MUFIMErvcX8LgD+LPjjAgB/uQFI+ET35AGAPxv+8ADAv7P7HxQSgIT4V5s2APDnwh8WAPg78RcRgAz4iw0A/NH4hwcA/l78kwcgE/4y/hgAfw78CQMAf7kBiMNf3O8C4E+GP1EA4C83AGnwLz7YWUQA4E+K/+i1L8YGAP5yA5AO/2qTBgD+5PgjAwB/uQFIj3/SAMCfBf+tnwYHAP7dPVVIAPLgLysA8KfAHxgA+Lvw33+/hADkw7/4Ym8ZAYA/Ff6AAMDfh3/6AOTFX0YA4E+JPywA8HfinzwAmfFPHwD4U+MfHgD4e/GXHoBY/NMGAP4c+JMGoHX8JQcgBf7Fhzon/VkA+JPjTxYA+MsNQCr8UwYA/jz4kwQA/nIDkBL/1AGAPz3+W69GBgD+cgOQGv+UAYA/D/6oAMBfbgBy4C8zAPDH4L/16hfCAgB/x94rIwC58JcXAPhj8QcFAP5u/IuXeaYOQE78ZQUA/hT4BwcA/n78UwcgN/7FW31lBAD+VPgDAwB/F/7pAzBP/JsBgD8l/oAAwN+Hv9gAJMC/+DT39AGAPzX+dAGAv8wAzAD/MgDw58CfJgDwlxmARPin/9Uf/lz4b70SGwD4ywxAQvyTBwD+bPjjAgD/xhaPcxYRgBnhPygA8AfjDw8A/Dv4iwjAzPCfGQD4o/CHBQD+TvyTByAx/uJ/9Yc/Gv+tVz4/MADw9+IvLwB1498bAPiT4I8MAPybe7KgANSPvzcA8CfDHxEA+LfxlxOAeeDvDAD8SfEHBgD+LvxlBAB++A/Hf/PlwQGAvw//9AGYD/6dAMCfBX9cAOAvNwDww38A/vAAwL+7a4UEoLK/598bAPiz4g8LAPyd+IsIwAzwrwMAf3b8wwMAfy/+yQNQwb/qg78s/AkDAH+5AagD/joA8I+GP1EA4C8hAHMY/OPiv/ny52IDAL8ApAwA/GPijwwA/AIAf834b/4kOADw7+4JkOGvCn9gAODvwr/4Lj/M6QMAfz78AQGAvw+/AMBfG/6gAMDfjV8A4K8N/+AAwN+PXwDSBQD+cfCnDUDj+AUA/trwpwsA/AIAf3X40wQAfgGAv0r8N1+KDQD8ApAgAPBPgz8uAPALAPxV47/50mcDAwD/zu5eFQD468IfFgD4O/EvXuYBHf6a8A8PAPy9+AUA/trwBwYA/i78AgB/bfgDAgB/H34B8Fd9teFPFwD4BQD+6vCnCQD8AgB/lfhvvBgbAPgFwL/qqxZ/XADg39yVx+GHvyr84QGAfwd/awHwGa/68YcFAP5O/C0FAP554L/x4mcGBgD+XvwtBMB3++eFPzIA8LcSAM91zRN/RADg392F+aH3Su+s8QcGAP4u/HMJwAZ8+GeN/8YLgwMAfx/+WgOwAx7+ZvBHBwD+C9UF4PjSI/vRw98M/qgAwL+Jf/EU95Sw71w+f7rjS/sGP/wJAgD/Lv7+PXZy550D9vZij/bvctfObwx++IfgDwoA/PDDPw/8gwMAP/zwzwd/wgDADz/8teFPFAD44Ye/Rvw3Xvh0bADghx/+WvHf+PHAAGxGAH744W8K/4MAwA8//DXjjwgA/PDDXzv+8ADADz/81ePPFwD44Ye/ePx5AgA//PBXgT99AOCHH/5q8KcNAPzww18V/nQBgB9++KvDnyYA8MMPf5X4rz8fGIB1BOCHH/728J8GAH744a8W//XnPxUbAPjhh79W/NkCAD/88JePP0sA4Icf/jrwRwdgOwLwww9/Q/gfDgD88MNfD/6kAYAffvjrwp8sAIuDH374G8W/GQD44Ye/dPyZAgA//PDXgP/6c4kDsIwA/PDD3yT+nQDADz/8ReLPFoB1BOCHH/728J8GAH744S8W/4QBgB9++KfGnz0A3RGAH374m8C/GwD44Ye/BPzXn/vkOAF4EAH44Ye/OfzrCMAPP/xt4j8kAPDDD39+/JMFYF8E4Icf/pnj7wsA/PDDPw7+yQOwHQH44Ye/IfwPRwB++OFvEP/i4Icf/vHwFxeAZQTghx/+JvH3RgB++OFvA/9OBOCHH/628K8jAD/88LeJvzsC8MMPfzP4NyMAP/zwN4f/QQTghx/+JvFvRAB++OFvD/86AvDDD3+b+PsjAD/88DeBfzcC8MMPf1P4H0QAfvjhbxL/wwc//P5VX+MHP/zwu3Pww+8zXu4c/PD7eq8IwA8//EIAP/ye63KLGMAPvye6Hfzwl4qfzpEPfvinxk9hkTGAH/58+GmrJQrwwx+Jn6IWQgF/c/j9V++cc84555xzzjnnnJv9/R9cp4HCKGFvwgAAAABJRU5ErkJggg==";
+
+  function botLogoBlob(){
+    try{
+      var bin = atob(BOT_LOGO.split(",")[1]);
+      var arr = new Uint8Array(bin.length);
+      for(var i = 0; i < bin.length; i++){ arr[i] = bin.charCodeAt(i); }
+      return new Blob([arr], {type: "image/png"});
+    }catch(e){ return null; }
+  }
+
+  function botPhoto(caption, extra){
+    var blob = botLogoBlob();
+    if(!blob || !TG_CFG.token || !TG_CFG.chat){ return botSay(caption, extra); }
+    var fd = new FormData();
+    fd.append("chat_id", TG_CFG.chat);
+    fd.append("photo", blob, "logo.png");
+    fd.append("caption", caption);
+    fd.append("parse_mode", "HTML");
+    if(extra && extra.reply_markup){ fd.append("reply_markup", JSON.stringify(extra.reply_markup)); }
+    return fetch(TG_API + TG_CFG.token + "/sendPhoto", {method: "POST", body: fd}).then(function(r){
+      return r.json();
+    }).then(function(j){ if(j && j.ok && j.result) botRemember(j.result.message_id); return j; }).catch(function(){ return botSay(caption, extra); });
+  }
+
+  function botRemember(id){
+    if(!id) return;
+    var a = safeGet("dematrix-bot-own", []) || [];
+    a.push(String(id));
+    safeSet("dematrix-bot-own", a.slice(-200));
+  }
+
+  function botIsOwn(m){
+    if(!m) return false;
+    if(m.from && m.from.is_bot) return true;
+    if(!m.message_id) return false;
+    var a = safeGet("dematrix-bot-own", []) || [];
+    return a.indexOf(String(m.message_id)) > -1;
+  }
+
+  function botWhen(){
+    return new Date().toLocaleString("ru-RU", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
+  }
+
+  function botStatsMessage(){
+    var st = admStats();
+    var m = loadMaint();
+    var l = [];
+    l.push("📊 <b>Статистика магазина</b>");
+    l.push("<i>" + botWhen() + "</i>");
+    l.push("———————————————");
+    l.push("🧾 Заказов: <b>" + st.orders.length + "</b>");
+    l.push("⏳ Ждут проверки: <b>" + st.by.created.length + "</b>");
+    l.push("✅ Оплачено: <b>" + st.by.paid.length + "</b> · выдано: <b>" + st.by.done.length + "</b>");
+    l.push("❌ Отменено: <b>" + st.by.cancelled.length + "</b>");
+    l.push("💰 Сегодня: <b>" + money(st.revToday) + "</b>");
+    l.push("💰 Всего: <b>" + money(st.revAll) + "</b>");
+    l.push("📈 Средний чек: <b>" + money(st.avg) + "</b>");
+    l.push("👥 Аккаунтов: <b>" + st.accounts + "</b>");
+    l.push("💬 Обращений: <b>" + st.chatsCount + "</b>" + (st.unread ? " · новых <b>" + st.unread + "</b>" : ""));
+    l.push("");
+    l.push("🛠 Техработы: <b>" + (m.on ? "включены" : "выключены") + "</b>");
+    return l.join("\n");
+  }
+
+  function botOrdersMessage(){
+    var st = admStats();
+    var list = st.orders.slice().sort(function(a,b){ return (b.ts||0) - (a.ts||0); }).slice(0, 5);
+    if(!list.length){ return "🛒 <b>Заказов пока нет</b>\nНовый заказ придёт сюда с кнопками подтверждения."; }
+    var l = ["🛒 <b>Последние заказы</b>", "———————————————"];
+    list.forEach(function(o){
+      var s = (statusMeta(o.status || "created") || {}).label || "Создан";
+      var names = (o.items||[]).map(function(id){
+        var pr = PRODUCTS.find(function(x){ return x.id === Number(id); });
+        return pr ? pr.name : ("товар #" + id);
+      }).join(", ");
+      l.push("№ <code>" + tgEsc(o.id) + "</code> · " + s);
+      l.push("   " + money(Number(o.sum||0)) + " · " + (o.method === "sbp" ? "СБП" : "Т-Банк"));
+      l.push("   " + tgEsc(o.user || "—") + (names ? " · " + tgEsc(names) : ""));
+    });
+    l.push("");
+    l.push("Подтверждение — кнопками под сообщением о заказе.");
+    return l.join("\n");
+  }
+
+  function botChatsMessage(){
+    var st = admStats();
+    if(!st.chatsCount){ return "💬 <b>Обращений нет</b>\nКогда покупатель напишет в чат на сайте, диалог появится здесь."; }
+    var t = adminChats();
+    var l = ["💬 <b>Поддержка</b>", "———————————————",
+      "Диалогов: <b>" + st.chatsCount + "</b> · новых: <b>" + st.unread + "</b>", ""];
+    Object.keys(t).forEach(function(k){
+      var th = t[k] || {};
+      var msgs = th.msgs || [];
+      var last = msgs.slice(-1)[0];
+      var un = msgs.filter(function(m){ return m.from === "user" && !m.read; }).length;
+      l.push((un ? "🔴 " : "⚪ ") + tgEsc(th.name || k) + (un ? " <b>(" + un + ")</b>" : ""));
+      if(last){ l.push("   <i>" + tgEsc(String(last.text).slice(0, 90)) + "</i>"); }
+    });
+    l.push("");
+    l.push("Ответьте реплаем на сообщение покупателя — текст уйдёт в чат на сайте.");
+    return l.join("\n");
+  }
+
+  function botMaintMessage(){
+    var m = loadMaint();
+    var l = [];
+    l.push("🛠 <b>Технические работы</b>");
+    l.push("———————————————");
+    l.push("Сейчас: <b>" + (m.on ? "включены" : "выключены") + "</b>");
+    l.push("Заголовок: " + tgEsc(m.title));
+    l.push("Сообщение: " + tgEsc(m.text));
+    if(m.until){ l.push("Автовыключение: " + new Date(m.until).toLocaleString("ru-RU")); }
+    return l.join("\n");
+  }
+
+  function botHelpMessage(){
+    var l = [];
+    l.push("🤖 <b>Бот DematrixShop</b>");
+    l.push("———————————————");
+    l.push("Кнопки внизу открывают разделы:");
+    l.push("📊 Статистика — заказы, выручка, обращения");
+    l.push("🛒 Заказы — последние пять заказов");
+    l.push("💬 Поддержка — диалоги покупателей");
+    l.push("🛠 Техработы — режим заглушки для сайта");
+    l.push("⚙️ Статус — подключение канала");
+    l.push("");
+    l.push("<b>Команды:</b> /start, /stats, /orders, /chats, /maint, /ping");
+    l.push("");
+    l.push("Ответ на сообщение покупателя уходит ему в чат на сайте.");
+    return l.join("\n");
+  }
+
+  function botStatusMessage(){
+    var l = [];
+    l.push("⚙️ <b>Состояние канала</b>");
+    l.push("———————————————");
+    l.push("Токен: <b>" + (TG_CFG.token ? "задан" : "нет") + "</b>");
+    l.push("Chat ID: <code>" + tgEsc(TG_CFG.chat || "—") + "</code>");
+    l.push("Очередь отправки: <b>" + tgPending() + "</b>");
+    l.push("Обновлено: " + botWhen());
+    return l.join("\n");
+  }
+
+  function botIsCommand(text){
+    var t = String(text || "").trim();
+    if(!t) return false;
+    if(t.charAt(0) === "/") return true;
+    return /^(📊|🛒|💬|🛠|⚙️|❓)/.test(t);
+  }
+
+  function botHandle(text){
+    var t = String(text || "").trim().toLowerCase();
+    if(t === "/start" || t === "/help" || t.indexOf("помощ") === 0){
+      return botPhoto(botHelpMessage(), {reply_markup: botKeyboard()});
+    }
+    if(t === "/stats" || t.indexOf("📊") === 0 || t.indexOf("статистика") === 0){
+      return botSay(botStatsMessage(), {reply_markup: botKeyboard()});
+    }
+    if(t === "/orders" || t.indexOf("🛒") === 0 || t.indexOf("заказ") === 0){
+      return botSay(botOrdersMessage(), {reply_markup: botKeyboard()});
+    }
+    if(t === "/chats" || t.indexOf("💬") === 0 || t.indexOf("поддержка") === 0){
+      return botSay(botChatsMessage(), {reply_markup: botKeyboard()});
+    }
+    if(t === "/maint" || t.indexOf("🛠") === 0 || t.indexOf("техработ") === 0){
+      return botSay(botMaintMessage(), {
+        reply_markup: {inline_keyboard: [[
+          {text: "Включить заглушку", callback_data: "nav:maint_on"},
+          {text: "Выключить", callback_data: "nav:maint_off"}
+        ]]}
+      });
+    }
+    if(t === "/ping"){
+      return botSay("✅ <b>Бот на связи</b>\n" + botWhen(), {reply_markup: botKeyboard()});
+    }
+    if(t.indexOf("⚙") === 0 || t.indexOf("статус") === 0){
+      return botSay(botStatusMessage(), {reply_markup: botKeyboard()});
+    }
+    return null;
+  }
+
+  var botAdminSession = false;
+  var botPollBusy = false;
+  function pollSupReplies(){
+    var c = supChatId();
+    if(!TG_CFG.token || !c) return;
+    if(!botAdminSession && !isAdminViewer()) return;
+    if(botPollBusy) return;
+    botPollBusy = true;
+    var off = safeGet("dematrix-sup-offset", 0) || 0;
+    tgApi("getUpdates", {offset: off, timeout: 0, limit: 20, allowed_updates: ["message", "callback_query"]}).then(function(j){
+      if(!j || !j.ok || !j.result) return;
+      var changed = false;
+      j.result.forEach(function(u){
+        if(u.callback_query){
+          var cbq = u.callback_query;
+          var cd = String(cbq.data || "");
+          var parts = cd.split(":");
+          if(parts[0] === "ord" && parts.length >= 3){
+            off = Math.max(off, u.update_id + 1);
+            var okPay = parts[1] === "ok";
+            var ordId = parts.slice(2).join(":");
+            var done = safeGet("dematrix-tg-done", {}) || {};
+            if(done[ordId + ":" + parts[1]]){
+              tgApi("answerCallbackQuery", {callback_query_id: cbq.id, text: "Уже обработано"}).catch(function(){});
+              return;
+            }
+            var remote = safeGet("dematrix-tg-status", {}) || {};
+            remote[ordId] = okPay ? "paid" : "cancelled";
+            safeSet("dematrix-tg-status", remote);
+            done[ordId + ":" + parts[1]] = Date.now();
+            safeSet("dematrix-tg-done", done);
+            setOrderStatus(ordId, okPay ? "paid" : "cancelled");
+            try{ safeSet("dematrix-order-notice", JSON.stringify({id: ordId, ok: okPay, ts: Date.now()})); }catch(e){}
+            tgApi("answerCallbackQuery", {callback_query_id: cbq.id, text: okPay ? "Оплата подтверждена" : "Заказ отменён"}).catch(function(){});
+            tgApi("editMessageReplyMarkup", {chat_id: (cbq.message && cbq.message.chat) ? cbq.message.chat.id : c, message_id: (cbq.message ? cbq.message.message_id : 0), reply_markup: {inline_keyboard: []}}).catch(function(){});
+            botSay((okPay ? "✅ <b>Оплата подтверждена</b>" : "❌ <b>Заказ отменён</b>") + "\n—" + " . " + "<code>" + tgEsc(ordId) + "</code>\n" + botWhen(), {reply_markup: botKeyboard()});
+            return;
+          }
+          if(parts[0] === "nav"){
+            tgApi("answerCallbackQuery", {callback_query_id: cbq.id}).catch(function(){});
+            var act = parts[1] || "";
+            if(act === "stats"){ botSay(botStatsMessage(), {reply_markup: botKeyboard()}); }
+            else if(act === "orders"){ botSay(botOrdersMessage(), {reply_markup: botKeyboard()}); }
+            else if(act === "chats"){ botSay(botChatsMessage(), {reply_markup: botKeyboard()}); }
+            else if(act === "maint_on" || act === "maint_off"){
+              var mm = loadMaint();
+              mm.on = (act === "maint_on");
+              if(!mm.on) mm.until = null;
+              saveMaint(mm);
+              applyMaint();
+              botSay(botMaintMessage(), {reply_markup: botKeyboard()});
+            }
+            else { botSay(botHelpMessage(), {reply_markup: botKeyboard()}); }
+            return;
+          }
+          tgApi("answerCallbackQuery", {callback_query_id: cbq.id}).catch(function(){});
+          return;
+        }
+        off = Math.max(off, u.update_id + 1);
+        var m = u.message;
+        if(!m || !m.text) return;
+        if(String(m.chat.id) !== String(c)) return;
+        if(botIsOwn(m)) return;
+
+        if(botIsCommand(m.text)){
+          off = Math.max(off, u.update_id + 1);
+          botHandle(m.text);
+          return;
+        }
+        var who = supWhoFrom(m);
+        if(!who) return;
+        var t = adminChats();
+        var key = null;
+        Object.keys(t).forEach(function(k){
+          if(!key && t[k] && t[k].name === who) key = k;
+        });
+        if(!key) return;
+        t[key].msgs.push({from: "admin", text: String(m.text), ts: Date.now(), read: true});
+        t[key].updated = Date.now();
+        saveChats(t);
+        changed = true;
+        if(chatOpen && chatThreadKey() === key && document.getElementById("chatLog")) renderProfile();
+      });
+      safeSet("dematrix-sup-offset", off);
+    }).catch(function(){}).then(function(){ botPollBusy = false; });
+  }
+
+  function requestAdminApproval(items, sum, orderId){
     var order = {
-      id: "QR" + Date.now().toString().slice(-6),
+      id: orderId || ("QR" + Date.now().toString().slice(-6)),
       ts: Date.now(),
       sum: sum,
       items: items.slice(),
@@ -2461,11 +3134,10 @@ function askGameId(ref, productName, onOk){
       status: "created",
       ownerUid: 970123
     };
-    state.qrOrders = state.qrOrders || [];
-    state.qrOrders.push(order);
-    safeSet("dematrix-qr-orders", state.qrOrders);
-    tgNotify({id: order.id, sum: sum, method: "sbp", user: order.user, email: order.email,
-      items: items, names: itemNames(items)});
+    srvCreateOrder(order).then(function(){
+      tgNotify({id: order.id, sum: sum, method: "sbp", user: order.user, email: order.email,
+        items: items, names: itemNames(items)});
+    });
 
     var body = document.getElementById("payBody");
     body.innerHTML =
@@ -2477,7 +3149,7 @@ function askGameId(ref, productName, onOk){
           '<div class="sbp-req"><span>Номер заявки</span><b>'+order.id+'</b></div>'+
           '<div class="sbp-req"><span>Сумма перевода</span><b>'+money(sum)+'</b></div>'+
           '<div class="sbp-req"><span>Товаров</span><b>'+items.length+'</b></div>'+
-          '<div class="sbp-req"><span>Статус</span><b id="qrStatus">На проверке</b></div>'+
+          '<div class="sbp-req"><span>Статус</span><b id="qrStatus">На проверке<span class="qr-dots"><span>.</span><span>.</span><span>.</span></span></b></div>'+
         '</div>'+
         '<div class="hint-box" style="text-align:left">Обычно проверка занимает до 15 минут. Не закрывайте страницу — статус обновится автоматически.</div>'+
         '<div class="qr-actions">'+
@@ -2493,7 +3165,48 @@ function askGameId(ref, productName, onOk){
       toast("Заявка отменена", true);
     });
 
+    qrWatch(order.id, order, items);
     toast("Заявка отправлена администратору");
+  }
+
+  var qrWatchTimer = null;
+
+  function qrWatch(orderId, order, items){
+    popup("Заявка " + orderId, "Отправлена администратору — ждём подтверждения", "info");
+    if(qrWatchTimer){ clearInterval(qrWatchTimer); qrWatchTimer = null; }
+    var ticks = 0;
+    function check(){
+      ticks++;
+      var remote = safeGet("dematrix-tg-status", {}) || {};
+      var local = (loadQrOrders() || []).filter(function(o){ return String(o.id) === String(orderId); })[0] || {};
+      var status = remote[orderId] || local.status || order.status || "created";
+      if(status === "paid" || status === "approved" || status === "done"){
+        if(qrWatchTimer){ clearInterval(qrWatchTimer); qrWatchTimer = null; }
+        order.status = status;
+        approveQrOrder(order, items || []);
+        return;
+      }
+      if(status === "cancelled"){
+        if(qrWatchTimer){ clearInterval(qrWatchTimer); qrWatchTimer = null; }
+        var box = document.getElementById("payBody");
+        if(box){
+          box.innerHTML = '<div class="qr-wait">' +
+            '<div class="qr-wait-ico" style="animation:none">🚫</div>' +
+            '<h3>Заявка отменена</h3>' +
+            '<p class="qr-wait-sub">Заявка ' + orderId + ' отменена. Товары остались в корзине.</p>' +
+            '<button class="ghost-btn" style="width:100%" data-close-modal="payModal">Закрыть</button>' +
+          '</div>';
+        }
+        toast("Заявка " + orderId + " отменена", true);
+        return;
+      }
+      if(ticks % 3 === 0){
+        var el = document.getElementById("qrStatus");
+        if(el) el.innerHTML = "На проверке<span class=\"qr-dots\"><span>.</span><span>.</span><span>.</span></span>";
+      }
+    }
+    qrWatchTimer = setInterval(check, 3000);
+    check();
   }
 
   function approveQrOrder(order, items){
@@ -2533,8 +3246,74 @@ function askGameId(ref, productName, onOk){
   }
   var ADMIN_PASSWORD = "hachrilachril";
 
+  /* ===== общий сервер: заказы хранятся на сервере ===== */
+  var srvOrders = [];
+  var srvSyncBusy = false;
+
+  function apiFetch(path, opts){
+    var o = opts || {};
+    var h = {"Content-Type": "application/json"};
+    if(o.admin) h["x-admin-pass"] = ADMIN_PASSWORD;
+    return fetch(path, {
+      method: o.method || "GET",
+      headers: h,
+      body: o.body ? JSON.stringify(o.body) : undefined,
+      cache: "no-store"
+    }).then(function(r){ return r.json(); }).catch(function(){ return null; });
+  }
+
+  function srvCreateOrder(order){
+    return apiFetch("/api/orders", {method: "POST", body: {
+      sum: order.sum, items: order.items, names: itemNames(order.items || []),
+      user: order.user, email: order.email, method: order.method || "sbp"
+    }}).then(function(j){
+      if(j && j.order){
+        order.id = j.order.id;
+        order.ts = j.order.ts;
+        var all = safeGet("dematrix-qr-orders", []) || [];
+        all.push(order);
+        safeSet("dematrix-qr-orders", all);
+      }
+      return order;
+    });
+  }
+
+  function srvSetStatus(id, status){
+    return apiFetch("/api/orders/status", {method: "POST", admin: true, body: {id: id, status: status}});
+  }
+
+  function srvFetchOrders(){
+    if(srvSyncBusy) return;
+    srvSyncBusy = true;
+    apiFetch("/api/orders", {admin: true}).then(function(j){
+      srvSyncBusy = false;
+      if(!j || !Array.isArray(j.orders)) return;
+      srvOrders = j.orders;
+      var local = safeGet("dematrix-qr-orders", []) || [];
+      var byId = {};
+      j.orders.forEach(function(o){ byId[o.id] = o.status; });
+      var changed = false;
+      local.forEach(function(o){
+        if(byId[o.id] && byId[o.id] !== o.status){ o.status = byId[o.id]; changed = true; }
+      });
+      if(changed) safeSet("dematrix-qr-orders", local);
+      try{
+        var m = document.getElementById("adminModal");
+        if(m && m.classList.contains("open")) renderAdmin();
+      }catch(e){}
+    });
+  }
+
+  function srvAllOrders(){
+    var local = safeGet("dematrix-qr-orders", []) || [];
+    var seen = {}, out = [];
+    (srvOrders || []).forEach(function(o){ seen[o.id] = true; out.push(o); });
+    local.forEach(function(o){ if(!seen[o.id]) out.push(o); });
+    return out.sort(function(a,b){ return (b.ts||0) - (a.ts||0); });
+  }
+
   function loadQrOrders(){
-    state.qrOrders = safeGet("dematrix-qr-orders", []) || [];
+    state.qrOrders = srvAllOrders();
     return state.qrOrders;
   }
   function saveQrOrders(){
@@ -2553,6 +3332,7 @@ function askGameId(ref, productName, onOk){
     // админ с Р±РµР№джем вЂ” входит без пароля
     if(role === "admin"){
       state.adminOk = true;
+      botAdminSession = true;
       state.adminRole = "admin";
       openModal("adminModal");
       renderAdmin();
@@ -2578,6 +3358,7 @@ function askGameId(ref, productName, onOk){
         var v = document.getElementById("admPass").value;
         if(hashPass(v) !== ADMIN_PASSWORD){ document.getElementById("admPassErr").textContent = "Неверный пароль"; return; }
         state.adminOk = true;
+        botAdminSession = true;
         state.adminRole = "admin";
         openModal("adminModal");
         renderAdmin();
@@ -2590,141 +3371,710 @@ function askGameId(ref, productName, onOk){
     if(pi && !state.adminOk){ try{ pi.focus(); }catch(e){} }
   }
 
+  /* ================= ADMIN: данные ================= */
+  function admStats(){
+    var orders = loadQrOrders();
+    function startOfDay(d){ var x = new Date(d); x.setHours(0,0,0,0); return x.getTime(); }
+    var todayStart = startOfDay(Date.now());
+    function isPaid(o){ return o.status === "paid" || o.status === "done"; }
+    var by = {
+      created: orders.filter(function(o){ return (o.status||"created") === "created"; }),
+      paid: orders.filter(function(o){ return o.status === "paid"; }),
+      done: orders.filter(function(o){ return o.status === "done"; }),
+      cancelled: orders.filter(function(o){ return o.status === "cancelled"; })
+    };
+    var today = orders.filter(function(o){ return (o.ts||0) >= todayStart; });
+    var paidAll = orders.filter(isPaid);
+    var sum = function(a){ return a.reduce(function(s,o){ return s + Number(o.sum||0); }, 0); };
+    var revToday = sum(today.filter(isPaid));
+    var revAll = sum(paidAll);
+    var avg = paidAll.length ? Math.round(revAll / paidAll.length) : 0;
+    var chats = adminChats();
+    var unread = 0;
+    Object.keys(chats).forEach(function(k){
+      unread += (chats[k].msgs || []).filter(function(m){ return m.from === "user" && !m.read; }).length;
+    });
+    return {
+      orders: orders, by: by, today: today, paidAll: paidAll,
+      revToday: revToday, revAll: revAll, avg: avg,
+      chatsCount: Object.keys(chats).length, unread: unread,
+      accounts: (accounts || []).length,
+      conv: orders.length ? Math.round(paidAll.length / orders.length * 100) : 0
+    };
+  }
+
+  function admDays(n){
+    var out = [];
+    for (var i = n - 1; i >= 0; i--) {
+      var d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - i);
+      var s = d.getTime(), e = s + 86400000;
+      var paid = loadQrOrders().filter(function(o){
+        return (o.status === "paid" || o.status === "done") && (o.ts||0) >= s && (o.ts||0) < e;
+      });
+      out.push({
+        label: i === 0 ? "сег" : d.toLocaleDateString("ru-RU", {day:"2-digit", month:"2-digit"}),
+        sum: paid.reduce(function(x,o){ return x + Number(o.sum||0); }, 0),
+        count: paid.length
+      });
+    }
+    return out;
+  }
+
+  function admTopProducts(){
+    var map = {};
+    loadQrOrders().forEach(function(o){
+      if (o.status !== "paid" && o.status !== "done") return;
+      (o.items || []).forEach(function(id){
+        var p = PRODUCTS.find(function(x){ return x.id === Number(id); });
+        var key = p ? p.name : ("товар #" + id);
+        map[key] = (map[key] || 0) + 1;
+      });
+    });
+    return Object.keys(map).map(function(k){ return {name:k, n: map[k]}; })
+      .sort(function(a,b){ return b.n - a.n; }).slice(0, 5);
+  }
+
+  function admTabBtn(id, label, cnt, warn){
+    var on = (state.admTab||"overview") === id;
+    return '<button class="adm-tab' + (on ? " on" : "") + '" data-adm-tab="' + id + '">' + label +
+      (cnt ? '<span class="cnt' + (warn ? " warnc" : "") + '">' + cnt + '</span>' : '') + '</button>';
+  }
+
+  /* ================= ADMIN: обзор ================= */
+  function admViewOverview(){
+    var st = admStats();
+    var h = '<div class="adm-kpis">' +
+      '<div class="adm-kpi warn"><div class="lbl">Ждут проверки</div><div class="val">' + st.by.created.length + '</div><div class="sub">' + money(st.by.created.reduce(function(s,o){ return s + Number(o.sum||0); },0)) + ' в работе</div></div>' +
+      '<div class="adm-kpi ok"><div class="lbl">Выручка сегодня</div><div class="val">' + money(st.revToday) + '</div><div class="sub">' + st.today.filter(function(o){ return o.status === "paid" || o.status === "done"; }).length + ' заказов</div></div>' +
+      '<div class="adm-kpi"><div class="lbl">Всего выручка</div><div class="val">' + money(st.revAll) + '</div><div class="sub">' + st.paidAll.length + ' оплачено</div></div>' +
+      '<div class="adm-kpi"><div class="lbl">Средний чек</div><div class="val">' + money(st.avg) + '</div><div class="sub">по оплаченным</div></div>' +
+      '<div class="adm-kpi"><div class="lbl">Аккаунты</div><div class="val">' + st.accounts + '</div><div class="sub">на сайте</div></div>' +
+      '<div class="adm-kpi bad"><div class="lbl">Не прочитано</div><div class="val">' + st.unread + '</div><div class="sub">' + st.chatsCount + ' диалогов</div></div>' +
+    '</div>';
+
+    if (st.by.created.length) {
+      h += '<div class="adm-sect"><div class="adm-sect-head"><h3>Требуют внимания</h3><small>' + st.by.created.length + '</small></div>';
+      h += st.by.created.slice(0, 3).map(function(o){
+        var names = (o.items||[]).map(function(id){
+          var p = PRODUCTS.find(function(x){ return x.id === Number(id); });
+          return p ? p.name : ("товар #" + id);
+        }).join(", ");
+        return '<div class="adm-top-row"><span class="pos">!</span><span class="nm">' + esc(o.id) + ' · ' + esc(names) + '</span><span class="vl">' + money(o.sum) + '</span></div>';
+      }).join("");
+      h += '</div>';
+    } else {
+      h += '<div class="adm-empty"><b>Всё проверено</b>Новых заявок на проверку нет.</div>';
+    }
+    return h;
+  }
+
+  /* ================= ADMIN: заказы ================= */
+  function admOrderCard(o){
+    var names = (o.items||[]).map(function(id){
+      var p = PRODUCTS.find(function(x){ return x.id === Number(id); });
+      return p ? p.name : ("товар #" + id);
+    }).join(", ");
+    var when = new Date(o.ts||Date.now()).toLocaleString("ru-RU", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
+    var st = o.status || "created";
+    var actions = "";
+    if (st === "created" || st === "paid") {
+      actions = '<div class="adm-actions">' +
+        (st === "created" ? '<button class="adm-approve" data-adm-paid="' + esc(o.id) + '">Оплачен</button>' : '') +
+        (st === "paid" ? '<button class="adm-approve" data-adm-done="' + esc(o.id) + '">Выполнен</button>' : '') +
+        '<button class="adm-reject" data-adm-reject="' + esc(o.id) + '">Отменить</button>' +
+      '</div>';
+    }
+    return '<div class="adm-card">' +
+      '<div class="adm-card-top"><b>' + esc(o.id) + '</b><span class="adm-status ' + st + '">' + statusMeta(st).label + '</span></div>' +
+      '<div class="adm-card-sum">' + money(o.sum) + '</div>' +
+      '<div class="adm-card-row"><span>Способ</span><b>' + (o.method === "sbp" ? "СБП" : "Т-Банк") + '</b></div>' +
+      '<div class="adm-card-row"><span>Покупатель</span><b>' + esc(o.user || "—") + '</b></div>' +
+      '<div class="adm-card-row"><span>Email</span><b>' + esc(o.email || "—") + '</b></div>' +
+      '<div class="adm-card-row"><span>Товары</span><b>' + esc(names) + '</b></div>' +
+      '<div class="adm-card-row"><span>Создана</span><b>' + when + '</b></div>' +
+      actions +
+    '</div>';
+  }
+
+  function admViewOrders(){
+    var st = admStats();
+    var tab = state.admOrderFilter || "created";
+    var q = (state.admSearch || "").toLowerCase().trim();
+    var defs = [["created","Создан"],["paid","Оплачен"],["done","Выполнен"],["cancelled","Отменён"]];
+    var h = '<div class="adm-filters">' + defs.map(function(d){
+      var n = st.orders.filter(function(o){ return (o.status||"created") === d[0]; }).length;
+      return '<button class="seg-btn' + (tab===d[0] ? " on" : "") + '" data-adm-ofilter="' + d[0] + '">' + d[1] + ' · ' + n + '</button>';
+    }).join("") + '</div>';
+
+    h += '<input class="adm-search" id="admSearchInp" type="text" placeholder="Поиск: номер, покупатель, email, товар" value="' + esc(state.admSearch || '') + '">';
+    h += '<div class="adm-actions" style="margin:10px 0 12px">' +
+      '<button class="adm-approve" id="admManualBtn">Создать заказ вручную</button>' +
+      (tab === "created" ? '<button class="adm-approve" id="admBulkBtn">Подтвердить все</button>' : '') +
+    '</div>';
+
+    var list = st.orders.filter(function(o){ return (o.status||"created") === tab; });
+    if (q) {
+      list = list.filter(function(o){
+        var names = (o.items||[]).map(function(id){
+          var p = PRODUCTS.find(function(x){ return x.id === Number(id); });
+          return p ? p.name : "";
+        }).join(" ");
+        return (String(o.id||"") + " " + (o.user||"") + " " + (o.email||"") + " " + names).toLowerCase().indexOf(q) > -1;
+      });
+    }
+    list.sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
+
+    if (!list.length) {
+      return h + '<div class="adm-empty"><b>Пусто</b>' + (q ? 'По запросу ничего не нашлось.' : 'В этой категории заказов нет.') + '</div>';
+    }
+    return h + list.map(admOrderCard).join("");
+  }
+
+  /* ================= ADMIN: статистика ================= */
+  function admViewStats(){
+    var st = admStats();
+    var days = admDays(7);
+    var max = Math.max.apply(null, days.map(function(d){ return d.sum; }).concat([1]));
+    var h = '<div class="adm-kpis">' +
+      '<div class="adm-kpi ok"><div class="lbl">Выручка сегодня</div><div class="val">' + money(st.revToday) + '</div></div>' +
+      '<div class="adm-kpi"><div class="lbl">Средний чек</div><div class="val">' + money(st.avg) + '</div></div>' +
+      '<div class="adm-kpi"><div class="lbl">Конверсия</div><div class="val">' + st.conv + '%</div><div class="sub">оплачено от всех</div></div>' +
+    '</div>';
+
+    h += '<div class="adm-sect"><div class="adm-sect-head"><h3>Выручка за 7 дней</h3><small>' + money(days.reduce(function(s,d){ return s + d.sum; }, 0)) + '</small></div>';
+    h += '<div class="adm-chart">' + days.map(function(d){
+      var hgt = Math.round(d.sum / max * 100);
+      return '<div class="bar' + (d.sum ? '' : ' empty') + '"><b>' + (d.sum ? Math.round(d.sum/1000) + 'k' : '') + '</b><i style="height:' + Math.max(3, hgt) + '%"></i><span>' + d.label + '</span></div>';
+    }).join("") + '</div></div>';
+
+    var top = admTopProducts();
+    h += '<div class="adm-sect"><div class="adm-sect-head"><h3>Популярные товары</h3><small>по оплаченным</small></div>';
+    if (!top.length) h += '<div class="adm-empty">Пока нет оплаченных заказов.</div>';
+    else h += top.map(function(t, i){
+      return '<div class="adm-top-row"><span class="pos' + (i === 0 ? ' gold' : '') + '">' + (i+1) + '</span><span class="nm">' + esc(t.name) + '</span><span class="vl">' + t.n + ' шт.</span></div>';
+    }).join("");
+    h += '</div>';
+
+    var modes = { sbp: 0, tbank: 0 };
+    st.paidAll.forEach(function(o){ modes[o.method === "sbp" ? "sbp" : "tbank"]++; });
+    h += '<div class="adm-sect"><div class="adm-sect-head"><h3>Способы оплаты</h3><small>оплаченные</small></div>' +
+      '<div class="adm-kpis">' +
+      '<div class="adm-kpi"><div class="lbl">СБП</div><div class="val">' + modes.sbp + '</div></div>' +
+      '<div class="adm-kpi"><div class="lbl">Т-Банк</div><div class="val">' + modes.tbank + '</div></div>' +
+      '<div class="adm-kpi"><div class="lbl">Отменено</div><div class="val">' + st.by.cancelled.length + '</div></div>' +
+      '</div></div>';
+
+    h += '<button class="ghost-btn" id="admCsv" style="width:100%;margin-top:14px">Экспорт заказов в CSV</button>';
+    h += '<button class="adm-reject" id="admClearCancelled" style="width:100%;margin-top:8px">Удалить отменённые заказы</button>';
+    return h;
+  }
+
+  /* ================= ADMIN: настройки ================= */
+  function admViewSettings(){
+    return '<div class="adm-faq-title">Telegram: заказы и поддержка</div>' +
+      '<div class="adm-hint">Данные хранятся только в этом браузере — в тексте сайта их нет, покупатели их не видят.</div>' +
+      '<div class="tg-link-row">' +
+        '<span class="tg-state ' + (tgOnline === false ? 'off' : 'on') + '" id="tgState">' + (tgOnline === false ? 'нет связи' : 'связь есть') + '</span>' +
+        '<span class="tg-last">В очереди: ' + tgPending() + '</span>' +
+      '</div>' +
+      '<div class="tg-set">' +
+        '<label for="admTgToken">Токен бота</label>' +
+        '<input class="adm-inp" id="admTgToken" type="text" autocomplete="off" spellcheck="false" placeholder="123456789:AAH..." value="' + esc(TG_CFG.token || '') + '">' +
+        '<label for="admTgChat">Chat ID для заказов</label>' +
+        '<input class="adm-inp" id="admTgChat" type="text" autocomplete="off" spellcheck="false" placeholder="числовой ID" value="' + esc(TG_CFG.chat || '') + '">' +
+        '<label for="admTgSup">Chat ID поддержки</label>' +
+        '<input class="adm-inp" id="admTgSup" type="text" autocomplete="off" spellcheck="false" placeholder="если отдельный" value="' + esc(TG_CFG.supChat || '') + '">' +
+        '<div class="tg-set-row">' +
+          '<button class="prof-mini-btn" id="admTgSave">Сохранить</button>' +
+          '<button class="prof-mini-btn" id="admTgTest">Проверить связь</button>' +
+          '<button class="prof-mini-btn" id="admTgDiag">Диагностика</button>' +
+        '</div>' +
+        '<div class="tg-last">' + esc(tgLastText()) + '</div>' +
+      '</div>' +
+      '<div class="adm-sep"></div>' +
+      '<div class="adm-faq-title">Технические работы</div>' +
+      '<div class="adm-hint">Пока режим включён, покупатели видят только заглушку и не могут оформить заказ. Переключатель ниже действует в этом браузере (предпросмотр). Для всех посетителей включите режим в файле <b>maint.json</b> рядом с index.html и обновите сайт.</div>' +
+      '<div class="tg-set">' +
+        '<label class="maint-switch" for="admMaintOn"><input type="checkbox" id="admMaintOn"' + (loadMaint().on ? ' checked' : '') + '> Режим технических работ</label>' +
+        '<label for="admMaintTitle">Заголовок</label>' +
+        '<input class="adm-inp" id="admMaintTitle" type="text" maxlength="80" value="' + esc(loadMaint().title) + '">' +
+        '<label for="admMaintText">Сообщение</label>' +
+        '<textarea class="maint-ta" id="admMaintText" maxlength="400" placeholder="Что видит покупатель">' + esc(loadMaint().text) + '</textarea>' +
+        '<label for="admMaintUntil">Автовыключение (необязательно)</label>' +
+        '<input class="adm-inp" id="admMaintUntil" type="datetime-local" value="' + esc(dtLocalValue(loadMaint().until)) + '">' +
+        '<div class="tg-set-row">' +
+          '<button class="prof-mini-btn" id="admMaintSave">Сохранить</button>' +
+          '<button class="prof-mini-btn" id="admMaintOff">Выключить</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="adm-sep"></div>' +
+      '<div class="adm-faq-title">Роли</div>' +
+      '<div class="adm-tools" style="padding:0;border:none;background:none">' +
+        '<button class="adm-tool" id="admHelperBtn"><span class="ti">&#11088;</span><span class="tt"><b>Префикс Helper</b><small>Выдать или снять по ID аккаунта</small></span><span>&rsaquo;</span></button>' +
+        '<button class="adm-tool" id="admChatsBtn"><span class="ti">&#128172;</span><span class="tt"><b>Обращения покупателей</b><small>' + admStats().chatsCount + ' диалогов</small></span><span>&rsaquo;</span></button>' +
+        '<button class="adm-tool" id="admAppMode"><span class="ti">&#128241;</span><span class="tt"><b>Режим приложения</b><small>Только панель, на весь экран</small></span><span>&rsaquo;</span></button>' +
+        '<button class="adm-tool danger" id="admLogout"><span class="ti">&#128682;</span><span class="tt"><b>Выйти из панели</b><small>Быстрый выход администратора</small></span><span>&rsaquo;</span></button>' +
+      '</div>';
+  }
+
+  /* ================= ADMIN: поддержка ================= */
+  function admViewChats(){
+    var st = admStats();
+    var h = '<div class="adm-kpis">' +
+      '<div class="adm-kpi"><div class="lbl">Диалогов</div><div class="val">' + st.chatsCount + '</div></div>' +
+      '<div class="adm-kpi ok"><div class="lbl">Непрочитано</div><div class="val">' + st.unread + '</div></div>' +
+      '<div class="adm-kpi"><div class="lbl">Поддержка TG</div><div class="val" style="font-size:16px">' + (TG_CFG.token ? "подключена" : "нет") + '</div></div>' +
+    '</div>';
+    if (!st.chatsCount) {
+      h += '<div class="adm-empty"><b>Обращений пока нет</b>Когда покупатель напишет в чат на сайте, диалог появится здесь.</div>';
+    } else {
+      h += '<div class="adm-empty" style="border-style:solid"><b>' + st.chatsCount + ' диалогов' + (st.unread ? ', ' + st.unread + ' новых' : ', все прочитаны') + '</b>Откройте список, чтобы ответить покупателям.</div>';
+    }
+    h += '<button class="primary-btn" id="admChatsBtn" style="width:100%;margin-top:12px">Открыть обращения</button>';
+    return h;
+  }
+
+  /* ================= ADMIN: поиск и создание заказа ================= */
+  function admCreateManualOrder(){
+    var name = prompt("Имя покупателя:");
+    if(!name) return;
+    var email = prompt("Email покупателя (можно пусто):") || "";
+    var sumRaw = prompt("Сумма заказа, ₽:");
+    if(!sumRaw) return;
+    var sum = Number(String(sumRaw).replace(/[^0-9.,]/g, "").replace(",", "."));
+    if(!sum || sum <= 0){ toast("Неверная сумма", true); return; }
+    var itemsRaw = prompt("Что выдаём (название товара, можно несколько через запятую):");
+    var items = (itemsRaw || "").split(",").map(function(s){ return s.trim(); }).filter(Boolean);
+    var method = confirm("Оплата по СБП? OK — СБП, Отмена — Т-Банк") ? "sbp" : "tbank";
+    var id = (method === "sbp" ? "QR" : "TB") + Date.now().toString().slice(-6);
+    var list = loadQrOrders();
+    list.push({
+      id: id, ts: Date.now(), sum: sum, items: [], method: method,
+      user: name, email: email, status: "paid", manual: true,
+      customNames: items
+    });
+    saveQrOrders();
+    state.admTab = "orders"; state.admOrderFilter = "paid";
+    renderAdmin();
+    toast("Заказ " + id + " создан со статусом «Оплачен»");
+  }
+
+  /* ================= ADMIN: массовые действия ================= */
+  function admBulkOrders(){
+    var created = loadQrOrders().filter(function(o){ return (o.status||"created") === "created"; });
+    if(!created.length){ toast("Нет заявок на проверку", true); return; }
+    if(!confirm("Отметить все " + created.length + " заявки как оплаченные?")) return;
+    var list = loadQrOrders();
+    list.forEach(function(o){ if((o.status||"created") === "created") o.status = "paid"; });
+    saveQrOrders();
+    renderAdmin();
+    toast("Подтверждено заявок: " + created.length);
+  }
+
+  function admClearCancelled(){
+    var list = loadQrOrders();
+    var n = list.filter(function(o){ return o.status === "cancelled"; }).length;
+    if(!n){ toast("Отменённых заказов нет", true); return; }
+    if(!confirm("Удалить " + n + " отменённых заказов безвозвратно?")) return;
+    saveQrOrders(list.filter(function(o){ return o.status !== "cancelled"; }));
+    renderAdmin();
+    toast("Удалено заказов: " + n);
+  }
+  /* ================= РЕЖИМ ТЕХНИЧЕСКИХ РАБОТ ================= */
+  var MAINT_KEY = "dematrix-maint";
+  var MAINT_REMOTE = null;
+  var maintRemoteLoaded = false;
+  var maintTick = null;
+
+  function loadMaint(){
+    var m = safeGet(MAINT_KEY, null);
+    if(!m || typeof m !== "object"){
+      m = {on:false, title:"Идут технические работы", text:"Мы обновляем магазин. Загляните чуть позже — всё вернётся в ближайшее время.", until:null};
+    }
+    return {on: !!m.on, title: m.title || "Идут технические работы", text: m.text || "", until: m.until || null};
+  }
+  function saveMaint(m){ safeSet(MAINT_KEY, m); }
+
+  function maintActive(){
+    if(maintRemoteLoaded && MAINT_REMOTE && normalizeMaintOn(MAINT_REMOTE)){
+      return MAINT_REMOTE;
+    }
+    var m = loadMaint();
+    if(!m.on) return null;
+    if(m.until && Date.now() > m.until){ m.on = false; m.until = null; saveMaint(m); return null; }
+    return m;
+  }
+
+  function normalizeMaintOn(m){
+    if(!m || !m.on) return null;
+    if(m.until && Date.now() > m.until) return null;
+    return {
+      on: true,
+      title: m.title || "Идут технические работы",
+      text: m.text || "Мы обновляем магазин. Загляните чуть позже.",
+      until: m.until || null
+    };
+  }
+
+  function loadRemoteMaint(){
+    if(location.protocol === "file:") return;
+    try{
+      fetch("maint.json?t=" + Date.now(), {cache: "no-store"}).then(function(r){
+        return r.ok ? r.json() : null;
+      }).then(function(j){
+        maintRemoteLoaded = true;
+        MAINT_REMOTE = normalizeMaintOn(j);
+        applyMaint();
+      }).catch(function(){ maintRemoteLoaded = true; });
+    }catch(e){ maintRemoteLoaded = true; }
+  }
+
+  function isAdminViewer(){
+    try{
+      if(state.adminOk) return true;
+      var uid = (state.user && state.user.uid) || null;
+      if(!uid && state.user){
+        var acc = (accounts || []).find(function(a){ return a.email === state.user.email; });
+        if(acc && acc.uid) uid = acc.uid;
+      }
+      return !!(uid && roleOf(uid) === "admin");
+    }catch(e){ return false; }
+  }
+
+  function dtLocalValue(ts){
+    if(!ts) return "";
+    var d = new Date(ts - new Date(ts).getTimezoneOffset() * 60000);
+    return d.toISOString().slice(0, 16);
+  }
+
+  function startMaintTimer(m){
+    if(maintTick){ clearInterval(maintTick); maintTick = null; }
+    var el = document.getElementById("maintTimer");
+    if(!el) return;
+    if(!m || !m.until){ el.textContent = ""; return; }
+    function upd(){
+      var left = m.until - Date.now();
+      if(left <= 0){
+        el.textContent = "Работы завершаются…";
+        if(maintTick){ clearInterval(maintTick); maintTick = null; }
+        return;
+      }
+      var mins = Math.ceil(left / 60000);
+      var hrs = Math.floor(mins / 60);
+      el.textContent = "Осталось примерно " + (hrs ? hrs + " ч " + (mins % 60) + " мин" : mins + " мин");
+    }
+    upd();
+    maintTick = setInterval(upd, 30000);
+  }
+
+  function applyMaint(){
+    var m = maintActive();
+    var scr = document.getElementById("maintScreen");
+    var bar = document.getElementById("maintBar");
+    var admin = isAdminViewer();
+    if(m && !admin){
+      if(scr){
+        var t = document.getElementById("maintTitle");
+        var p = document.getElementById("maintText");
+        if(t) t.textContent = m.title;
+        if(p) p.textContent = m.text;
+        scr.classList.add("show");
+        scr.setAttribute("aria-hidden", "false");
+      }
+      document.documentElement.classList.add("maint-on");
+      if(bar) bar.classList.remove("show");
+      startMaintTimer(m);
+    } else {
+      if(scr){ scr.classList.remove("show"); scr.setAttribute("aria-hidden", "true"); }
+      document.documentElement.classList.remove("maint-on");
+      if(maintTick){ clearInterval(maintTick); maintTick = null; }
+      if(bar) bar.classList.toggle("show", !!m && admin);
+    }
+  }
+
+  function bindMaintUI(){
+    var adminBtn = document.getElementById("maintAdminBtn");
+    if (adminBtn && !adminBtn.dataset.bound){
+      adminBtn.dataset.bound = "1";
+      adminBtn.addEventListener("click", function(){ openAdmin(); });
+    }
+    var barOff = document.getElementById("maintBarOff");
+    if (barOff && !barOff.dataset.bound){
+      barOff.dataset.bound = "1";
+      barOff.addEventListener("click", function(){
+        var m = loadMaint(); m.on = false; m.until = null; saveMaint(m);
+        applyMaint();
+        if (state.adminOk) { try{ renderAdmin(); }catch(e){} }
+        toast("Режим техработ выключен");
+      });
+    }
+  }
+
+  function admSaveMaint(on, title, text, untilVal){
+    var until = untilVal ? new Date(untilVal).getTime() : null;
+    if(until && until <= Date.now()) until = null;
+    saveMaint({on: !!on, title: (title || "Идут технические работы").trim(), text: (text || "").trim(), until: until});
+    applyMaint();
+  }
+
+  function botApplyRemoteStatuses(){
+    try{
+      var remote = safeGet("dematrix-tg-status", {}) || {};
+      var ids = Object.keys(remote);
+      if(!ids.length) return;
+      var orders = loadQrOrders();
+      var changed = false;
+      ids.forEach(function(id){
+        var o = orders.filter(function(x){ return String(x.id) === String(id); })[0];
+        if(!o || o.status === remote[id]) return;
+        o.status = remote[id];
+        changed = true;
+      });
+      if(changed){ state.qrOrders = orders; saveQrOrders(); }
+    }catch(e){}
+  }
+
+  function adminDelegate(ev){
+    var el = ev.target;
+    while(el && el !== this && el.nodeType === 1){
+      var ds = el.dataset || {};
+      if(ds.admTab){ state.admTab = String(ds.admTab); renderAdmin(); return; }
+      if(ds.admOfilter){ state.admOrderFilter = String(ds.admOfilter); renderAdmin(); return; }
+      if(ds.admPaid){ setOrderStatus(String(ds.admPaid), "paid"); return; }
+      if(ds.admDone){ setOrderStatus(String(ds.admDone), "done"); return; }
+      if(ds.admReject){ setOrderStatus(String(ds.admReject), "cancelled"); return; }
+      el = el.parentNode;
+    }
+  }
+  
+  /* ================= ADMIN: рендер ================= */
   function renderAdmin(){
     var body = document.getElementById("adminBody");
-    var orders = loadQrOrders();
-    var created = orders.filter(function(o){ return (o.status||"created") === "created"; });
-    var paid = orders.filter(function(o){ return o.status === "paid"; });
-    var doneList = orders.filter(function(o){ return o.status === "done"; });
-    var cancelled = orders.filter(function(o){ return o.status === "cancelled"; });
-    var pending = created;
-    var sumPending = created.reduce(function(s,o){ return s + o.sum; }, 0);
-    var approved = paid;
-
-    var chatsObj = adminChats();
-    var chatCount = Object.keys(chatsObj).length;
-    var unread = 0;
-    Object.keys(chatsObj).forEach(function(k){
-      unread += (chatsObj[k].msgs || []).filter(function(m){ return m.from === "user" && !m.read; }).length;
-    });
+    botApplyRemoteStatuses();
+    var st = admStats();
+    var ADM_OK = {overview:1, orders:1, accounts:1, stats:1, chats:1, settings:1};
+    if(!ADM_OK[state.admTab]){ state.admTab = "overview"; }
+    var tab = state.admTab;
 
     var h = '<div class="adm-shell">';
-
+    var heroStatus = st.by.created.length
+      ? '<b>' + st.by.created.length + '</b> заявок ждут проверки'
+      : 'Все заявки проверены';
     h += '<div class="adm-hero">' +
-      '<div class="adm-hero-ico">&#128737;</div>' +
-      '<div><b>DematrixShop Admin</b><small>' + pending.length + ' заявок ждут проверки</small></div>' +
-      '<span class="adm-live"><i></i>онлайн</span>' +
+      '<div class="adm-hero-ico"><img src="admin-badge.png" alt=""></div>' +
+      '<div class="adm-hero-main">' +
+        '<div class="adm-hero-title"><b>DematrixShop</b><span class="adm-badge-role">Admin</span></div>' +
+        '<div class="adm-hero-sub">' + heroStatus + '</div>' +
+      '</div>' +
+      '<div class="adm-hero-side">' +
+        '<span class="adm-live"><i></i>онлайн</span>' +
+        '<button class="adm-refresh" id="admRefresh" title="Обновить данные" aria-label="Обновить данные">&#8635;</button>' +
+      '</div>' +
+      '<div class="adm-hero-chips">' +
+        '<div class="adm-hchip warn"><span>На проверке</span><b>' + st.by.created.length + '</b></div>' +
+        '<div class="adm-hchip ok"><span>Сегодня</span><b>' + money(st.revToday) + '</b></div>' +
+        '<div class="adm-hchip"><span>Всего</span><b>' + money(st.revAll) + '</b></div>' +
+        '<div class="adm-hchip"><span>Поддержка</span><b>' + (st.unread ? st.unread + ' новых' : 'нет новых') + '</b></div>' +
+      '</div>' +
     '</div>';
 
-    h += '<div class="adm-stats">' +
-      '<div class="adm-stat warn"><b>' + created.length + '</b><small>Создан</small></div>' +
-      '<div class="adm-stat"><b>' + money(sumPending) + '</b><small>Сумма в работе</small></div>' +
-      '<div class="adm-stat ok"><b>' + paid.length + '</b><small>Оплачен</small></div>' +
-      '<div class="adm-stat ok"><b>' + doneList.length + '</b><small>Выполнен</small></div>' +
-      '<div class="adm-stat bad"><b>' + cancelled.length + '</b><small>Отменён</small></div>' +
-    '</div>';
-    var tab = state.admTab || "created";
-    var tabsDef = [["created","Создан",created.length],["paid","Оплачен",paid.length],["done","Выполнен",doneList.length],["cancelled","Отменён",cancelled.length]];
-    h += '<div class="adm-filters">' +
-      tabsDef.map(function(t){
-        return '<button class="seg-btn' + (tab===t[0] ? " on" : "") + '" data-adm-tab="' + t[0] + '">' + t[1] + ' · ' + t[2] + '</button>';
-      }).join("") +
+    h += '<div class="adm-tabs">' +
+      admTabBtn("overview", "Обзор", 0) +
+      admTabBtn("orders", "Заказы", st.by.created.length, true) +
+      admTabBtn("accounts", "Аккаунты", st.accounts, false) +
+      admTabBtn("stats", "Статистика", 0, false) +
+      admTabBtn("chats", "Поддержка", st.unread, true) +
+      admTabBtn("settings", "Настройки", 0, false) +
     '</div>';
 
-    var list = orders.filter(function(o){ return o.status === tab; }).sort(function(a,b){ return b.ts - a.ts; });
+    if (tab === "orders") h += admViewOrders();
+    else if (tab === "accounts") h += renderAccountsBlock().replace(/^<div class="adm-sep"><\/div>/, "");
+    else if (tab === "stats") h += admViewStats();
+    else if (tab === "chats") h += admViewChats();
 
-    if(!list.length){
-      h += '<div class="empty">Заявок в этой категории нет</div>';
-    } else {
-      h += list.map(function(o){
-        var names = o.items.map(function(id){
-          var p = PRODUCTS.find(function(x){ return x.id === Number(id); });
-          return p ? p.name : "товар #" + id;
-        }).join(", ");
-        var when = new Date(o.ts).toLocaleString("ru-RU", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
-        var stMeta = statusMeta(o.status);
-        var statusLabel = stMeta.label;
-        var actions = (o.status === "created" || !o.status) ?
-          '<div class="adm-actions">' +
-            '<button class="adm-approve" data-adm-paid="' + o.id + '">Оплачен</button>' +
-            '<button class="adm-reject" data-adm-reject="' + o.id + '">Отменить</button>' +
-          '</div>' :
-          (o.status === "paid" ?
-          '<div class="adm-actions">' +
-            '<button class="adm-approve" data-adm-done="' + o.id + '">Выполнен</button>' +
-            '<button class="adm-reject" data-adm-reject="' + o.id + '">Отменить</button>' +
-          '</div>' : "");
-        return '<div class="adm-card">'+
-          '<div class="adm-card-top"><b>' + esc(o.id) + '</b><span class="adm-status ' + o.status + '">' + statusLabel + '</span></div>'+
-          '<div class="adm-card-sum">' + money(o.sum) + '</div>'+
-          '<div class="adm-card-row"><span>Покупатель</span><b>' + esc(o.user || "вЂ”") + '</b></div>'+
-          '<div class="adm-card-row"><span>Email</span><b>' + esc(o.email || "вЂ”") + '</b></div>'+
-          '<div class="adm-card-row"><span>Товары</span><b>' + esc(names) + '</b></div>'+
-          '<div class="adm-card-row"><span>Создана</span><b>' + when + '</b></div>'+
-          actions +
-        '</div>';
-      }).join("");
-    }
-
-    h += '<div class="adm-tools">' +
-      '<button class="adm-tool" id="admChatsBtn">' +
-        '<span class="ti">&#128172;</span>' +
-        '<span class="tt"><b>Обращения покупателей' + (unread ? ' · ' + unread + ' новых' : '') + '</b><small>' + chatCount + ' диалогов</small></span>' +
-        '<span>&rsaquo;</span>' +
-      '</button>' +
-
-      '<button class="adm-tool" id="admHelperBtn">' +
-        '<span class="ti">&#11088;</span>' +
-        '<span class="tt"><b>Префикс Helper</b><small>Выдать или снять по ID аккаунта</small></span>' +
-        '<span>&rsaquo;</span>' +
-      '</button>' +
-      '<button class="adm-tool danger" id="admLogout">' +
-        '<span class="ti">&#128682;</span>' +
-        '<span class="tt"><b>Выйти из панели</b><small>Быстрый выход администратора</small></span>' +
-        '<span>&rsaquo;</span>' +
-      '</button>' +
-    '</div>';
+    else if (tab === "settings") h += admViewSettings();
+    else h += admViewOverview();
 
     h += '</div>';
     body.innerHTML = h;
 
-    body.querySelectorAll("[data-adm-tab]").forEach(function(b){
-      b.addEventListener("click", function(){ state.admTab = this.dataset.admTab; renderAdmin(); });
+    if(!body.dataset.admDelegated){
+      body.dataset.admDelegated = "1";
+      body.addEventListener("click", adminDelegate);
+    }
+    applyMaint();
+
+    // вкладки
+    // вкладки и кнопки — через делегирование
+    // фильтр заказов
+    // фильтр — через делегирование
+    var sinp = document.getElementById("admSearchInp");
+    if (sinp) sinp.addEventListener("input", function(){
+      state.admSearch = this.value;
+      var pos = this.selectionStart;
+      renderAdmin();
+      var ni = document.getElementById("admSearchInp");
+      if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
     });
-    body.querySelectorAll("[data-adm-paid]").forEach(function(b){
-      b.addEventListener("click", function(){ setOrderStatus(this.dataset.admPaid, "paid"); });
+    // статусы
+    // data-adm-paid — через делегирование
+    // data-adm-done — через делегирование
+    // data-adm-reject — через делегирование
+    // вход как
+    body.querySelectorAll("[data-adm-login]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var acc = accounts[Number(this.dataset.admLogin)];
+        if(!acc) return;
+        if(!acc.uid){ acc.uid = newUserId(); registerId(acc.uid, acc.email); }
+        acc.lastLogin = Date.now(); acc.logins = (acc.logins || 0) + 1; saveAccounts();
+        state.user = {email: acc.email, name: acc.name, uid: acc.uid};
+        saveAll(); reloadPurchased(); renderUserArea(); renderGrid();
+        toast("Вход выполнен: " + acc.name);
+        renderAdmin();
+      });
     });
-    body.querySelectorAll("[data-adm-done]").forEach(function(b){
-      b.addEventListener("click", function(){ setOrderStatus(this.dataset.admDone, "done"); });
+    // экспорт
+    var admCsvBtn = document.getElementById("admCsv");
+    if (admCsvBtn) admCsvBtn.addEventListener("click", function(){
+      var rows = [["Номер","Дата","Сумма","Способ","Покупатель","Email","Товары","Статус"]];
+      loadQrOrders().sort(function(a,b){ return (a.ts||0)-(b.ts||0); }).forEach(function(o){
+        var names = (o.items || []).map(function(id){
+          var p = PRODUCTS.find(function(x){ return x.id === Number(id); });
+          return p ? p.name : ("товар " + id);
+        }).join("; ");
+        var dt = new Date(o.ts || Date.now());
+        var dstr = dt.toLocaleDateString("ru-RU") + " " + dt.toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"});
+        rows.push([o.id, dstr, String(o.sum || 0), (o.method === "sbp" ? "СБП" : "Т-Банк"), o.user || "", o.email || "", names, statusMeta(o.status).label]);
+      });
+      var csv = rows.map(function(r){ return r.map(function(c){ return "\"" + String(c).replace(/"/g, "\"\"") + "\""; }).join(";"); }).join("\r\n");
+      var blob = new Blob(["\uFEFF" + csv], {type: "text/csv;charset=utf-8"});
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "dematrix-orders-" + new Date().toISOString().slice(0,10) + ".csv";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      toast("Экспорт заказов: файл CSV скачан");
     });
-    body.querySelectorAll("[data-adm-reject]").forEach(function(b){
-      b.addEventListener("click", function(){ setOrderStatus(this.dataset.admReject, "cancelled"); });
+    // техработы
+    var mSaveBtn = document.getElementById("admMaintSave");
+    if (mSaveBtn) mSaveBtn.addEventListener("click", function(){
+      var on = document.getElementById("admMaintOn").checked;
+      var title = document.getElementById("admMaintTitle").value;
+      var text = document.getElementById("admMaintText").value;
+      var until = document.getElementById("admMaintUntil").value;
+      admSaveMaint(on, title, text, until);
+      renderAdmin();
+      toast(on ? "Режим техработ включён — покупатели видят заглушку" : "Настройки сохранены, режим выключен", false);
     });
+    var mOffBtn = document.getElementById("admMaintOff");
+    if (mOffBtn) mOffBtn.addEventListener("click", function(){
+      var m = loadMaint();
+      m.on = false; m.until = null;
+      saveMaint(m);
+      applyMaint();
+      renderAdmin();
+      toast("Режим техработ выключен");
+    });
+
+    // Telegram
+    var admTgSaveBtn = document.getElementById("admTgSave");
+    if (admTgSaveBtn) admTgSaveBtn.addEventListener("click", function(){
+      var tk = document.getElementById("admTgToken");
+      var ch = document.getElementById("admTgChat");
+      var sp = document.getElementById("admTgSup");
+      tgSave({token: (tk ? tk.value : "").trim(), chat: (ch ? ch.value : "").trim(), supChat: (sp ? sp.value : "").trim()});
+      var incomplete = !(TG_CFG.token && TG_CFG.chat);
+      toast(incomplete ? "Заполните токен и chat ID" : "Сохранено — заказы пойдут в Telegram", incomplete);
+      renderAdmin();
+    });
+    var admTgDiagBtn = document.getElementById("admTgDiag");
+    if (admTgDiagBtn) admTgDiagBtn.addEventListener("click", function(){
+      if(!TG_CFG.token){ toast("Токен не задан", true); return; }
+      tgApi("getMe", {}).then(function(j){
+        if(!j || !j.ok){ toast("Токен неверный: " + ((j && j.description) || "ошибка"), true); return; }
+        var bot = j.result.username;
+        return tgApi("getWebhookInfo", {}).then(function(w){
+          var hook = (w && w.result && w.result.url) ? w.result.url : "";
+          return tgApi("sendMessage", {chat_id: TG_CFG.chat, text: "<b>Диагностика бота</b>\n———————————————\nБот: @" + bot + "\nChat ID: " + TG_CFG.chat + "\nВебхук: " + (hook || "нет (это хорошо)"), parse_mode: "HTML"}).then(function(s){
+            if(s && s.ok) toast("Бот @" + bot + " работает, сообщение отправлено");
+            else toast("Бот @" + bot + ", но доставка не прошла: " + ((s && s.description) || "ошибка"), true);
+          });
+        });
+      }).catch(function(){ toast("Нет связи с Telegram", true); });
+    });
+    var admTgTestBtn = document.getElementById("admTgTest");
+    if (admTgTestBtn) admTgTestBtn.addEventListener("click", function(){
+      if(!TG_CFG.token || !TG_CFG.chat){ toast("Сначала сохраните токен и chat ID", true); return; }
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = "Проверяю…";
+      var started = Date.now();
+      var bot = "";
+      tgApi("getMe", {}).then(function(me){
+        if(!me || !me.ok) throw new Error((me && me.description) || "бот не ответил");
+        bot = (me.result && me.result.username) || "";
+        return tgApi("sendMessage", {chat_id: TG_CFG.chat, text: "<b>Проверка связи</b>\n———————————————\nКанал работает: заказы и сообщения поддержки придут в этот чат.", parse_mode: "HTML"});
+      }).then(function(j){
+        btn.disabled = false;
+        btn.textContent = "Проверить связь";
+        if(!j || !j.ok){ toast("Бот отвечает, но доставка не прошла: " + ((j && j.description) || "ошибка"), true); return; }
+        toast("Связь установлена: @" + bot + " · " + (Date.now() - started) + " мс");
+      }).catch(function(e){
+        btn.disabled = false;
+        btn.textContent = "Проверить связь";
+        toast("Нет связи с Telegram: " + (e && e.message ? e.message : "ошибка"), true);
+      });
+    });
+
+    var admManual = document.getElementById("admManualBtn");
+    if (admManual) admManual.addEventListener("click", admCreateManualOrder);
+    var admBulk = document.getElementById("admBulkBtn");
+    if (admBulk) admBulk.addEventListener("click", admBulkOrders);
+    var admClear = document.getElementById("admClearCancelled");
+    if (admClear) admClear.addEventListener("click", admClearCancelled);
+    bindMaintUI();
+
+    var createdCount = st.by.created.length;
+    if(state.admSeenCreated == null){ state.admSeenCreated = createdCount; }
+    else if(createdCount > state.admSeenCreated){
+      popup("Новый заказ", "Заявок на проверку: " + createdCount, "new", "ord-" + createdCount + "-" + (st.orders[0] && st.orders[0].id));
+      state.admSeenCreated = createdCount;
+    }
+    var admRefresh = document.getElementById("admRefresh");
+    if (admRefresh) admRefresh.addEventListener("click", function(){ renderAdmin(); toast("Данные обновлены"); });
     var cb = document.getElementById("admChatsBtn");
-    if(cb) cb.addEventListener("click", openAdminChats);
+    if (cb) cb.addEventListener("click", openAdminChats);
     var hb = document.getElementById("admHelperBtn");
-    if(hb) hb.addEventListener("click", openAdminHelper);
+    if (hb) hb.addEventListener("click", openAdminHelper);
+    var appM = document.getElementById("admAppMode");
+    if (appM) appM.addEventListener("click", function(){ startAdminApp(); bindAdminAppSwitch(); toast("Режим приложения включён"); });
     var lo = document.getElementById("admLogout");
-    if(lo) lo.addEventListener("click", function(){ state.adminOk = false; closeModal("adminModal"); toast("Вы вышли из панели"); });
+    if (lo) lo.addEventListener("click", function(){ state.adminOk = false; closeModal("adminModal"); toast("Вы вышли из панели"); });
   }
 
+
   var ORDER_STATUS = {
-    created:   {label: "Создан",    cls: "wait"},
-    paid:      {label: "Оплачен",   cls: "ok"},
-    done:      {label: "Выполнен",  cls: "ok"},
-    cancelled: {label: "Отменён",   cls: "bad"}
+    created:   {label: "Создан",   cls: "wait"},
+    paid:      {label: "Оплачен",  cls: "ok"},
+    done:      {label: "Выполнен", cls: "ok"},
+    cancelled: {label: "Отменён",  cls: "bad"}
   };
-  function statusMeta(st){ return ORDER_STATUS[st] || ORDER_STATUS.created; }
+
+  function statusMeta(st){
+    var s = ORDER_STATUS[st] || ORDER_STATUS.created;
+    return {label: s.label, cls: s.cls, key: st || "created"};
+  }
 
   function setOrderStatus(id, status){
-    var orders = loadQrOrders();
-    var o = orders.filter(function(x){ return x.id === id; })[0];
-    if(!o) return;
-    o.status = status;
-    saveQrOrders();
-    renderAdmin();
-    toast("Заявка " + id + ": " + statusMeta(status).label, status === "cancelled");
-    updateAdminBadge();
+    var local = safeGet("dematrix-qr-orders", []) || [];
+    local.forEach(function(o){ if(String(o.id) === String(id)){ o.status = status; } });
+    (srvOrders || []).forEach(function(o){ if(String(o.id) === String(id)){ o.status = status; } });
+    safeSet("dematrix-qr-orders", local);
+    srvSetStatus(id, status).then(function(){
+      try{ renderAdmin(); }catch(e){}
+    });
+    try{ renderAdmin(); }catch(e){}
+    try{ toast("Заявка " + id + ": " + statusMeta(status).label, status === "cancelled"); }catch(e){}
+    return true;
   }
 
 
@@ -2756,6 +4106,50 @@ function askGameId(ref, productName, onOk){
   function helperMap(){ return safeGet("dematrix-helpers", {}) || {}; }
   function saveHelpers(m){ safeSet("dematrix-helpers", m); }
   function isHelper(uid){ if(!uid) return false; return !!helperMap()[String(uid)]; }
+  function accountsList(){
+    var cur = state.user && state.user.email ? String(state.user.email).toLowerCase() : "";
+    var arr = (accounts || []).map(function(a, idx){
+      return {idx: idx, email: a.email || "", name: a.name || "", uid: a.uid || "", created: a.created || 0,
+        lastLogin: a.lastLogin || a.created || 0, logins: a.logins || 0, now: !!cur && String(a.email).toLowerCase() === cur};
+    });
+    arr.sort(function(a, b){ return (b.lastLogin || 0) - (a.lastLogin || 0); });
+    return arr;
+  }
+
+  function fmtAccDate(ts){
+    if(!ts) return "—";
+    try{ return new Date(ts).toLocaleString("ru-RU", {day:"2-digit", month:"2-digit", year:"2-digit", hour:"2-digit", minute:"2-digit"}); }catch(e){ return "—"; }
+  }
+
+  function renderAccountsBlock(){
+    var list = accountsList();
+    var h = '<div class="adm-sep"></div>' +
+      '<div class="adm-faq-title">Созданные аккаунты · ' + list.length + '</div>';
+    if(!list.length){
+      h += '<div class="adm-hint">Аккаунтов пока нет. Здесь появятся все, кто зарегистрировался на сайте.</div>';
+      return h;
+    }
+    h += '<div class="adm-faq-list">' + list.map(function(a){
+      var bought = Object.keys(safeGet("dematrix-purchased-" + (a.email || "guest"), {}) || {}).length;
+      return '<div class="adm-card">' +
+        '<div class="adm-card-top"><b>' + esc(a.name || "Без имени") + '</b>' +
+          (a.now ? '<span class="adm-status approved">в системе</span>' : '<span class="adm-status pending">выходил</span>') +
+        '</div>' +
+        '<div class="adm-card-row"><span>Email</span><b>' + esc(a.email || "—") + '</b></div>' +
+        '<div class="adm-card-row"><span>ID</span><b>' + esc(String(a.uid || "—")) + '</b></div>' +
+        '<div class="adm-card-row"><span>Роль</span><b>' + esc(roleOf(a.uid) || "покупатель") + '</b></div>' +
+        '<div class="adm-card-row"><span>Регистрация</span><b>' + fmtAccDate(a.created) + '</b></div>' +
+        '<div class="adm-card-row"><span>Последний вход</span><b>' + fmtAccDate(a.lastLogin) + '</b></div>' +
+        '<div class="adm-card-row"><span>Входов</span><b>' + a.logins + '</b></div>' +
+        '<div class="adm-card-row"><span>Покупок</span><b>' + bought + '</b></div>' +
+        '<div class="adm-actions">' +
+          '<button class="adm-approve" data-adm-login="' + a.idx + '">Войти как</button>' +
+        '</div>' +
+      '</div>';
+    }).join("") + '</div>';
+    return h;
+  }
+
   function accountsWithIds(){
     var reg = safeGet("dematrix-id-registry", {}) || {};
     var list = [];
@@ -3166,8 +4560,46 @@ function askGameId(ref, productName, onOk){
     el.textContent = msg;
     el.classList.toggle("err", !!isErr);
     el.classList.add("show");
+    if(ADMIN_APP){ popup("DematrixShop", msg, isErr ? "err" : "ok"); }
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+  }
+
+  var popSeen = {};
+  function popup(title, text, kind, key){
+    try{
+      if(key){
+        if(popSeen[key]) return;
+        popSeen[key] = true;
+      }
+      var box = document.getElementById("popStack");
+      if(!box){
+        box = document.createElement("div");
+        box.id = "popStack";
+        box.className = "pop-stack";
+        box.setAttribute("aria-live", "polite");
+        document.body.appendChild(box);
+      }
+      var icons = {ok: "✅", err: "⚠️", new: "🔔", info: "ℹ️"};
+      var k = kind || "info";
+      var el = document.createElement("div");
+      el.className = "pop " + k + " pop-in";
+      el.innerHTML = '<div class="pop-ico">' + (icons[k] || icons.info) + '</div>' +
+        '<div class="pop-body"><b class="pop-title"></b><span class="pop-text"></span></div>' +
+        '<button class="pop-close" type="button" aria-label="Закрыть">×</button>';
+      el.querySelector(".pop-title").textContent = title || "";
+      el.querySelector(".pop-text").textContent = text || "";
+      var kill = function(){
+        el.classList.remove("show");
+        setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 250);
+      };
+      el.querySelector(".pop-close").addEventListener("click", kill);
+      box.appendChild(el);
+      requestAnimationFrame(function(){ el.classList.add("show"); });
+      setTimeout(kill, 6000);
+      if(navigator.vibrate){ try{ navigator.vibrate(30); }catch(e){} }
+      while(box.children.length > 4){ box.removeChild(box.firstChild); }
+    }catch(e){}
   }
 
   /* ---------- init ---------- */
@@ -3270,6 +4702,17 @@ function askGameId(ref, productName, onOk){
     topScroll("auto");
   }
 
+  function goHome(){
+    state.openGame = null;
+    state.activeCat = "";
+    state.search = "";
+    try{ closeProfile(); }catch(e){}
+    var si = document.getElementById("searchInput");
+    if (si) si.value = "";
+    try{ renderFilters(); renderGrid(); }catch(e){}
+    try{ topScroll("auto"); }catch(e){ window.scrollTo(0, 0); }
+  }
+
   function renderProfile(){
     var name = state.user ? state.user.name : "Гость";
     var initial = (name || "U").trim().charAt(0).toUpperCase();
@@ -3280,7 +4723,33 @@ function askGameId(ref, productName, onOk){
     if(roleNow === "admin"){ hb = '<img src="admin-badge.png" alt="Admin" title="Admin" style="height:30px;vertical-align:-6px;margin-left:8px">'; }
     else if(roleNow === "helper"){ hb = '<img src="helper-badge.png" alt="Helper" title="Helper" style="height:28px;vertical-align:-5px;margin-left:8px">'; }
     document.getElementById("profName").innerHTML = esc(name) + hb;
+    try{
+      var pidBox = document.getElementById("profDmi");
+      if(!pidBox){
+        var pid = document.getElementById("profId");
+        if(pid && pid.parentNode){
+          pidBox = document.createElement("div");
+          pidBox.id = "profDmi";
+          pidBox.className = "dmi-row";
+          pidBox.style.maxWidth = "320px";
+          pidBox.style.marginTop = "8px";
+          pid.insertAdjacentElement("afterend", pidBox);
+        }
+      }
+      if(pidBox){
+        var myId = (state.user && state.user.uid) ? String(state.user.uid) : "—";
+        pidBox.innerHTML = '<span class="dmi-badge">ID</span><code>' + esc(myId) + '</code><button type="button" id="dmiCopy">Копировать</button>';
+        var cp = document.getElementById("dmiCopy");
+        if(cp) cp.addEventListener("click", function(){
+          var val = (state.user && state.user.uid) ? String(state.user.uid) : "";
+          if(!val) return;
+          if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(val).then(function(){ toast("DematrixID скопирован"); }); }
+          else { toast("Ваш DematrixID: " + val); }
+        });
+      }
+    }catch(e){}
     document.getElementById("profId").textContent = profMask();
+    if(state.user && state.user.uid){ document.getElementById("profId").title = "DematrixID " + state.user.uid; }
     document.getElementById("profEye").innerHTML = profHidden ? "&#128584;" : "&#128065;";
 
     var purchased = Object.keys(state.purchased || {}).filter(function(k){ return state.purchased[k]; });
@@ -3400,18 +4869,95 @@ function askGameId(ref, productName, onOk){
       '<div class="prof-empty" style="margin-top:10px">Купон применяется при оформлении заказа в корзине.</div></div>';
   }
 
+  var TASK_DEFS = [
+    {id:"start",   title:"Сделать первую покупку",       hint:"Оформите любой заказ",                 xp:250},
+    {id:"twobuy",  title:"Две покупки в разных играх",   hint:"Товары из двух разных разделов",       xp:300},
+    {id:"three",   title:"Три покупки за всё время",      hint:"Копите покупки в профиле",             xp:500},
+    {id:"basket",  title:"Три товара в одной корзине",    hint:"Добавьте три разных товара сразу",     xp:150},
+    {id:"five",    title:"Пять покупок",                  hint:"Для тех, кто не останавливается",      xp:750},
+    {id:"review",  title:"Оставить отзыв о товаре",       hint:"Отзыв пишется после покупки",          xp:200},
+    {id:"invite",  title:"Скопировать ссылку для друга",  hint:"Карточка «Пригласи друга» в профиле",  xp:100},
+    {id:"support", title:"Написать в поддержку",          hint:"Раздел «Поддержка» в профиле",         xp:100}
+  ];
+
+  function taskStats(purchased){
+    var entries = {};
+    (purchased || []).forEach(function(id){
+      var pr = PRODUCTS.find(function(x){ return x.id === Number(id); });
+      if(pr && pr.ref) entries[pr.ref] = true;
+    });
+    var reviews = 0;
+    try{
+      var rv = state.reviews || {};
+      var me = state.user && state.user.name;
+      Object.keys(rv).forEach(function(k){
+        (rv[k] || []).forEach(function(r){ if(me && r.author === me) reviews++; });
+      });
+    }catch(e){}
+    var chats = 0;
+    try{
+      var t = adminChats();
+      var th = t[chatThreadKey()];
+      if(th && th.msgs) chats = th.msgs.filter(function(m){ return m.from === "user"; }).length;
+    }catch(e){}
+    var basket = 0;
+    try{
+      basket = Object.keys(state.cart || {}).filter(function(k){ return state.cart[k] > 0; }).length;
+    }catch(e){}
+    return {
+      bought: (purchased || []).length,
+      entries: Object.keys(entries).length,
+      reviews: reviews,
+      chats: chats,
+      basket: basket,
+      invited: !!safeGet("dematrix-invite-copied", false)
+    };
+  }
+
+  function taskProgress(id, s){
+    switch(id){
+      case "start":   return [Math.min(1, s.bought), 1];
+      case "twobuy":  return [Math.min(2, s.entries), 2];
+      case "three":   return [Math.min(3, s.bought), 3];
+      case "five":    return [Math.min(5, s.bought), 5];
+      case "basket":  return [Math.min(3, s.basket), 3];
+      case "review":  return [Math.min(1, s.reviews), 1];
+      case "invite":  return [s.invited ? 1 : 0, 1];
+      case "support": return [Math.min(1, s.chats), 1];
+      default:        return [0, 1];
+    }
+  }
+
   function renderProfTasks(purchased){
-    var done = Math.min(3, purchased.length);
-    var list = [
-      {t:"Первая покупка", d: purchased.length > 0}
-    ];
-    var rows = list.map(function(x){
-      return '<div class="prof-row"><div class="r-main"><b>' + x.t + '</b>' +
-        '<div class="lvl-bar" style="margin-top:6px"><i style="width:' + (x.d ? 100 : 0) + '%"></i></div></div>' +
-        '<span class="badge-status st-' + (x.d ? "ok" : "wait") + '">' + (x.d ? "Выполнено" : "В процессе") + '</span></div>';
-    }).join("");
-    return '<div class="prof-card"><div class="prof-sect-title">Задания</div>' + rows +
-      '<div class="prof-empty" style="margin-top:10px">За каждую покупку начисляется 250 XP.</div></div>';
+    var s = taskStats(purchased);
+    var rows = "";
+    var doneCount = 0;
+    var xpEarned = 0;
+    var xpTotal = 0;
+    TASK_DEFS.forEach(function(t){
+      var pr = taskProgress(t.id, s);
+      var ok = pr[0] >= pr[1];
+      var pct = Math.round(pr[0] / pr[1] * 100);
+      if(ok){ doneCount++; xpEarned += t.xp; }
+      xpTotal += t.xp;
+      rows += '<div class="prof-row task-row">' +
+        '<div class="r-main"><b>' + esc(t.title) + ' <span class="task-xp">+' + t.xp + ' XP</span></b>' +
+        '<small>' + esc(t.hint) + '</small>' +
+        '<div class="lvl-bar" style="margin-top:6px"><i style="width:' + pct + '%"></i></div></div>' +
+        '<span class="badge-status st-' + (ok ? "ok" : "wait") + '">' + (ok ? "Выполнено" : pr[0] + "/" + pr[1]) + '</span></div>';
+    });
+    return '<div class="prof-card"><div class="prof-sect-title">Задания ' + doneCount + " из " + TASK_DEFS.length + '</div>' +
+      '<div class="prof-empty" style="margin:0 0 10px;border-style:solid">Выполнено на ' + xpEarned + ' из ' + xpTotal + ' XP</div>' +
+      rows + '</div>';
+  }
+
+  function tgLastText(){
+    var v = "";
+    try{ v = localStorage.getItem("dematrix-tg-last") || ""; }catch(e){}
+    if(!v) return "";
+    if(v === "ok") return "Последняя отправка: доставлено";
+    if(v === "сеть недоступна") return "Последняя отправка: нет связи с Telegram";
+    return "Последняя отправка: ошибка — " + v;
   }
 
   function renderProfSettings(){
@@ -3426,18 +4972,6 @@ function askGameId(ref, productName, onOk){
       '<div class="prof-setting"><div><b>Уведомления</b><small>' + (s.notif ? "Включены" : "Выключены") + '</small></div>' +
       '<button class="prof-mini-btn" data-prof="notif">Переключить</button></div>' +
       '</div>' +
-      '<div class="prof-card"><div class="prof-sect-title">Заказы в Telegram</div>' +
-      '<div class="tg-set">' +
-        '<label for="tgTokenInp">Токен бота</label>' +
-        '<input id="tgTokenInp" type="text" autocomplete="off" spellcheck="false" placeholder="123456789:AAH..." value="' + esc(TG_CFG.token || "") + '">' +
-        '<label for="tgChatInp">Chat ID получателя</label>' +
-        '<input id="tgChatInp" type="text" autocomplete="off" spellcheck="false" placeholder="например 123456789" value="' + esc(TG_CFG.chat || "") + '">' +
-        '<div class="tg-set-row">' +
-          '<button class="prof-mini-btn" data-prof="tgsave">Сохранить</button>' +
-          '<button class="prof-mini-btn" data-prof="tgtest">Проверить связь</button>' +
-        '</div>' +
-        '<small class="tg-set-hint">Бот: @BotFather → /newbot → скопируйте токен. Затем напишите своему боту /start и откройте в браузере https://api.telegram.org/botТОКЕН/getUpdates — в ответе найдите chat.id.</small>' +
-      '</div></div>' +
       '<div class="prof-card"><div class="prof-setting"><div><b>Выйти из аккаунта</b><small>Данные останутся в браузере</small></div>' +
       '<button class="prof-mini-btn prof-danger" data-prof="logout">Выйти</button></div></div>';
   }
@@ -3515,7 +5049,7 @@ function askGameId(ref, productName, onOk){
 
   function renderChatBox(){
     return '<div class="chat-box">' +
-      '<div class="chat-head"><span class="dot"></span><div><b>Поддержка DematrixShop</b><br><small>Онлайн · обычно отвечаем за пару минут</small></div></div>' +
+      '<div class="chat-head"><span class="dot"></span><div><b>Поддержка DematrixShop</b><br><small>Онлайн · сообщение уходит в Telegram поддержки</small></div></div>' +
       '<div class="chat-log" id="chatLog">' + loadThread().msgs.map(function(m){ return '<div class="chat-msg ' + (m.from === "user" ? "me" : "bot") + '">' + esc(m.text) + '<span class="t">' + esc(chatTimeOf(m)) + '</span></div>'; }).join("") + '</div>' +
       '<div class="chat-form"><input id="chatInput" type="text" placeholder="Напишите сообщение…" maxlength="500" autocomplete="off"><button id="chatSend">Отправить</button></div>' +
     '</div>';
@@ -3544,10 +5078,15 @@ function askGameId(ref, productName, onOk){
         if(a === "chat"){
           chatOpen = true;
           if(!loadThread().msgs.length) pushMsg("auto", "Здравствуйте! Это поддержка DematrixShop. Опишите проблему — поможем с заказом, оплатой или зачислением.");
+          pollSupReplies();
           renderProfile();
           return;
         }
-        if(a === "tg"){ toast("Telegram поддержки: @DematrixShopSupport"); return; }
+        if(a === "tg"){
+          window.open("https://t.me/" + (TG_CFG.botName || "zakaznikDematrixShopbot"), "_blank");
+          toast("Ответы поддержки приходят в этот чат, когда он открыт");
+          return;
+        }
         if(a === "gotofaq"){
           var el = document.getElementById("supFaq");
           if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
@@ -3575,8 +5114,11 @@ function askGameId(ref, productName, onOk){
         if(!v) return;
         var auto = adminChatReply(v);
         pushMsg("user", v);
+        var who = state.user && state.user.name ? state.user.name : "Гость";
+        supNotify(who, v);
         inp.value = "";
         renderProfile();
+        pollSupReplies();
         setTimeout(function(){
           pushMsg("auto", auto);
           if(document.getElementById("chatLog")) renderProfile();
@@ -3625,29 +5167,10 @@ function askGameId(ref, productName, onOk){
       var txt = document.querySelector(".inv-link code");
       if(!txt) return;
       var val = txt.textContent;
-      var done = function(){ toast("Ссылка скопирована"); };
+      var done = function(){ safeSet("dematrix-invite-copied", true); toast("Ссылка скопирована"); };
       if(navigator.clipboard && navigator.clipboard.writeText){
         navigator.clipboard.writeText(val).then(done, function(){ toast("Не удалось скопировать", true); });
       } else { toast("Скопируйте ссылку вручную"); }
-      return;
-    }
-    if(a === "tgsave"){
-      var tInp = document.getElementById("tgTokenInp");
-      var cInp = document.getElementById("tgChatInp");
-      tgSave({token: (tInp ? tInp.value : "").trim(), chat: (cInp ? cInp.value : "").trim()});
-      toast(TG_CFG.token && TG_CFG.chat ? "Сохранено — заказы будут приходить в Telegram" : "Заполните токен и chat ID");
-      return;
-    }
-    if(a === "tgtest"){
-      if(!TG_CFG.token || !TG_CFG.chat){ toast("Сначала сохраните токен и chat ID", true); return; }
-      toast("Отправляю тестовое сообщение…");
-      fetch("https://api.telegram.org/bot" + TG_CFG.token + "/sendMessage", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({chat_id: TG_CFG.chat, text: "Проверка связи: уведомления DematrixShop работают."})
-      }).then(function(r){ return r.json(); }).then(function(j){
-        toast(j && j.ok ? "Сообщение отправлено в Telegram" : ("Ошибка: " + ((j && j.description) || "неизвестно")), !(j && j.ok));
-      }).catch(function(){ toast("Не удалось связаться с Telegram", true); });
       return;
     }
     if(a === "notif"){
@@ -3657,7 +5180,38 @@ function askGameId(ref, productName, onOk){
     if(a === "switchpass"){ toast("Смена пароля пока недоступна"); return; }
     if(a === "editname"){ toast("Изменить имя можно при регистрации"); return; }
   }
+  /* фоновая связь: проверка канала, догрузка очереди, ответы поддержки */
+  function tgBootstrap(){
+    if(!TG_CFG.token || !TG_CFG.chat) return;
+    tgApi("getMe", {}).then(function(j){ tgOnline = !!(j && j.ok); });
+    tgApi("setMyCommands", {commands: [
+      {command: "start", description: "Меню и помощь"},
+      {command: "stats", description: "Статистика магазина"},
+      {command: "orders", description: "Последние заказы"},
+      {command: "chats", description: "Обращения покупателей"},
+      {command: "maint", description: "Технические работы"},
+      {command: "ping", description: "Проверка связи"}
+    ]}).catch(function(){});
+    tgFlush();
+    setInterval(function(){
+      if(document.hidden) return;
+      tgFlush();
+      try{ pollSupReplies(); }catch(e){}
+    }, 8000);
+    document.addEventListener("visibilitychange", function(){
+      if(!document.hidden){ tgFlush(); }
+    });
+    window.addEventListener("online", function(){ tgFlush(); });
+  }
+
   function boot(){
+    try{
+      var ntf = JSON.parse(safeGet("dematrix-order-notice", "null") || "null");
+      if(ntf && Date.now() - ntf.ts < 180000){
+        setTimeout(function(){ toast(ntf.ok ? ("Оплата заказа " + ntf.id + " подтверждена") : ("Заказ " + ntf.id + " отменён"), !ntf.ok); }, 1500);
+        safeSet("dematrix-order-notice", "null");
+      }
+    }catch(e){}
     loadAccounts();
     loadAll();
     reloadPurchased();
@@ -3668,10 +5222,71 @@ function askGameId(ref, productName, onOk){
     renderCart();
     renderPromo();
     makeSnow();
+    applyMaint();
   }
   boot();
+  srvFetchOrders();
+  setInterval(srvFetchOrders, 15000);
+
+  /* ---- PWA: приложение «только админка» ---- */
+  var ADMIN_APP = /[?&]admin=1/.test(location.search) || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+
+  function adminAppMode(on){
+    document.documentElement.classList.toggle("admin-app", !!on);
+  }
+
+  function startAdminApp(){
+    adminAppMode(true);
+    state.adminOk = true;
+    botAdminSession = true;
+    openModal("adminModal");
+    try{ renderAdmin(); }catch(e){}
+  }
+
+  function bindAdminAppSwitch(){
+    var head = document.querySelector("#adminModal .modal-head h2");
+    if(!head || head.dataset.sw){ return; }
+    head.dataset.sw = "1";
+    head.insertAdjacentHTML("afterend", '<button id="admExitApp" class="prof-mini-btn" style="margin-left:auto;margin-right:8px;font-size:11.5px">Магазин</button>');
+    var b = document.getElementById("admExitApp");
+    if(b) b.addEventListener("click", function(){ adminAppMode(false); closeModal("adminModal"); toast("Выход из режима приложения"); });
+  }
+  function initMaint(){
+    bindMaintUI();
+    applyMaint();
+    loadRemoteMaint();
+    tgBootstrap();
+    var logoHome = document.getElementById("logoHome");
+    if (logoHome && !logoHome.dataset.bound){
+      logoHome.dataset.bound = "1";
+      logoHome.addEventListener("click", function(e){ e.preventDefault(); goHome(); });
+    }
+    setInterval(applyMaint, 60000);
+    if(ADMIN_APP){ startAdminApp(); }
+    bindAdminAppSwitch();
+    if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(function(){}); }
+  }
+
+  if (document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", initMaint);
+  } else { initMaint(); }
 })();
 </script>
+
+<div class="maint-bar" id="maintBar" role="status">
+  <span>Режим технических работ включён — покупатели видят заглушку</span>
+  <button id="maintBarOff" type="button">Выключить</button>
+</div>
+
+<div class="maint-screen" id="maintScreen" role="alertdialog" aria-modal="true" aria-labelledby="maintTitle">
+  <div class="maint-card">
+    <div class="maint-ico">&#128736;</div>
+    <h2 id="maintTitle">Идут технические работы</h2>
+    <p id="maintText">Мы обновляем магазин. Загляните чуть позже.</p>
+    <div class="maint-timer" id="maintTimer"></div>
+    <button class="maint-admin" id="maintAdminBtn" type="button">Вход для администратора</button>
+  </div>
+</div>
 
 <footer>
   <div class="wrap">DematrixShop · игры, сервисы и софт</div>
