@@ -2633,46 +2633,32 @@ function askGameId(ref, productName, onOk){
     return out;
   }
   function tgNotify(order){
-    var t = TG_CFG.token, c = TG_CFG.chat;
-    if(!t || !c){ tgDebug("нет токена или chat ID"); return; }
-    if(!order || !order.names){ tgDebug("пустой состав заказа"); return; }
+    if(!order || !order.names) return;
     var isSbp = order.method === "sbp";
     var when = new Date().toLocaleString("ru-RU", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
-    var L = [];
-    L.push("<b>" + (isSbp ? "НОВАЯ ЗАЯВКА СБП" : "НОВЫЙ ЗАКАЗ") + "</b>");
-    L.push("———————————————");
-    L.push("Заказ: <code>" + tgEsc(order.id) + "</code>");
-    L.push("Сумма: <b>" + tgEsc(money(order.sum)) + "</b>");
-    L.push("Способ: " + (isSbp ? "СБП, перевод по QR" : "Т-Банк, карта"));
-    L.push("Время: " + when);
-    if(order.user) L.push("Покупатель: " + tgEsc(order.user));
-    if(order.email) L.push("Почта: " + tgEsc(order.email));
-    L.push("");
-    L.push("<b>Товары</b>");
-    order.names.forEach(function(n){ L.push("• " + tgEsc(n)); });
-    var ids = [];
-    try{ ids = gameIdsLine(order.items || []); }catch(e){ ids = []; }
-    if(ids.length){
-      L.push("");
-      L.push("<b>Данные для зачисления</b>");
-      ids.forEach(function(x){ L.push("• " + tgEsc(x)); });
-    }
-    L.push("");
-    L.push(isSbp ? "Проверьте перевод и подтвердите заявку." : "Проверьте оплату и выдайте товар.");
-    tgQueue({
-      chat_id: c,
-      text: L.join("\n"),
-      parse_mode: "HTML",
-      disable_web_page_preview: true,
+    var B = [];
+    B.push("<b>" + (isSbp ? "НОВАЯ ЗАЯВКА СБП" : "НОВЫЙ ЗАКАЗ") + "</b>");
+    B.push("———————————————");
+    B.push("Заказ: <code>" + tgEsc(order.id) + "</code>");
+    B.push("Сумма: <b>" + tgEsc(money(order.sum)) + "</b>");
+    B.push("Способ: " + (isSbp ? "СБП, перевод по QR" : "Т-Банк, карта"));
+    B.push("Время: " + when);
+    if(order.user) B.push("Покупатель: " + tgEsc(order.user));
+    if(order.email) B.push("Почта: " + tgEsc(order.email));
+    B.push("");
+    B.push("<b>Товары</b>");
+    (order.names || []).forEach(function(n){ B.push("• " + tgEsc(n)); });
+    B.push("");
+    B.push(isSbp ? "Проверьте перевод и подтвердите заявку." : "Проверьте оплату и выдайте товар.");
+    apiFetch("/api/tg/send", {method: "POST", body: {
+      text: B.join("\n"),
       reply_markup: {inline_keyboard: [[
         {text: "Оплата получена", callback_data: "ord:ok:" + order.id},
         {text: "Отменить", callback_data: "ord:no:" + order.id}
-      ], [
-        {text: "📊 Статистика", callback_data: "nav:stats"},
-        {text: "🛒 Все заказы", callback_data: "nav:orders"}
       ]]}
+    }}).then(function(j){
+      tgDebug(j && j.ok ? "уведомление отправлено сервером" : "сервер: " + ((j && (j.error || j.description)) || "нет связи"));
     });
-    tgDebug("Заказ " + order.id + " поставлен в очередь: " + tgPending());
   }
 
   function tgDebug(msg){
@@ -2698,56 +2684,42 @@ function askGameId(ref, productName, onOk){
     return null;
   }
 
+  /* Telegram работает через сервер: токен хранится в data.json на сервере */
+  var tgSrvCfg = {ready: false, configured: false};
+
+  function tgServerLoad(){
+    return apiFetch("/api/tg/config", {admin: true}).then(function(j){
+      tgSrvCfg.ready = true;
+      tgSrvCfg.configured = !!(j && j.configured);
+      tgSrvCfg.chat = (j && j.chat) || "";
+      return j;
+    });
+  }
+
   function tgCall(method, payload, attempt){
-    var tk = TG_CFG.token;
-    if(!tk) return Promise.reject(new Error("нет токена"));
-    attempt = attempt || 0;
-    var ctl = tgAbort();
-    var opts = {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(payload || {}),
-      cache: "no-store",
-      keepalive: true
-    };
-    if(ctl) opts.signal = ctl.signal;
-    var timer = setTimeout(function(){ if(ctl) ctl.abort(); }, TG_TIMEOUT);
-    function retry(ms){
-      if(attempt >= TG_RETRIES) return null;
-      return new Promise(function(ok){ setTimeout(ok, ms); }).then(function(){
-        return tgCall(method, payload, attempt + 1);
+    if(method === "getMe" || method === "getWebhookInfo"){
+      return Promise.resolve({ok: tgSrvCfg.configured, description: tgSrvCfg.configured ? "сервер подключён" : "не настроен"});
+    }
+    if(method === "getUpdates"){
+      var off = (payload && payload.offset) || 0;
+      return apiFetch("/api/tg/updates?offset=" + encodeURIComponent(off), {admin: true}).then(function(j){
+        return j || {ok: false};
       });
     }
-    return fetch(TG_API + tk + "/" + method, opts).then(function(r){
-      return r.text();
-    }).then(function(txt){
-      var j = null;
-      try{ j = JSON.parse(txt); }catch(e){ j = null; }
-      if(!j){
-        var q1 = retry(500);
-        if(q1) return q1;
-        return {ok:false, description:"неверный ответ", network:true};
-      }
-      if(!j.ok && j.error_code === 429 && j.parameters && j.parameters.retry_after){
-        var q2 = retry(Math.min(30, Number(j.parameters.retry_after) || 3) * 1000);
-        if(q2) return q2;
-      }
-      if(!j.ok && j.error_code >= 500){
-        var q3 = retry(800 * (attempt + 1));
-        if(q3) return q3;
-      }
-      if(j.ok) tgOnline = true;
-      return j;
-    }).catch(function(e){
-      var q4 = retry(900 * (attempt + 1));
-      if(q4) return q4;
-      tgOnline = false;
-      return {ok:false, description: (e && e.message) || "нет связи", network:true};
-    }).then(function(res){
-      clearTimeout(timer);
-      if(res && res.network) tgOnline = false;
-      return res;
-    }, function(e){ clearTimeout(timer); tgOnline = false; throw e; });
+    if(method === "sendMessage"){
+      return apiFetch("/api/tg/send", {method: "POST", body: {
+        text: payload && payload.text,
+        reply_markup: payload && payload.reply_markup,
+        sup: false
+      }}).then(function(j){
+        if(j && j.ok){ tgOnline = true; return {ok: true, result: {message_id: j.message_id}}; }
+        return {ok: false, description: (j && (j.error || j.description)) || "сервер недоступен", network: !j};
+      });
+    }
+    if(method === "answerCallbackQuery" || method === "editMessageReplyMarkup"){
+      return Promise.resolve({ok: true});
+    }
+    return Promise.resolve({ok: false, description: "метод не поддерживается сервером"});
   }
 
   function tgApi(method, payload){
@@ -2788,38 +2760,21 @@ function askGameId(ref, productName, onOk){
   function supChatId(){ return TG_CFG.supChat || TG_CFG.chat; }
 
   function supNotify(from, text){
-    var c = supChatId();
-    if(!TG_CFG.token || !c){
-      pushMsg("auto", "Сообщение сохранено на сайте. Telegram-поддержка не подключена: администратор ещё не указал токен и Chat ID в админ-панели.");
-      if(chatOpen) renderProfile();
-      return;
-    }
     var when = new Date().toLocaleString("ru-RU", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
     var mail = state.user && state.user.email ? state.user.email : "";
-    var L = [];
-    L.push("<b>Сообщение в поддержку</b>");
-    L.push("———————————————");
-    L.push("От: " + tgEsc(from));
-    if(mail) L.push("Почта: " + tgEsc(mail));
-    L.push("Время: " + when);
-    L.push("");
-    L.push(tgEsc(text));
-    L.push("");
-    L.push("<i>Ответьте на это сообщение — текст уйдёт покупателю в чат на сайте.</i>");
-    var supPayload = {chat_id: c, text: L.join("\n"), parse_mode: "HTML", disable_web_page_preview: true};
-    tgApi("sendMessage", supPayload).then(function(j){
-      if(j && j.ok){ safeSet("dematrix-sup-last", String(j.result.message_id)); return; }
-      if(j && j.network){
-        tgQueue(supPayload);
-        pushMsg("auto", "Связь с Telegram пропала — сообщение отправится автоматически, когда она восстановится.");
-        if(chatOpen) renderProfile();
-        return;
-      }
-      pushMsg("auto", "Не удалось отправить в Telegram: " + ((j && j.description) || "неизвестная ошибка") + ". Сообщение сохранено на сайте.");
-      if(chatOpen) renderProfile();
-    }).catch(function(){
-      tgQueue(supPayload);
-      pushMsg("auto", "Нет связи с Telegram. Сообщение отправится автоматически после восстановления.");
+    var L2 = [];
+    L2.push("<b>Сообщение в поддержку</b>");
+    L2.push("———————————————");
+    L2.push("От: " + tgEsc(from));
+    if(mail) L2.push("Почта: " + tgEsc(mail));
+    L2.push("Время: " + when);
+    L2.push("");
+    L2.push(tgEsc(text));
+    L2.push("");
+    L2.push("<i>Ответьте на это сообщение — текст уйдёт покупателю в чат на сайте.</i>");
+    apiFetch("/api/tg/send", {method: "POST", body: {text: L2.join("\n")}}).then(function(j){
+      if(j && j.ok){ safeSet("dematrix-sup-last", String(j.message_id || "")); return; }
+      pushMsg("auto", "Сообщение сохранено на сайте. Telegram-поддержка не подключена: сообщите администратору, что нужно задать токен и Chat ID.");
       if(chatOpen) renderProfile();
     });
   }
@@ -3244,7 +3199,7 @@ function askGameId(ref, productName, onOk){
     }
     return "h" + v.toString(36) + cd.toString(36);
   }
-  var ADMIN_PASSWORD = "hachrilachril";
+var ADMIN_PASSWORD = "Dematrix2026";
 
   /* ===== общий сервер: заказы хранятся на сервере ===== */
   var srvOrders = [];
@@ -5225,6 +5180,7 @@ function askGameId(ref, productName, onOk){
     applyMaint();
   }
   boot();
+  tgServerLoad();
   srvFetchOrders();
   setInterval(srvFetchOrders, 15000);
 

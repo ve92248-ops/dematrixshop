@@ -11,7 +11,7 @@ const ROOT = fs.existsSync(path.join(__dirname, "public", "index.html")) ? path.
 const DATA_FILE = path.join(__dirname, "data.json");
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "Dematrix2026";
 
-let db = { orders: [], chats: {}, seq: 1 };
+let db = { orders: [], chats: {}, seq: 1, tg: { token: process.env.TG_TOKEN || "", chat: process.env.TG_CHAT || "", supChat: process.env.TG_SUP_CHAT || "" } };
 
 function loadDb(){
   try{
@@ -20,6 +20,7 @@ function loadDb(){
   if(!Array.isArray(db.orders)) db.orders = [];
   if(!db.chats || typeof db.chats !== "object") db.chats = {};
   if(!db.seq) db.seq = db.orders.length + 1;
+  if(!db.tg || typeof db.tg !== "object") db.tg = { token: "", chat: "", supChat: "" };
 }
 function saveDb(){
   try{ fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2), "utf8"); }
@@ -152,6 +153,63 @@ const server = http.createServer(async function(req, res){
     if(c) (c.msgs || []).forEach(m => { if(m.from === "user") m.read = true; });
     saveDb();
     return json(res, 200, {ok: true});
+  }
+
+  // ---------- Telegram на сервере ----------
+  if(p === "/api/tg/config" && req.method === "GET"){
+    if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
+    return json(res, 200, {token: db.tg.token ? "***" : "", chat: db.tg.chat || "", supChat: db.tg.supChat || "", configured: !!(db.tg.token && db.tg.chat)});
+  }
+
+  if(p === "/api/tg/config" && req.method === "POST"){
+    if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
+    const body = await readBody(req);
+    if(typeof body.token === "string" && body.token.trim()) db.tg.token = body.token.trim();
+    if(typeof body.chat === "string") db.tg.chat = body.chat.trim();
+    if(typeof body.supChat === "string") db.tg.supChat = body.supChat.trim();
+    saveDb();
+    return json(res, 200, {ok: true, configured: !!(db.tg.token && db.tg.chat)});
+  }
+
+  if(p === "/api/tg/test" && req.method === "POST"){
+    if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
+    if(!db.tg.token || !db.tg.chat) return json(res, 400, {error: "not configured"});
+    try{
+      const r = await fetch("https://api.telegram.org/bot" + db.tg.token + "/sendMessage", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({chat_id: db.tg.chat, text: "<b>Проверка связи</b>\nСервер DematrixShop подключён.", parse_mode: "HTML"})
+      });
+      const j = await r.json();
+      return json(res, 200, {ok: !!(j && j.ok), description: (j && j.description) || "ok"});
+    }catch(e){ return json(res, 200, {ok: false, description: String(e.message || e)}); }
+  }
+
+  if(p === "/api/tg/send" && req.method === "POST"){
+    const body = await readBody(req);
+    if(!db.tg.token || !db.tg.chat) return json(res, 503, {error: "not configured"});
+    const text = String(body.text || "").slice(0, 4000);
+    if(!text) return json(res, 400, {error: "empty"});
+    const payload = {chat_id: body.sup ? (db.tg.supChat || db.tg.chat) : db.tg.chat, text: text, parse_mode: "HTML", disable_web_page_preview: true};
+    if(body.reply_markup) payload.reply_markup = body.reply_markup;
+    try{
+      const r = await fetch("https://api.telegram.org/bot" + db.tg.token + "/sendMessage", {
+        method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)
+      });
+      const j = await r.json();
+      return json(res, 200, {ok: !!(j && j.ok), message_id: j && j.result && j.result.message_id, description: (j && j.description) || ""});
+    }catch(e){ return json(res, 500, {ok: false, error: String(e.message || e)}); }
+  }
+
+  if(p === "/api/tg/updates" && req.method === "GET"){
+    if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
+    if(!db.tg.token) return json(res, 503, {error: "not configured"});
+    try{
+      const off = url.searchParams.get("offset") || "0";
+      const r = await fetch("https://api.telegram.org/bot" + db.tg.token + "/getUpdates?offset=" + encodeURIComponent(off) + "&timeout=0&limit=20&allowed_updates=%5B%22message%22%2C%22callback_query%22%5D");
+      const j = await r.json();
+      return json(res, 200, j || {ok: false});
+    }catch(e){ return json(res, 500, {ok: false, error: String(e.message || e)}); }
   }
 
   // ---------- статика ----------
