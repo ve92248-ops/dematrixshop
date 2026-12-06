@@ -21,6 +21,10 @@ function loadDb(){
   if(!db.chats || typeof db.chats !== "object") db.chats = {};
   if(!db.seq) db.seq = db.orders.length + 1;
   if(!db.tg || typeof db.tg !== "object") db.tg = { token: "", chat: "", supChat: "" };
+  // переменные окружения Render приоритетнее файла
+  if(process.env.TG_TOKEN) db.tg.token = process.env.TG_TOKEN;
+  if(process.env.TG_CHAT) db.tg.chat = process.env.TG_CHAT;
+  if(process.env.TG_SUP_CHAT) db.tg.supChat = process.env.TG_SUP_CHAT;
 }
 function saveDb(){
   try{ fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2), "utf8"); }
