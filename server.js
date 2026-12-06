@@ -51,7 +51,9 @@ function tgApi(method, payload){
     method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload || {})
   }).then(r => r.json()).catch(e => ({ok: false, description: String(e.message || e)}));
 }
-let tgLastUpdate = 0;
+let tgLastUpdate = db.tgLastUpdate || 0;
+function tgSaveOffset(){ db.tgLastUpdate = tgLastUpdate; saveDb(); }
+
 async function tgPoll(){
   if(!db.tg.token) return;
   let r;
@@ -61,6 +63,7 @@ async function tgPoll(){
   let j;
   try{ j = await r.json(); }catch(e){ return; }
   if(!j || !j.ok || !Array.isArray(j.result)) return;
+  if(j.result.length) tgSaveOffset();
   for(const up of j.result){
     if(up.update_id > tgLastUpdate) tgLastUpdate = up.update_id;
     const cq = up.callback_query;
@@ -249,17 +252,6 @@ const server = http.createServer(async function(req, res){
     if(!db.tg.token) return json(res, 503, {error: "not configured"});
     await tgPoll();
     return json(res, 200, {ok: true, lastUpdate: tgLastUpdate, orders: db.orders.map(o => ({id: o.id, status: o.status}))});
-  }
-
-  if(p === "/api/tg/updates" && req.method === "GET"){
-    if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
-    if(!db.tg.token) return json(res, 503, {error: "not configured"});
-    try{
-      const off = url.searchParams.get("offset") || "0";
-      const r = await fetch("https://api.telegram.org/bot" + db.tg.token + "/getUpdates?offset=" + encodeURIComponent(off) + "&timeout=0&limit=20&allowed_updates=%5B%22message%22%2C%22callback_query%22%5D");
-      const j = await r.json();
-      return json(res, 200, j || {ok: false});
-    }catch(e){ return json(res, 500, {ok: false, error: String(e.message || e)}); }
   }
 
   // ---------- статика ----------
