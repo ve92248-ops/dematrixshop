@@ -8,7 +8,9 @@ const path = require("path");
 
 const PORT = process.env.PORT || 3000;
 const ROOT = fs.existsSync(path.join(__dirname, "public", "index.html")) ? path.join(__dirname, "public") : __dirname;
-const DATA_FILE = path.join(__dirname, "data.json");
+const DATA_DIR = process.env.DATA_DIR || (fs.existsSync("/data") ? "/data" : __dirname);
+try{ if(!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, {recursive: true}); }catch(e){}
+const DATA_FILE = path.join(DATA_DIR, "data.json");
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "Dematrix2026";
 
 let db = { orders: [], chats: {}, seq: 1, tg: { token: process.env.TG_TOKEN || "", chat: process.env.TG_CHAT || "", supChat: process.env.TG_SUP_CHAT || "" } };
