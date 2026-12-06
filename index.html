@@ -3133,6 +3133,10 @@ function askGameId(ref, productName, onOk){
     function check(){
       ticks++;
       var remote = safeGet("dematrix-tg-status", {}) || {};
+      fetch("/api/order?id=" + encodeURIComponent(orderId), {cache: "no-store"})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(j){ if(j && j.order && j.order.status){ remote[orderId] = j.order.status; safeSet("dematrix-tg-status", remote); } })
+        .catch(function(){});
       var local = (loadQrOrders() || []).filter(function(o){ return String(o.id) === String(orderId); })[0] || {};
       var status = remote[orderId] || local.status || order.status || "created";
       if(status === "paid" || status === "approved" || status === "done"){
