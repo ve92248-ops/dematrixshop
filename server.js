@@ -272,7 +272,7 @@ const server = http.createServer(async function(req, res){
       res.writeHead(404, {"Content-Type": "text/plain; charset=utf-8"});
       return res.end("404");
     }
-    res.writeHead(200, {"Content-Type": MIME[path.extname(full).toLowerCase()] || "application/octet-stream"});
+    res.writeHead(200, {"Content-Type": MIME[path.extname(full).toLowerCase()] || "application/octet-stream", "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Pragma": "no-cache", "Expires": "0"});
     res.end(data);
   });
 });
