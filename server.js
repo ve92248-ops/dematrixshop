@@ -15,7 +15,7 @@ let db = { orders: [], chats: {}, seq: 1 };
 
 function loadDb(){
   try{
-    if(fs.existsSync(DATA_FILE)) db = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
+    if(fs.existsSync(DATA_FILE)){ var _raw = fs.readFileSync(DATA_FILE, "utf8").replace(/^\uFEFF/, "").trim(); if(_raw) db = JSON.parse(_raw); }
   }catch(e){ console.error("db read error", e.message); }
   if(!Array.isArray(db.orders)) db.orders = [];
   if(!db.chats || typeof db.chats !== "object") db.chats = {};

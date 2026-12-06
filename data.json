@@ -1,9 +1,5 @@
-﻿{
-    "orders":  [
-
-               ],
-    "chats":  {
-
-              },
-    "seq":  1
+{
+  "orders": [],
+  "chats": {},
+  "seq": 1
 }
