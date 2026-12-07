@@ -2227,7 +2227,7 @@ addP("cr","80 гемов",96,199,"gem");
           '<span class="st-chip">'+icon("bolt")+'<span>Моментально</span></span>'+
         '</div>'+
 
-        '<div class="st-total">К оплате: <b id="stTotal">'+money(steamAmount + Math.round(steamAmount * COMMISSION_PCT / 100))+'</b></div>'+
+        '<div class="st-total">К оплате: <b id="stTotal">'+money(Math.round(steamAmount*1.08))+'</b></div>'+
         '<button class="st-submit" id="stPay">Пополнить</button>'+
       '</div>'+
     '</div>';
@@ -2239,7 +2239,7 @@ addP("cr","80 гемов",96,199,"gem");
     function recalc(){
       var v = parseInt(String(sum.value).replace(/\D/g,""),10) || 0;
       steamAmount = v;
-      if(total) total.textContent = money(v + Math.round(v * COMMISSION_PCT / 100));
+      if(total) total.textContent = money(Math.round(v*1.08));
       document.querySelectorAll(".st-preset").forEach(function(b){
         b.classList.toggle("on", Number(b.dataset.amount) === v);
       });
@@ -2990,7 +2990,13 @@ addP("cr","80 гемов",96,199,"gem");
   }
   var COMMISSION_PCT = 3;
   function commissionOf(base){ return Math.round(base * COMMISSION_PCT / 100); }
-  function cartTotal(){ return cartSubtotal() + commissionOf(cartSubtotal()); }
+  function cartHasSteam(){
+    return Object.keys(state.cart).some(function(id){
+      var p = PRODUCTS.find(function(x){ return x.id === Number(id); });
+      return p && p.ref === "steam";
+    });
+  }
+  function cartTotal(){ return cartHasSteam() ? cartSubtotal() : cartSubtotal() + commissionOf(cartSubtotal()); }
   function cartQty(){
     var n = 0;
     Object.keys(state.cart).forEach(function(id){ n += state.cart[id]; });
@@ -3033,7 +3039,9 @@ addP("cr","80 гемов",96,199,"gem");
       sumEl.innerHTML =
         '<div class="sum-line"><span>Товары ('+cartQty()+')</span><span>'+money(sub)+'</span></div>'+
         (old > sub ? '<div class="sum-line"><span>Выгода по скидкам</span><span>−'+money(old-sub)+'</span></div>' : '')+
-        '<div class="sum-line"><span>Комиссия 3%</span><span>+'+money(commissionOf(sub))+'</span></div>'+
+        (cartHasSteam()
+          ? '<div class="sum-line"><span>Комиссия Steam (уже в сумме)</span><span>8%</span></div>'
+          : '<div class="sum-line"><span>Комиссия 3%</span><span>+'+money(commissionOf(sub))+'</span></div>')+
         '<div class="sum-line total"><span>Итого</span><span>'+money(cartTotal())+'</span></div>'+
         '<button class="clear-cart" id="clearCart">Очистить корзину</button>';
 
