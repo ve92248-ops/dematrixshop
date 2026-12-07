@@ -1539,7 +1539,8 @@
       "email": "ывавыало@gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "processing",
+      "updated": 1796676539428
     }
   ],
   "chats": {},
