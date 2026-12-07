@@ -1233,7 +1233,6 @@
   <div class="modal">
     <div class="modal-head">
       <h2 id="payTitle">Оплата заказа</h2>
-      <button class="close-btn" data-close-modal="payModal" aria-label="Закрыть">&times;</button>
     </div>
     <div class="modal-body" id="payBody"></div>
   </div>
@@ -3227,6 +3226,7 @@ addP("cr","80 гемов",96,199,"gem");
       boughtIds.forEach(function(id){ state.purchased[id] = true; });
       state.cart = {};
       state.robloxOrder = null;
+      allowPayClose();
       saveAll(); renderCart(); closeDrawer(); renderGrid();
       var firstBought = boughtIds[0];
       document.getElementById("payBody").innerHTML =
@@ -3235,10 +3235,10 @@ addP("cr","80 гемов",96,199,"gem");
         '<h3 style="margin:10px 0 6px">Оплата прошла</h3>'+
         '<p style="color:var(--muted)">Заказ на '+paid+' оформлен.'+(state.user ? ' Чек отправлен на '+esc(state.user.email)+'.' : '')+'</p>'+
         (firstBought ? '<button class="primary-btn" style="margin-top:16px" id="leaveReviewBtn">Оставить отзыв о товаре</button>' : '')+
-        '<button class="ghost-btn" style="margin-top:10px;width:100%" data-close-modal="payModal">Готово</button>'+
+        '<button class="ghost-btn" style="margin-top:10px;width:100%" onclick="forceClosePay()">Готово</button>'+
         '</div>';
       var lrb = document.getElementById("leaveReviewBtn");
-      if(lrb) lrb.addEventListener("click", function(){ closeModal("payModal"); openReviews(firstBought); });
+      if(lrb) lrb.addEventListener("click", function(){ forceClosePay(); openReviews(firstBought); });
       toast("Заказ оплачен. Теперь можно оставить отзыв");
       if(!lrb) setTimeout(function(){ closeModal("payModal"); }, 2600);
     }, 900);
@@ -3769,6 +3769,7 @@ addP("cr","80 гемов",96,199,"gem");
       roblox: (extra && extra.roblox) ? extra.roblox : null,
       steam: (extra && extra.steam) ? extra.steam : null
     };
+    var boxNow = document.getElementById("payModal"); if(boxNow) boxNow.classList.add("locked");
     var watchStarted = {on: false};
     srvCreateOrder(order).then(function(saved){
       order = saved || order;
@@ -3809,10 +3810,12 @@ addP("cr","80 гемов",96,199,"gem");
       '</div>';
 
     var cancel = document.getElementById("qrCancel");
+
     if(cancel) cancel.addEventListener("click", function(){
       order.status = "cancelled";
       safeSet("dematrix-qr-orders", state.qrOrders);
-      closeModal("payModal");
+      if(qrWatchTimer){ clearInterval(qrWatchTimer); qrWatchTimer = null; }
+      forceClosePay();
       toast("Заявка отменена", true);
     });
 
@@ -3861,7 +3864,7 @@ addP("cr","80 гемов",96,199,"gem");
             '<div class="qr-wait-ico" style="animation:none">🚫</div>' +
             '<h3>Заявка отменена</h3>' +
             '<p class="qr-wait-sub">Заявка ' + orderId + ' отменена. Товары остались в корзине.</p>' +
-            '<button class="ghost-btn" style="width:100%" data-close-modal="payModal">Закрыть</button>' +
+            '<button class="ghost-btn" style="width:100%" onclick="forceClosePay()">Закрыть</button>' +
           '</div>';
         }
         toast("Заявка " + orderId + " отменена", true);
@@ -3877,6 +3880,7 @@ addP("cr","80 гемов",96,199,"gem");
   }
 
   function approveQrOrder(order, items){
+    allowPayClose();
     order.status = "approved";
     safeSet("dematrix-qr-orders", state.qrOrders);
     var paid = money(order.sum);
@@ -3893,7 +3897,7 @@ addP("cr","80 гемов",96,199,"gem");
         '<h3 style="margin:10px 0 6px">Платёж подтверждён</h3>'+
         '<p style="color:var(--muted)">Администратор подтвердил заявку '+order.id+' на '+paid+'.</p>'+
         (firstBought ? '<button class="primary-btn" style="margin-top:16px" id="leaveReviewBtn">Оставить отзыв о товаре</button>' : '')+
-        '<button class="ghost-btn" style="margin-top:10px;width:100%" data-close-modal="payModal">Готово</button>'+
+        '<button class="ghost-btn" style="margin-top:10px;width:100%" onclick="forceClosePay()">Готово</button>'+
       '</div>';
     var lrb = document.getElementById("leaveReviewBtn");
     if(lrb) lrb.addEventListener("click", function(){ closeModal("payModal"); openReviews(firstBought); });
@@ -5205,6 +5209,12 @@ var ADMIN_PASSWORD = "Dematrix2026";
   /* ---------- modals ---------- */
   function openModal(id){ document.getElementById(id).classList.add("open"); }
   function closeModal(id){ document.getElementById(id).classList.remove("open"); }
+  /* Окно оплаты закрывается только программно: снятие флага разрешает закрытие */
+  function allowPayClose(){ var el = document.getElementById("payModal"); if(el){ el.classList.remove("locked"); } }
+  function canClosePay(){ var el = document.getElementById("payModal"); return !el || !el.classList.contains("locked"); }
+  function forceClosePay(){ allowPayClose(); closeModal("payModal"); }
+  window.forceClosePay = forceClosePay;
+  window.allowPayClose = allowPayClose;
 
   document.addEventListener("click", function(ev){
     var t = ev.target && ev.target.closest ? ev.target.closest("[data-admin-trigger]") : null;
@@ -5212,10 +5222,19 @@ var ADMIN_PASSWORD = "Dematrix2026";
   });
   document.addEventListener("click", function(ev){
     var t = ev.target && ev.target.closest ? ev.target.closest("[data-close-modal]") : null;
-    if(t){ var id = t.getAttribute("data-close-modal"); var m = document.getElementById(id); if(m){ m.classList.remove("open"); } }
+    if(t){
+      var id = t.getAttribute("data-close-modal");
+      if(id === "payModal" && !canClosePay()) return;
+      var m = document.getElementById(id);
+      if(m){ m.classList.remove("open"); }
+    }
   });
   document.querySelectorAll(".modal-backdrop").forEach(function(bd){
-    bd.addEventListener("click", function(e){ if(e.target === bd) bd.classList.remove("open"); });
+    bd.addEventListener("click", function(e){
+      if(e.target !== bd) return;
+      if(bd.id === "payModal" && !canClosePay()) return;
+      bd.classList.remove("open");
+    });
   });
 
   function openDrawer(){ document.getElementById("drawer").classList.add("open"); document.getElementById("backdrop").classList.add("open"); }
