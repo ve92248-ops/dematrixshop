@@ -87,7 +87,7 @@ h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px}
   if (tg && tg.colorScheme === "light") document.body.classList.add("theme-light");
 
   var root = document.getElementById("app");
-  var pass = sessionStorage.getItem("dmx-pass") || "";
+  var pass = localStorage.getItem("dmx-pass") || "";
   var orders = [];
   var seen = null;
   var tabName = sessionStorage.getItem("dmx-tab") || "orders";
@@ -160,7 +160,7 @@ function statusBadge(st){
         return r.json();
       })
       .then(function(data){
-        sessionStorage.setItem("dmx-pass", pass);
+        localStorage.setItem("dmx-pass", pass);
         var fresh = data.orders || [];
         if(seen !== null && tg && tg.HapticFeedback && fresh.length > seen){
           try { tg.HapticFeedback.notificationOccurred("success"); } catch(e){}
@@ -173,7 +173,7 @@ function statusBadge(st){
       .catch(function(e){
         clearTimeout(timer);
         if(e.code === 401){
-          sessionStorage.removeItem("dmx-pass");
+          localStorage.removeItem("dmx-pass");
           pass = "";
           gate("Неверный пароль. Попробуйте ещё раз.");
         } else if(!orders.length){
