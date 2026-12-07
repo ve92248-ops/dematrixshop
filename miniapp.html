@@ -251,6 +251,7 @@ function statusBadge(st){
     }).then(function(data){
       var o = data.order;
       if(o) orders = orders.map(function(x){ return x.id === o.id ? Object.assign({}, x, o) : x; });
+      window.__cancelOk = false;
       buzz("ok");
       qmark("Статус: " + (LABEL[status] || status));
       render();
