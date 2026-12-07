@@ -928,10 +928,25 @@
       "method": "sbp",
       "status": "cancelled",
       "updated": 1796670870697
+    },
+    {
+      "id": "QR896923",
+      "n": 54,
+      "ts": 1796670896923,
+      "sum": 99,
+      "items": [],
+      "names": [
+        "Тест отмены"
+      ],
+      "user": "test",
+      "email": "t@t.ru",
+      "gameId": "",
+      "method": "tbank",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 54,
+  "seq": 55,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
