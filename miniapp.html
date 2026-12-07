@@ -271,10 +271,10 @@ function statusBadge(st){
         h += '<div class="row">Заявка: <span class="code">' + esc(o.id) + '</span></div>';
         var st = o.status || "created";
         h += '<div class="acts">';
-        if(st !== "paid")       h += '<button class="a-paid" data-id="' + esc(o.id) + '" data-set="paid">Оплачено</button>';
-        if(st !== "processing") h += '<button class="a-work" data-id="' + esc(o.id) + '" data-set="processing">В работу</button>';
-        if(st !== "done")       h += '<button class="a-done" data-id="' + esc(o.id) + '" data-set="done">Выдать</button>';
-        if(st !== "cancelled")  h += '<button class="a-cancel" data-id="' + esc(o.id) + '" data-set="cancelled">Отменить</button>';
+        if(st === "created") h += '<button class="a-paid" data-id="' + esc(o.id) + '" data-set="paid">Оплачено</button>';
+        if(st === "paid") h += '<button class="a-work" data-id="' + esc(o.id) + '" data-set="processing">В работу</button>';
+        if(st === "processing") h += '<button class="a-done" data-id="' + esc(o.id) + '" data-set="done">Выдать</button>';
+        if(st !== "done" && st !== "cancelled") h += '<button class="a-cancel" data-id="' + esc(o.id) + '" data-set="cancelled">Отменить</button>';
         h += '</div>';
         h += '</div>';
       });
