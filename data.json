@@ -300,7 +300,8 @@
       "email": "talalaevzena123@gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "cancelled",
+      "updated": 1796677332317
     },
     {
       "id": "QR944838",
@@ -317,7 +318,8 @@
       "email": "ывавыало@gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "cancelled",
+      "updated": 1796677331751
     },
     {
       "id": "QR297430",
