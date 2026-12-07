@@ -1006,7 +1006,7 @@
   .pay-option.selected{border-color:var(--accent2);background:rgba(0,210,168,.08)}
   .pay-option.is-off{opacity:.45;cursor:not-allowed;pointer-events:none;filter:grayscale(1)}
   .pay-option .pi{font-size:22px;display:grid;place-items:center;width:32px;height:32px;flex-shrink:0}
-  .pi-img{width:32px;height:32px;border-radius:9px;object-fit:contain;background:#fff;padding:2px;display:block}
+  .pi-img{width:32px;height:32px;border-radius:9px;object-fit:contain;display:block}
   .pay-option .pt{flex:1}
   .pay-option .pt b{display:block;font-size:14px}
   .pay-option .pt small{color:var(--muted);font-size:12px}
@@ -3249,7 +3249,7 @@ addP("cr","80 гемов",96,199,"gem");
     h += '<div class="pay-options" role="radiogroup" aria-label="Способ оплаты">'+
       payOpt("tbank","<img class='pi-img' src='tbank-img.png' alt=''>","Т-Банк","Временно недоступно", true)+
       payOpt("sbp","<img class='pi-img' src='sbp-img.png' alt=''>","СБП / перевод",why.sbp)+
-      payOpt("ozon","<img class='pi-img' src='ozon-img.jpg' alt='Озон Банк'>","Озон Банк","Скоро", true)+
+      payOpt("ozon","<img class='pi-img' src='ozon-img.png' alt='Озон Банк'>","Озон Банк","Скоро", true)+
     '</div>';
 
     h += '<div class="pay-fields" id="pfFields"></div>';
