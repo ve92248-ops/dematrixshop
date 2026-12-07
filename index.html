@@ -57,11 +57,16 @@
     background:none;flex-shrink:0;position:relative;
   }
   .logo .mark img{width:38px;height:38px;display:block;overflow:visible;background:none;border-radius:0;
-    filter:drop-shadow(0 3px 8px rgba(58,140,255,.35));
-    animation:logoBob 5s ease-in-out infinite}
-  @keyframes logoBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2.5px) rotate(-3deg)}}
+    filter:drop-shadow(0 4px 10px rgba(58,140,255,.45));
+    animation:logoBob 2.4s ease-in-out infinite;
+    transform-origin:50% 70%}
+  @keyframes logoBob{
+    0%,100%{transform:translateY(0) rotate(-8deg) scale(1)}
+    50%{transform:translateY(-5px) rotate(8deg) scale(1.06)}
+  }
   .logo:hover .mark img{animation:logoSpin .7s cubic-bezier(.34,1.56,.64,1) both}
-  @keyframes logoSpin{0%{transform:scale(1) rotate(0)}50%{transform:scale(1.12) rotate(-12deg)}100%{transform:scale(1) rotate(0)}}
+  @keyframes logoSpin{0%{transform:scale(1) rotate(0)}50%{transform:scale(1.25) rotate(-18deg)}100%{transform:scale(1) rotate(0)}}
+  @media (prefers-reduced-motion: reduce){.logo .mark img{animation:none}}
   .logo:hover{opacity:.85}
   .search{flex:1;display:flex;gap:8px;max-width:520px}
   .search input{
@@ -904,6 +909,7 @@
   body.large-text .tile-name{font-size:16px}
   body.large-text .card h3{font-size:19px}
   body.no-motion *{transition:none !important;animation:none !important}
+  body.no-motion .logo .mark img{animation:logoBob 2.4s ease-in-out infinite !important}
   .card-rating .stars{color:var(--star);letter-spacing:1px}
   .card-rating:hover{color:var(--text)}
 
