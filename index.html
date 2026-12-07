@@ -3324,7 +3324,8 @@ addP("cr","80 гемов",96,199,"gem");
     }
 
     if(payMethod === "tbank"){
-      requestAdminApproval(boughtIds, finalSum, orderId, extra);
+      /* Т-Банк: заявка создаётся, затем покупатель уходит на страницу оплаты */
+      requestAdminApproval(boughtIds, finalSum, orderId, extra, true);
       return;
     }
 
@@ -3868,7 +3869,7 @@ addP("cr","80 гемов",96,199,"gem");
     }).catch(function(){}).then(function(){ botPollBusy = false; });
   }
 
-  function requestAdminApproval(items, sum, orderId, extra){
+  function requestAdminApproval(items, sum, orderId, extra, redirectPay){
     var order = {
       id: orderId || ("QR" + Date.now().toString().slice(-6)),
       ts: Date.now(),
@@ -3896,7 +3897,14 @@ addP("cr","80 гемов",96,199,"gem");
         steam: (extra && extra.steam) ? extra.steam : null});
       if(!watchStarted.on){
         watchStarted.on = true;
-        qrWatch(order.id, order, items);
+        if(redirectPay){
+          var goBtn = document.getElementById("qrGoPay");
+          if(goBtn) goBtn.style.display = "block";
+          toast("Заявка создана. Переходим на оплату Т-Банка");
+          setTimeout(function(){ window.location.href = TBANK_URL(); }, 900);
+        } else {
+          qrWatch(order.id, order, items);
+        }
       }
     }).catch(function(){
       var el = document.getElementById("qrStatus");
@@ -3917,24 +3925,59 @@ addP("cr","80 гемов",96,199,"gem");
         '</div>'+
         '<div class="hint-box" style="text-align:left">Обычно проверка занимает до 15 минут. Не закрывайте страницу — статус обновится автоматически.</div>'+
         '<div class="qr-actions">'+
+          '<button class="primary-btn" id="qrGoPay" style="display:none;width:100%;margin-bottom:10px">Оплатить ' + money(sum) + ' в Т-Банке</button>'+
           '<button class="ghost-btn" style="width:100%" id="qrCancel">Отменить заявку</button>'+
         '</div>'+
       '</div>';
 
     var cancel = document.getElementById("qrCancel");
 
+    var goPay = document.getElementById("qrGoPay");
+    if(goPay) goPay.addEventListener("click", function(){ window.location.href = TBANK_URL(); });
+
     if(cancel) cancel.addEventListener("click", function(){
-      order.status = "cancelled";
-      safeSet("dematrix-qr-orders", state.qrOrders);
-      if(qrWatchTimer){ clearInterval(qrWatchTimer); qrWatchTimer = null; }
-      forceClosePay();
-      toast("Заявка отменена", true);
+      var btnC = this;
+      btnC.disabled = true; btnC.textContent = "Отменяем…";
+      var oid = order.id;
+      /* 1) статус на сервере */
+      apiFetch("/api/orders/cancel", {method: "POST", body: {id: oid}}).then(function(){
+        /* 2) статус на странице */
+        var all = safeGet("dematrix-qr-orders", []) || [];
+        all.forEach(function(o){ if(String(o.id) === String(oid)) o.status = "cancelled"; });
+        safeSet("dematrix-qr-orders", all);
+        if(qrWatchTimer){ clearInterval(qrWatchTimer); qrWatchTimer = null; }
+        state.directOrder = null;
+        state.robloxOrder = null;
+        state.steamOrder = null;
+        state.cart = {};
+        saveAll();
+        forceClosePay();
+        toast("Заявка " + oid + " отменена. Деньги не списаны.", false);
+      });
     });
 
     toast("Заявка отправлена администратору");
   }
 
   var qrWatchTimer = null;
+
+  /* Отмена зависшей заявки, если покупатель перезагрузил страницу */
+  function offerCancelIfPending(){
+    try{
+      var all = (safeGet("dematrix-qr-orders", []) || []).filter(function(o){
+        return o && o.status === "created" && o.id && (Date.now() - (o.ts || 0) < 86400000);
+      });
+      if(!all.length) return;
+      var last = all[all.length - 1];
+      if(!confirm("У вас есть незавершённая заявка " + last.id + " на " + money(last.sum) + ".\n\nОтменить её?")) return;
+      apiFetch("/api/orders/cancel", {method: "POST", body: {id: last.id}}).then(function(){
+        var list = safeGet("dematrix-qr-orders", []) || [];
+        list.forEach(function(o){ if(String(o.id) === String(last.id)) o.status = "cancelled"; });
+        safeSet("dematrix-qr-orders", list);
+        toast("Заявка " + last.id + " отменена", false);
+      });
+    }catch(e){}
+  }
 
   function qrWatch(orderId, order, items){
     popup("Заявка " + orderId, "Отправлена администратору — ждём подтверждения", "info");
