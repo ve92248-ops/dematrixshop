@@ -3769,7 +3769,11 @@ addP("cr","80 гемов",96,199,"gem");
       roblox: (extra && extra.roblox) ? extra.roblox : null,
       steam: (extra && extra.steam) ? extra.steam : null
     };
-    srvCreateOrder(order).then(function(){
+    var watchStarted = {on: false};
+    srvCreateOrder(order).then(function(saved){
+      order = saved || order;
+      var idEl = document.getElementById("qrOrderId");
+      if(idEl) idEl.textContent = order.id;
       tgNotify({id: order.id, sum: sum, method: order.method || "sbp", user: order.user, email: order.email,
         items: items,
         names: (extra && extra.roblox && extra.roblox.name)
@@ -3777,6 +3781,13 @@ addP("cr","80 гемов",96,199,"gem");
           : ((extra && extra.steam && extra.steam.name) ? [extra.steam.name] : itemNames(items)),
         roblox: (extra && extra.roblox) ? extra.roblox : null,
         steam: (extra && extra.steam) ? extra.steam : null});
+      if(!watchStarted.on){
+        watchStarted.on = true;
+        qrWatch(order.id, order, items);
+      }
+    }).catch(function(){
+      var el = document.getElementById("qrStatus");
+      if(el) el.textContent = "Нет связи с сервером — обновите страницу";
     });
 
     var body = document.getElementById("payBody");
@@ -3786,7 +3797,7 @@ addP("cr","80 гемов",96,199,"gem");
         '<h3>Заявка отправлена</h3>'+
         '<p class="qr-wait-sub">Ожидает подтверждения администратора</p>'+
         '<div class="qr-order-box">'+
-          '<div class="sbp-req"><span>Номер заявки</span><b>'+order.id+'</b></div>'+
+          '<div class="sbp-req"><span>Номер заявки</span><b id="qrOrderId">'+order.id+'</b></div>'+
           '<div class="sbp-req"><span>Сумма перевода</span><b>'+money(sum)+'</b></div>'+
           '<div class="sbp-req"><span>Товаров</span><b>'+items.length+'</b></div>'+
           '<div class="sbp-req"><span>Статус</span><b id="qrStatus">На проверке<span class="qr-dots"><span>.</span><span>.</span><span>.</span></span></b></div>'+
@@ -3805,7 +3816,6 @@ addP("cr","80 гемов",96,199,"gem");
       toast("Заявка отменена", true);
     });
 
-    qrWatch(order.id, order, items);
     toast("Заявка отправлена администратору");
   }
 
@@ -3827,9 +3837,16 @@ addP("cr","80 гемов",96,199,"gem");
         })
         .catch(function(){});
     }
+    var missingTicks = 0;
     function applyStatus(status){
       status = String(status || "created");
-      if(status === "created" || status === "missing") return;
+      if(status === "missing"){
+        missingTicks++;
+        var el0 = document.getElementById("qrStatus");
+        if(el0 && missingTicks >= 3) el0.textContent = "Заявка не найдена на сервере";
+        return;
+      }
+      if(status === "created") return;
       if(status === "paid" || status === "approved" || status === "done"){
         if(qrWatchTimer){ clearInterval(qrWatchTimer); qrWatchTimer = null; }
         order.status = status;
