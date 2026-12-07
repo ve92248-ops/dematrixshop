@@ -141,10 +141,27 @@
       "gameId": "",
       "method": "sbp",
       "status": "created"
+    },
+    {
+      "id": "QR309157",
+      "n": 9,
+      "ts": 1796651309157,
+      "sum": 905,
+      "items": [
+        51
+      ],
+      "names": [
+        "Call of Duty Mobile — 880 CP (879 ₽)"
+      ],
+      "user": "",
+      "email": "",
+      "gameId": "",
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 9,
+  "seq": 10,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
