@@ -771,7 +771,8 @@
       "email": "ывавыало@gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "cancelled",
+      "updated": 1796677122326
     },
     {
       "id": "QR358474",
@@ -788,7 +789,8 @@
       "email": "ывавыало@gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "done",
+      "updated": 1796677121627
     },
     {
       "id": "QR395275",
