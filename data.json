@@ -35,8 +35,8 @@
       "gameId": "",
       "details": [],
       "method": "sbp",
-      "status": "processing",
-      "updated": 1796684986146
+      "status": "cancelled",
+      "updated": 1796684995132
     }
   ],
   "chats": {},
