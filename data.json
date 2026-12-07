@@ -1371,10 +1371,28 @@
       "method": "sbp",
       "status": "cancelled",
       "updated": 1796672860043
+    },
+    {
+      "id": "QR689351",
+      "num": 79,
+      "n": 79,
+      "ts": 1796674689351,
+      "sum": 905,
+      "items": [
+        51
+      ],
+      "names": [
+        "Call of Duty Mobile — 880 CP (879 ₽)"
+      ],
+      "user": "Dematrix",
+      "email": "ve92248@gmail.com",
+      "gameId": "",
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 79,
+  "seq": 80,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
