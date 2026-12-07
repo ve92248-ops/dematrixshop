@@ -3041,18 +3041,32 @@ addP("cr","80 гемов",96,199,"gem");
     openModal("gameIdModal");
     try{ var f0 = document.getElementById("gf_0"); if(f0) f0.focus(); }catch(e){}
   }
+  function productById(id){ return PRODUCTS.find(function(x){ return x.id === Number(id); }); }
+
+  /* Покупка сразу к оплате: корзина не используется */
   function addItem(id){
     id = Number(id);
-    var p = PRODUCTS.find(function(x){ return x.id === id; });
+    var p = productById(id);
     if(!p){ toast("Товар не найден", true); return; }
+    if(!state.user){ openAuth("login"); toast("Войдите, чтобы купить"); return; }
     if(gameNeedsId(p.ref) && !gameIdOf(p.ref)){
-      askGameId(p.ref, cartItemName(p), function(){ addItem(id); });
+      askGameId(p.ref, cartItemName(p), function(){ buyNow(id); });
       return;
     }
-    state.cart[id] = (state.cart[id] || 0) + 1;
+    buyNow(id);
+  }
+  function buyNow(id){
+    var p = productById(id);
+    if(!p) return;
+    state.directOrder = {itemId: Number(id), qty: 1};
+    state.cart = {};
     saveAll();
-    renderCart();
-    toast("Добавлено в корзину: " + cartItemName(p));
+    openPayment();
+  }
+  function directSum(){
+    if(!state.directOrder || !state.directOrder.itemId) return 0;
+    var p = productById(state.directOrder.itemId);
+    return p ? itemPrice(p) : 0;
   }
   function cartSubtotal(){
     var t = 0;
@@ -3158,7 +3172,7 @@ addP("cr","80 гемов",96,199,"gem");
   var payMethod = (function(){ try{ return localStorage.getItem("dematrix-paymethod") || "tbank"; }catch(e){ return "tbank"; } })();
 
   function openPayment(){
-    if(!Object.keys(state.cart).length && !robloxPaySum() && !steamPaySum()){ toast("Выберите сумму пополнения", true); return; }
+    if(!Object.keys(state.cart).length && !robloxPaySum() && !steamPaySum() && !directSum()){ toast("Выберите товар", true); return; }
 
     renderPayment();
     openModal("payModal");
@@ -3168,16 +3182,19 @@ addP("cr","80 гемов",96,199,"gem");
     var body = document.getElementById("payBody");
     var isRb = !!robloxPaySum();
     var isSt = !isRb && !!steamPaySum();
-    var sub = isRb ? robloxPaySum() : (isSt ? steamPaySum() : cartSubtotal());
-    var total = isRb ? robloxPaySum() : (isSt ? withPayFee(steamPaySum()) : cartTotal());
+    var isDir = !isRb && !isSt && !!directSum();
+    var dirTotal = isDir ? (directSum() + commissionOf(directSum())) : 0;
+    var sub = isRb ? robloxPaySum() : (isSt ? steamPaySum() : (isDir ? directSum() : cartSubtotal()));
+    var total = isRb ? robloxPaySum() : (isSt ? withPayFee(steamPaySum()) : (isDir ? dirTotal : cartTotal()));
     var why = {"sbp":"Перевод по QR или номеру","tbank":"Оплата банковской картой"},
         bonus = {"sbp":0, "tbank":0};
     var h = '<div class="pay-summary">'+
-      '<div class="line"><span>' + (isRb ? 'Robux' : (isSt ? 'Пополнение Steam' : 'Товаров')) + '</span><span>' + (isRb ? state.robloxOrder.amount + ' R$' : (isSt ? money(steamPaySum()) : cartQty())) + '</span></div>'+
-      (isSt ? '<div class="line"><span>Комиссия 3%</span><span>+'+money(commissionOf(sub))+'</span></div>' : '')+
-      (isSt ? '' : '<div class="line"><span>Сумма</span><span>'+money(sub)+'</span></div>')+
+      (isDir ? '<div class="line"><span>Товар</span><span style="text-align:right;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(cartItemName(productById(state.directOrder.itemId))) + '</span></div>' : '')+
+      '<div class="line"><span>' + (isRb ? 'Robux' : (isSt ? 'Пополнение Steam' : (isDir ? 'Цена' : 'Товаров'))) + '</span><span>' + (isRb ? state.robloxOrder.amount + ' R$' : (isSt ? money(steamPaySum()) : (isDir ? money(directSum()) : cartQty()))) + '</span></div>'+
+      ((isSt || isDir) ? '<div class="line"><span>Комиссия 3%</span><span>+'+money(commissionOf(sub))+'</span></div>' : '')+
+      ((isSt || isDir) ? '' : '<div class="line"><span>Сумма</span><span>'+money(sub)+'</span></div>')+
       (bonus[payMethod] ? '<div class="line"><span>Бонус способа оплаты</span><span>−'+money(-bonus[payMethod])+'</span></div>' : '')+
-      '<div class="line total"><span>' + (isSt ? 'Итог с комиссией' : 'К оплате') + '</span><span id="payTotal">'+money(total + (bonus[payMethod]||0))+'</span></div>'+
+      '<div class="line total"><span>' + ((isSt || isDir) ? 'Итог с комиссией' : 'К оплате') + '</span><span id="payTotal">'+money(total + (bonus[payMethod]||0))+'</span></div>'+
     '</div>';
 
     h += '<div class="pay-options" role="radiogroup" aria-label="Способ оплаты">'+
@@ -3280,7 +3297,7 @@ addP("cr","80 гемов",96,199,"gem");
     var tot = document.getElementById("payTotal");
     if(tot){
       var base = robloxPaySum() ? robloxPaySum()
-               : (steamPaySum() ? withPayFee(steamPaySum()) : cartTotal());
+               : (steamPaySum() ? withPayFee(steamPaySum()) : (directSum() ? directSum() + commissionOf(directSum()) : cartTotal()));
       tot.textContent = money(base);
     }
   }
@@ -3288,10 +3305,11 @@ addP("cr","80 гемов",96,199,"gem");
   function doPay(){
     var isRb = !!robloxPaySum();
     var isSt = !isRb && !!steamPaySum();
-    var base = isRb ? robloxPaySum() : (isSt ? withPayFee(steamPaySum()) : cartTotal());
+    var isDir = !isRb && !isSt && !!directSum();
+    var base = isRb ? robloxPaySum() : (isSt ? withPayFee(steamPaySum()) : (isDir ? directSum() + commissionOf(directSum()) : cartTotal()));
     var btn = document.getElementById("payNow");
     btn.disabled = true; btn.textContent = "Обработка…";
-    var boughtIds = isRb ? [state.robloxOrder.productId] : (isSt ? [steamProductId()] : Object.keys(state.cart).map(Number));
+    var boughtIds = isRb ? [state.robloxOrder.productId] : (isSt ? [steamProductId()] : (isDir ? [state.directOrder.itemId] : Object.keys(state.cart).map(Number)));
     var finalSum = base;
     var rbName = isRb ? ("Roblox — перевод " + state.robloxOrder.amount + " Robux на " + state.robloxOrder.login) : "";
     var stName = isSt ? ("Steam — пополнение " + money(state.steamOrder.amount) + " на логин " + state.steamOrder.login + " (к оплате " + money(finalSum) + ")") : "";
@@ -3319,6 +3337,7 @@ addP("cr","80 гемов",96,199,"gem");
       boughtIds.forEach(function(id){ state.purchased[id] = true; });
       state.cart = {};
       state.robloxOrder = null;
+      state.directOrder = null;
       allowPayClose();
       saveAll(); renderCart(); closeDrawer(); renderGrid();
       var firstBought = boughtIds[0];
