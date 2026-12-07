@@ -2034,7 +2034,8 @@ addP("cr","80 гемов",96,199,"gem");
     var d = descs[id] || ("Пополнение " + ent.cur + " для " + ent.name + ". Быстрое зачисление сразу после оплаты.");
     var tgBlock = "";
     if(id === "tgstars"){
-      var tgCur = gameIdOf("tgstars");
+      var tgCurObj = gameIdOf("tgstars");
+      var tgCur = (tgCurObj && typeof tgCurObj === "object") ? (tgCurObj.tg || "") : (tgCurObj || "");
       tgBlock =
         '<div class="tg-warn">'+icon("bolt")+'<span><b>Важно:</b> на время пополнения отключите в Telegram получение платных сообщений (за звёзды). Иначе минимальная сумма зачисления будет равна цене отправки сообщения.</span></div>'+
         '<div class="tg-user">'+
@@ -2282,57 +2283,69 @@ addP("cr","80 гемов",96,199,"gem");
 
   /* ---------- cart ---------- */
 
-  function gameNeedsId(ref){ return ref === "pubg" || ref === "tgstars"; }
+  var GAME_FIELDS = { pubg: [{k:"id", label:"ID в PUBG Mobile", type:"digits", ph:"Например 5123456789"}], tgstars: [{k:"tg", label:"Имя пользователя (username)", type:"tg", ph:"@username"}], bs: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], cr: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], coc: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], so2: [{k:"id", label:"ID в Standoff 2", type:"digits", ph:"Введите ID"}], fn: [{k:"login", label:"Электронная почта", type:"email", ph:"name@mail.ru"}, {k:"pass", label:"Пароль от аккаунта", type:"password", ph:"Пароль Epic Games"}], cod: [{k:"login", label:"Электронная почта", type:"email", ph:"name@mail.ru"}, {k:"pass", label:"Пароль от аккаунта", type:"password", ph:"Пароль аккаунта"}], mlbb: [{k:"id", label:"Player ID", type:"digits", ph:"Введите Player ID"}, {k:"server", label:"Server ID", type:"digits", ph:"Например 2001"}], genshin: [{k:"uid", label:"UID", type:"digits", ph:"Например 812345678"}]};
+  function gameNeedsId(ref){ return !!GAME_FIELDS[ref]; }
   function gameIdOf(ref){
     var ids = state.gameIds || {};
     return ids[ref] || "";
   }
-function askGameId(ref, productName, onOk){
-    var cur = gameIdOf(ref);
+  function askGameId(ref, productName, onOk){
+    var fields = GAME_FIELDS[ref];
+    if(!fields){ onOk(""); return; }
     var body = document.getElementById("gameIdBody");
     if(!body){ onOk(""); return; }
-    var isTg = ref === "tgstars";
-    var hint = isTg
-      ? "Укажите @username вашего Telegram — на него зачислятся звёзды или Premium. Никнейм указан в профиле Telegram (Настройки → Имя пользователя)."
-      : "Для зачисления нужен ваш игровой ID — он указан в профиле игры (Настройки → ID).";
-    var lbl = isTg ? "Имя пользователя (username)" : "ID в PUBG Mobile";
-    var inpAttrs = isTg
-      ? ' type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@username" value="' + esc(cur) + '"'
-      : ' type="text" inputmode="numeric" placeholder="Например 5123456789" value="' + esc(cur) + '"';
-    body.innerHTML =
-      '<div class="hint-box" style="margin-bottom:12px">' + hint + '</div>' +
-      '<div class="field"><label for="gameIdInput">' + lbl + '</label>' +
-      '<input id="gameIdInput"' + inpAttrs + '>' +
-      '<div class="err" id="gameIdErr"></div></div>' +
-      '<button class="primary-btn" id="gameIdSave">Продолжить</button>' +
-      '<div class="set-footer" style="margin-top:10px">Товар: ' + esc(productName) + '</div>';
-
-    var inp = document.getElementById("gameIdInput");
-    var err = document.getElementById("gameIdErr");
+    var cur = gameIdOf(ref);
+    var saved = (cur && typeof cur === "object") ? cur : {};
+    var hintText = {"pubg":"Для зачисления нужен ваш игровой ID — он указан в профиле игры.","tgstars":"Укажите @username вашего Telegram — на него зачислятся звёзды или Premium.","bs":"Для пополнения нужен email, привязанный к Supercell ID. Никогда не сообщайте нам пароль от почты.","cr":"Для пополнения нужен email, привязанный к Supercell ID. Никогда не сообщайте нам пароль от почты.","coc":"Для пополнения нужен email, привязанный к Supercell ID. Никогда не сообщайте нам пароль от почты.","so2":"Введите ID вашего аккаунта в Standoff 2 — он отображается в профиле игры.","fn":"Нужны данные аккаунта Epic Games для входа и пополнения В-баксов.","cod":"Нужны данные аккаунта Call of Duty Mobile для пополнения CP.","mlbb":"Player ID и Server ID можно увидеть в профиле игры (в скобках после ника).","genshin":"UID отображается в профиле игры в левом нижнем углу."}[ref] || "Укажите данные для зачисления.";
+    var h = '<div class="hint-box" style="margin-bottom:12px">' + hintText + '</div>';
+    fields.forEach(function(f, idx){
+      var val = saved[f.k] || "";
+      var type = f.type === "password" ? "password" : (f.type === "digits" ? "text" : (f.type === "email" ? "email" : "text"));
+      var mode = f.type === "digits" ? ' inputmode="numeric"' : "";
+      h += '<div class="field"><label for="gf_' + idx + '">' + f.label + '</label>' +
+        '<input id="gf_' + idx + '" type="' + type + '"' + mode + ' autocomplete="off" spellcheck="false" placeholder="' + f.ph + '" value="' + esc(val) + '">' +
+        '<div class="err" id="ge_' + idx + '"></div></div>';
+    });
+    h += '<button class="primary-btn" id="gameIdSave">Продолжить</button>';
+    h += '<div class="set-footer" style="margin-top:10px">Товар: ' + esc(productName) + '</div>';
+    body.innerHTML = h;
     function save(){
-      var v = (inp.value || "").replace(/\s/g, "");
-      if(isTg){
-        v = v.replace(/^@+/, "").replace(/^(https?:\/\/)?(t\.me|telegram\.me)\//i, "").replace(/\/.*$/, "");
-        if(!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(v)){
-          err.textContent = "Username: 5–32 символа, латиница, цифры и _, начинается с буквы";
-          return;
+      var out = {};
+      var bad = false;
+      fields.forEach(function(f, idx){
+        var inp = document.getElementById("gf_" + idx);
+        var err = document.getElementById("ge_" + idx);
+        var v = (inp.value || "").replace(/^\s+|\s+$/g, "");
+        if(err) err.textContent = "";
+        if(f.type === "tg"){
+          v = v.replace(/\s/g, "").replace(/^@+/, "").replace(/^(https?:\/\/)?(t\.me|telegram\.me)\//i, "").replace(/\/.*$/, "");
+          if(!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(v)){ if(err) err.textContent = "Username: 5–32 символа, латиница, цифры и _"; bad = true; return; }
+          v = "@" + v;
+        } else if(f.type === "digits"){
+          v = v.replace(/\s/g, "");
+          if(!/^\d{4,20}$/.test(v)){ if(err) err.textContent = "Введите только цифры"; bad = true; return; }
+        } else if(f.type === "email"){
+          if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){ if(err) err.textContent = "Некорректная почта"; bad = true; return; }
+        } else {
+          if(v.length < 3){ if(err) err.textContent = "Слишком короткое значение"; bad = true; return; }
         }
-        v = "@" + v;
-      } else if(!/^\d{6,15}$/.test(v)){
-        err.textContent = "ID должен содержать 6–15 цифр";
-        return;
-      }
+        out[f.k] = v;
+      });
+      if(bad) return;
       state.gameIds = state.gameIds || {};
-      state.gameIds[ref] = v;
+      state.gameIds[ref] = out;
       saveAll();
       closeModal("gameIdModal");
       renderGrid();
-      onOk(v);
+      onOk(out);
     }
     document.getElementById("gameIdSave").addEventListener("click", save);
-    inp.addEventListener("keydown", function(e){ if(e.key === "Enter") save(); });
+    fields.forEach(function(f, idx){
+      var inp = document.getElementById("gf_" + idx);
+      if(inp) inp.addEventListener("keydown", function(e){ if(e.key === "Enter") save(); });
+    });
     openModal("gameIdModal");
-    try{ inp.focus(); }catch(e){}
+    try{ var f0 = document.getElementById("gf_0"); if(f0) f0.focus(); }catch(e){}
   }
   function addItem(id){
     id = Number(id);
@@ -2628,7 +2641,11 @@ function askGameId(ref, productName, onOk){
       seen[p.ref] = 1;
       var val = gameIdOf(p.ref);
       var e = entryById(p.ref);
-      out.push((e ? e.name : p.ref) + ": " + (val || "не указан"));
+      var fs2 = GAME_FIELDS[p.ref] || [];
+      var txt = (val && typeof val === "object")
+        ? fs2.map(function(f){ return (f.type === "password" ? "пароль" : f.label) + ": " + (val[f.k] || "—"); }).join(", ")
+        : (val || "не указан");
+      out.push((e ? e.name : p.ref) + ": " + txt);
     });
     return out;
   }
