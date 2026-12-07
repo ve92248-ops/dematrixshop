@@ -1031,19 +1031,19 @@
   .sbp-req{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-top:1px solid var(--line)}
   .sbp-req span{color:var(--muted)}
 
-  .qr-head{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:18px}
+  .qr-head{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--accent2);border-radius:12px;padding:11px 14px;margin-bottom:20px}
   .qr-head-txt{display:flex;flex-direction:column;line-height:1.2;min-width:0}
-  .qr-head-k{font-size:11.5px;color:var(--muted);letter-spacing:.4px;text-transform:uppercase}
-  .qr-head-id{font-size:15.5px;font-weight:800;overflow-wrap:anywhere}
-  .qr-head-sum{font-size:19px;font-weight:900;color:var(--accent2);white-space:nowrap}
+  .qr-head-k{font-size:10.5px;color:var(--muted);letter-spacing:.7px;text-transform:uppercase;font-weight:700;margin-bottom:3px}
+  .qr-head-id{font-size:14px;font-weight:700;overflow-wrap:anywhere;color:var(--text);font-family:ui-monospace,Consolas,monospace}
+  .qr-head-sum{font-size:20px;font-weight:800;color:var(--accent2);white-space:nowrap;flex:0 0 auto}
   .qr-track{margin:10px 0 16px;text-align:left;position:relative}
-  .qr-step{display:flex;gap:14px;position:relative;padding:0 0 22px 0;opacity:.55;transition:opacity .35s}
+  .qr-step{display:flex;gap:12px;align-items:flex-start;position:relative;padding:0 0 20px 0;opacity:.45;transition:opacity .35s}
   .qr-step:last-child{padding-bottom:0}
   .qr-step.on,.qr-step.cur{opacity:1}
   .qr-step:not(:last-child):before{content:"";position:absolute;left:15px;top:32px;bottom:0;width:2px;background:var(--line);z-index:1;transition:background .4s}
   .qr-step.on:not(:last-child):before{background:linear-gradient(180deg,var(--accent2),rgba(0,210,168,.35))}
-  .qr-step.cur:not(:last-child):before{animation:qrLinePulse 1.6s ease-in-out infinite}
-  @keyframes qrLinePulse{0%,100%{opacity:1}50%{opacity:.45}}
+  .qr-step-txt b{display:block;font-size:14px;color:var(--muted);font-weight:700;line-height:20px;margin-top:6px;transition:color .3s}
+  .qr-step-txt small{display:block;font-size:12px;color:var(--muted);margin-top:1px;line-height:1.35}
   .qr-step-dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--panel);flex:0 0 32px;position:relative;z-index:2;display:grid;place-items:center;transition:.3s cubic-bezier(.34,1.56,.64,1);font-size:15px;line-height:1}
   .qr-step-dot svg{width:15px;height:15px;display:block}
   .qr-step.on .qr-step-dot{background:var(--accent2);border-color:var(--accent2);color:#06251c;transform:scale(1)}
@@ -1055,7 +1055,8 @@
   .qr-step.on .qr-step-txt b{color:var(--text)}
   .qr-step.cur .qr-step-txt b{color:var(--accent2)}
   .qr-step-txt small{display:block;font-size:12px;color:var(--muted);margin-top:-4px;line-height:1.35}
-  .qr-track-note{font-size:13px;color:var(--muted);margin:0;text-align:center}
+  .qr-track-note{font-size:13px;color:var(--muted);margin:0 0 4px;text-align:center;line-height:1.4}
+  .qr-pay-btn{width:100%;background:linear-gradient(135deg,#ffb347,#ff7a2f);border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:800;color:#241000;cursor:pointer;box-shadow:0 6px 18px rgba(255,122,47,.22)}
   .qr-done-ico{width:64px;height:64px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;
     background:linear-gradient(145deg,#2ee6b0,#0fb88e);box-shadow:0 8px 26px rgba(0,210,168,.35);animation:qrDonePop .55s cubic-bezier(.34,1.56,.64,1)}
   @keyframes qrDonePop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
@@ -4046,7 +4047,7 @@ addP("cr","80 гемов",96,199,"gem");
         }).join("")+
       '</div>'+
       '<p class="qr-track-note" id="qrStatus">Ждём подтверждения администратора<span class="qr-dots"><span>.</span><span>.</span><span>.</span></span></p>'+
-      '<button class="primary-btn" id="qrGoPay" style="display:none;width:100%;margin-top:14px">Оплатить ' + money(sum) + ' в Т-Банке</button>'+
+      '<button class="primary-btn qr-pay-btn" id="qrGoPay" style="display:none;margin-top:16px">Оплатить ' + money(sum) + ' в Т-Банке</button>'+
     '</div>';
   }
 
