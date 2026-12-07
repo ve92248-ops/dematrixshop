@@ -1317,7 +1317,8 @@
       "email": "t@t.ru",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "cancelled",
+      "updated": 1796677105916
     },
     {
       "id": "QR778205",
