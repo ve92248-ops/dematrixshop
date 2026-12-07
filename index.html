@@ -3235,8 +3235,8 @@ addP("cr","80 гемов",96,199,"gem");
     var dirTotal = isDir ? (directSum() + commissionOf(directSum())) : 0;
     var sub = isRb ? robloxPaySum() : (isSt ? steamPaySum() : (isDir ? directSum() : cartSubtotal()));
     var total = isRb ? robloxPaySum() : (isSt ? withPayFee(steamPaySum()) : (isDir ? dirTotal : cartTotal()));
-    var why = {"sbp":"Перевод по QR или номеру","tbank":"Оплата банковской картой"},
-        bonus = {"sbp":0, "tbank":0};
+    var why = {"sbp":"Перевод по QR или номеру","tbank":"Оплата банковской картой","ozon":"Перевод на карту Озон Банка"};
+    var bonus = {"sbp":0, "tbank":0, "ozon":0};
     var h = '<div class="pay-summary">'+
       (isDir ? '<div class="line"><span>Товар</span><span style="text-align:right;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(cartItemName(productById(state.directOrder.itemId))) + '</span></div>' : '')+
       '<div class="line"><span>' + (isRb ? 'Robux' : (isSt ? 'Пополнение Steam' : (isDir ? 'Цена' : 'Товаров'))) + '</span><span>' + (isRb ? state.robloxOrder.amount + ' R$' : (isSt ? money(steamPaySum()) : (isDir ? money(directSum()) : cartQty()))) + '</span></div>'+
@@ -3337,22 +3337,23 @@ addP("cr","80 гемов",96,199,"gem");
           '<div class="sbp-req"><span>Телефон</span><b>+7 900 000-00-00</b></div>'+
           '<div class="sbp-req"><span>Сумма</span><b>'+money(paySum())+'</b></div>'+
         '</div>'+
+        '</div>'+
       '</div>'+
       '<div class="hint-box">После перевода нажмите «Отправить заявку» — администратор проверит платёж и подтвердит заказ.</div>';
+    } else if(payMethod === "ozon"){
+      f.innerHTML = '<div class="sbp-box ozon-box">'+
+        '<div class="sbp-info">'+
+          '<div class="sbp-title">Перевод на карту Озон Банка</div>'+
+          '<div class="sbp-sub">Переведите точную сумму в приложении Озон Банка — не через СБП</div>'+
+          '<div class="sbp-req"><span>Банк</span><b>Озон Банк</b></div>'+
+          '<div class="sbp-req"><span>Получатель</span><b>DematrixShop</b></div>'+
+          '<div class="sbp-req"><span>Карта</span><b>НЕ УКАЗАНА</b></div>'+
+          '<div class="sbp-req"><span>Сумма</span><b>'+money(paySum())+'</b></div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="hint-box">После перевода нажмите «Отправить заявку» — администратор проверит поступление на карту Озон Банка.</div>';
     } else if(payMethod === "tbank"){
       f.innerHTML = '<div class="hint-box">При нажатии «Оплатить» вы перейдёте на защищённую страницу Т-Банка. Данные карты вводятся только там.</div>';
-    } else {
-      var total = cartTotal();
-      var disc = Math.round(total*0.05);
-      f.innerHTML = '<div class="pay-summary"><div class="line"><span>Баланс</span><span>'+money(state.balance)+'</span></div>'+
-        '<div class="line"><span>Бонус 5%</span><span>−'+money(disc)+'</span></div>'+
-        '<div class="line total"><span>Списание</span><span>'+money(Math.max(0, total - disc))+'</span></div></div>';
-    }
-    var tot = document.getElementById("payTotal");
-    if(tot){
-      var base = robloxPaySum() ? robloxPaySum()
-               : (steamPaySum() ? withPayFee(steamPaySum()) : (directSum() ? directSum() + commissionOf(directSum()) : cartTotal()));
-      tot.textContent = money(base);
     }
   }
 
@@ -3370,9 +3371,15 @@ addP("cr","80 гемов",96,199,"gem");
     var extra = isRb
       ? {roblox: {nick: state.robloxOrder.login, robux: state.robloxOrder.amount, name: rbName, place: state.robloxOrder.place, pass: state.robloxOrder.rbPass}}
       : (isSt ? {steam: {login: state.steamOrder.login, amount: state.steamOrder.amount, pay: steamPaySum(), name: stName}} : null);
-    var orderId = (payMethod === "sbp" ? "QR" : "TB") + Date.now().toString().slice(-6);
+    var orderId = (payMethod === "sbp" ? "QR" : (payMethod === "ozon" ? "OZ" : "TB")) + Date.now().toString().slice(-6);
 
     if(payMethod === "sbp"){
+      requestAdminApproval(boughtIds, finalSum, orderId, extra);
+      return;
+    }
+
+    if(payMethod === "ozon"){
+      /* Озон Банк: ручной приём, отдельный код заказа OZ */
       requestAdminApproval(boughtIds, finalSum, orderId, extra);
       return;
     }
@@ -3457,7 +3464,7 @@ addP("cr","80 гемов",96,199,"gem");
     B.push("Номер: <b>#" + (order.num || "—") + "</b>");
     B.push("Код: <code>" + tgEsc(order.id) + "</code>");
     B.push("Сумма к оплате: <b>" + tgEsc(money(order.sum)) + "</b>");
-    B.push("Способ: " + (isSbp ? "СБП, перевод по QR" : "Т-Банк, карта"));
+      B.push("Способ: " + (order.method === "ozon" ? "Озон Банк, перевод на карту" : (isSbp ? "СБП, перевод по QR" : "Т-Банк, карта")));
     B.push("Время: " + when);
     if(order.user) B.push("Покупатель: " + tgEsc(order.user));
     if(order.email) B.push("Почта: " + tgEsc(order.email));
@@ -3720,7 +3727,7 @@ addP("cr","80 гемов",96,199,"gem");
         return pr ? pr.name : ("товар #" + id);
       }).join(", ");
       l.push("№ <code>" + tgEsc(o.id) + "</code> · " + s);
-      l.push("   " + money(Number(o.sum||0)) + " · " + (o.method === "sbp" ? "СБП" : "Т-Банк"));
+    l.push("   " + money(Number(o.sum||0)) + " · " + (o.method === "ozon" ? "Озон" : (o.method === "sbp" ? "СБП" : "Т-Банк")));
       l.push("   " + tgEsc(o.user || "—") + (names ? " · " + tgEsc(names) : ""));
     });
     l.push("");
@@ -3942,6 +3949,7 @@ addP("cr","80 гемов",96,199,"gem");
       ownerUid: 970123,
       roblox: (extra && extra.roblox) ? extra.roblox : null,
       steam: (extra && extra.steam) ? extra.steam : null,
+      method: (payMethod === "ozon" ? "ozon" : "sbp"),
       details: orderDetails(items, extra)
     };
     var boxNow = document.getElementById("payModal"); if(boxNow) boxNow.classList.add("locked");
@@ -4562,7 +4570,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
     return '<div class="adm-card">' +
       '<div class="adm-card-top"><b>' + esc(o.id) + '</b><span class="adm-status ' + st + '">' + statusMeta(st).label + '</span></div>' +
       '<div class="adm-card-sum">' + money(o.sum) + '</div>' +
-      '<div class="adm-card-row"><span>Способ</span><b>' + (o.method === "sbp" ? "СБП" : "Т-Банк") + '</b></div>' +
+      '<div class="adm-card-row"><span>Способ</span><b>' + (o.method === "ozon" ? "Озон Банк" : (o.method === "sbp" ? "СБП" : "Т-Банк")) + '</b></div>' +
       '<div class="adm-card-row"><span>Покупатель</span><b>' + esc(o.user || "—") + '</b></div>' +
       '<div class="adm-card-row"><span>Email</span><b>' + esc(o.email || "—") + '</b></div>' +
       '<div class="adm-card-row"><span>Товары</span><b>' + esc(names) + '</b></div>' +
@@ -5019,7 +5027,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
         }).join("; ");
         var dt = new Date(o.ts || Date.now());
         var dstr = dt.toLocaleDateString("ru-RU") + " " + dt.toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"});
-        rows.push([o.id, dstr, String(o.sum || 0), (o.method === "sbp" ? "СБП" : "Т-Банк"), o.user || "", o.email || "", names, statusMeta(o.status).label]);
+        rows.push([o.id, dstr, String(o.sum || 0), (o.method === "ozon" ? "Озон Банк" : (o.method === "sbp" ? "СБП" : "Т-Банк")), o.user || "", o.email || "", names, statusMeta(o.status).label]);
       });
       var csv = rows.map(function(r){ return r.map(function(c){ return "\"" + String(c).replace(/"/g, "\"\"") + "\""; }).join(";"); }).join("\r\n");
       var blob = new Blob(["\uFEFF" + csv], {type: "text/csv;charset=utf-8"});
@@ -5929,7 +5937,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
       });
     } else { QTY = 1; }
     return '<div class="prof-row">' +
-      '<div class="r-main"><b>' + (o.method === "sbp" ? "СБП · перевод" : "Т-Банк · карта") + '</b>' +
+      '<div class="r-main"><b>' + (o.method === "ozon" ? "Озон Банк · карта" : (o.method === "sbp" ? "СБП · перевод" : "Т-Банк · карта")) + '</b>' +
       '<small>' + fmtDate(o.ts) + ' · ' + (typeof o.total === "string" ? esc(o.total) : money(o.total)) + '</small></div>' +
       '</div>';
   }
