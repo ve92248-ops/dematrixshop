@@ -1646,10 +1646,28 @@
       "method": "sbp",
       "status": "done",
       "updated": 1796677988438
+    },
+    {
+      "id": "QR486796",
+      "num": 92,
+      "n": 92,
+      "ts": 1796678486796,
+      "sum": 277,
+      "items": [
+        99
+      ],
+      "names": [
+        "Warframe — 75 платины (269 ₽)"
+      ],
+      "user": "Чурка",
+      "email": "ggdhx@gmail.com",
+      "gameId": "",
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 92,
+  "seq": 93,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
