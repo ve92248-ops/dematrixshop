@@ -1004,6 +1004,7 @@
   }
   .pay-option:hover{border-color:var(--accent)}
   .pay-option.selected{border-color:var(--accent2);background:rgba(0,210,168,.08)}
+  .pay-option.is-off{opacity:.45;cursor:not-allowed;pointer-events:none;filter:grayscale(1)}
   .pay-option .pi{font-size:22px;display:grid;place-items:center;width:32px;height:32px;flex-shrink:0}
   .pi-img{width:30px;height:30px;border-radius:8px;object-fit:cover;display:block}
   .pay-option .pt{flex:1}
@@ -3217,7 +3218,7 @@ addP("cr","80 гемов",96,199,"gem");
   /* ---------- payment ---------- */
   var TBANK_PAY_URL = "https://www.tbank-online.com/rm/r_GvYUkvlwDO.eRSWFehqmt/o9Orl69814";
   function TBANK_URL(){ return TBANK_PAY_URL; }
-  var payMethod = (function(){ try{ return localStorage.getItem("dematrix-paymethod") || "tbank"; }catch(e){ return "tbank"; } })();
+  var payMethod = (function(){ try{ var v = localStorage.getItem("dematrix-paymethod"); return (v === "sbp") ? "sbp" : "sbp"; }catch(e){ return "sbp"; } })();
 
   function openPayment(){
     if(!Object.keys(state.cart).length && !robloxPaySum() && !steamPaySum() && !directSum()){ toast("Выберите товар", true); return; }
@@ -3246,7 +3247,7 @@ addP("cr","80 гемов",96,199,"gem");
     '</div>';
 
     h += '<div class="pay-options" role="radiogroup" aria-label="Способ оплаты">'+
-      payOpt("tbank","<img class='pi-img' src='tbank-img.png' alt=''>","Т-Банк",why.tbank)+
+      payOpt("tbank","<img class='pi-img' src='tbank-img.png' alt=''>","Т-Банк","Временно недоступно", true)+
       payOpt("sbp","<img class='pi-img' src='sbp-img.png' alt=''>","СБП / перевод",why.sbp)+
     '</div>';
 
@@ -3264,7 +3265,11 @@ addP("cr","80 гемов",96,199,"gem");
     document.getElementById("payNow").addEventListener("click", doPay);
   }
 
-  function payOpt(m, icon, title, sub){
+  function payOpt(m, icon, title, sub, disabled){
+    if(disabled){
+      return '<div class="pay-option is-off" data-method="'+m+'" role="radio" aria-checked="false" aria-disabled="true">'+
+        '<span class="pi">'+icon+'</span><span class="pt"><b>'+title+'</b><small>'+sub+'</small></span><span class="radio"></span></div>';
+    }
     return '<div class="pay-option'+(payMethod===m?" selected":"")+'" data-method="'+m+'" role="radio" aria-checked="'+(payMethod===m)+'" tabindex="0">'+
       '<span class="pi">'+icon+'</span><span class="pt"><b>'+title+'</b><small>'+sub+'</small></span><span class="radio"></span></div>';
   }
