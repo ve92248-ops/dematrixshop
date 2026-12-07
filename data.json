@@ -1140,8 +1140,8 @@
       "email": "ывавыало@gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "processing",
-      "updated": 1796672030106
+      "status": "paid",
+      "updated": 1796672041121
     }
   ],
   "chats": {},
@@ -1151,5 +1151,5 @@
     "chat": "1359488697",
     "supChat": ""
   },
-  "tgLastUpdate": 321703333
+  "tgLastUpdate": 321703334
 }
