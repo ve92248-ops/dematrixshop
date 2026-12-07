@@ -1723,10 +1723,34 @@
       "method": "sbp",
       "status": "cancelled",
       "updated": 1796683889939
+    },
+    {
+      "id": "QR922302",
+      "num": 96,
+      "n": 96,
+      "ts": 1796683922302,
+      "sum": 486,
+      "items": [
+        11
+      ],
+      "names": [
+        "Brawl Stars — 80 гемов (472 ₽)"
+      ],
+      "user": "adssad",
+      "email": "ывавыало@gmail.com",
+      "gameId": "",
+      "details": [
+        {
+          "label": "BS · Электронная почта Supercell ID",
+          "value": "sdf@gmai.com"
+        }
+      ],
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 96,
+  "seq": 97,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
