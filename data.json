@@ -249,7 +249,8 @@
       "email": "ывавыало@gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "cancelled",
+      "updated": 1796677334017
     },
     {
       "id": "QR009434",
@@ -266,7 +267,8 @@
       "email": "ывавыало@gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "cancelled",
+      "updated": 1796677333476
     },
     {
       "id": "QR339572",
@@ -283,7 +285,8 @@
       "email": "talalaevzena123@gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "cancelled",
+      "updated": 1796677332890
     },
     {
       "id": "QR428101",
