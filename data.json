@@ -400,7 +400,8 @@
       "email": "t@t.ru",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "paid",
+      "updated": 1796665123932
     }
   ],
   "chats": {},
