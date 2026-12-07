@@ -3435,9 +3435,11 @@ addP("cr","80 гемов",96,199,"gem");
     var st = order.steam || null;
     var when = new Date().toLocaleString("ru-RU", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
     var B = [];
-    B.push(rb ? "<b>ПЕРЕВОД ROBUX — НОВАЯ ЗАЯВКА</b>" : (st ? "<b>ПОПОЛНЕНИЕ STEAM — НОВАЯ ЗАЯВКА</b>" : (isSbp ? "<b>НОВАЯ ЗАЯВКА СБП</b>" : "<b>НОВЫЙ ЗАКАЗ</b>")));
+    var numTag = order.num ? ("#" + order.num + " · ") : "";
+    B.push(numTag + (rb ? "<b>ПЕРЕВОД ROBUX — НОВАЯ ЗАЯВКА</b>" : (st ? "<b>ПОПОЛНЕНИЕ STEAM — НОВАЯ ЗАЯВКА</b>" : (isSbp ? "<b>НОВАЯ ЗАЯВКА СБП</b>" : "<b>НОВЫЙ ЗАКАЗ</b>"))));
     B.push("———————————————");
-    B.push("Заказ: <code>" + tgEsc(order.id) + "</code>");
+    B.push("Номер: <b>#" + (order.num || "—") + "</b>");
+    B.push("Код: <code>" + tgEsc(order.id) + "</code>");
     B.push("Сумма к оплате: <b>" + tgEsc(money(order.sum)) + "</b>");
     B.push("Способ: " + (isSbp ? "СБП, перевод по QR" : "Т-Банк, карта"));
     B.push("Время: " + when);
@@ -3939,7 +3941,7 @@ addP("cr","80 гемов",96,199,"gem");
       order = saved || order;
       var idEl = document.getElementById("qrOrderId");
       if(idEl) idEl.textContent = order.id;
-      tgNotify({id: order.id, sum: sum, method: order.method || "sbp", user: order.user, email: order.email,
+      tgNotify({id: order.id, num: order.num, sum: sum, method: order.method || "sbp", user: order.user, email: order.email,
         items: items,
         names: (extra && extra.roblox && extra.roblox.name)
           ? [extra.roblox.name + " (" + money(sum) + ")"]
@@ -4035,7 +4037,7 @@ addP("cr","80 гемов",96,199,"gem");
     return '<div class="qr-wait">'+
       '<div class="qr-head">'+
         '<div class="qr-head-txt">'+
-          '<span class="qr-head-k">Заявка</span>'+
+          '<span class="qr-head-k">' + (order.num ? ('№' + order.num + ' · заявка') : 'Заявка') + '</span>'+
           '<b class="qr-head-id">' + esc(String(order.id)) + '</b>'+
         '</div>'+
         '<div class="qr-head-sum">' + money(sum) + '</div>'+
@@ -4291,6 +4293,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
       if(j && j.order){
         order.id = j.order.id;
         order.ts = j.order.ts;
+        order.num = j.order.num || j.order.n || 0;
         var all = safeGet("dematrix-qr-orders", []) || [];
         all.push(order);
         safeSet("dematrix-qr-orders", all);
