@@ -551,6 +551,19 @@ const server = http.createServer(async function(req, res){
     return json(res, 200, {order: o});
   }
 
+  // Удаление заказов: keep — список id, которые нужно оставить
+  if(p === "/api/orders/delete" && req.method === "POST"){
+    if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
+    const body = await readBody(req);
+    const keep = Array.isArray(body.keep) ? body.keep.map(String) : null;
+    if(!keep) return json(res, 400, {error: "keep required"});
+    const before = db.orders.length;
+    db.orders = db.orders.filter(o => keep.indexOf(String(o.id)) !== -1);
+    saveDb();
+    try{ await ghSaveNow(); }catch(e){}
+    return json(res, 200, {ok: true, before: before, after: db.orders.length, removed: before - db.orders.length});
+  }
+
   // Отмена заявки покупателем (пока не оплачена)
   if(p === "/api/orders/cancel" && req.method === "POST"){
     const body = await readBody(req);
