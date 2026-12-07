@@ -123,6 +123,12 @@ const server = http.createServer(async function(req, res){
   if(req.method === "OPTIONS"){ res.writeHead(204); return res.end(); }
 
   // ---------- API ----------
+  if(p === "/api/health" && req.method === "GET"){
+    let diskExists = false; try{ diskExists = fs.existsSync("/data"); }catch(e){}
+    let writable = false; try{ fs.accessSync(DATA_DIR, fs.constants.W_OK); writable = true; }catch(e){}
+    return json(res, 200, {dataDir: DATA_DIR, file: DATA_FILE, diskExists: diskExists, writable: writable, orders: db.orders.length, dataEnv: process.env.DATA_DIR || ""});
+  }
+
   if(p === "/api/orders" && req.method === "GET"){
     if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
     const status = url.searchParams.get("status");
