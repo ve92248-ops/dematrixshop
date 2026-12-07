@@ -3207,13 +3207,6 @@ addP("cr","80 гемов",96,199,"gem");
       ? {roblox: {nick: state.robloxOrder.login, robux: state.robloxOrder.amount, name: rbName, place: state.robloxOrder.place, pass: state.robloxOrder.rbPass}}
       : (isSt ? {steam: {login: state.steamOrder.login, amount: state.steamOrder.amount, pay: steamPaySum(), name: stName}} : null);
     var orderId = (payMethod === "sbp" ? "QR" : "TB") + Date.now().toString().slice(-6);
-    try{
-      tgNotify({id: orderId, sum: finalSum, method: payMethod,
-        user: state.user ? state.user.name : "", email: state.user ? state.user.email : "",
-        items: boughtIds, names: isRb ? [rbName] : (isSt ? [stName] : itemNames(boughtIds)),
-        roblox: extra && extra.roblox ? extra.roblox : null,
-        steam: extra && extra.steam ? extra.steam : null});
-    }catch(e){}
 
     if(payMethod === "sbp"){
       requestAdminApproval(boughtIds, finalSum, orderId, extra);
@@ -3321,22 +3314,12 @@ addP("cr","80 гемов",96,199,"gem");
         B.push("Game-Pass: не указан");
       }
       B.push("");
-      B.push("<b>Порядок выдачи</b>");
-      B.push("1. Проверьте перевод по СБП.");
-      B.push("2. Зайдите на плейс и купите указанный Game-Pass.");
-      B.push("3. Напишите покупателю в Roblox (ник выше) о готовности.");
-      B.push("");
       B.push("Проверьте перевод и подтвердите заявку.");
     } else if(st){
       B.push("<b>Пополнение Steam</b>");
       B.push("Логин Steam: <b>" + tgEsc(st.login || "—") + "</b>");
       B.push("Сумма пополнения: " + tgEsc(money(st.amount || 0)) + " (комиссия 8% учтена)");
       B.push("К оплате: <b>" + tgEsc(money(order.sum || 0)) + "</b>");
-      B.push("");
-      B.push("<b>Порядок выдачи</b>");
-      B.push("1. Проверьте перевод по СБП.");
-      B.push("2. Пополните баланс Steam по логину выше.");
-      B.push("3. Сообщите покупателю о готовности.");
       B.push("");
       B.push("Проверьте перевод и подтвердите заявку.");
     } else {
@@ -3787,7 +3770,7 @@ addP("cr","80 гемов",96,199,"gem");
       steam: (extra && extra.steam) ? extra.steam : null
     };
     srvCreateOrder(order).then(function(){
-      tgNotify({id: order.id, sum: sum, method: "sbp", user: order.user, email: order.email,
+      tgNotify({id: order.id, sum: sum, method: order.method || "sbp", user: order.user, email: order.email,
         items: items,
         names: (extra && extra.roblox && extra.roblox.name)
           ? [extra.roblox.name + " (" + money(sum) + ")"]
