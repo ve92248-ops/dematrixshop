@@ -1016,10 +1016,27 @@
       "method": "sbp",
       "status": "processing",
       "updated": 1796671422794
+    },
+    {
+      "id": "QR455344",
+      "n": 59,
+      "ts": 1796671455344,
+      "sum": 936,
+      "items": [
+        105
+      ],
+      "names": [
+        "Discord Nitro — Nitro на месяц (909 ₽)"
+      ],
+      "user": "adssad",
+      "email": "ывавыало@gmail.com",
+      "gameId": "",
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 59,
+  "seq": 60,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
