@@ -15,7 +15,8 @@
       "email": "test@test.ru",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "cancelled",
+      "updated": 1796602343565
     },
     {
       "id": "QR162454",
