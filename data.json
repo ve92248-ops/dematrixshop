@@ -1086,7 +1086,8 @@
       "email": "фывфыв@/gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "processing",
+      "updated": 1796671881404
     }
   ],
   "chats": {},
@@ -1096,5 +1097,5 @@
     "chat": "1359488697",
     "supChat": ""
   },
-  "tgLastUpdate": 321703327
+  "tgLastUpdate": 321703328
 }
