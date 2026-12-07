@@ -28,9 +28,55 @@ function loadDb(){
   if(process.env.TG_CHAT) db.tg.chat = process.env.TG_CHAT;
   if(process.env.TG_SUP_CHAT) db.tg.supChat = process.env.TG_SUP_CHAT;
 }
+let ghSha = null;
+async function loadDbRemote(){
+  const r = await ghLoad();
+  if(r && r.data){
+    ghSha = r.sha;
+    if(Array.isArray(r.data.orders)) db.orders = r.data.orders;
+    if(r.data.chats && typeof r.data.chats === "object") db.chats = r.data.chats;
+    if(r.data.seq) db.seq = r.data.seq;
+    if(r.data.tgLastUpdate) db.tgLastUpdate = r.data.tgLastUpdate;
+    if(Array.isArray(r.data.orders)) db.seq = Math.max(db.seq, r.data.orders.length + 1);
+    if(process.env.TG_TOKEN) db.tg.token = process.env.TG_TOKEN;
+    if(process.env.TG_CHAT) db.tg.chat = process.env.TG_CHAT;
+    if(process.env.TG_SUP_CHAT) db.tg.supChat = process.env.TG_SUP_CHAT;
+    console.log("gh: загружено заказов " + db.orders.length);
+  }
+}
+const GH_TOKEN = process.env.GH_TOKEN || "";
+const GH_REPO = process.env.GH_REPO || "ve92248-ops/dematrixshop";
+const GH_PATH = "data.json";
+function ghHeaders(){ return {"User-Agent": "dematrixshop", "Authorization": "token " + GH_TOKEN, "Accept": "application/vnd.github+json", "Content-Type": "application/json"}; }
+async function ghLoad(){
+  if(!GH_TOKEN) return null;
+  try{
+    const r = await fetch("https://api.github.com/repos/" + GH_REPO + "/contents/" + GH_PATH, {headers: ghHeaders()});
+    if(!r.ok) return null;
+    const j = await r.json();
+    const txt = Buffer.from(String(j.content || "").replace(/\s/g, ""), "base64").toString("utf8");
+    return {data: JSON.parse(txt), sha: j.sha};
+  }catch(e){ console.error("ghLoad", e.message); return null; }
+}
+let ghBusy = false;
+async function ghSave(){
+  if(!GH_TOKEN) return;
+  if(ghBusy) return;
+  ghBusy = true;
+  try{
+    const body = {message: "data.json update", content: Buffer.from(JSON.stringify(db, null, 2), "utf8").toString("base64"), branch: "main"};
+    if(ghSha) body.sha = ghSha;
+    const r = await fetch("https://api.github.com/repos/" + GH_REPO + "/contents/" + GH_PATH, {method: "PUT", headers: ghHeaders(), body: JSON.stringify(body)});
+    const j = await r.json();
+    if(j && j.content && j.content.sha) ghSha = j.content.sha; else console.error("ghSave", j && j.message);
+  }catch(e){ console.error("ghSave", e.message); }
+  ghBusy = false;
+}
+
 function saveDb(){
   try{ fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2), "utf8"); }
   catch(e){ console.error("db write error", e.message); }
+  ghSave();
 }
 loadDb();
 
@@ -127,6 +173,10 @@ const server = http.createServer(async function(req, res){
     let diskExists = false; try{ diskExists = fs.existsSync("/data"); }catch(e){}
     let writable = false; try{ fs.accessSync(DATA_DIR, fs.constants.W_OK); writable = true; }catch(e){}
     return json(res, 200, {dataDir: DATA_DIR, file: DATA_FILE, diskExists: diskExists, writable: writable, orders: db.orders.length, dataEnv: process.env.DATA_DIR || ""});
+  }
+
+  if(p === "/api/gh/status" && req.method === "GET"){
+    return json(res, 200, {enabled: !!GH_TOKEN, repo: GH_REPO, orders: db.orders.length, sha: ghSha ? ghSha.slice(0,7) : ""});
   }
 
   if(p === "/api/orders" && req.method === "GET"){
@@ -283,4 +333,4 @@ server.listen(PORT, function(){
   console.log("Заявки: " + db.orders.length + ", чатов: " + Object.keys(db.chats).length);
 });
 
-tgLoop();
+loadDbRemote().finally(function(){ tgLoop(); });
