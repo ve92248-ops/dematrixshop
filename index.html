@@ -3817,13 +3817,19 @@ addP("cr","80 гемов",96,199,"gem");
     var ticks = 0;
     function check(){
       ticks++;
-      var remote = safeGet("dematrix-tg-status", {}) || {};
-      fetch(API_BASE + "/api/order?id=" + encodeURIComponent(orderId), {cache: "no-store"})
+      fetch(API_BASE + "/api/orders/watch?ids=" + encodeURIComponent(orderId), {cache: "no-store"})
         .then(function(r){ return r.ok ? r.json() : null; })
-        .then(function(j){ if(j && j.order && j.order.status){ remote[orderId] = j.order.status; safeSet("dematrix-tg-status", remote); } })
+        .then(function(j){
+          if(!j || !Array.isArray(j.orders)) return;
+          var got = j.orders.filter(function(x){ return String(x.id) === String(orderId); })[0];
+          if(!got) return;
+          applyStatus(got.status);
+        })
         .catch(function(){});
-      var local = (loadQrOrders() || []).filter(function(o){ return String(o.id) === String(orderId); })[0] || {};
-      var status = remote[orderId] || local.status || order.status || "created";
+    }
+    function applyStatus(status){
+      status = String(status || "created");
+      if(status === "created" || status === "missing") return;
       if(status === "paid" || status === "approved" || status === "done"){
         if(qrWatchTimer){ clearInterval(qrWatchTimer); qrWatchTimer = null; }
         order.status = status;
@@ -3849,7 +3855,7 @@ addP("cr","80 гемов",96,199,"gem");
         if(el) el.innerHTML = "На проверке<span class=\"qr-dots\"><span>.</span><span>.</span><span>.</span></span>";
       }
     }
-    qrWatchTimer = setInterval(check, 3000);
+    qrWatchTimer = setInterval(check, 2000);
     check();
   }
 
