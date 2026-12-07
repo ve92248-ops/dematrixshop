@@ -315,6 +315,10 @@
 .rb-ghost:hover{border-color:#7c5cff;color:#fff}
 .rb-place-cover{width:64px;height:40px;border-radius:8px;object-fit:cover;background:#2a2a33;flex-shrink:0}
 .rb-place-owner{color:#8b8b96;font-size:12px;margin-top:1px}
+.rb-hint-list{margin:0 0 16px;padding-left:20px;color:#a7a7b4;font-size:13px;line-height:1.55}
+.rb-hint-list b{color:#fff}
+.rb-pass-ok{color:#3ddc97}
+.rb-pass-bad{color:#ff6b6b}
   .rb-next:hover{background:#6b4be0}
   .rb-profile{margin-top:18px}
   .rb-profile-card{display:flex;align-items:center;gap:14px;background:#232329;border:1px solid #7c5cff;border-radius:14px;padding:14px}
@@ -2360,7 +2364,28 @@ addP("cr","80 гемов",96,199,"gem");
         '<div class="rb-empty" id="rbPlaceEmpty">Введите название плейса или его ID...</div>'+
         '<div class="rb-step2-act">'+
           '<button type="button" class="rb-ghost" id="rbPlaceBack">Назад</button>'+
-          '<button type="button" class="rb-next" id="rbPlaceNext">Настроить Place</button>'+
+          '<button type="button" class="rb-next" id="rbPlaceNext">Далее</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="rb-step2" id="rbStep3" hidden>'+
+        '<h2 class="rb-modal-h">Создание Game-Pass</h2>'+
+        '<p class="rb-modal-p">Создайте геймпасс в своём плейсе и укажите его ID — мы проверим его стоимость</p>'+
+        '<ol class="rb-hint-list">'+
+          '<li>Откройте Creator Dashboard → <b>Monetization → Passes</b> своего плейса.</li>'+
+          '<li>Нажмите «Create a pass», название латиницей (например, <b>Test</b>), нажмите «Create pass».</li>'+
+          '<li>В блоке <b>Price</b> укажите цену <span id="rbPassPrice">—</span> и сохраните.</li>'+
+          '<li>Скопируйте ID геймпасса и вставьте сюда.</li>'+
+        '</ol>'+
+        '<div class="rb-search">'+
+          '<span class="rb-search-ico">'+icon("search")+'</span>'+
+          '<input id="rbPassInput" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Например, 1234567890">'+
+        '</div>'+
+        '<div class="err" id="rbPassErr"></div>'+
+        '<div id="rbPassFound" class="rb-found"></div>'+
+        '<div class="rb-empty" id="rbPassEmpty">Укажите ID геймпасса после создания</div>'+
+        '<div class="rb-step2-act">'+
+          '<button type="button" class="rb-ghost" id="rbPassBack">Назад</button>'+
+          '<button type="button" class="rb-next" id="rbPassNext">Проверить и продолжить</button>'+
         '</div>'+
       '</div>'+
     '</div>';
@@ -2470,13 +2495,93 @@ addP("cr","80 гемов",96,199,"gem");
       pTimer = setTimeout(function(){ searchPlaces(v); }, 450);
     });
     placeInp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); searchPlaces(String(placeInp.value || "").trim()); } });
+    var step3 = document.getElementById("rbStep3");
+    var passInp = document.getElementById("rbPassInput");
+    var passErr = document.getElementById("rbPassErr");
+    var passFound = document.getElementById("rbPassFound");
+    var passEmpty = document.getElementById("rbPassEmpty");
+    var passNext = document.getElementById("rbPassNext");
+    var passPrice = document.getElementById("rbPassPrice");
+    var passCheck = null;
+    var passTimer = null, passSeq = 0;
+
     document.getElementById("rbPlaceBack").addEventListener("click", function(){
       step2.hidden = true;
     });
     placeNext.addEventListener("click", function(){
       if(!pickedPlace){ placeErr.textContent = "Выберите плейс из списка или введите его ID"; return; }
+      step3.hidden = false;
+      if(passPrice) passPrice.textContent = money(state.rbOrderRub || 0);
+      try{ passInp.focus(); }catch(e){}
+    });
+    document.getElementById("rbPassBack").addEventListener("click", function(){
+      step3.hidden = true;
+    });
+
+    function passReset(msg){
+      passCheck = null;
+      passFound.innerHTML = "";
+      passEmpty.style.display = "";
+      passEmpty.textContent = msg || "Укажите ID геймпасса после создания";
+      passNext.disabled = false;
+      passNext.textContent = "Проверить и продолжить";
+    }
+    function passVerify(){
+      var id = String(passInp.value || "").replace(/\D/g, "");
+      passErr.textContent = "";
+      if(!/^\d{6,}$/.test(id)){
+        passErr.textContent = "ID геймпасса — это число из 6 и более цифр";
+        return;
+      }
+      var my = ++passSeq;
+      passCheck = null;
+      passFound.innerHTML = "";
+      passEmpty.style.display = "";
+      passEmpty.textContent = "Проверяем геймпасс...";
+      passNext.disabled = true;
+      var placeId = pickedPlace ? pickedPlace.placeId : "";
+      fetch(API_BASE + "/api/roblox/pass?id=" + id + (placeId ? "&place=" + placeId : ""), {cache: "no-store"})
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          if(my !== passSeq) return;
+          passNext.disabled = false;
+          if(!j || !j.ok){
+            passEmpty.textContent = "";
+            passFound.innerHTML = '<div class="rb-pass-bad" style="padding:6px 0">Геймпасс не найден. Проверьте ID и что пасс создан в этом плейсе.</div>';
+            return;
+          }
+          var it = j.item;
+          passCheck = {id: it.assetId, name: it.name, price: it.price, productId: it.productId, placeId: it.placeId || placeId || null};
+          passEmpty.style.display = "none";
+          passFound.innerHTML = '<div class="rb-found-item on" style="cursor:default">'+
+            '<div class="rb-found-txt">'+
+              '<b>'+esc(it.name)+'</b>'+
+              '<span>ID '+esc(String(it.assetId))+' · цена '+(it.price ? (it.price + " R$") : "не указана")+'</span>'+
+              '<span class="rb-pass-ok">Геймпасс создан и найден</span>'+
+            '</div>'+
+            '<span class="rb-found-ok">'+icon("check")+'</span>'+
+          '</div>';
+        })
+        .catch(function(){
+          if(my !== passSeq) return;
+          passNext.disabled = false;
+          passEmpty.textContent = "";
+          passFound.innerHTML = '<div class="rb-pass-bad" style="padding:6px 0">Не удалось проверить геймпасс. Попробуйте ещё раз.</div>';
+        });
+    }
+    passInp.addEventListener("input", function(){
+      passErr.textContent = "";
+      this.classList.remove("inp-bad");
+      passReset();
+      if(passTimer) clearTimeout(passTimer);
+      var v = String(this.value || "").replace(/\D/g, "");
+      if(v.length >= 6) passTimer = setTimeout(passVerify, 500);
+    });
+    passInp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); passVerify(); } });
+    passNext.addEventListener("click", function(){
+      if(!passCheck){ passVerify(); return; }
       close();
-      onOk(checked.name, pickedPlace);
+      onOk(checked.name, pickedPlace, passCheck);
     });
 
     function search(v){
@@ -2589,9 +2694,10 @@ addP("cr","80 гемов",96,199,"gem");
       }
       if(robux > ROBLOX_MAX_ROBUX){ setErr("rbSumErr", "Максимум " + ROBLOX_MAX_ROBUX + " R$"); return; }
       if(!state.user){ openAuth("login"); toast("Войдите, чтобы купить робуксы"); return; }
-      robloxAskNick(function(nick, place){
+      state.rbOrderRub = rubV;
+      robloxAskNick(function(nick, place, pass){
         var pid = robloxProductFor(rubV);
-        state.robloxOrder = {amount: robux, rub: rubV, login: nick, productId: pid, place: place || null};
+        state.robloxOrder = {amount: robux, rub: rubV, login: nick, productId: pid, place: place || null, rbPass: pass || null};
         saveAll();
         robloxPayNow(pid, rubV, robux, nick);
       });
@@ -3113,21 +3219,46 @@ addP("cr","80 гемов",96,199,"gem");
   function tgNotify(order){
     if(!order || !order.names) return;
     var isSbp = order.method === "sbp";
+    var rb = order.roblox || null;
     var when = new Date().toLocaleString("ru-RU", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
     var B = [];
-    B.push("<b>" + (isSbp ? "НОВАЯ ЗАЯВКА СБП" : "НОВЫЙ ЗАКАЗ") + "</b>");
+    B.push(rb ? "<b>ПЕРЕВОД ROBUX — НОВАЯ ЗАЯВКА</b>" : (isSbp ? "<b>НОВАЯ ЗАЯВКА СБП</b>" : "<b>НОВЫЙ ЗАКАЗ</b>"));
     B.push("———————————————");
     B.push("Заказ: <code>" + tgEsc(order.id) + "</code>");
-    B.push("Сумма: <b>" + tgEsc(money(order.sum)) + "</b>");
+    B.push("Сумма к оплате: <b>" + tgEsc(money(order.sum)) + "</b>");
     B.push("Способ: " + (isSbp ? "СБП, перевод по QR" : "Т-Банк, карта"));
     B.push("Время: " + when);
     if(order.user) B.push("Покупатель: " + tgEsc(order.user));
     if(order.email) B.push("Почта: " + tgEsc(order.email));
     B.push("");
-    B.push("<b>Товары</b>");
-    (order.names || []).forEach(function(n){ B.push("• " + tgEsc(n)); });
-    B.push("");
-    B.push(isSbp ? "Проверьте перевод и подтвердите заявку." : "Проверьте оплату и выдайте товар.");
+    if(rb){
+      B.push("<b>Трансфер Robux</b>");
+      B.push("Ник: <b>" + tgEsc(rb.nick || "—") + "</b>");
+      B.push("Отдаём: <b>" + tgEsc(String(rb.robux || 0)) + " R$</b>");
+      B.push("Курс: " + tgEsc(String(ROBLOX_RATE)) + " R$ за 1 ₽");
+      if(rb.place){
+        B.push("Плейс: " + tgEsc(rb.place.name || "—") + " · ID " + tgEsc(String(rb.place.placeId || "—")));
+      } else {
+        B.push("Плейс: не выбран");
+      }
+      if(rb.pass){
+        B.push("Game-Pass: " + tgEsc(rb.pass.name || "—") + " · ID " + tgEsc(String(rb.pass.id || "—")) + (rb.pass.price ? " · цена " + tgEsc(String(rb.pass.price)) + " R$" : ""));
+      } else {
+        B.push("Game-Pass: не указан");
+      }
+      B.push("");
+      B.push("<b>Порядок выдачи</b>");
+      B.push("1. Проверьте перевод по СБП.");
+      B.push("2. Зайдите на плейс и купите указанный Game-Pass.");
+      B.push("3. Напишите покупателю в Roblox (ник выше) о готовности.");
+      B.push("");
+      B.push("Проверьте перевод и подтвердите заявку.");
+    } else {
+      B.push("<b>Товары</b>");
+      (order.names || []).forEach(function(n){ B.push("• " + tgEsc(n)); });
+      B.push("");
+      B.push(isSbp ? "Проверьте перевод и подтвердите заявку." : "Проверьте оплату и выдайте товар.");
+    }
     apiFetch("/api/tg/send", {method: "POST", body: {
       text: B.join("\n"),
       reply_markup: {inline_keyboard: [[
@@ -3570,7 +3701,8 @@ addP("cr","80 гемов",96,199,"gem");
     };
     srvCreateOrder(order).then(function(){
       tgNotify({id: order.id, sum: sum, method: "sbp", user: order.user, email: order.email,
-        items: items, names: (extra && extra.roblox && extra.roblox.name) ? [extra.roblox.name + " (" + money(sum) + ")"] : itemNames(items)});
+        items: items, names: (extra && extra.roblox && extra.roblox.name) ? [extra.roblox.name + " (" + money(sum) + ")"] : itemNames(items),
+        roblox: (extra && extra.roblox) ? extra.roblox : null});
     });
 
     var body = document.getElementById("payBody");
