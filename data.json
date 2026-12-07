@@ -1332,7 +1332,8 @@
       "email": "t@t.ru",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "cancelled",
+      "updated": 1796677105369
     },
     {
       "id": "QR843386",
@@ -1426,7 +1427,8 @@
       "email": "ывавыало@gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "cancelled",
+      "updated": 1796677104814
     },
     {
       "id": "QR203794",
