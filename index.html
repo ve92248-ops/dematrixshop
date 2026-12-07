@@ -3133,7 +3133,7 @@ function askGameId(ref, productName, onOk){
     function check(){
       ticks++;
       var remote = safeGet("dematrix-tg-status", {}) || {};
-      fetch("/api/order?id=" + encodeURIComponent(orderId), {cache: "no-store"})
+      fetch(API_BASE + "/api/order?id=" + encodeURIComponent(orderId), {cache: "no-store"})
         .then(function(r){ return r.ok ? r.json() : null; })
         .then(function(j){ if(j && j.order && j.order.status){ remote[orderId] = j.order.status; safeSet("dematrix-tg-status", remote); } })
         .catch(function(){});
@@ -3209,11 +3209,12 @@ var ADMIN_PASSWORD = "Dematrix2026";
   var srvOrders = [];
   var srvSyncBusy = false;
 
+  var API_BASE = (location.hostname.indexOf("onrender.com") > -1) ? "" : "https://dematrixshop.onrender.com";
   function apiFetch(path, opts){
     var o = opts || {};
     var h = {"Content-Type": "application/json"};
     if(o.admin) h["x-admin-pass"] = ADMIN_PASSWORD;
-    return fetch(path, {
+    return fetch(API_BASE + path, {
       method: o.method || "GET",
       headers: h,
       body: o.body ? JSON.stringify(o.body) : undefined,
