@@ -6077,6 +6077,8 @@ var ADMIN_PASSWORD = "Dematrix2026";
   setInterval(srvFetchOrders, 15000);
 
   /* ---- PWA: приложение «только админка» ---- */
+  /* если осталась незавершённая заявка — предложим отменить */
+  setTimeout(function(){ try{ offerCancelIfPending(); }catch(e){} }, 2500);
   var ADMIN_APP = /[?&]admin=1/.test(location.search) || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
 
   function adminAppMode(on){
