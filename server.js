@@ -530,7 +530,7 @@ const server = http.createServer(async function(req, res){
     const body = await readBody(req);
     const o = db.orders.find(x => x.id === body.id);
     if(!o) return json(res, 404, {error: "not found"});
-    const allowed = ["created","paid","done","cancelled"];
+    const allowed = ["created","paid","processing","done","cancelled"];
     if(allowed.indexOf(body.status) === -1) return json(res, 400, {error: "bad status"});
     o.status = body.status;
     o.updated = Date.now();
