@@ -402,10 +402,27 @@
       "method": "sbp",
       "status": "paid",
       "updated": 1796665123932
+    },
+    {
+      "id": "QR151378",
+      "n": 24,
+      "ts": 1796665151378,
+      "sum": 3337,
+      "items": [
+        81
+      ],
+      "names": [
+        "Steam — Пополнение 500 ₽ (3 000 ₽)"
+      ],
+      "user": "adssad",
+      "email": "ывавыало@gmail.com",
+      "gameId": "",
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 24,
+  "seq": 25,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
