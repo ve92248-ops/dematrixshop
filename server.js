@@ -102,6 +102,12 @@ function tgApi(method, payload){
 let tgLastUpdate = db.tgLastUpdate || 0;
 function tgSaveOffset(){ db.tgLastUpdate = tgLastUpdate; saveDb(); }
 
+let tgPollBusy = null;
+function tgPollOnce(){
+  if(tgPollBusy) return tgPollBusy;
+  tgPollBusy = tgPoll().finally(() => { tgPollBusy = null; });
+  return tgPollBusy;
+}
 async function tgPoll(){
   if(!db.tg.token) return;
   let r;
@@ -424,11 +430,22 @@ const server = http.createServer(async function(req, res){
     return json(res, 200, {order: o});
   }
 
+  if(p === "/api/orders/watch" && req.method === "GET"){
+    // Сайт присылает свои заказы, сервер опрашивает Telegram и возвращает актуальные статусы
+    try{ await tgPollOnce(); }catch(e){}
+    const ids = String(url.searchParams.get("ids") || "").split(",").map(s => s.trim()).filter(Boolean);
+    const list = ids.map(id => {
+      const o = db.orders.find(x => x.id === id);
+      return o ? {id: o.id, status: o.status, updated: o.updated || o.ts || 0, sum: o.sum} : {id: id, status: "missing", updated: 0};
+    });
+    return json(res, 200, {orders: list, serverTime: Date.now()});
+  }
+
   if(p === "/api/order" && req.method === "GET"){
     const id = url.searchParams.get("id");
     const o = db.orders.find(x => x.id === id);
     if(!o) return json(res, 404, {error: "not found"});
-    return json(res, 200, {order: {id: o.id, status: o.status, sum: o.sum, ts: o.ts}});
+    return json(res, 200, {order: {id: o.id, status: o.status, sum: o.sum, ts: o.ts, updated: o.updated || o.ts || 0, method: o.method || "sbp"}});
   }
 
   if(p === "/api/chats" && req.method === "GET"){
