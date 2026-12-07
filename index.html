@@ -316,6 +316,15 @@
   .rb-profile-name{font-size:18px;font-weight:800;color:#fff}
   .rb-profile-sub{font-size:12px;color:#8b8b96;margin-top:2px}
   .rb-profile-ok{margin-left:auto;color:#3ddc97;font-size:20px}
+  .rb-found{display:flex;flex-direction:column;gap:8px;margin-top:16px;max-height:260px;overflow:auto}
+  .rb-found-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#232329;border:1px solid #2e2e38;border-radius:12px;padding:10px 14px;cursor:pointer;font-family:inherit;transition:.15s}
+  .rb-found-item:hover{border-color:#7c5cff}
+  .rb-found-item.on{border-color:#7c5cff;background:rgba(124,92,255,.16)}
+  .rb-found-ava{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#2a2a33;flex-shrink:0}
+  .rb-found-txt{display:flex;flex-direction:column;min-width:0}
+  .rb-found-txt b{color:#fff;font-size:15px}
+  .rb-found-txt span{color:#8b8b96;font-size:12px;margin-top:1px}
+  .rb-found-ok{margin-left:auto;color:#3ddc97;font-size:18px}
   @media(max-width:700px){
     .rb-hero{font-size:34px;letter-spacing:-.6px}
     .rb-card{padding:20px}
@@ -2330,67 +2339,68 @@ addP("cr","80 гемов",96,199,"gem");
         '<input id="rbNickInput" type="text" autocomplete="off" spellcheck="false" placeholder="Введите ваш никнейм...">'+
       '</div>'+
       '<div class="err" id="rbNickErr"></div>'+
-      '<div id="rbProfile" class="rb-profile"></div>'+
+      '<div id="rbFound" class="rb-found"></div>'+
       '<div class="rb-empty" id="rbEmpty">Данные появятся после ввода никнейма...</div>'+
       '<button type="button" class="rb-next" id="rbNickNext">Далее</button>'+
     '</div>';
     document.body.appendChild(wrap);
     var inp = document.getElementById("rbNickInput");
     var err = document.getElementById("rbNickErr");
-    var prof = document.getElementById("rbProfile");
+    var list = document.getElementById("rbFound");
     var empty = document.getElementById("rbEmpty");
     var next = document.getElementById("rbNickNext");
     var checked = null;
     var timer = null;
-    var busy = false;
+    var seq = 0;
     function close(){ if(wrap.parentNode) wrap.parentNode.removeChild(wrap); }
-    function resetProfile(msg){
+    function clearList(msg){
       checked = null;
-      prof.innerHTML = "";
+      list.innerHTML = "";
       empty.style.display = "";
       empty.textContent = msg || "Данные появятся после ввода никнейма...";
     }
-    function showProfile(u){
-      checked = u;
+    function renderList(users){
+      checked = null;
+      if(!users.length){ clearList("Такого ника нет. Попробуйте другое написание."); return; }
       empty.style.display = "none";
-      prof.innerHTML = '<div class="rb-profile-card">'+
-        '<img class="rb-profile-ava" src="'+esc(u.avatar || "")+'" alt="'+esc(u.name)+'">'+
-        '<div><div class="rb-profile-name">'+esc(u.name)+'</div>'+
-        '<div class="rb-profile-sub">'+esc(u.displayName || u.name)+' · ID '+u.id+'</div></div>'+
-        '<span class="rb-profile-ok">'+icon("check")+'</span>'+
-      '</div>';
+      list.innerHTML = users.map(function(u){
+        return '<button type="button" class="rb-found-item" data-name="'+esc(u.name)+'">'+
+          '<img class="rb-found-ava" src="'+esc(u.avatar || "")+'" alt="">'+
+          '<div class="rb-found-txt">'+
+            '<b>'+esc(u.name)+'</b>'+
+            '<span>'+esc(u.displayName || u.name)+' · ID '+u.id+'</span>'+
+          '</div>'+
+          '<span class="rb-found-ok" hidden>'+icon("check")+'</span>'+
+        '</button>';
+      }).join("");
+      list.querySelectorAll(".rb-found-item").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          list.querySelectorAll(".rb-found-item").forEach(function(b){ b.classList.remove("on"); var ok = b.querySelector(".rb-found-ok"); if(ok) ok.hidden = true; });
+          this.classList.add("on");
+          var ok = this.querySelector(".rb-found-ok"); if(ok) ok.hidden = false;
+          checked = {id: Number(this.getAttribute("data-name") ? 0 : 0), name: this.getAttribute("data-name")};
+          err.textContent = "";
+        });
+      });
     }
-    function check(v){
-      if(busy) return;
-      busy = true;
-      resetProfile("Проверяем никнейм...");
-      fetch(API_BASE + "/api/roblox/user?name=" + encodeURIComponent(v), {cache: "no-store"})
+    function search(v){
+      var my = ++seq;
+      clearList("Ищем похожие ники...");
+      fetch(API_BASE + "/api/roblox/search?q=" + encodeURIComponent(v), {cache: "no-store"})
         .then(function(r){ return r.json(); })
         .then(function(j){
-          busy = false;
-          if(j && j.found){
-            inp.classList.remove("inp-bad");
-            err.textContent = "";
-            showProfile(j);
-          } else {
-            resetProfile("Никнейм '" + v + "' не найден в Roblox");
-          }
+          if(my !== seq) return;
+          var users = (j && Array.isArray(j.users)) ? j.users : [];
+          renderList(users);
         })
-        .catch(function(){
-          busy = false;
-          resetProfile("Не удалось проверить ник. Попробуйте ещё раз.");
-        });
+        .catch(function(){ if(my === seq) clearList("Не удалось проверить ник. Попробуйте ещё раз."); });
     }
     function go(){
-      var v = String(inp.value || "").trim().replace(/^@+/, "");
       err.textContent = "";
       inp.classList.remove("inp-bad");
-      if(!v){ err.textContent = "Введите никнейм"; inp.classList.add("inp-bad"); return; }
-      if(!/^[A-Za-z0-9_]{3,20}$/.test(v)){ err.textContent = "Никнейм: 3–20 символов, латиница, цифры и _"; inp.classList.add("inp-bad"); return; }
       if(!checked){
-        err.textContent = "Дождитесь проверки ника или исправьте его";
+        err.textContent = "Выберите профиль из найденных";
         inp.classList.add("inp-bad");
-        check(v);
         return;
       }
       close();
@@ -2400,11 +2410,9 @@ addP("cr","80 гемов",96,199,"gem");
       var v = String(this.value || "").trim().replace(/^@+/, "");
       err.textContent = "";
       this.classList.remove("inp-bad");
-      resetProfile();
       if(timer) clearTimeout(timer);
-      if(v.length >= 3 && /^[A-Za-z0-9_]{3,20}$/.test(v)){
-        timer = setTimeout(function(){ check(v); }, 600);
-      }
+      if(v.length < 2){ clearList(); return; }
+      timer = setTimeout(function(){ search(v); }, 450);
     });
     document.getElementById("rbNickClose").addEventListener("click", close);
     next.addEventListener("click", go);
@@ -2412,6 +2420,7 @@ addP("cr","80 гемов",96,199,"gem");
     wrap.addEventListener("click", function(e){ if(e.target === wrap) close(); });
     try{ inp.focus(); }catch(e){}
   }
+
 
 
   /* Оплата Roblox: сразу заказ, минуя корзину */
@@ -2444,11 +2453,11 @@ addP("cr","80 гемов",96,199,"gem");
         o.classList.toggle("on", Number(o.dataset.rub) === v);
       });
     }
-    function syncRub(v){
+    function syncRub(v, soft){
       var minRub = Math.ceil(ROBLOX_MIN_ROBUX / rate);
       var maxRub = Math.floor(ROBLOX_MAX_ROBUX / rate);
-      if(v < minRub) v = minRub;
       if(v > maxRub) v = maxRub;
+      if(!soft && v < minRub) v = minRub;
       rub.value = String(v);
       robloxAmount = v;
       var robux = Math.floor(v * rate);
@@ -2456,8 +2465,8 @@ addP("cr","80 гемов",96,199,"gem");
       if(rng){ rng.value = String(Math.min(Math.max(robux, ROBLOX_MIN_ROBUX), ROBLOX_MAX_ROBUX)); fillRange(); }
       markQuick();
     }
-    function syncRobux(v){
-      if(v < ROBLOX_MIN_ROBUX) v = ROBLOX_MIN_ROBUX;
+    function syncRobux(v, soft){
+      if(!soft && v < ROBLOX_MIN_ROBUX) v = ROBLOX_MIN_ROBUX;
       if(v > ROBLOX_MAX_ROBUX) v = ROBLOX_MAX_ROBUX;
       rob.value = String(v);
       var rubV = Math.ceil(v / rate);
@@ -2469,12 +2478,12 @@ addP("cr","80 гемов",96,199,"gem");
     if(rub) rub.addEventListener("input", function(){
       var clean = String(this.value).replace(/\D/g, "").slice(0, 6);
       if(clean !== this.value) this.value = clean;
-      syncRub(parseInt(clean, 10) || 0);
+      syncRub(parseInt(clean, 10) || 0, true);
     });
     if(rob) rob.addEventListener("input", function(){
       var clean = String(this.value).replace(/\D/g, "").slice(0, 6);
       if(clean !== this.value) this.value = clean;
-      syncRobux(parseInt(clean, 10) || 0);
+      syncRobux(parseInt(clean, 10) || 0, true);
     });
     if(rng) rng.addEventListener("input", function(){ syncRobux(parseInt(this.value, 10) || ROBLOX_MIN_ROBUX); });
     document.querySelectorAll("#rbQuick .rb-q").forEach(function(o){
