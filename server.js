@@ -266,7 +266,11 @@ function readBody(req){
   });
 }
 function isAdmin(req){
-  return (req.headers["x-admin-pass"] || "") === ADMIN_PASSWORD;
+  var raw = String(req.headers["x-admin-pass"] || "");
+  if(raw.indexOf("dmx.") === 0){
+    try { raw = Buffer.from(raw.slice(4), "base64").toString("utf8"); } catch(e){ raw = ""; }
+  }
+  return raw === ADMIN_PASSWORD;
 }
 const MIME = {".html":"text/html; charset=utf-8", ".js":"application/javascript; charset=utf-8",
   ".css":"text/css; charset=utf-8", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg",
