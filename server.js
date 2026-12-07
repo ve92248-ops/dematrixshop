@@ -269,6 +269,69 @@ const server = http.createServer(async function(req, res){
     }catch(e){ return json(res, 200, {places: [], error: String(e.message || e)}); }
   }
 
+  if(p === "/api/roblox/pass" && req.method === "GET"){
+    const id = String(url.searchParams.get("id") || "").replace(/\D/g, "");
+    const place = String(url.searchParams.get("place") || "").replace(/\D/g, "");
+    if(!/^\d{6,}$/.test(id)) return json(res, 400, {ok: false, error: "bad_id"});
+    try{
+      // 1) продукт по ID ассета
+      let productId = 0, price = 0, name = "";
+      try{
+        const pr = await fetch("https://apis.roblox.com/game-passes/v1/game-passes/" + id + "/product-info");
+        if(pr.ok){
+          const pj = await pr.json();
+          productId = pj.ProductId || pj.productId || 0;
+          price = pj.PriceInRobux || pj.priceInRobux || 0;
+          name = pj.Name || pj.name || "";
+        }
+      }catch(e){}
+      // 2) данные ассета + universe/place
+      let assetPlace = 0, assetName = "";
+      try{
+        const ar = await fetch("https://apis.roblox.com/assets/v1/assets/" + id);
+        if(ar.ok){
+          const aj = await ar.json();
+          assetName = (aj.displayName || aj.name || "").trim();
+        }
+      }catch(e){}
+      try{
+        const dr = await fetch("https://apis.roblox.com/develop/v1/universes/" + id + "/place-id");
+        if(dr.ok){ const dj = await dr.json(); if(dj && dj.placeId) assetPlace = dj.placeId; }
+      }catch(e){}
+      if(!productId && !assetName && !assetPlace){
+        // резерв: classic-статус ассета
+        try{
+          const cr = await fetch("https://marketplace.roblox.com/v1/asset/" + id + "/details");
+          if(cr.ok){ const cj = await cr.json(); if(cj && cj.name){ assetName = String(cj.name).trim(); } }
+        }catch(e){}
+      }
+      if(!productId && !assetName && !assetPlace && !price){
+        return json(res, 200, {ok: false, error: "not_found"});
+      }
+      // 3) реальная цена через economy product-info (более надёжно)
+      if(productId){
+        try{
+          const er = await fetch("https://economy.roblox.com/v2/products/" + productId);
+          if(er.ok){
+            const ej = await er.json();
+            if(typeof ej.PriceInRobux === "number") price = ej.PriceInRobux;
+            if(ej.Name && !name) name = ej.Name;
+          }
+        }catch(e){}
+      }
+      return json(res, 200, {
+        ok: true,
+        item: {
+          assetId: Number(id),
+          productId: productId || null,
+          name: name || assetName || ("Game-Pass " + id),
+          price: price || 0,
+          placeId: assetPlace || (place ? Number(place) : null)
+        }
+      });
+    }catch(e){ return json(res, 200, {ok: false, error: String(e.message || e)}); }
+  }
+
   if(p === "/api/roblox/user" && req.method === "GET"){
     const nick = String(url.searchParams.get("name") || "").trim();
     if(!nick) return json(res, 400, {error: "empty"});
