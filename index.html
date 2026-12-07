@@ -310,6 +310,12 @@
   .rb-empty{text-align:center;color:#5f6478;font-size:14px;padding:26px 0 30px}
   .rb-next{width:100%;background:#7c5cff;border:none;border-radius:12px;padding:15px;font-size:16px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit}
   .rb-next:hover{background:#6b4be0}
+  .rb-profile{margin-top:18px}
+  .rb-profile-card{display:flex;align-items:center;gap:14px;background:#232329;border:1px solid #7c5cff;border-radius:14px;padding:14px}
+  .rb-profile-ava{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#2a2a33;flex-shrink:0}
+  .rb-profile-name{font-size:18px;font-weight:800;color:#fff}
+  .rb-profile-sub{font-size:12px;color:#8b8b96;margin-top:2px}
+  .rb-profile-ok{margin-left:auto;color:#3ddc97;font-size:20px}
   @media(max-width:700px){
     .rb-hero{font-size:34px;letter-spacing:-.6px}
     .rb-card{padding:20px}
@@ -2318,34 +2324,95 @@ addP("cr","80 гемов",96,199,"gem");
     wrap.innerHTML = '<div class="rb-modal-box">'+
       '<button type="button" class="rb-modal-x" id="rbNickClose" aria-label="Закрыть">✕</button>'+
       '<h2 class="rb-modal-h">Введите ваш никнейм</h2>'+
-      '<p class="rb-modal-p">Сумма выбрана. Укажите ник Roblox, на который придёт перевод.</p>'+
+      '<p class="rb-modal-p">Чтобы продолжить, нам нужно выбрать ваш профиль</p>'+
       '<div class="rb-search">'+
         '<span class="rb-search-ico">'+icon("user")+'</span>'+
         '<input id="rbNickInput" type="text" autocomplete="off" spellcheck="false" placeholder="Введите ваш никнейм...">'+
       '</div>'+
       '<div class="err" id="rbNickErr"></div>'+
-      '<div class="rb-empty">Данные появятся после ввода никнейма...</div>'+
+      '<div id="rbProfile" class="rb-profile"></div>'+
+      '<div class="rb-empty" id="rbEmpty">Данные появятся после ввода никнейма...</div>'+
       '<button type="button" class="rb-next" id="rbNickNext">Далее</button>'+
     '</div>';
     document.body.appendChild(wrap);
     var inp = document.getElementById("rbNickInput");
     var err = document.getElementById("rbNickErr");
+    var prof = document.getElementById("rbProfile");
+    var empty = document.getElementById("rbEmpty");
+    var next = document.getElementById("rbNickNext");
+    var checked = null;
+    var timer = null;
+    var busy = false;
     function close(){ if(wrap.parentNode) wrap.parentNode.removeChild(wrap); }
+    function resetProfile(msg){
+      checked = null;
+      prof.innerHTML = "";
+      empty.style.display = "";
+      empty.textContent = msg || "Данные появятся после ввода никнейма...";
+    }
+    function showProfile(u){
+      checked = u;
+      empty.style.display = "none";
+      prof.innerHTML = '<div class="rb-profile-card">'+
+        '<img class="rb-profile-ava" src="'+esc(u.avatar || "")+'" alt="'+esc(u.name)+'">'+
+        '<div><div class="rb-profile-name">'+esc(u.name)+'</div>'+
+        '<div class="rb-profile-sub">'+esc(u.displayName || u.name)+' · ID '+u.id+'</div></div>'+
+        '<span class="rb-profile-ok">'+icon("check")+'</span>'+
+      '</div>';
+    }
+    function check(v){
+      if(busy) return;
+      busy = true;
+      resetProfile("Проверяем никнейм...");
+      fetch(API_BASE + "/api/roblox/user?name=" + encodeURIComponent(v), {cache: "no-store"})
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          busy = false;
+          if(j && j.found){
+            inp.classList.remove("inp-bad");
+            err.textContent = "";
+            showProfile(j);
+          } else {
+            resetProfile("Никнейм '" + v + "' не найден в Roblox");
+          }
+        })
+        .catch(function(){
+          busy = false;
+          resetProfile("Не удалось проверить ник. Попробуйте ещё раз.");
+        });
+    }
     function go(){
       var v = String(inp.value || "").trim().replace(/^@+/, "");
       err.textContent = "";
       inp.classList.remove("inp-bad");
       if(!v){ err.textContent = "Введите никнейм"; inp.classList.add("inp-bad"); return; }
       if(!/^[A-Za-z0-9_]{3,20}$/.test(v)){ err.textContent = "Никнейм: 3–20 символов, латиница, цифры и _"; inp.classList.add("inp-bad"); return; }
+      if(!checked){
+        err.textContent = "Дождитесь проверки ника или исправьте его";
+        inp.classList.add("inp-bad");
+        check(v);
+        return;
+      }
       close();
-      onOk(v);
+      onOk(checked.name);
     }
+    inp.addEventListener("input", function(){
+      var v = String(this.value || "").trim().replace(/^@+/, "");
+      err.textContent = "";
+      this.classList.remove("inp-bad");
+      resetProfile();
+      if(timer) clearTimeout(timer);
+      if(v.length >= 3 && /^[A-Za-z0-9_]{3,20}$/.test(v)){
+        timer = setTimeout(function(){ check(v); }, 600);
+      }
+    });
     document.getElementById("rbNickClose").addEventListener("click", close);
-    document.getElementById("rbNickNext").addEventListener("click", go);
+    next.addEventListener("click", go);
     inp.addEventListener("keydown", function(e){ if(e.key === "Enter") go(); });
     wrap.addEventListener("click", function(e){ if(e.target === wrap) close(); });
     try{ inp.focus(); }catch(e){}
   }
+
 
   function bindRobloxHeader(){
     var rub = document.getElementById("rbRub");
