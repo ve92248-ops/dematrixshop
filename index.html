@@ -53,10 +53,10 @@
   .header-in{display:flex;align-items:center;gap:14px;padding:14px 0}
   .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:.2px;flex-shrink:0}
   .logo .mark{
-    width:34px;height:34px;border-radius:10px;overflow:hidden;display:grid;place-items:center;
-    background:linear-gradient(135deg,#ffb347,#ff7a2f);
-    box-shadow:0 3px 10px rgba(255,122,47,.35);flex-shrink:0;
+    width:34px;height:34px;border-radius:50%;overflow:visible;display:grid;place-items:center;
+    background:none;box-shadow:none;flex-shrink:0;
   }
+  .logo .mark img{width:34px;height:34px;display:block;overflow:visible}
   .logo .mark img{width:34px;height:34px;display:block;border-radius:10px}
   .logo{transition:opacity .15s}
   .logo:hover{opacity:.85}
@@ -1189,7 +1189,7 @@
 <body>
 <header>
   <div class="wrap header-in">
-    <a class="logo" href="#" id="logoHome" title="На главную" aria-label="DematrixShop — на главную" onclick="return false"><span class="mark"><img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%236c5ce7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233aa0ff%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22h%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ff4d4d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c81e1e%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M18%2030h14a11%2011%200%200%201%200%2022H18z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M26%2037h6a4%204%200%200%201%200%208h-6z%22%20fill%3D%22%236c5ce7%22%2F%3E%3Cpath%20d%3D%22M9%2044c8-6%2017-10%2027-11%208-1%2014%200%2019%203-4%209-13%2014-24%2014-9%200-16-2-22-6z%22%20fill%3D%22url(%23h)%22%2F%3E%3Cpath%20d%3D%22M9%2044c-3-1-5-4-4-7%201-2%204-3%207-2%200%204%201%207%203%2010-2%201-4%201-6-1z%22%20fill%3D%22%23ff4d4d%22%2F%3E%3Ccircle%20cx%3D%2253%22%20cy%3D%2237%22%20r%3D%224%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%226%22%20y%3D%2241%22%20width%3D%2256%22%20height%3D%225%22%20rx%3D%222.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.92%22%2F%3E%3C%2Fsvg%3E" alt="" width="34" height="34"></span>DematrixShop</a>
+    <a class="logo" href="#" id="logoHome" title="На главную" aria-label="DematrixShop — на главную" onclick="return false"><span class="mark"><img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22b%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%233aa0ff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231064d6%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22r%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ff5b5b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d31d1d%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2236%22%20r%3D%2222%22%20fill%3D%22url(%23b)%22%2F%3E%3Cg%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.95%22%3E%3Cpath%20d%3D%22M31%2026v20M22.4%2031l17.2%2010M39.6%2031l-17.2%2010%22%2F%3E%3Cpath%20d%3D%22M31%2026l-2.6%203.4M31%2026l2.6%203.4M31%2046l-2.6-3.4M31%2046l2.6-3.4%22%2F%3E%3Cpath%20d%3D%22M22.4%2031l4.2.5M22.4%2031l.4%204.2M39.6%2041l-4.2-.5M39.6%2041l-.4-4.2%22%2F%3E%3Cpath%20d%3D%22M39.6%2031l-4.2.5M39.6%2031l-.4%204.2M22.4%2041l4.2-.5M22.4%2041l.4-4.2%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M12%2024c6-8%2016-12%2025-11%206%20.6%2010%203%2012%206-3%206-9%209-17%209-8%200-15-1.6-20-4z%22%20fill%3D%22url(%23r)%22%2F%3E%3Ccircle%20cx%3D%2251%22%20cy%3D%2219%22%20r%3D%224.6%22%20fill%3D%22%23ffffff%22%2F%3E%3Cpath%20d%3D%22M11%2024c7%203%2015%204%2022%204%206%200%2011-1%2014-3.4-.6%203.4-2%205.6-4%206.4-6%202.6-16%202.4-24-.4-4-1.5-6.6-3.6-8-6.6z%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E" alt="" width="34" height="34"></span>DematrixShop</a>
     <div class="search">
       <input id="searchInput" type="search" placeholder="Поиск по товарам…" aria-label="Поиск по товарам">
     </div>
