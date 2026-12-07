@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>DematrixShop — заявки</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#0e1116; --card:#171b22; --card2:#1e232c; --line:#2a303a;
+  --txt:#e9edf3; --dim:#8b95a5; --accent:#3d8bfd;
+  --paid:#2ea36a; --work:#e0a53b; --done:#3d8bfd; --cancelled:#d9455f;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--txt);
+  font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  padding:calc(var(--safe-top) + 10px) 12px calc(var(--safe-bottom) + 24px);
+  min-height:100vh;
+}
+body.theme-light{--bg:#f4f6f9;--card:#fff;--card2:#eef2f7;--line:#dde3ec;--txt:#1b2028;--dim:#6b7789}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px}
+.sub{font-size:12px;color:var(--dim);margin-top:2px}
+.icon-btn{background:var(--card);border:1px solid var(--line);color:var(--txt);width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:17px;cursor:pointer}
+.icon-btn:active{transform:scale(.95)}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--dim);padding:8px 13px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab .cnt{opacity:.75;font-weight:500;margin-left:4px}
+.list{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 13px 11px}
+.card.new{border-color:#2f4f7d}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:7px}
+.num{font-size:15px;font-weight:700}
+.num small{font-size:11px;font-weight:500;color:var(--dim);margin-left:6px}
+.sum{font-size:16px;font-weight:700;white-space:nowrap}
+.badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px;letter-spacing:.2px}
+.b-created{background:#3a3f4b;color:#cfd6e2}
+.b-paid{background:rgba(46,163,106,.16);color:var(--paid)}
+.b-processing{background:rgba(224,165,59,.16);color:var(--work)}
+.b-done{background:rgba(61,139,253,.16);color:var(--done)}
+.b-cancelled{background:rgba(217,69,95,.16);color:var(--cancelled)}
+.meta{font-size:12.5px;color:var(--dim);display:flex;flex-direction:column;gap:2px;margin-bottom:9px;overflow-wrap:anywhere}
+.meta b{color:var(--txt);font-weight:600}
+.code{font-family:ui-monospace,Consolas,monospace;background:var(--card2);padding:5px 8px;border-radius:7px;font-size:12.5px;display:inline-block;margin:2px 0;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.acts button{flex:1 1 auto;min-width:78px;border-radius:9px;padding:9px 8px;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:var(--card2);color:var(--txt);cursor:pointer}
+.acts button:active{transform:scale(.97)}
+.acts button.s-paid{background:var(--paid);border-color:var(--paid);color:#fff}
+.acts button.s-processing{background:var(--work);border-color:var(--work);color:#221a06}
+.acts button.s-done{background:var(--done);border-color:var(--done);color:#fff}
+.acts button.s-cancelled{background:transparent;border-color:#5a2630;color:#ec7b8d}
+.acts button:disabled{opacity:.45}
+.copy{background:transparent;border:none;color:var(--accent);font-size:11.5px;font-weight:600;padding:0;margin-left:6px;cursor:pointer}
+.empty{text-align:center;color:var(--dim);padding:56px 20px;font-size:14px}
+.err{background:rgba(217,69,95,.12);border:1px solid #5a2630;color:#ffb3bf;padding:11px 13px;border-radius:12px;margin-bottom:12px;font-size:13px}
+.gate{max-width:340px;margin:40px auto 0;text-align:center}
+.gate input{width:100%;padding:13px 14px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:15px;margin-bottom:10px}
+.gate button{width:100%;padding:13px;border-radius:11px;border:none;background:var(--accent);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.gate p{color:var(--dim);font-size:13px;margin:0 0 16px}
+.toast{position:fixed;left:50%;bottom:calc(var(--safe-bottom) + 20px);transform:translate(-50%,20px);background:#262c36;color:#fff;padding:10px 18px;border-radius:11px;font-size:13.5px;opacity:0;pointer-events:none;transition:.22s;z-index:50;max-width:88%}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.spin{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;margin:40px auto;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="app"><div class="spin"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var tg = (window.Telegram && window.Telegram.WebApp) || null;
+  if (tg) { try { tg.ready(); tg.expand(); } catch(e){} }
+
+  var ST = [
+    {k:"all",        t:"Все"},
+    {k:"created",    t:"Новые"},
+    {k:"paid",       t:"Оплачено"},
+    {k:"processing", t:"В работе"},
+    {k:"done",       t:"Выдано"},
+    {k:"cancelled",  t:"Отменённые"}
+  ];
+  var LABEL = {created:"Новый", paid:"Оплачено", processing:"В работе", done:"Выдано", cancelled:"Отменён"};
+  var BADGE = {created:"b-created", paid:"b-paid", processing:"b-processing", done:"b-done", cancelled:"b-cancelled"};
+
+  var pass = sessionStorage.getItem("dmx-pass") || "";
+  var orders = [];
+  var tab = "all";
+  var busy = false;
+  var timer = null;
+  var root = document.getElementById("app");
+
+  if (tg && tg.colorScheme === "light") document.body.classList.add("theme-light");
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function money(n){
+    var v = Number(n) || 0;
+    return v.toLocaleString("ru-RU").replace(/\u00A0/g, " ") + " \u20BD";
+  }
+  function when(ts){
+    if(!ts) return "";
+    var d = new Date(ts);
+    var dd = String(d.getDate()).padStart(2,"0");
+    var mm = String(d.getMonth()+1).padStart(2,"0");
+    var hh = String(d.getHours()).padStart(2,"0");
+    var mi = String(d.getMinutes()).padStart(2,"0");
+    return dd + "." + mm + " " + hh + ":" + mi;
+  }
+  function toast(msg){
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("on");
+    clearTimeout(el._t);
+    el._t = setTimeout(function(){ el.classList.remove("on"); }, 1900);
+  }
+  function haptic(kind){
+    if (!tg || !tg.HapticFeedback) return;
+    try {
+      if (kind === "err") tg.HapticFeedback.notificationOccurred("error");
+      else if (kind === "ok") tg.HapticFeedback.notificationOccurred("success");
+      else tg.HapticFeedback.impactOccurred("light");
+    } catch(e){}
+  }
+
+  function api(path, opts){
+    opts = opts || {};
+    opts.headers = Object.assign({
+      "Content-Type": "application/json",
+      "x-admin-pass": pass
+    }, opts.headers || {});
+    return fetch(path, opts).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(data){
+        if (r.status === 401) { var e = new Error("unauthorized"); e.code = 401; throw e; }
+        if (!r.ok) { var err = new Error((data && data.error) || ("HTTP " + r.status)); err.code = r.status; throw err; }
+        return data;
+      });
+    });
+  }
+
+  function showError(msg){
+    root.innerHTML = '<div class="err">' + esc(msg) + '</div>' +
+      '<button class="icon-btn" style="width:auto;padding:0 16px;height:40px" id="retry">Повторить</button>';
+    document.getElementById("retry").onclick = function(){ load(); };
+  }
+
+  function gate(subtitle){
+    root.innerHTML =
+      '<div class="gate">' +
+        '<h1 style="margin-bottom:6px">Панель заявок</h1>' +
+        '<p>' + esc(subtitle || "Введите пароль администратора") + '</p>' +
+        '<input id="pw" type="password" inputmode="text" autocomplete="current-password" placeholder="Пароль">' +
+        '<button id="go">Открыть</button>' +
+      '</div>';
+    var inp = document.getElementById("pw");
+    var btn = document.getElementById("go");
+    function submit(){
+      var v = inp.value.trim();
+      if (!v) { inp.focus(); return; }
+      pass = v;
+      btn.disabled = true;
+      btn.textContent = "Проверяю…";
+      load();
+    }
+    btn.onclick = submit;
+    inp.onkeydown = function(e){ if (e.key === "Enter") submit(); };
+    setTimeout(function(){ inp.focus(); }, 120);
+  }
+
+  function load(){
+    clearTimeout(timer);
+    if (!pass) { gate(); return; }
+    api("/api/orders").then(function(data){
+      sessionStorage.setItem("dmx-pass", pass);
+      orders = data.orders || [];
+      render();
+      timer = setTimeout(load, 15000);
+    }).catch(function(e){
+      if (e.code === 401) {
+        sessionStorage.removeItem("dmx-pass");
+        pass = "";
+        gate("Неверный пароль. Попробуйте ещё раз.");
+      } else {
+        showError("Не удалось загрузить заявки: " + e.message + ". Проверьте, что сервер не спит.");
+      }
+    });
+  }
+
+  function visible(){
+    return tab === "all" ? orders : orders.filter(function(o){ return o.status === tab; });
+  }
+  function count(k){
+    return k === "all" ? orders.length : orders.filter(function(o){ return o.status === k; }).length;
+  }
+
+  function render(){
+    var html = "";
+    html += '<header>' +
+      '<div><h1>Заявки</h1>' +
+      '<div class="sub">Всего: ' + orders.length + ' · обновлено ' + when(Date.now()) + '</div></div>' +
+      '<button class="icon-btn" id="reload" title="Обновить">\u21BB</button>' +
+      '</header>';
+
+    html += '<div class="tabs">';
+    ST.forEach(function(s){
+      var c = count(s.k);
+      html += '<div class="tab' + (tab === s.k ? " on" : "") + '" data-tab="' + s.k + '">' +
+        esc(s.t) + (c ? '<span class="cnt">' + c + '</span>' : "") + '</div>';
+    });
+    html += '</div>';
+
+    var list = visible();
+    if (!list.length) {
+      html += '<div class="empty">' + (tab === "all" ? "Заявок пока нет" : "В этой категории пусто") + '</div>';
+    } else {
+      html += '<div class="list">';
+      list.forEach(function(o){ html += card(o); });
+      html += '</div>';
+    }
+
+    root.innerHTML = html;
+
+    document.getElementById("reload").onclick = function(){ haptic(); load(); };
+    Array.prototype.forEach.call(root.querySelectorAll(".tab"), function(t){
+      t.onclick = function(){ tab = t.getAttribute("data-tab"); haptic(); render(); };
+    });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-set]"), function(b){
+      b.onclick = function(){ setStatus(b.getAttribute("data-id"), b.getAttribute("data-set"), b); };
+    });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-copy]"), function(b){
+      b.onclick = function(){
+        var txt = b.getAttribute("data-copy");
+        try { navigator.clipboard.writeText(txt); toast("Скопировано: " + txt); }
+        catch(e){ toast(txt); }
+        haptic();
+      };
+    });
+  }
+
+  function itemsText(o){
+    if (Array.isArray(o.names) && o.names.length) return o.names.join(", ");
+    if (Array.isArray(o.items) && o.items.length) {
+      return o.items.map(function(i){
+        if (i && typeof i === "object") return i.name || i.title || "";
+        return String(i);
+      }).filter(Boolean).join(", ");
+    }
+    return "";
+  }
+
+  function card(o){
+    var st = o.status || "created";
+    var num = o.num || o.n || 0;
+    var its = itemsText(o);
+
+    var h = '<div class="card' + (st === "created" ? " new" : "") + '">';
+    h += '<div class="top">';
+    h += '<div class="num">#' + esc(num) + '<small>' + esc(when(o.ts)) + '</small></div>';
+    h += '<div style="text-align:right">';
+    h += '<div class="sum">' + money(o.sum) + '</div>';
+    h += '<div style="margin-top:4px"><span class="badge ' + (BADGE[st] || "b-created") + '">' + esc(LABEL[st] || st) + '</span></div>';
+    h += '</div></div>';
+
+    h += '<div class="meta">';
+    if (o.user)  h += '<div>Покупатель: <b>' + esc(o.user) + '</b></div>';
+    if (o.email) h += '<div>Контакт: <b>' + esc(o.email) + '</b></div>';
+    if (its)     h += '<div>Товар: <b>' + esc(its) + '</b></div>';
+    if (o.gameId)h += '<div>Ник/ID: <span class="code">' + esc(o.gameId) + '</span>' +
+                      '<button class="copy" data-copy="' + esc(o.gameId) + '">копировать</button></div>';
+    if (o.method)h += '<div>Способ: <b>' + esc(String(o.method).toUpperCase()) + '</b></div>';
+    h += '<div>ID: <span class="code">' + esc(o.id) + '</span>' +
+         '<button class="copy" data-copy="' + esc(o.id) + '">копировать</button></div>';
+    h += '</div>';
+
+    var id = esc(o.id);
+    h += '<div class="acts">';
+    if (st !== "paid")  h += '<button class="s-paid" data-id="' + id + '" data-set="paid">Оплачено</button>';
+    if (st !== "processing") h += '<button class="s-processing" data-id="' + id + '" data-set="processing">В работу</button>';
+    if (st !== "done")  h += '<button class="s-done" data-id="' + id + '" data-set="done">Выдать</button>';
+    if (st !== "cancelled") h += '<button class="s-cancelled" data-id="' + id + '" data-set="cancelled">Отменить</button>';
+    h += '</div>';
+
+    h += '</div>';
+    return h;
+  }
+
+  function setStatus(id, status, btn){
+    if (busy) return;
+    if (status === "cancelled" && !confirm("Отменить заявку? Покупатель увидит отмену в трекере.")) return;
+    busy = true;
+    var label = btn ? btn.textContent : "";
+    if (btn) { btn.disabled = true; btn.textContent = "…"; }
+
+    api("/api/orders/status", {
+      method: "POST",
+      body: JSON.stringify({ id: id, status: status })
+    }).then(function(data){
+      var o = data.order;
+      if (o) {
+        orders = orders.map(function(x){ return x.id === o.id ? Object.assign({}, x, o) : x; });
+      }
+      haptic("ok");
+      toast("Статус: " + (LABEL[status] || status));
+      render();
+    }).catch(function(e){
+      haptic("err");
+      toast("Не получилось: " + e.message);
+      if (btn) { btn.disabled = false; btn.textContent = label; }
+    }).then(function(){ busy = false; });
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>
