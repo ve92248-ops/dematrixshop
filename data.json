@@ -1703,10 +1703,29 @@
       "method": "sbp",
       "status": "cancelled",
       "updated": 1796683231090
+    },
+    {
+      "id": "QR838825",
+      "num": 95,
+      "n": 95,
+      "ts": 1796683838825,
+      "sum": 4994,
+      "items": [
+        26
+      ],
+      "names": [
+        "Clash Royale — 6500 гемов (4 849 ₽)"
+      ],
+      "user": "adssad",
+      "email": "ывавыало@gmail.com",
+      "gameId": "",
+      "details": [],
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 95,
+  "seq": 96,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
