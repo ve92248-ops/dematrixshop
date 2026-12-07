@@ -1,10 +1,11 @@
-// DematrixShop — сервер заявок и чата поддержки
+﻿// DematrixShop — сервер заявок и чата поддержки
 // Запуск: node server.js   (Node 16+, без зависимостей)
 // Сайт и API раздаются с одного адреса, данные лежат в data.json
 
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const zlib = require("zlib");
 
 const PORT = process.env.PORT || 3000;
 const ROOT = fs.existsSync(path.join(__dirname, "public", "index.html")) ? path.join(__dirname, "public") : __dirname;
@@ -674,7 +675,23 @@ const server = http.createServer(async function(req, res){
       res.writeHead(404, {"Content-Type": "text/plain; charset=utf-8"});
       return res.end("404");
     }
-    res.writeHead(200, {"Content-Type": MIME[path.extname(full).toLowerCase()] || "application/octet-stream", "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Pragma": "no-cache", "Expires": "0"});
+    var ext = path.extname(full).toLowerCase();
+    var type = MIME[ext] || "application/octet-stream";
+    var isText = /\.(html|js|css|json|svg)$/.test(ext);
+    var cache = ext === ".html" ? "no-cache" : "public, max-age=86400";
+    var head = {"Content-Type": type, "Cache-Control": cache, "Vary": "Accept-Encoding"};
+    var acceptsGzip = String(req.headers["accept-encoding"] || "").indexOf("gzip") !== -1;
+    if(isText && acceptsGzip && data.length > 1024){
+      zlib.gzip(data, {level: 6}, function(gerr, packed){
+        if(gerr){ res.writeHead(200, head); return res.end(data); }
+        head["Content-Encoding"] = "gzip";
+        head["Content-Length"] = packed.length;
+        res.writeHead(200, head);
+        res.end(packed);
+      });
+      return;
+    }
+    res.writeHead(200, head);
     res.end(data);
   });
 });
