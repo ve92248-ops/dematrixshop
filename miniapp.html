@@ -267,7 +267,7 @@ function statusBadge(st){
         if(its)      h += '<div class="row">Товар: <b>' + esc(its) + '</b></div>';
         if(o.gameId) h += '<div class="row">Ник/ID: <span class="code">' + esc(o.gameId) + '</span></div>';
         if(Array.isArray(o.details) && o.details.length){ o.details.forEach(function(d){ if(d && d.value) h += '<div class="row">' + esc(d.label) + ': <b>' + esc(d.value) + '</b></div>'; }); }
-        if(o.method) h += '<div class="row">Способ: <b>' + esc(String(o.method).toUpperCase()) + '</b></div>';
+        if(o.method){ var mlabel = o.method === "ozon" ? "Озон Банк · перевод" : (o.method === "sbp" ? "СБП · перевод" : (o.method === "tbank" ? "Т-Банк · карта" : String(o.method).toUpperCase())); h += '<div class="row">Способ: <b>' + esc(mlabel) + '</b></div>'; }
         h += '<div class="row">Заявка: <span class="code">' + esc(o.id) + '</span></div>';
         var st = o.status || "created";
         h += '<div class="acts">';
