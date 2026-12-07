@@ -2216,7 +2216,7 @@ addP("cr","80 гемов",96,199,"gem");
     grid.innerHTML = items.map(function(p){
       var rv = reviewsOf(p.id);
       var a = avg(rv);
-      var owned = state.purchased[p.id] ? '<span class="owned-tag">Куплено</span>' : '';
+      var owned = '';
       var ent = entryById(p.ref);
       var coverImg = ent ? '<img class="thumb-img" src="'+ent.cover+'" alt="'+esc(p.name)+'">' : '<div class="thumb" aria-hidden="true">'+p.icon+'</div>';
       var bulk = state.settings.bulkLayout;
@@ -5896,7 +5896,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
       var img = ent ? '<img class="r-img" src="' + ent.cover + '" alt="">' : '<div class="r-img"></div>';
       return '<div class="prof-row">' + img +
         '<div class="r-main"><b>' + esc(p.name) + '</b><small>' + (ent ? esc(ent.name) : "") + ' · ' + esc(cartItemName(p)) + '</small></div>' +
-        '<span class="badge-status st-ok">Куплено</span></div>';
+        '</div>';
     }).join("");
     return '<div class="prof-card"><div class="prof-sect-title">Покупки (' + purchased.length + ')</div>' + rows + '</div>';
   }
