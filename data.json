@@ -1214,10 +1214,27 @@
       "method": "sbp",
       "status": "paid",
       "updated": 1796672338620
+    },
+    {
+      "id": "QR376919",
+      "n": 70,
+      "ts": 1796672376919,
+      "sum": 81,
+      "items": [
+        83
+      ],
+      "names": [
+        "Telegram Stars — 50 звёзд (79 ₽)"
+      ],
+      "user": "adssad",
+      "email": "ывавыало@gmail.com",
+      "gameId": "",
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 70,
+  "seq": 71,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
