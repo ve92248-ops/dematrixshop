@@ -1380,10 +1380,11 @@
     {id:"cod",   name:"Call of Duty Mobile",   cur:"CP",       ic:"cp", c1:"#1b1d24", c2:"#c9a227", sub:"ACTIVISION"},
     {id:"mlbb",    name:"Mobile Legends: Bang Bang", cur:"Алмазы", ic:"gem", c1:"#0b2a4a", c2:"#f0b429", sub:"MOONTON"},
     {id:"genshin", name:"Genshin Impact",        cur:"Гемы",   ic:"moon", c1:"#2c3e63", c2:"#7ec8e3", sub:"HOYOVERSE"},
-    {id:"roblox",  name:"Roblox",                cur:"Robux",  ic:"vbuck", c1:"#1f1f26", c2:"#e2231a", sub:"ROBLOX"}
+    {id:"roblox",  name:"Roblox",                cur:"Robux",  ic:"vbuck", c1:"#1f1f26", c2:"#e2231a", sub:"ROBLOX"},
+    {id:"warframe", name:"Warframe",               cur:"Платина", ic:"gem", c1:"#0b1b2b", c2:"#4a90d9", sub:"DIGITAL EXTREMES"}
   ];
   var GAME_ART = {
-    pubg:"coin", bs:"star", cr:"gem", coc:"shield", so2:"gem2", fn:"play", cod:"play"
+    pubg:"coin", bs:"star", cr:"gem", coc:"shield", so2:"gem2", fn:"play", cod:"play", warframe:"gem"
   };
   var GAME_IMG = {pubg:"pubg-cover.png", bs:"brawl-cover.png", cr:"clash-royale-cover.png", coc:"clash-of-clans-cover.png", so2:"standoff-cover.png", fn:"fortnite-cover.jpg", cod:"cod-cover.jpg", mlbb:"mlbb-cover.png", genshin:"genshin-cover.jpg", roblox:"roblox-cover.png"};
   GAMES.forEach(function(g){ g.artKind = GAME_ART[g.id] || "gem"; g.cover = GAME_IMG[g.id] || cover(g); g.kind = "games"; });
@@ -1493,6 +1494,11 @@ addP("cr","80 гемов",96,199,"gem");
   addP("tgstars","Telegram Premium — 3 месяца",1229,1290,"crown");
   addP("tgstars","Telegram Premium — 6 месяцев",1639,1790,"crown");
   addP("tgstars","Telegram Premium — год",2959,3990,"crown");
+  addP("warframe","75 платины",269,0,"gem");
+  addP("warframe","175 платины",380,490,"gem");
+  addP("warframe","380 платины",880,990,"gem");
+  addP("warframe","1025 платины",1700,2400,"gem");
+  addP("warframe","2200 платины",3200,4900,"gem");
   addP("discord","Nitro Basic на месяц",457,499,"headset");
   addP("discord","Nitro на месяц",909,999,"headset");
   addP("discord","Nitro на год",9129,9999,"headset");
@@ -2125,6 +2131,7 @@ addP("cr","80 гемов",96,199,"gem");
       so2:"Голда и боевой пропуск для Standoff 2.",
       fn:"В-баксы и боевой пропуск для Fortnite.",
       discord:"Nitro и Nitro Basic для Discord: подписка зачисляется на ваш аккаунт сразу после оплаты.",
+      warframe:"Платина для Warframe: официальное пополнение через вход в аккаунт. Зачисление в течение нескольких минут.",
       tgstars:"Звёзды и Premium для Telegram — зачисление на ваш @username."
     };
     var d = descs[id] || ("Пополнение " + ent.cur + " для " + ent.name + ". Быстрое зачисление сразу после оплаты.");
@@ -2851,7 +2858,7 @@ addP("cr","80 гемов",96,199,"gem");
 
   /* ---------- cart ---------- */
 
-  var GAME_FIELDS = { pubg: [{k:"id", label:"ID в PUBG Mobile", type:"digits", ph:"Например 5123456789"}], tgstars: [{k:"tg", label:"Имя пользователя (username)", type:"tg", ph:"@username"}], bs: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], cr: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], coc: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], so2: [{k:"id", label:"ID в Standoff 2", type:"digits", ph:"Введите ID"}], fn: [{k:"login", label:"Электронная почта", type:"email", ph:"name@mail.ru"}, {k:"pass", label:"Пароль от аккаунта", type:"password", ph:"Пароль Epic Games"}], cod: [{k:"login", label:"Электронная почта", type:"email", ph:"name@mail.ru"}, {k:"pass", label:"Пароль от аккаунта", type:"password", ph:"Пароль аккаунта"}], mlbb: [{k:"id", label:"Player ID", type:"digits", ph:"Введите Player ID"}, {k:"server", label:"Server ID", type:"digits", ph:"Например 2001"}], genshin: [{k:"uid", label:"UID", type:"digits", ph:"Например 812345678"}]};
+  var GAME_FIELDS = { pubg: [{k:"id", label:"ID в PUBG Mobile", type:"digits", ph:"Например 5123456789"}], tgstars: [{k:"tg", label:"Имя пользователя (username)", type:"tg", ph:"@username"}], bs: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], cr: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], coc: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], so2: [{k:"id", label:"ID в Standoff 2", type:"digits", ph:"Введите ID"}], fn: [{k:"login", label:"Электронная почта", type:"email", ph:"name@mail.ru"}, {k:"pass", label:"Пароль от аккаунта", type:"password", ph:"Пароль Epic Games"}], cod: [{k:"login", label:"Электронная почта", type:"email", ph:"name@mail.ru"}, {k:"pass", label:"Пароль от аккаунта", type:"password", ph:"Пароль аккаунта"}], mlbb: [{k:"id", label:"Player ID", type:"digits", ph:"Введите Player ID"}, {k:"server", label:"Server ID", type:"digits", ph:"Например 2001"}], genshin: [{k:"uid", label:"UID", type:"digits", ph:"Например 812345678"}], warframe: [{k:"login", label:"Логин Warframe", type:"text", ph:"Введите логин аккаунта"}]};
   function gameNeedsId(ref){ return !!GAME_FIELDS[ref]; }
   function gameIdOf(ref){
     var ids = state.gameIds || {};
