@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta name="theme-color" content="#0f1220">
@@ -3485,15 +3485,7 @@ addP("cr","80 гемов",96,199,"gem");
       B.push("");
       B.push(isSbp ? "Проверьте перевод и подтвердите заявку." : "Проверьте оплату и выдайте товар.");
     }
-    apiFetch("/api/tg/send", {method: "POST", body: {
-      text: B.join("\n"),
-      reply_markup: {inline_keyboard: [
-        [{text: "✅ Оплата получена", callback_data: "ord:ok:" + order.id}, {text: "⏳ В работе", callback_data: "ord:work:" + order.id}],
-        [{text: "📦 Выдано", callback_data: "ord:done:" + order.id}, {text: "❌ Отменить", callback_data: "ord:no:" + order.id}]
-      ]}
-    }}).then(function(j){
-      tgDebug(j && j.ok ? "уведомление отправлено сервером" : "сервер: " + ((j && (j.error || j.description)) || "нет связи"));
-    });
+    tgDebug("уведомления в Telegram отключены");
   }
 
   function tgDebug(msg){
@@ -3950,13 +3942,6 @@ addP("cr","80 гемов",96,199,"gem");
       order = saved || order;
       var idEl = document.getElementById("qrOrderId");
       if(idEl) idEl.textContent = order.id;
-      tgNotify({id: order.id, num: order.num, sum: sum, method: order.method || "sbp", user: order.user, email: order.email,
-        items: items,
-        names: (extra && extra.roblox && extra.roblox.name)
-          ? [extra.roblox.name + " (" + money(sum) + ")"]
-          : ((extra && extra.steam && extra.steam.name) ? [extra.steam.name] : itemNames(items)),
-        roblox: (extra && extra.roblox) ? extra.roblox : null,
-        steam: (extra && extra.steam) ? extra.steam : null});
       if(!watchStarted.on){
         watchStarted.on = true;
         if(redirectPay){
