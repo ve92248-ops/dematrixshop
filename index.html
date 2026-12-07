@@ -3442,10 +3442,10 @@ addP("cr","80 гемов",96,199,"gem");
     }
     apiFetch("/api/tg/send", {method: "POST", body: {
       text: B.join("\n"),
-      reply_markup: {inline_keyboard: [[
+      reply_markup: {inline_keyboard: [
         [{text: "✅ Оплата получена", callback_data: "ord:ok:" + order.id}, {text: "⏳ В работе", callback_data: "ord:work:" + order.id}],
         [{text: "📦 Выдано", callback_data: "ord:done:" + order.id}, {text: "❌ Отменить", callback_data: "ord:no:" + order.id}]
-      ]]}
+      ]}
     }}).then(function(j){
       tgDebug(j && j.ok ? "уведомление отправлено сервером" : "сервер: " + ((j && (j.error || j.description)) || "нет связи"));
     });
