@@ -525,8 +525,8 @@
       "email": "ывавыало@gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "paid",
-      "updated": 1796665757982
+      "status": "done",
+      "updated": 1796677210776
     },
     {
       "id": "QR976469",
@@ -543,7 +543,8 @@
       "email": "ывавыало@gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "done",
+      "updated": 1796677210374
     },
     {
       "id": "QR998965",
