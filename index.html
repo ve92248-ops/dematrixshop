@@ -274,6 +274,34 @@
   }
   .st-submit:hover{filter:brightness(1.08)}
 
+  /* Roblox в стиле rbxsel */
+  .rb-wrap{max-width:620px;margin:0 auto;text-align:center}
+  .rb-hero{font-size:34px;font-weight:800;line-height:1.15;margin:10px 0 22px;letter-spacing:-.5px}
+  .rb-tabs{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;background:#141418;border:1px solid #232329;border-radius:14px;padding:5px;margin:0 auto 22px;width:fit-content;max-width:100%}
+  .rb-tab{display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:10px;font-size:13px;font-weight:600;color:#8b8b96;background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .rb-tab.on{background:#25252c;color:#fff}
+  .rb-tab:disabled{opacity:.45;cursor:default}
+  .rb-new{background:#8b5cf6;color:#fff;font-size:10px;font-weight:800;border-radius:5px;padding:2px 6px;margin-left:2px}
+  .rb-card{background:#16161a;border:1px solid #26262e;border-radius:16px;padding:22px;max-width:430px;margin:0 auto;text-align:left}
+  .rb-lbl{font-size:13px;color:#8b8b96;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+  .rb-plus{color:#8b5cf6;font-size:11px;font-weight:700}
+  .rb-row{display:flex;align-items:center;border-bottom:1px solid #26262e;padding-bottom:12px;margin-bottom:14px}
+  .rb-row:last-of-type{margin-bottom:10px}
+  .rb-inp{flex:1;background:none;border:none;outline:none;color:#fff;font-size:20px;font-weight:800;font-family:inherit;min-width:0}
+  .rb-cur{color:#8b8b96;font-size:18px;font-weight:700}
+  .rb-quick{display:flex;gap:8px;margin-bottom:18px}
+  .rb-q{background:none;border:1px solid #8b5cf6;color:#a78bfa;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+  .rb-q.on{background:#8b5cf6;color:#fff}
+  .rb-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .rb-chip{background:#232329;border:1px solid #2e2e38;color:#b9b9c4;border-radius:7px;padding:5px 10px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit}
+  .rb-chip.on{background:#8b5cf6;border-color:#8b5cf6;color:#fff}
+  .rb-avail{display:flex;justify-content:space-between;font-size:13px;color:#8b8b96;margin-top:16px}
+  .rb-avail b{color:#a78bfa}
+  .rb-buy{width:100%;background:#8b5cf6;border:none;border-radius:12px;padding:15px;font-size:16px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit;margin-top:18px;max-width:430px;display:block}
+  .rb-buy:hover{background:#7c4ddb}
+  .rb-promo{text-align:center;font-size:12px;color:#6d6d78;margin:12px auto 0;max-width:430px}
+
+
   @media (max-width:600px){
     .st-logo{width:88px;height:88px;border-radius:16px}
     .st-form{padding:16px}
@@ -2175,6 +2203,23 @@ addP("cr","80 гемов",96,199,"gem");
   /* ---------- Roblox: перевод Robux по никнейму ---------- */
   var robloxAmount = 400;
 
+  function robloxRate(){
+    var packs = robloxPacks();
+    if(!packs.length) return 1;
+    var sum = 0, cnt = 0;
+    packs.forEach(function(pk){ if(pk.amount && pk.price){ sum += pk.price / pk.amount; cnt++; } });
+    return cnt ? (sum / cnt) : 1.07;
+  }
+  function robloxProductFor(rub){
+    var packs = robloxPacks();
+    if(!packs.length) return null;
+    var best = packs[0];
+    packs.forEach(function(pk){
+      if(Math.abs(pk.price - rub) < Math.abs(best.price - rub)) best = pk;
+    });
+    return best.id;
+  }
+
   function robloxPacks(){
     var out = [];
     PRODUCTS.forEach(function(pr){
@@ -2194,64 +2239,89 @@ addP("cr","80 гемов",96,199,"gem");
   }
 
   function renderRobloxHeader(ent){
-    var packs = robloxPacks();
-    if(!packs.length) return '<div class="gp"><button class="gp-back" id="gpBack">← Назад</button></div>';
-    if(!robloxPackOf(robloxAmount)) robloxAmount = packs[0].amount;
-    var cur = robloxPackOf(robloxAmount);
     var ro = state.robloxOrder || {};
+    if(!robloxAmount) robloxAmount = 400;
     var savedLogin = ro.login || "";
-    var presets = packs.map(function(pk){
-      return '<button type="button" class="st-preset'+(pk.amount === robloxAmount ? " on" : "")+'" data-pack="'+pk.amount+'"><b>'+pk.amount+' Robux</b><small>'+money(pk.price)+'</small></button>';
-    }).join("");
+    var rate = robloxRate();
     return '<div class="gp">'+
       '<button class="gp-back" id="gpBack">← Назад</button>'+
-      '<div class="st-top">'+
-        '<img class="st-logo" src="'+ent.cover+'" alt="Roblox">'+
-        '<div class="st-head">'+
-          '<div class="st-kicker">ROBUX</div>'+
-          '<h1 class="gp-title">Перевод Robux</h1>'+
-          '<div class="gp-badges"><span class="gp-badge">'+icon("check")+'Официально</span><span class="gp-badge alt">'+icon("partner")+'Партнёр</span></div>'+
-          '<p class="gp-desc">Переведите Robux на свой аккаунт Roblox по никнейму. Пароль и вход в аккаунт не нужны — только ник.</p>'+
+      '<div class="rb-wrap">'+
+        '<h1 class="rb-hero">Покупайте робуксы<br>выгодно!</h1>'+
+        '<div class="rb-tabs">'+
+          '<button class="rb-tab on">'+icon("bolt")+' Трансфер</button>'+
+          '<button class="rb-tab" disabled>'+icon("clock")+' Моментальный трансфер</button>'+
+          '<button class="rb-tab" disabled>'+icon("card")+' Подарочные карты</button>'+
+          '<button class="rb-tab" disabled>'+icon("play")+' Plus<span class="rb-new">Новое</span></button>'+
         '</div>'+
-      '</div>'+
-      '<div class="st-note">'+
-        '<span class="gp-ico">'+icon("bolt")+'</span>'+
-        '<span>Перевод Robux зачисляется на указанный никнейм в течение 15 минут после подтверждения оплаты.</span>'+
-      '</div>'+
-      '<div class="st-form">'+
-        '<label class="st-label">Пакет Robux</label>'+
-        '<div class="st-presets" id="rbPacks">'+presets+'</div>'+
-        '<div class="err" id="rbPackErr"></div>'+
-        '<div class="st-label-row"><label class="st-label" for="rbLogin">Никнейм Roblox</label><span class="st-help" id="rbHelp">Где найти?</span></div>'+
-        '<input id="rbLogin" class="st-input" type="text" placeholder="Ваш ник в Roblox" autocomplete="off" value="'+esc(savedLogin)+'">'+
-        '<div class="err" id="rbLoginErr"></div>'+
-        '<div class="st-hint">Введите никнейм, а не логин. Ник виден в профиле Roblox.</div>'+
-        '<div class="st-chips">'+
-          '<span class="st-chip">'+icon("clock")+' До 15 минут</span>'+
-          '<span class="st-chip">'+icon("checkSm")+' Без пароля</span>'+
-          '<span class="st-chip">'+icon("bolt")+' Перевод на аккаунт</span>'+
+        '<div class="rb-card">'+
+          '<div class="rb-lbl">Ты платишь</div>'+
+          '<div class="rb-row"><input id="rbRub" class="rb-inp" type="text" inputmode="numeric" value="'+robloxAmount+'"><span class="rb-cur">₽</span></div>'+
+          '<div class="rb-quick" id="rbQuick">'+
+            [100,500,1000,3000].map(function(v){
+              return '<button type="button" class="rb-q'+(robloxAmount===v?" on":"")+'" data-rub="'+v+'">'+v+'₽</button>';
+            }).join("")+
+          '</div>'+
+          '<div class="err" id="rbSumErr"></div>'+
+          '<div class="rb-lbl">Ты получаешь <span class="rb-plus" id="rbBonus">+0 R$</span></div>'+
+          '<div class="rb-row"><input id="rbRobux" class="rb-inp" type="text" inputmode="numeric" value="'+Math.floor(robloxAmount/rate)+'"><span class="rb-cur">R$</span></div>'+
+          '<div class="rb-chips" id="rbChips">'+
+            [100,500,1000,5000].map(function(v){
+              return '<button type="button" class="rb-chip" data-robux="'+v+'">'+v+' R$</button>';
+            }).join("")+
+          '</div>'+
+          '<div class="rb-avail"><span>Доступно:</span><b>'+rate.toFixed(2)+' R$ за 1 ₽</b></div>'+
         '</div>'+
-        '<div class="st-total">К оплате: <b id="rbTotal">'+money(cur ? cur.price : 0)+'</b> <small>+ комиссия 3%</small></div>'+
-        '<button class="st-submit" id="rbPay">Перевести '+robloxAmount+' Robux</button>'+
+        '<div class="rb-card" style="margin-top:14px">'+
+          '<div class="rb-lbl" style="margin-bottom:8px"><label for="rbLogin">Никнейм Roblox</label><span class="rb-plus" id="rbHelp" style="cursor:pointer">Где найти?</span></div>'+
+          '<div class="rb-row" style="margin-bottom:0;border-bottom:none;padding-bottom:0"><input id="rbLogin" class="rb-inp" style="font-size:15px;font-weight:600" type="text" placeholder="Например Vasya_228" autocomplete="off" value="'+esc(savedLogin)+'"></div>'+
+          '<div class="err" id="rbLoginErr"></div>'+
+        '</div>'+
+        '<button class="rb-buy" id="rbPay">Купить робуксы</button>'+
+        '<div class="rb-promo">Перевод на указанный ник в течение 15 минут. Пароль не нужен.</div>'+
       '</div>'+
     '</div>';
   }
 
+
   function bindRobloxHeader(){
-    function refresh(){
-      var pk = robloxPackOf(robloxAmount);
-      var t = document.getElementById("rbTotal");
-      if(t && pk) t.textContent = money(pk.price);
-      var btn = document.getElementById("rbPay");
-      if(btn) btn.textContent = "Перевести " + robloxAmount + " Robux";
-      document.querySelectorAll("#rbPacks .st-preset").forEach(function(b){
-        b.classList.toggle("on", Number(b.dataset.pack) === robloxAmount);
+    var rub = document.getElementById("rbRub");
+    var rob = document.getElementById("rbRobux");
+    function rate(){ return robloxRate(); }
+    function refresh(from){
+      var per = rate();
+      var v = parseInt(String(rub.value).replace(/\D/g, ""), 10) || 0;
+      robloxAmount = v;
+      if(from === "rub") rob.value = Math.floor(v / per);
+      var bonus = document.getElementById("rbBonus");
+      if(bonus){ var b = v >= 3000 ? Math.floor(v * 0.03 / per) : 0; bonus.textContent = "+" + b + " R$"; }
+      document.querySelectorAll("#rbQuick .rb-q").forEach(function(o){
+        o.classList.toggle("on", Number(o.dataset.rub) === v);
       });
     }
-    document.querySelectorAll("#rbPacks .st-preset").forEach(function(b){
+    if(rub) rub.addEventListener("input", function(){
+      this.value = String(this.value).replace(/\D/g, "").slice(0, 6);
+      refresh("rub");
+    });
+    if(rob) rob.addEventListener("input", function(){
+      this.value = String(this.value).replace(/\D/g, "").slice(0, 8);
+      var v = parseInt(this.value, 10) || 0;
+      rub.value = Math.round(v * rate());
+      refresh("robux");
+    });
+    document.querySelectorAll("#rbQuick .rb-q").forEach(function(b){
       b.addEventListener("click", function(){
-        robloxAmount = Number(this.dataset.pack) || robloxAmount;
-        refresh();
+        rub.value = this.dataset.rub;
+        refresh("rub");
+        rob.value = Math.floor(Number(this.dataset.rub) / rate());
+      });
+    });
+    document.querySelectorAll("#rbChips .rb-chip").forEach(function(b){
+      b.addEventListener("click", function(){
+        var v = Number(this.dataset.robux) || 0;
+        rob.value = v;
+        rub.value = Math.round(v * rate());
+        refresh("robux");
+        this.classList.toggle("on");
       });
     });
     var help = document.getElementById("rbHelp");
@@ -2260,23 +2330,25 @@ addP("cr","80 гемов",96,199,"gem");
     if(pay) pay.addEventListener("click", function(){
       var inp = document.getElementById("rbLogin");
       var login = String(inp && inp.value || "").trim().replace(/^@+/, "");
+      var v = parseInt(String(rub.value).replace(/\D/g, ""), 10) || 0;
       if(inp) inp.classList.remove("inp-bad");
-      setErr("rbPackErr", "");
+      setErr("rbSumErr", "");
       setErr("rbLoginErr", "");
       var ok = true;
-      var pk = robloxPackOf(robloxAmount);
-      if(!pk){ setErr("rbPackErr", "Выберите пакет Robux"); ok = false; }
+      if(v < 50 || v > 100000){ setErr("rbSumErr", "Сумма от 50 до 100 000 ₽"); ok = false; }
       if(!login){ setErr("rbLoginErr", "Заполните это поле"); if(inp) inp.classList.add("inp-bad"); ok = false; }
       else if(!/^[A-Za-z0-9_]{3,20}$/.test(login)){ setErr("rbLoginErr", "Никнейм: 3-20 символов, латиница, цифры и _"); if(inp) inp.classList.add("inp-bad"); ok = false; }
       if(!ok) return;
-      if(!state.user){ openAuth("login"); toast("Войдите, чтобы перевести Robux"); return; }
+      if(!state.user){ openAuth("login"); toast("Войдите, чтобы купить робуксы"); return; }
+      var robux = Math.floor(v / rate());
+      var pid = robloxProductFor(v);
       state.cart = {};
-      state.cart[pk.id] = 1;
-      state.robloxOrder = {amount: robloxAmount, login: login, productId: pk.id};
+      state.cart[pid] = 1;
+      state.robloxOrder = {amount: robux, rub: v, login: login, productId: pid};
       saveAll(); renderCart();
       openDrawer();
     });
-    refresh();
+    refresh("rub");
   }
 
 
