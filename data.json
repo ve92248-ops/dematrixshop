@@ -1388,7 +1388,8 @@
       "email": "ve92248@gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "paid",
+      "updated": 1796674721799
     }
   ],
   "chats": {},
@@ -1398,5 +1399,5 @@
     "chat": "1359488697",
     "supChat": ""
   },
-  "tgLastUpdate": 321703358
+  "tgLastUpdate": 321703359
 }
