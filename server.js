@@ -522,6 +522,14 @@ const server = http.createServer(async function(req, res){
       user: String(body.user || "").slice(0,120),
       email: String(body.email || "").slice(0,160),
       gameId: String(body.gameId || "").slice(0,40),
+      details: Array.isArray(body.details)
+        ? body.details.slice(0, 12).map(function(d){
+            return {
+              label: String((d && d.label) || "").slice(0, 60),
+              value: String((d && d.value) || "").slice(0, 200)
+            };
+          })
+        : [],
       method: String(body.method || "sbp").slice(0,20),
       status: "created"
     };
