@@ -169,6 +169,30 @@ const server = http.createServer(async function(req, res){
   if(req.method === "OPTIONS"){ res.writeHead(204); return res.end(); }
 
   // ---------- API ----------
+  if(p === "/api/roblox/user" && req.method === "GET"){
+    const nick = String(url.searchParams.get("name") || "").trim();
+    if(!nick) return json(res, 400, {error: "empty"});
+    if(!/^[A-Za-z0-9_]{3,20}$/.test(nick)) return json(res, 400, {error: "bad_nick", found: false});
+    try{
+      const r = await fetch("https://users.roblox.com/v1/usernames/users", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({usernames: [nick], excludeBannedUsers: false})
+      });
+      const j = await r.json();
+      const list = (j && Array.isArray(j.data)) ? j.data : [];
+      if(!list.length) return json(res, 200, {found: false, name: nick});
+      const u = list[0];
+      let avatar = "";
+      try{
+        const th = await fetch("https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=" + u.id + "&size=150x150&format=Png&isCircular=true");
+        const tj = await th.json();
+        if(tj && tj.data && tj.data[0] && tj.data[0].imageUrl) avatar = tj.data[0].imageUrl;
+      }catch(e){}
+      return json(res, 200, {found: true, id: u.id, name: u.name, displayName: u.displayName || u.name, avatar: avatar});
+    }catch(e){ return json(res, 200, {found: false, error: String(e.message || e)}); }
+  }
+
   if(p === "/api/health" && req.method === "GET"){
     let diskExists = false; try{ diskExists = fs.existsSync("/data"); }catch(e){}
     let writable = false; try{ fs.accessSync(DATA_DIR, fs.constants.W_OK); writable = true; }catch(e){}
