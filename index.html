@@ -20,6 +20,8 @@
     --text:#e8eaf2;
     --muted:#9aa2bd;
     --accent:#6c5ce7;
+    --accent-dark:#594bbd;
+    --accent-rgb:108,92,231;
     --accent2:#00d2a8;
     --danger:#ff5c6c;
     --star:#ffc857;
@@ -31,8 +33,8 @@
     margin:0;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
     background:
-      radial-gradient(1000px 500px at 85% -10%, rgba(108,92,231,.28), transparent 60%),
-      radial-gradient(800px 400px at -10% 110%, rgba(0,210,168,.18), transparent 60%),
+      radial-gradient(1000px 500px at 85% -10%, rgba(var(--accent-rgb),.32), transparent 60%),
+      radial-gradient(800px 400px at -10% 110%, rgba(var(--accent-rgb),.16), transparent 60%),
       var(--bg);
     color:var(--text);
     line-height:1.5;
@@ -79,9 +81,9 @@
     display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;
     background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0b0e1a;border:none;
     border-radius:11px;padding:10px 18px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;
-    transition:transform .15s, box-shadow .15s, filter .15s;box-shadow:0 4px 14px rgba(108,92,231,.35);
+    transition:transform .15s, box-shadow .15s, filter .15s;box-shadow:0 4px 14px rgba(var(--accent-rgb),.35);
   }
-  .ghost-btn:hover{transform:translateY(-1px);filter:brightness(1.08);box-shadow:0 7px 20px rgba(108,92,231,.45)}
+  .ghost-btn:hover{transform:translateY(-1px);filter:brightness(1.08);box-shadow:0 7px 20px rgba(var(--accent-rgb),.45)}
   .ghost-btn:active{transform:translateY(0);filter:brightness(.96)}
   .ghost-btn:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
   .user-chip{
@@ -199,7 +201,7 @@
     background:rgba(0,210,168,.14);color:var(--accent2);border:1px solid rgba(0,210,168,.35);
     border-radius:99px;padding:5px 13px;font-size:13px;font-weight:600;white-space:nowrap;
   }
-  .gp-badge.alt{background:rgba(108,92,231,.16);color:#a99cff;border-color:rgba(108,92,231,.4)}
+  .gp-badge.alt{background:rgba(var(--accent-rgb),.16);color:var(--accent);border-color:rgba(var(--accent-rgb),.4)}
   .gp-desc{margin:0 0 14px;color:var(--text);font-size:15px;max-width:640px;line-height:1.55;overflow-wrap:anywhere}
   .gp-meta{display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:13px;max-width:640px;line-height:1.5}
   .gp-ico{
@@ -225,7 +227,7 @@
     border-radius:12px;padding:10px 14px;font-size:13px;font-weight:600;color:var(--muted);min-width:150px;
   }
   .st-tab small{font-size:11px;font-weight:400;opacity:.75}
-  .st-tab.on{border-color:var(--accent);color:var(--text);background:rgba(108,92,231,.14)}
+  .st-tab.on{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.14)}
   .st-promo{
     display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;line-height:1.4;
     background:var(--panel);border:1px solid var(--line);border-radius:12px;
@@ -255,7 +257,7 @@
     background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:9px;
     padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;
   }
-  .st-preset.on,.st-preset:hover{border-color:var(--accent);color:var(--text);background:rgba(108,92,231,.16)}
+  .st-preset.on,.st-preset:hover{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.16)}
   .st-preset small{display:block;font-size:10px;font-weight:600;opacity:.7;margin-top:2px}
   .st-preset b{font-size:13px}
   .st-input{
@@ -294,23 +296,23 @@
   .rb-lbl{font-size:15px;color:#8b8b96;font-weight:500;margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
   .rb-plus{color:#a78bfa;font-size:15px;font-weight:700;white-space:nowrap}
   .rb-quick{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0}
-  .rb-q{background:none;border:1px solid #7c5cff;color:#a78bfa;border-radius:10px;padding:10px 20px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
+  .rb-q{background:none;border:1px solid var(--accent);color:#a78bfa;border-radius:10px;padding:10px 20px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
   .rb-q:hover{background:rgba(124,92,255,.15)}
-  .rb-q.on{background:#7c5cff;border-color:#7c5cff;color:#fff}
+  .rb-q.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .rb-div{height:1px;background:#232329;margin:24px 0}
-  .rb-range{width:100%;-webkit-appearance:none;appearance:none;height:8px;border-radius:99px;background:linear-gradient(90deg,#7c5cff 0%,#7c5cff 50%,#2a2a33 50%,#2a2a33 100%);outline:none;margin:22px 0 0;cursor:pointer}
-  .rb-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;background:#7c5cff;border:3px solid #fff;cursor:pointer;box-shadow:0 0 0 4px rgba(124,92,255,.25)}
-  .rb-range::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#7c5cff;border:3px solid #fff;cursor:pointer}
+  .rb-range{width:100%;-webkit-appearance:none;appearance:none;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--accent) 0%,var(--accent) 50%,#2a2a33 50%,#2a2a33 100%);outline:none;margin:22px 0 0;cursor:pointer}
+  .rb-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;background:var(--accent);border:3px solid #fff;cursor:pointer;box-shadow:0 0 0 4px rgba(124,92,255,.25)}
+  .rb-range::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--accent);border:3px solid #fff;cursor:pointer}
   .rb-scale{display:flex;justify-content:space-between;font-size:12px;color:#5f6478;margin-top:10px}
   .rb-avail{display:flex;justify-content:space-between;font-size:15px;color:#8b8b96;margin-top:24px}
   .rb-avail b{color:#a78bfa;font-weight:700}
-  .rb-buy{width:100%;max-width:620px;margin:0 auto;display:block;background:#7c5cff;border:none;border-radius:14px;padding:20px;font-size:18px;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;transition:.15s}
+  .rb-buy{width:100%;max-width:620px;margin:0 auto;display:block;background:var(--accent);border:none;border-radius:14px;padding:20px;font-size:18px;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;transition:.15s}
   .rb-buy:hover{background:#6b4be0}
 
   /* шаг ввода никнейма после «Купить робуксы» */
   .rb-modal{position:fixed;inset:0;background:rgba(10,10,14,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:1200}
   .rb-modal-box{position:relative;background:#1a1a1f;border:1px solid #2a2a33;border-radius:20px;padding:30px;width:100%;max-width:560px}
-  .rb-modal-x{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;background:#7c5cff;border:none;color:#fff;font-size:18px;cursor:pointer;font-family:inherit}
+  .rb-modal-x{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;background:var(--accent);border:none;color:#fff;font-size:18px;cursor:pointer;font-family:inherit}
   .rb-modal-h{font-size:30px;font-weight:900;margin:0 0 8px;letter-spacing:-.6px}
   .rb-modal-p{font-size:14px;color:#8b8b96;margin:0 0 20px}
   .rb-search{display:flex;align-items:center;gap:10px;background:#232329;border:1px solid #2e2e38;border-radius:12px;padding:12px 14px}
@@ -318,11 +320,11 @@
   .rb-search input{flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;font-size:15px;font-family:inherit}
   .rb-search input::placeholder{color:#6d6d78}
   .rb-empty{text-align:center;color:#5f6478;font-size:14px;padding:26px 0 30px}
-  .rb-next{width:100%;background:#7c5cff;border:none;border-radius:12px;padding:15px;font-size:16px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit}
+  .rb-next{width:100%;background:var(--accent);border:none;border-radius:12px;padding:15px;font-size:16px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit}
 .rb-step2{margin-top:22px;padding-top:22px;border-top:1px solid #2a2a33}
 .rb-step2-act{display:flex;gap:10px;margin-top:16px}
 .rb-ghost{flex:0 0 34%;background:#232329;border:1px solid #2e2e38;border-radius:12px;padding:15px;font-size:15px;font-weight:700;color:#c9c9d4;cursor:pointer;font-family:inherit}
-.rb-ghost:hover{border-color:#7c5cff;color:#fff}
+.rb-ghost:hover{border-color:var(--accent);color:#fff}
 .rb-place-cover{width:64px;height:40px;min-width:64px;border-radius:8px;object-fit:cover;background:#2a2a33;flex-shrink:0;display:block}
 .rb-place-cover:not([src]),.rb-place-cover[src=""]{background:#2a2a33}
 .rb-place-owner{color:#8b8b96;font-size:12px;margin-top:1px}
@@ -332,15 +334,15 @@
 .rb-pass-bad{color:#ff6b6b}
   .rb-next:hover{background:#6b4be0}
   .rb-profile{margin-top:18px}
-  .rb-profile-card{display:flex;align-items:center;gap:14px;background:#232329;border:1px solid #7c5cff;border-radius:14px;padding:14px}
+  .rb-profile-card{display:flex;align-items:center;gap:14px;background:#232329;border:1px solid var(--accent);border-radius:14px;padding:14px}
   .rb-profile-ava{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#2a2a33;flex-shrink:0}
   .rb-profile-name{font-size:18px;font-weight:800;color:#fff}
   .rb-profile-sub{font-size:12px;color:#8b8b96;margin-top:2px}
   .rb-profile-ok{margin-left:auto;color:#3ddc97;font-size:20px}
   .rb-found{display:flex;flex-direction:column;gap:8px;margin-top:16px;max-height:260px;overflow:auto}
   .rb-found-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#232329;border:1px solid #2e2e38;border-radius:12px;padding:10px 14px;cursor:pointer;font-family:inherit;transition:.15s}
-  .rb-found-item:hover{border-color:#7c5cff}
-  .rb-found-item.on{border-color:#7c5cff;background:rgba(124,92,255,.16)}
+  .rb-found-item:hover{border-color:var(--accent)}
+  .rb-found-item.on{border-color:var(--accent);background:rgba(124,92,255,.16)}
   .rb-found-ava{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#2a2a33;flex-shrink:0;display:block}
 .rb-found-ava[src=""],.rb-found-ava:not([src]){visibility:hidden}
   .rb-found-txt{display:flex;flex-direction:column;min-width:0}
@@ -660,7 +662,7 @@
   body.theme-light{
     --bg:#f4f6fb; --panel:#ffffff; --panel2:#eef1f8; --line:#dfe4f0;
     --text:#141830; --muted:#5d6680; --shadow:0 10px 30px rgba(30,40,80,.10);
-    background:radial-gradient(1000px 500px at 85% -10%, rgba(108,92,231,.10), transparent 60%), var(--bg);
+    background:radial-gradient(1000px 500px at 85% -10%, rgba(var(--accent-rgb),.12), transparent 60%), var(--bg);
   }
   body.theme-light header{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line)}
   body.theme-light .parser-note{color:var(--muted)}
@@ -1723,9 +1725,10 @@ addP("cr","80 гемов",96,199,"gem");
   function darken(hex, k){ var c = hexToRgb(hex).map(function(v){ return Math.max(0, Math.round(v * (1 - k))); }); return "#" + c.map(function(v){ return ("0" + v.toString(16)).slice(-2); }).join(""); }
   function applyAccent(hex){
     var root = document.documentElement;
-    if(!hex){ root.style.removeProperty("--accent"); root.style.removeProperty("--accent-dark"); return; }
+    if(!hex){ root.style.removeProperty("--accent"); root.style.removeProperty("--accent-dark"); root.style.removeProperty("--accent-rgb"); return; }
     root.style.setProperty("--accent", hex);
     root.style.setProperty("--accent-dark", darken(hex, 0.18));
+    root.style.setProperty("--accent-rgb", hexToRgb(hex).join(","));
   }
   function loadSettings(){
     var s = safeGet("dematrix-settings", null) || {};
@@ -1831,10 +1834,8 @@ addP("cr","80 гемов",96,199,"gem");
               return '<button class="seg-btn'+((s.theme||"dark")===o.v?" on":"")+'" data-set-theme="'+o.v+'">'+o.t+'</button>';
             }).join("")+
           '</div>')+
-        setRow("Мем-заметки","Шуточные стикеры по углам страницы.",
-          '<button class="toggle'+(s.memes?" on":"")+'" id="tMemes" role="switch" aria-checked="'+!!s.memes+'"><span></span></button>')+
-        setRow("Меньше движений","Отключить анимации и плавные переходы.",
-          '<button class="toggle'+(s.noMotion?" on":"")+'" id="tNoMotion" role="switch" aria-checked="'+!!s.noMotion+'"><span></span></button>')+
+        setRow("Крупный текст","Увеличить шрифт на сайте.",
+          '<button class="toggle'+(s.largeText?" on":"")+'" id="tLarge" role="switch" aria-checked="'+!!s.largeText+'"><span></span></button>')+
         setRow("Снегопад","Мягкий снег на фоне — просто для настроения.",
           '<button class="toggle'+(s.snow?" on":"")+'" id="tSnow" role="switch" aria-checked="'+!!s.snow+'"><span></span></button>')+
       '</div>'+
@@ -1851,27 +1852,6 @@ addP("cr","80 гемов",96,199,"gem");
           }).join("")+
         '</div>'+
       '</div>'+
-
-      '<div class="set-card">'+
-        '<div class="set-card-title">Каталог и показ</div>'+
-        setRow("Компактные карточки","Меньше отступов в каталоге.",
-          '<button class="toggle'+(s.compact?" on":"")+'" id="tCompact" role="switch" aria-checked="'+!!s.compact+'"><span></span></button>')+
-        setRow("Список товаров","Товары игры строками.",
-          '<button class="toggle'+(s.bulkLayout?" on":"")+'" id="tBulk" role="switch" aria-checked="'+!!s.bulkLayout+'"><span></span></button>')+
-        setRow("Крупный текст","Увеличить шрифт.",
-          '<button class="toggle'+(s.largeText?" on":"")+'" id="tLarge" role="switch" aria-checked="'+!!s.largeText+'"><span></span></button>')+
-        setRow("Показывать рейтинг","Звёзды на плитках и карточках.",
-          '<button class="toggle'+(s.showRatings!==false?" on":"")+'" id="tRatings" role="switch" aria-checked="'+(s.showRatings!==false)+'"><span></span></button>')+
-        setRow("Приглушить картинки","Спокойнее обложки в каталоге.",
-          '<button class="toggle'+(s.dimImages?" on":"")+'" id="tDim" role="switch" aria-checked="'+!!s.dimImages+'"><span></span></button>')+
-        setRow("Мягкие углы","Крупное скругление карточек.",
-          '<button class="toggle'+(s.roundAll?" on":"")+'" id="tRound" role="switch" aria-checked="'+!!s.roundAll+'"><span></span></button>')+
-        setRow("Без теней","Плоский интерфейс.",
-          '<button class="toggle'+(s.noShadows?" on":"")+'" id="tNoShadow" role="switch" aria-checked="'+!!s.noShadows+'"><span></span></button>')+
-        setRow("Уведомления","Всплывающие сообщения.",
-          '<button class="toggle'+(s.notif?" on":"")+'" id="tNotif" role="switch" aria-checked="'+!!s.notif+'"><span></span></button>')+
-      '</div>'+
-
       '</div>';
 
     h += '<div class="set-card" style="margin-top:18px"><div class="set-card-title">Аккаунт</div>';
@@ -1904,20 +1884,13 @@ addP("cr","80 гемов",96,199,"gem");
     body.querySelectorAll("[data-set-theme]").forEach(function(b){
       b.addEventListener("click", function(){ state.settings.theme = this.dataset.setTheme; saveSettings(); openSettings(); });
     });
-    var tm = document.getElementById("tMemes");
-    if(tm) tm.addEventListener("click", function(){ state.settings.memes = !state.settings.memes; saveSettings(); openSettings(); });
+
+
     var tsn = document.getElementById("tSnow");
     if(tsn) tsn.addEventListener("click", function(){ state.settings.snow = !state.settings.snow; saveSettings(); openSettings(); });
-    var tnm = document.getElementById("tNoMotion");
-    if(tnm) tnm.addEventListener("click", function(){ state.settings.noMotion = !state.settings.noMotion; saveSettings(); openSettings(); });
-    document.getElementById("tCompact").addEventListener("click", function(){ state.settings.compact = !state.settings.compact; saveSettings(); openSettings(); });
-    document.getElementById("tBulk").addEventListener("click", function(){ state.settings.bulkLayout = !state.settings.bulkLayout; saveSettings(); renderGrid(); openSettings(); });
+
+
     document.getElementById("tLarge").addEventListener("click", function(){ state.settings.largeText = !state.settings.largeText; saveSettings(); openSettings(); });
-    document.getElementById("tNotif").addEventListener("click", function(){ state.settings.notif = !state.settings.notif; saveSettings(); openSettings(); });
-    document.getElementById("tRatings").addEventListener("click", function(){ state.settings.showRatings = !(state.settings.showRatings !== false); saveSettings(); renderGrid(); openSettings(); });
-    document.getElementById("tDim").addEventListener("click", function(){ state.settings.dimImages = !state.settings.dimImages; saveSettings(); renderGrid(); openSettings(); });
-    document.getElementById("tRound").addEventListener("click", function(){ state.settings.roundAll = !state.settings.roundAll; saveSettings(); openSettings(); });
-    document.getElementById("tNoShadow").addEventListener("click", function(){ state.settings.noShadows = !state.settings.noShadows; saveSettings(); openSettings(); });
     var sl = document.getElementById("settingsLogin");
     if(sl) sl.addEventListener("click", function(){ closeModal("settingsModal"); openAuth("login"); });
     var so = document.getElementById("settingsLogout");
