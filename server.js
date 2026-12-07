@@ -177,6 +177,8 @@ async function handleTgCommand(msg){
   const save = () => ghSaveNow().catch(() => {});
   const send = (t, kb) => tgApi("sendMessage", {chat_id: chatId, text: t, parse_mode: "HTML", disable_web_page_preview: true, reply_markup: kb || undefined});
 
+  const numOf = o => "#" + String(o.num || o.n || "?");
+
   const help =
     "<b>DematrixShop — бот заказов</b>\n\n" +
     "Под каждой заявкой есть кнопки:\n" +
@@ -225,10 +227,11 @@ async function handleTgCommand(msg){
     list = list.slice(0, 10);
     if(!list.length){ await send("Заявок нет."); return false; }
     const icons = {created:"⌛", paid:"✅", processing:"⏳", done:"📦", cancelled:"❌"};
-    const rows = list.map(o => (icons[o.status] || "•") + " <code>" + o.id + "</code> — " +
+    const rows = list.map(o => (icons[o.status] || "•") + " <b>" + numOf(o) + "</b> — " +
       (Number(o.sum)||0).toLocaleString("ru-RU") + " ₽" +
-      (o.names && o.names[0] ? " · " + String(o.names[0]).slice(0, 40) : ""));
-    await send("<b>Последние заявки</b>\n" + rows.join("\n"));
+      (o.names && o.names[0] ? " · " + String(o.names[0]).slice(0, 40) : "") +
+      "\n   <code>" + o.id + "</code>");
+    await send("<b>Последние заявки</b>\n\n" + rows.join("\n\n"));
     return false;
   }
   await send("Неизвестная команда. /help — список команд.");
@@ -501,9 +504,12 @@ const server = http.createServer(async function(req, res){
 
   if(p === "/api/orders" && req.method === "POST"){
     const body = await readBody(req);
+    const nextNum = Number(db.seq) || 1;
+    db.seq = nextNum + 1;
     const order = {
       id: "QR" + String(Date.now()).slice(-6),
-      n: db.seq++,
+      num: nextNum,
+      n: nextNum,
       ts: Date.now(),
       sum: Number(body.sum) || 0,
       items: Array.isArray(body.items) ? body.items : [],
@@ -554,7 +560,9 @@ const server = http.createServer(async function(req, res){
     const ids = String(url.searchParams.get("ids") || "").split(",").map(s => s.trim()).filter(Boolean);
     const list = ids.map(id => {
       const o = db.orders.find(x => x.id === id);
-      return o ? {id: o.id, status: o.status, updated: o.updated || o.ts || 0, sum: o.sum} : {id: id, status: "missing", updated: 0};
+      return o
+        ? {id: o.id, num: o.num || o.n || 0, status: o.status, updated: o.updated || o.ts || 0, sum: o.sum}
+        : {id: id, num: 0, status: "missing", updated: 0};
     });
     return json(res, 200, {orders: list, serverTime: Date.now()});
   }
