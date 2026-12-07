@@ -40,6 +40,22 @@ h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px}
 .row b{color:var(--txt);font-weight:600}
 .code{font-family:ui-monospace,Consolas,monospace;background:var(--card2);padding:3px 7px;border-radius:6px;font-size:12.5px}
 .tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:rgba(224,165,59,.18);color:var(--new);margin-left:6px;vertical-align:middle}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.acts button{flex:1 1 72px;border-radius:9px;padding:8px 6px;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--card2);color:var(--txt);cursor:pointer}
+.acts button:active{transform:scale(.97)}
+.acts button:disabled{opacity:.45}
+.acts button.a-paid{background:#2ea36a;border-color:#2ea36a;color:#fff}
+.acts button.a-work{background:#e0a53b;border-color:#e0a53b;color:#221a06}
+.acts button.a-done{background:#3d8bfd;border-color:#3d8bfd;color:#fff}
+.acts button.a-cancel{background:transparent;border-color:#5a2630;color:#ec7b8d}
+.status{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:middle}
+.s-created{background:rgba(139,149,165,.2);color:#c9d1de}
+.s-paid{background:rgba(46,163,106,.18);color:#4fc98c}
+.s-processing{background:rgba(224,165,59,.18);color:#edb955}
+.s-done{background:rgba(61,139,253,.18);color:#6aa6ff}
+.s-cancelled{background:rgba(217,69,95,.18);color:#ec7b8d}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#262c36;color:#fff;padding:10px 18px;border-radius:11px;font-size:13px;opacity:0;pointer-events:none;transition:.22s;z-index:50;max-width:88%}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 .empty{text-align:center;color:var(--dim);padding:60px 20px;font-size:14px}
 .err{background:rgba(217,69,95,.12);border:1px solid #5a2630;color:#ffb3bf;padding:11px 13px;border-radius:12px;margin-bottom:12px;font-size:13px}
 .spin{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;margin:48px auto;animation:sp .8s linear infinite}
@@ -48,6 +64,7 @@ h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px}
 </head>
 <body>
 <div id="app"><div class="spin"></div></div>
+<div class="toast" id="toast"></div>
 
 <script>
 (function(){
@@ -75,6 +92,11 @@ h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px}
     var d = new Date(ts);
     var p = function(x){ return String(x).padStart(2,"0"); };
     return p(d.getDate()) + "." + p(d.getMonth()+1) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+function statusBadge(st){
+    var L = {paid:"ОПЛАЧЕНО", processing:"В РАБОТЕ", done:"ВЫДАНО", cancelled:"ОТМЕНЁН"};
+    if(!st || st === "created" || !L[st]) return "";
+    return '<span class="status s-' + st + '">' + L[st] + '</span>';
   }
   function itemsText(o){
     if (Array.isArray(o.names) && o.names.length) return o.names.join(", ");
@@ -160,7 +182,7 @@ h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px}
         h += '<div class="card' + (i === 0 ? " fresh" : "") + '">';
         h += '<div class="top"><div class="num">#' + esc(o.num || o.n || 0) +
              '<small>' + esc(when(o.ts)) + '</small>' +
-             (i === 0 ? '<span class="tag">НОВЫЙ</span>' : "") + '</div>' +
+             (i === 0 ? '<span class="tag">НОВЫЙ</span>' : "") + statusBadge(o.status) + '</div>' +
              '<div class="sum">' + money(o.sum) + '</div></div>';
         if(o.user)   h += '<div class="row">Покупатель: <b>' + esc(o.user) + '</b></div>';
         if(o.email)  h += '<div class="row">Контакт: <b>' + esc(o.email) + '</b></div>';
@@ -168,6 +190,13 @@ h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px}
         if(o.gameId) h += '<div class="row">Ник/ID: <span class="code">' + esc(o.gameId) + '</span></div>';
         if(o.method) h += '<div class="row">Способ: <b>' + esc(String(o.method).toUpperCase()) + '</b></div>';
         h += '<div class="row">Заявка: <span class="code">' + esc(o.id) + '</span></div>';
+        var st = o.status || "created";
+        h += '<div class="acts">';
+        if(st !== "paid")       h += '<button class="a-paid" data-id="' + esc(o.id) + '" data-set="paid">Оплачено</button>';
+        if(st !== "processing") h += '<button class="a-work" data-id="' + esc(o.id) + '" data-set="processing">В работу</button>';
+        if(st !== "done")       h += '<button class="a-done" data-id="' + esc(o.id) + '" data-set="done">Выдать</button>';
+        if(st !== "cancelled")  h += '<button class="a-cancel" data-id="' + esc(o.id) + '" data-set="cancelled">Отменить</button>';
+        h += '</div>';
         h += '</div>';
       });
       h += '</div>';
@@ -175,6 +204,51 @@ h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px}
 
     root.innerHTML = h;
     document.getElementById("reload").onclick = function(){ load(); };
+    Array.prototype.forEach.call(root.querySelectorAll("[data-set]"), function(b){
+      b.onclick = function(){ setStatus(b.getAttribute("data-id"), b.getAttribute("data-set"), b); };
+    });
+  }
+
+  var LABEL = {paid:"Оплачено", processing:"В работе", done:"Выдано", cancelled:"Отменён"};
+  var busy = false;
+
+  function qmark(m){
+    document.getElementById("toast").textContent = m;
+    document.getElementById("toast").classList.add("on");
+    clearTimeout(qmark._t);
+    qmark._t = setTimeout(function(){ document.getElementById("toast").classList.remove("on"); }, 2000);
+  }
+  function buzz(kind){
+    if(!tg || !tg.HapticFeedback) return;
+    try { tg.HapticFeedback.notificationOccurred(kind === "err" ? "error" : "success"); } catch(e){}
+  }
+
+  function setStatus(id, status, btn){
+    if(busy) return;
+    if(status === "cancelled" && !confirm("Отменить заказ?")) return;
+    busy = true;
+    var old = btn ? btn.textContent : "";
+    if(btn){ btn.disabled = true; btn.textContent = "…"; }
+
+    fetch("/api/orders/status", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "x-admin-pass": pass},
+      body: JSON.stringify({id: id, status: status})
+    }).then(function(r){
+      if(r.status === 401) throw new Error("пароль неверный");
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(data){
+      var o = data.order;
+      if(o) orders = orders.map(function(x){ return x.id === o.id ? Object.assign({}, x, o) : x; });
+      buzz("ok");
+      qmark("Статус: " + (LABEL[status] || status));
+      render();
+    }).catch(function(e){
+      buzz("err");
+      qmark("Ошибка: " + e.message);
+      if(btn){ btn.disabled = false; btn.textContent = old; }
+    }).then(function(){ busy = false; });
   }
 
   load();
