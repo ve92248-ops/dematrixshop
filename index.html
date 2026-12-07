@@ -2005,17 +2005,13 @@ addP("cr","80 гемов",96,199,"gem");
     if(page) page.innerHTML = "";
     if(state.openGame && page){
       page.innerHTML = renderGameHeader(state.openGame);
-      if(state.openGame === "steam"){
+      if(state.openGame === "steam" || state.openGame === "roblox"){
         grid.innerHTML = "";
         bindGameHeader();
         return;
-      if(state.openGame === "roblox"){
-        grid.innerHTML = "";
-        bindGameHeader();
-        return;
-      }
       }
     }
+
     if(!items.length){
       grid.innerHTML = '<div class="empty">Ничего не найдено. Попробуйте изменить запрос.</div>';
       bindGameHeader();
