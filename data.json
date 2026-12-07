@@ -90,10 +90,27 @@
       "gameId": "",
       "method": "sbp",
       "status": "created"
+    },
+    {
+      "id": "QR930975",
+      "n": 6,
+      "ts": 1796609930975,
+      "sum": 505,
+      "items": [
+        74
+      ],
+      "names": [
+        "Steam — Пополнение 500 ₽ (490 ₽)"
+      ],
+      "user": "M.  B. B b",
+      "email": "ve92248@gmail.com",
+      "gameId": "",
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 6,
+  "seq": 7,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
