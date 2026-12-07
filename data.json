@@ -892,10 +892,27 @@
       "method": "sbp",
       "status": "processing",
       "updated": 1796670558022
+    },
+    {
+      "id": "QR822919",
+      "n": 52,
+      "ts": 1796670822919,
+      "sum": 471,
+      "items": [
+        104
+      ],
+      "names": [
+        "Discord Nitro — Nitro Basic на месяц (457 ₽)"
+      ],
+      "user": "adssad",
+      "email": "ывавыало@gmail.com",
+      "gameId": "",
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 52,
+  "seq": 53,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
