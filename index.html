@@ -3203,20 +3203,25 @@ addP("cr","80 гемов",96,199,"gem");
     var finalSum = base;
     var rbName = isRb ? ("Roblox — перевод " + state.robloxOrder.amount + " Robux на " + state.robloxOrder.login) : "";
     var stName = isSt ? ("Steam — пополнение " + money(state.steamOrder.amount) + " на логин " + state.steamOrder.login + " (к оплате " + money(finalSum) + ")") : "";
+    var extra = isRb
+      ? {roblox: {nick: state.robloxOrder.login, robux: state.robloxOrder.amount, name: rbName, place: state.robloxOrder.place, pass: state.robloxOrder.rbPass}}
+      : (isSt ? {steam: {login: state.steamOrder.login, amount: state.steamOrder.amount, pay: steamPaySum(), name: stName}} : null);
     var orderId = (payMethod === "sbp" ? "QR" : "TB") + Date.now().toString().slice(-6);
     try{
       tgNotify({id: orderId, sum: finalSum, method: payMethod,
         user: state.user ? state.user.name : "", email: state.user ? state.user.email : "",
-        items: boughtIds, names: isRb ? [rbName] : (isSt ? [stName] : itemNames(boughtIds))});
+        items: boughtIds, names: isRb ? [rbName] : (isSt ? [stName] : itemNames(boughtIds)),
+        roblox: extra && extra.roblox ? extra.roblox : null,
+        steam: extra && extra.steam ? extra.steam : null});
     }catch(e){}
 
     if(payMethod === "sbp"){
-      requestAdminApproval(boughtIds, finalSum, orderId, isRb ? {roblox: {nick: state.robloxOrder.login, robux: state.robloxOrder.amount, name: rbName}} : null);
+      requestAdminApproval(boughtIds, finalSum, orderId, extra);
       return;
     }
 
     if(payMethod === "tbank"){
-      requestAdminApproval(boughtIds, finalSum, orderId, isRb ? {roblox: {nick: state.robloxOrder.login, robux: state.robloxOrder.amount, name: rbName}} : null);
+      requestAdminApproval(boughtIds, finalSum, orderId, extra);
       return;
     }
 
@@ -3288,9 +3293,10 @@ addP("cr","80 гемов",96,199,"gem");
     if(!order || !order.names) return;
     var isSbp = order.method === "sbp";
     var rb = order.roblox || null;
+    var st = order.steam || null;
     var when = new Date().toLocaleString("ru-RU", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
     var B = [];
-    B.push(rb ? "<b>ПЕРЕВОД ROBUX — НОВАЯ ЗАЯВКА</b>" : (isSbp ? "<b>НОВАЯ ЗАЯВКА СБП</b>" : "<b>НОВЫЙ ЗАКАЗ</b>"));
+    B.push(rb ? "<b>ПЕРЕВОД ROBUX — НОВАЯ ЗАЯВКА</b>" : (st ? "<b>ПОПОЛНЕНИЕ STEAM — НОВАЯ ЗАЯВКА</b>" : (isSbp ? "<b>НОВАЯ ЗАЯВКА СБП</b>" : "<b>НОВЫЙ ЗАКАЗ</b>")));
     B.push("———————————————");
     B.push("Заказ: <code>" + tgEsc(order.id) + "</code>");
     B.push("Сумма к оплате: <b>" + tgEsc(money(order.sum)) + "</b>");
@@ -3319,6 +3325,18 @@ addP("cr","80 гемов",96,199,"gem");
       B.push("1. Проверьте перевод по СБП.");
       B.push("2. Зайдите на плейс и купите указанный Game-Pass.");
       B.push("3. Напишите покупателю в Roblox (ник выше) о готовности.");
+      B.push("");
+      B.push("Проверьте перевод и подтвердите заявку.");
+    } else if(st){
+      B.push("<b>Пополнение Steam</b>");
+      B.push("Логин Steam: <b>" + tgEsc(st.login || "—") + "</b>");
+      B.push("Сумма пополнения: " + tgEsc(money(st.amount || 0)) + " (комиссия 8% учтена)");
+      B.push("К оплате: <b>" + tgEsc(money(order.sum || 0)) + "</b>");
+      B.push("");
+      B.push("<b>Порядок выдачи</b>");
+      B.push("1. Проверьте перевод по СБП.");
+      B.push("2. Пополните баланс Steam по логину выше.");
+      B.push("3. Сообщите покупателю о готовности.");
       B.push("");
       B.push("Проверьте перевод и подтвердите заявку.");
     } else {
@@ -3765,12 +3783,17 @@ addP("cr","80 гемов",96,199,"gem");
       email: state.user ? state.user.email : "",
       status: "created",
       ownerUid: 970123,
-      roblox: (extra && extra.roblox) ? extra.roblox : null
+      roblox: (extra && extra.roblox) ? extra.roblox : null,
+      steam: (extra && extra.steam) ? extra.steam : null
     };
     srvCreateOrder(order).then(function(){
       tgNotify({id: order.id, sum: sum, method: "sbp", user: order.user, email: order.email,
-        items: items, names: (extra && extra.roblox && extra.roblox.name) ? [extra.roblox.name + " (" + money(sum) + ")"] : itemNames(items),
-        roblox: (extra && extra.roblox) ? extra.roblox : null});
+        items: items,
+        names: (extra && extra.roblox && extra.roblox.name)
+          ? [extra.roblox.name + " (" + money(sum) + ")"]
+          : ((extra && extra.steam && extra.steam.name) ? [extra.steam.name] : itemNames(items)),
+        roblox: (extra && extra.roblox) ? extra.roblox : null,
+        steam: (extra && extra.steam) ? extra.steam : null});
     });
 
     var body = document.getElementById("payBody");
