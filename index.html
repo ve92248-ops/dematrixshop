@@ -850,6 +850,7 @@
   }
   .field input:focus{border-color:var(--accent)}
   .field .err{color:var(--danger);font-size:12px;margin-top:5px;min-height:0}
+.field input.inp-bad{border-color:var(--danger)!important;box-shadow:0 0 0 2px rgba(255,77,109,.18)}
   .primary-btn{
     width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));
     border:none;border-radius:12px;padding:13px;font-size:15px;font-weight:700;color:#0b0e1a;cursor:pointer;
@@ -2312,26 +2313,42 @@ addP("cr","80 гемов",96,199,"gem");
     function save(){
       var out = {};
       var bad = false;
+      var firstBad = null;
+      var empty = [];
       fields.forEach(function(f, idx){
         var inp = document.getElementById("gf_" + idx);
         var err = document.getElementById("ge_" + idx);
+        if(!inp) return;
         var v = (inp.value || "").replace(/^\s+|\s+$/g, "");
         if(err) err.textContent = "";
+        inp.classList.remove("inp-bad");
+        if(!v){
+          if(err) err.textContent = "Заполните это поле";
+          inp.classList.add("inp-bad");
+          empty.push(f.label);
+          bad = true;
+          if(!firstBad) firstBad = inp;
+          return;
+        }
         if(f.type === "tg"){
           v = v.replace(/\s/g, "").replace(/^@+/, "").replace(/^(https?:\/\/)?(t\.me|telegram\.me)\//i, "").replace(/\/.*$/, "");
-          if(!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(v)){ if(err) err.textContent = "Username: 5–32 символа, латиница, цифры и _"; bad = true; return; }
+          if(!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(v)){ if(err) err.textContent = "Username: 5-32 символа, латиница, цифры и _"; inp.classList.add("inp-bad"); bad = true; if(!firstBad) firstBad = inp; return; }
           v = "@" + v;
         } else if(f.type === "digits"){
           v = v.replace(/\s/g, "");
-          if(!/^\d{4,20}$/.test(v)){ if(err) err.textContent = "Введите только цифры"; bad = true; return; }
+          if(!/^\d{4,20}$/.test(v)){ if(err) err.textContent = "Введите только цифры (4-20)"; inp.classList.add("inp-bad"); bad = true; if(!firstBad) firstBad = inp; return; }
         } else if(f.type === "email"){
-          if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){ if(err) err.textContent = "Некорректная почта"; bad = true; return; }
+          if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){ if(err) err.textContent = "Некорректная почта, пример: name@mail.ru"; inp.classList.add("inp-bad"); bad = true; if(!firstBad) firstBad = inp; return; }
         } else {
-          if(v.length < 3){ if(err) err.textContent = "Слишком короткое значение"; bad = true; return; }
+          if(v.length < 3){ if(err) err.textContent = "Слишком короткое значение"; inp.classList.add("inp-bad"); bad = true; if(!firstBad) firstBad = inp; return; }
         }
         out[f.k] = v;
       });
-      if(bad) return;
+      if(bad){
+        toast(empty.length ? "Введите: " + empty.join(", ") : "Проверьте выделенные поля", true);
+        try{ if(firstBad) firstBad.focus(); }catch(e){}
+        return;
+      }
       state.gameIds = state.gameIds || {};
       state.gameIds[ref] = out;
       saveAll();
