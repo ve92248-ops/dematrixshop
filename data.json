@@ -1663,7 +1663,8 @@
       "email": "ggdhx@gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "paid",
+      "updated": 1796678501368
     }
   ],
   "chats": {},
