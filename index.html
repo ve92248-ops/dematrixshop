@@ -69,7 +69,7 @@
     background:var(--accent);color:#fff;border:none;border-radius:10px;
     padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s;flex-shrink:0;
   }
-  .cart-btn:hover{background:#5a4ce0}
+  .cart-btn:hover{background:var(--accent-dark,#5a4ce0)}
   .cart-badge{
     background:var(--accent2);color:#0b1a15;min-width:20px;height:20px;
     border-radius:999px;display:inline-grid;place-items:center;font-size:12px;font-weight:800;
@@ -169,7 +169,7 @@
     background:var(--accent);color:#fff;border:none;border-radius:10px;padding:9px;
     font-size:13px;font-weight:700;cursor:pointer;transition:.15s;width:100%;
   }
-  .tile-buy:hover{background:#5a4ce0}
+  .tile-buy:hover{background:var(--accent-dark,#5a4ce0)}
   .tile-owned{font-size:11px;font-weight:800;color:var(--accent2);text-align:center;letter-spacing:.4px}
   .back-btn{
     grid-column:1 / -1;justify-self:start;background:var(--panel2);border:1px solid var(--line);
@@ -441,7 +441,12 @@
   .settings-row b{display:block;font-size:14px}
   .settings-row small{color:var(--muted);font-size:12px}
 
-  .set-section{margin-bottom:22px}
+  .accent-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:4px 0 2px}
+.accent-swatch{aspect-ratio:1/1;width:100%;border:2px solid transparent;border-radius:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;padding:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.accent-swatch:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.accent-swatch.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+@media(max-width:520px){.accent-grid{grid-template-columns:repeat(6,1fr);gap:7px}}
+.set-section{margin-bottom:22px}
   .set-section-title{
     font-size:12px;text-transform:uppercase;letter-spacing:.7px;font-weight:800;
     color:var(--muted);margin-bottom:10px;
@@ -1690,7 +1695,21 @@ addP("cr","80 гемов",96,199,"gem");
   }
 
   /* ---------- settings ---------- */
-  var defaultSettings = {theme:"dark", compact:false, showOldPrice:true, notif:true, season:"auto", bulkLayout:false, largeText:false, noMotion:false, showRatings:true, dimImages:false, roundAll:false, noShadows:false};
+  var defaultSettings = {theme:"dark", accent:"#6c5ce7", compact:false, showOldPrice:true, notif:true, season:"auto", bulkLayout:false, largeText:false, noMotion:false, showRatings:true, dimImages:false, roundAll:false, noShadows:false};
+  var ACCENT_COLORS = [
+    "#6c5ce7","#8b5cf6","#a78bfa","#4f46e5","#2563eb","#0ea5e9","#0f9d8a",
+    "#0d9488","#16a34a","#65a30d","#ca8a04","#ea580c","#f97316","#ef4444",
+    "#e11d48","#db2777","#c026d3","#9333ea","#0891b2","#1e40af","#7c3aed",
+    "#4d7c0f","#b45309","#475569"
+  ];
+  function hexToRgb(h){ h = String(h).replace("#",""); if(h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2]; return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)]; }
+  function darken(hex, k){ var c = hexToRgb(hex).map(function(v){ return Math.max(0, Math.round(v * (1 - k))); }); return "#" + c.map(function(v){ return ("0" + v.toString(16)).slice(-2); }).join(""); }
+  function applyAccent(hex){
+    var root = document.documentElement;
+    if(!hex){ root.style.removeProperty("--accent"); root.style.removeProperty("--accent-dark"); return; }
+    root.style.setProperty("--accent", hex);
+    root.style.setProperty("--accent-dark", darken(hex, 0.18));
+  }
   function loadSettings(){
     var s = safeGet("dematrix-settings", null) || {};
     state.settings = Object.assign({}, defaultSettings, s);
@@ -1721,6 +1740,7 @@ addP("cr","80 гемов",96,199,"gem");
 
   function applySettings(){
     var s = state.settings;
+    applyAccent(s.accent || "");
     ["light","midnight","coffee","sakura","forest","mono"].forEach(function(t){ document.body.classList.toggle("theme-" + t, s.theme === t); });
     document.body.classList.toggle("compact", !!s.compact);
     document.body.classList.toggle("large-text", !!s.largeText);
@@ -1756,7 +1776,19 @@ addP("cr","80 гемов",96,199,"gem");
       }).join("")+'</div>';
     }
 
-    var h = '<div class="set-section"><div class="set-section-title">Оформление</div>'+
+    var h = '<div class="set-section"><div class="set-section-title">Цвет сайта</div>'+
+      '<div class="accent-grid" id="accentGrid">'+
+        ACCENT_COLORS.map(function(c){
+          var on = String(s.accent||"").toLowerCase() === c.toLowerCase();
+          return '<button type="button" class="accent-swatch'+(on?" on":"")+'" data-accent="'+c+'" style="background:'+c+'" aria-label="'+c+'" aria-pressed="'+on+'">'+
+            (on ? '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 12.5l5 5 11-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '')+
+          '</button>';
+        }).join("")+
+      '</div>'+
+      '<button class="ghost-btn" id="accentReset" style="margin-top:10px;width:100%">Стандартный цвет</button>'+
+      '</div>'+
+
+      '<div class="set-section"><div class="set-section-title">Оформление</div>'+
       row("palette","Тема","Оформление сайта", seg("data-set-theme",[{v:"dark",t:"Тёмная"},{v:"light",t:"Светлая"},{v:"midnight",t:"Полночь"},{v:"coffee",t:"Кофе"},{v:"sakura",t:"Сакура"},{v:"forest",t:"Лес"},{v:"mono",t:"Моно"}], s.theme))+
       row("grid","Компактные карточки","Меньше отступов в каталоге", toggle("tCompact", s.compact))+
       row("list","Список товаров","Товары игры строками", toggle("tBulk", s.bulkLayout))+
@@ -1787,6 +1819,17 @@ addP("cr","80 гемов",96,199,"gem");
     h += '<div class="set-footer">Настройки сохраняются в этом браузере</div>';
     body.innerHTML = h;
 
+    body.querySelectorAll("[data-accent]").forEach(function(b){
+      b.addEventListener("click", function(){
+        state.settings.accent = this.dataset.accent;
+        saveSettings(); openSettings();
+      });
+    });
+    var aReset = document.getElementById("accentReset");
+    if(aReset) aReset.addEventListener("click", function(){
+      state.settings.accent = "";
+      saveSettings(); openSettings();
+    });
     body.querySelectorAll("[data-set-theme]").forEach(function(b){
       b.addEventListener("click", function(){ state.settings.theme = this.dataset.setTheme; saveSettings(); openSettings(); });
     });
