@@ -16,10 +16,29 @@
       "gameId": "",
       "method": "sbp",
       "status": "created"
+    },
+    {
+      "id": "QR162454",
+      "n": 2,
+      "ts": 1796602162454,
+      "sum": 1432,
+      "items": [
+        2,
+        3
+      ],
+      "names": [
+        "PUBG Mobile — 300 + 25 UC (461 ₽)",
+        "PUBG Mobile — 600 + 60 UC (929 ₽)"
+      ],
+      "user": "фывфывфы",
+      "email": "фывфыв@/gmail.com",
+      "gameId": "",
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 2,
+  "seq": 3,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
