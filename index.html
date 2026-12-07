@@ -3949,7 +3949,7 @@ addP("cr","80 гемов",96,199,"gem");
           var goBtn = document.getElementById("qrGoPay");
           if(goBtn) goBtn.style.display = "block";
           toast("Заявка создана. Переходим на оплату Т-Банка");
-          setTimeout(function(){ window.location.href = TBANK_URL(); }, 900);
+          setTimeout(function(){ window.open(TBANK_URL(), "_blank", "noopener"); }, 900);
         } else {
           qrWatch(order.id, order, items);
         }
@@ -3963,7 +3963,7 @@ addP("cr","80 гемов",96,199,"gem");
     body.innerHTML = qrWaitHtml(order, sum, items);
 
     var goPay = document.getElementById("qrGoPay");
-    if(goPay) goPay.addEventListener("click", function(){ window.location.href = TBANK_URL(); });
+    if(goPay) goPay.addEventListener("click", function(){ window.open(TBANK_URL(), "_blank", "noopener"); });
 
     savePendingOrder(order, items);
 
@@ -3999,7 +3999,7 @@ addP("cr","80 гемов",96,199,"gem");
         if(!body) return;
         body.innerHTML = qrWaitHtml(p.order, p.order.sum, p.items);
         var goPay = document.getElementById("qrGoPay");
-        if(goPay) goPay.addEventListener("click", function(){ window.location.href = TBANK_URL(); });
+        if(goPay) goPay.addEventListener("click", function(){ window.open(TBANK_URL(), "_blank", "noopener"); });
         openModal("payModal");
         qrTrackStep(got.status);
         if(got.status === "done" || got.status === "paid"){
