@@ -2265,6 +2265,18 @@ addP("cr","80 гемов",96,199,"gem");
     var rate = robloxRate();
     return '<div class="gp">'+
       '<button class="gp-back" id="gpBack">← Назад</button>'+
+      '<div class="gp-top">'+
+        '<img class="gp-cover" src="'+ent.cover+'" alt="Roblox">'+
+        '<div class="gp-info">'+
+          '<h1 class="gp-title">'+esc(ent.cur)+' и донат для '+esc(ent.name)+'</h1>'+
+          '<div class="gp-badges"><span class="gp-badge">'+icon("check")+'Официально</span><span class="gp-badge alt">'+icon("partner")+'Партнёр</span></div>'+
+          '<p class="gp-desc">Пополнение '+esc(ent.cur)+' для '+esc(ent.name)+'. Быстрое зачисление сразу после оплаты.</p>'+
+          '<div class="gp-meta">'+
+            '<span class="gp-ico">'+icon(ent.ic)+'</span>'+
+            '<span>'+esc(ent.cur)+' — валюта '+esc(ent.name)+'. Пополняйте аккаунт и покупайте предметы сразу после оплаты.</span>'+
+          '</div>'+
+        '</div>'+
+      '</div>'+
       '<div class="rb-wrap">'+
         '<h1 class="rb-hero">Покупайте робуксы выгодно</h1>'+
         '<div class="rb-card">'+
@@ -2290,7 +2302,6 @@ addP("cr","80 гемов",96,199,"gem");
           '<div class="rb-avail"><span>Курс:</span><b>'+String(rate).replace(".", ",")+' R$ за 1 ₽</b></div>'+
         '</div>'+
         '<button class="rb-buy" id="rbPay">Купить робуксы</button>'+
-        '<div class="rb-promo">Доставка в течение 15 минут. Минимум '+ROBLOX_MIN_ROBUX+' R$.</div>'+
       '</div>'+
     '</div>';
   }
