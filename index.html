@@ -1053,6 +1053,9 @@
   .qr-success h3{margin:6px 0 4px;font-size:21px}
   .qr-success .qr-track{margin-top:16px}
   .qr-success .qr-step.on .qr-step-dot{animation:none}
+  .qr-cancel-ico{width:64px;height:64px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;
+    background:linear-gradient(145deg,#ff6b6b,#d92020);box-shadow:0 8px 26px rgba(255,92,108,.32);animation:qrDonePop .5s cubic-bezier(.34,1.56,.64,1)}
+  .qr-cancelled .qr-head-sum{text-decoration:line-through}
   .qr-step.flash .qr-step-dot{animation:qrFlash .9s ease-out}
   @keyframes qrFlash{0%{box-shadow:0 0 0 0 rgba(0,210,168,.55)}70%{box-shadow:0 0 0 10px rgba(0,210,168,0)}100%{box-shadow:0 0 0 0 rgba(0,210,168,0)}}
   .qr-step.cancel .qr-step-dot{background:var(--danger);border-color:var(--danger);color:#fff;box-shadow:0 0 0 6px rgba(255,92,108,.14)}
@@ -4033,6 +4036,34 @@ addP("cr","80 гемов",96,199,"gem");
   }
 
   /* Подсветка этапа трекера */
+  /* Экран отменённой заявки в том же стиле */
+  function cancelScreen(order, sum, note){
+    var steps = [
+      {k:"order", t:"Заявка оформлена", s:"Номер " + esc(String(order.id))},
+      {k:"pay",   t:"Оплата не прошла", s:"Перевод не подтверждён"},
+      {k:"work",  t:"Заказ не выдан",   s:"Заявка закрыта"},
+      {k:"done",  t:"Отменена",         s:"Деньги не списаны"}
+    ];
+    return '<div class="qr-wait qr-success qr-cancelled">'+
+      '<div class="qr-cancel-ico"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>'+
+      '<h3>Заявка отменена</h3>'+
+      '<p class="qr-wait-sub">' + esc(note || ("Заявка " + order.id + " отменена. Деньги не списаны.")) + '</p>'+
+      '<div class="qr-head">'+
+        '<div class="qr-head-txt"><span class="qr-head-k">Заявка</span><b class="qr-head-id">' + esc(String(order.id)) + '</b></div>'+
+        '<div class="qr-head-sum" style="color:var(--muted)">' + money(sum || 0) + '</div>'+
+      '</div>'+
+      '<div class="qr-track" id="qrTrack">'+
+        steps.map(function(st, i){
+          return '<div class="qr-step' + (i === 0 ? ' on cur cancel' : '') + '" data-step="' + st.k + '">'+
+            '<span class="qr-step-dot">' + (st.k === "order" ? QR_STEP_ICONS.cancel : (QR_STEP_ICONS[st.k] || "")) + '</span>'+
+            '<div class="qr-step-txt"><b>' + st.t + '</b><small>' + st.s + '</small></div>'+
+          '</div>';
+        }).join("")+
+      '</div>'+
+      '<button class="ghost-btn" style="margin-top:4px;width:100%" onclick="forceClosePay()">Закрыть</button>'+
+    '</div>';
+  }
+
   /* Современный экран завершённого заказа: трекер целиком + действия */
   function successScreen(order, sum, items, note){
     var steps = [
@@ -4167,20 +4198,10 @@ addP("cr","80 гемов",96,199,"gem");
         if(qrWatchTimer){ clearInterval(qrWatchTimer); qrWatchTimer = null; }
         var box = document.getElementById("payBody");
         if(box){
-          box.innerHTML = '<div class="qr-wait">' +
-            '<div class="qr-wait-ico" style="animation:none">🚫</div>' +
-            '<h3>Заявка отменена</h3>' +
-            '<p class="qr-wait-sub">Заявка ' + orderId + ' отменена. Деньги не списаны.</p>' +
-            '<button class="ghost-btn" style="width:100%" onclick="forceClosePay()">Закрыть</button>' +
-          '</div>';
+          box.innerHTML = cancelScreen(order || {id: orderId}, (order && order.sum) || 0,
+            "Заявка " + orderId + " отменена. Деньги не списаны.");
         }
         clearPendingOrder();
-        var stC = document.querySelector('#qrTrack .qr-step[data-step="order"]');
-        if(stC){
-          stC.classList.add("on","cur","cancel");
-          var dot = stC.querySelector(".qr-step-dot");
-          if(dot) dot.innerHTML = QR_STEP_ICONS.cancel;
-        }
         toast("Заявка " + orderId + " отменена", true);
         return;
       }
