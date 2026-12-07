@@ -942,7 +942,8 @@
       "email": "t@t.ru",
       "gameId": "",
       "method": "tbank",
-      "status": "created"
+      "status": "cancelled",
+      "updated": 1796670897179
     }
   ],
   "chats": {},
