@@ -1684,10 +1684,28 @@
       "method": "sbp",
       "status": "cancelled",
       "updated": 1796678689324
+    },
+    {
+      "id": "QR083540",
+      "num": 94,
+      "n": 94,
+      "ts": 1796683083540,
+      "sum": 81,
+      "items": [
+        83
+      ],
+      "names": [
+        "Telegram Stars — 50 звёзд (79 ₽)"
+      ],
+      "user": "Dematrix",
+      "email": "ve92248@gmail.com",
+      "gameId": "",
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 94,
+  "seq": 95,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
