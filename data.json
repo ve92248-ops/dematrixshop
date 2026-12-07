@@ -35,7 +35,8 @@
       "email": "фывфыв@/gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "cancelled",
+      "updated": 1796602346020
     }
   ],
   "chats": {},
