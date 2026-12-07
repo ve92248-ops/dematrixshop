@@ -117,7 +117,7 @@ async function tgPoll(){
   try{
     const controller = new AbortController();
     const t = setTimeout(() => controller.abort(), 8000);
-    r = await fetch("https://api.telegram.org/bot" + db.tg.token + "/getUpdates?offset=" + (tgLastUpdate + 1) + "&timeout=0&limit=20&allowed_updates=%5B%22callback_query%22%5D", {signal: controller.signal}).finally(() => clearTimeout(t));
+    r = await fetch("https://api.telegram.org/bot" + db.tg.token + "/getUpdates?offset=" + (tgLastUpdate + 1) + "&timeout=0&limit=20&allowed_updates=%5B%22callback_query%22%2C%22message%22%5D", {signal: controller.signal}).finally(() => clearTimeout(t));
   }catch(e){ return; }
   let j;
   try{ j = await r.json(); }catch(e){ return; }
@@ -125,6 +125,15 @@ async function tgPoll(){
   let changed = false;
   for(const up of j.result){
     if(up.update_id > tgLastUpdate) tgLastUpdate = up.update_id;
+
+    /* --- команды в чате --- */
+    const msg = up.message;
+    if(msg && msg.text){
+      try{ changed = (await handleTgCommand(msg)) || changed; }catch(e){}
+      continue;
+    }
+
+    /* --- нажатия кнопок --- */
     const cq = up.callback_query;
     if(!cq || !cq.data) continue;
     const parts = String(cq.data).split(":");
@@ -134,17 +143,98 @@ async function tgPoll(){
     let answer = "";
     if(!o){ answer = "Заказ не найден"; }
     else if(act === "ok"){ o.status = "paid"; o.updated = Date.now(); changed = true; answer = "Оплата подтверждена — " + id; }
+    else if(act === "work"){ o.status = "processing"; o.updated = Date.now(); changed = true; answer = "В работе — " + id; }
+    else if(act === "done"){ o.status = "done"; o.updated = Date.now(); changed = true; answer = "Выдано — " + id; }
     else if(act === "no"){ o.status = "cancelled"; o.updated = Date.now(); changed = true; answer = "Заказ отменён — " + id; }
     else { answer = "Неизвестное действие"; }
     await tgApi("answerCallbackQuery", {callback_query_id: cq.id, text: answer});
     if(cq.message && o){
-      const mark = o.status === "paid" ? "\n\n✅ ОПЛАЧЕН" : (o.status === "cancelled" ? "\n\n❌ ОТМЕНЁН" : "\n\n⌛ ОЖИДАЕТ");
-      await tgApi("editMessageText", {chat_id: cq.message.chat.id, message_id: cq.message.message_id, text: String(cq.message.text || "").split("\n\n✅")[0].split("\n\n❌")[0] + mark, parse_mode: "HTML", disable_web_page_preview: true});
+      const stamp = {
+        paid: "\n\n✅ ОПЛАЧЕН",
+        processing: "\n\n⏳ В РАБОТЕ",
+        done: "\n\n📦 ВЫДАНО",
+        cancelled: "\n\n❌ ОТМЕНЁН"
+      }[o.status] || "\n\n⌛ ОЖИДАЕТ";
+      const base = String(cq.message.text || "")
+        .split("\n\n✅")[0].split("\n\n❌")[0].split("\n\n⏳")[0].split("\n\n📦")[0];
+      const kb = (o.status === "cancelled" || o.status === "done") ? {inline_keyboard: []} : {inline_keyboard: [
+        [{text:"✅ Оплата получена", callback_data:"ord:ok:" + id}, {text:"⏳ В работе", callback_data:"ord:work:" + id}],
+        [{text:"📦 Выдано", callback_data:"ord:done:" + id}, {text:"❌ Отменить", callback_data:"ord:no:" + id}]
+      ]};
+      await tgApi("editMessageText", {chat_id: cq.message.chat.id, message_id: cq.message.message_id, text: base + stamp, parse_mode: "HTML", disable_web_page_preview: true, reply_markup: kb});
     }
   }
   if(j.result.length){ tgSaveOffset(); }
   if(changed){ await ghSaveNow(); }
 }
+/* Команды бота: /start, /help, /orders, /stats, /id */
+async function handleTgCommand(msg){
+  const text = String(msg.text || "").trim();
+  const chatId = msg.chat && msg.chat.id;
+  if(!chatId) return false;
+  if(text.indexOf("/") !== 0) return false;
+  const cmd = text.split(/\s+/)[0].toLowerCase().replace(/@.*$/, "");
+  const save = () => ghSaveNow().catch(() => {});
+  const send = (t, kb) => tgApi("sendMessage", {chat_id: chatId, text: t, parse_mode: "HTML", disable_web_page_preview: true, reply_markup: kb || undefined});
+
+  const help =
+    "<b>DematrixShop — бот заказов</b>\n\n" +
+    "Под каждой заявкой есть кнопки:\n" +
+    "✅ <b>Оплата получена</b> — деньги пришли\n" +
+    "⏳ <b>В работе</b> — заказ выполняется\n" +
+    "📦 <b>Выдано</b> — товар отправлен покупателю\n" +
+    "❌ <b>Отменить</b> — заявка отклонена\n\n" +
+    "<b>Команды</b>\n" +
+    "/orders — последние 10 заявок\n" +
+    "/orders paid — только оплаченные\n" +
+    "/stats — сводка по заказам\n" +
+    "/id — номер этого чата";
+
+  if(cmd === "/start" || cmd === "/help" || cmd === "/menu"){
+    await send(help);
+    return false;
+  }
+  if(cmd === "/id"){
+    await send("Chat ID: <code>" + chatId + "</code>");
+    return false;
+  }
+  if(cmd === "/stats"){
+    const c = {};
+    let sumPaid = 0;
+    (db.orders || []).forEach(o => { c[o.status] = (c[o.status] || 0) + 1; if(o.status === "paid" || o.status === "done") sumPaid += Number(o.sum) || 0; });
+    const lines = [
+      "<b>Сводка заказов</b>",
+      "Всего: <b>" + (db.orders || []).length + "</b>",
+      "⌛ Ожидают: " + (c.created || 0),
+      "✅ Оплачены: " + (c.paid || 0),
+      "⏳ В работе: " + (c.processing || 0),
+      "📦 Выдано: " + (c.done || 0),
+      "❌ Отменены: " + (c.cancelled || 0),
+      "",
+      "Сумма оплаченных: <b>" + sumPaid.toLocaleString("ru-RU") + " ₽</b>"
+    ];
+    await send(lines.join("\n"));
+    return false;
+  }
+  if(cmd === "/orders"){
+    const arg = (text.split(/\s+/)[1] || "").toLowerCase();
+    const map = {paid:"paid", created:"created", processing:"processing", done:"done", cancelled:"cancelled"};
+    const filter = map[arg] || "";
+    let list = (db.orders || []).slice().sort((a,b) => (b.ts||0)-(a.ts||0));
+    if(filter) list = list.filter(o => o.status === filter);
+    list = list.slice(0, 10);
+    if(!list.length){ await send("Заявок нет."); return false; }
+    const icons = {created:"⌛", paid:"✅", processing:"⏳", done:"📦", cancelled:"❌"};
+    const rows = list.map(o => (icons[o.status] || "•") + " <code>" + o.id + "</code> — " +
+      (Number(o.sum)||0).toLocaleString("ru-RU") + " ₽" +
+      (o.names && o.names[0] ? " · " + String(o.names[0]).slice(0, 40) : ""));
+    await send("<b>Последние заявки</b>\n" + rows.join("\n"));
+    return false;
+  }
+  await send("Неизвестная команда. /help — список команд.");
+  return false;
+}
+
 function tgLoop(){
   tgPollOnce().then(() => setTimeout(tgLoop, 2000)).catch(() => setTimeout(tgLoop, 3000));
 }
