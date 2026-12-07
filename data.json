@@ -385,7 +385,8 @@
       "email": "ывавыало@gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "done",
+      "updated": 1796677214717
     },
     {
       "id": "QR019027",
@@ -400,8 +401,8 @@
       "email": "t@t.ru",
       "gameId": "",
       "method": "sbp",
-      "status": "paid",
-      "updated": 1796665123932
+      "status": "done",
+      "updated": 1796677214197
     },
     {
       "id": "QR151378",
