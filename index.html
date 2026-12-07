@@ -1022,6 +1022,19 @@
   .sbp-req{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-top:1px solid var(--line)}
   .sbp-req span{color:var(--muted)}
 
+  .qr-track{margin:6px 0 14px;text-align:left}
+  .qr-step{display:flex;gap:12px;position:relative;padding:0 0 18px 0}
+  .qr-step:last-child{padding-bottom:0}
+  .qr-step-dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--panel);flex:0 0 22px;position:relative;z-index:2;display:grid;place-items:center;transition:.2s}
+  .qr-step.on .qr-step-dot{background:var(--accent2);border-color:var(--accent2)}
+  .qr-step.on .qr-step-dot:after{content:"";width:7px;height:11px;border:solid #08211a;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+  .qr-step.cur .qr-step-dot{box-shadow:0 0 0 5px rgba(0,210,168,.16)}
+  .qr-step:not(:last-child):before{content:"";position:absolute;left:10px;top:22px;bottom:0;width:2px;background:var(--line);z-index:1}
+  .qr-step.on:not(:last-child):before{background:var(--accent2)}
+  .qr-step-txt b{display:block;font-size:14px;color:var(--muted);font-weight:700;line-height:22px}
+  .qr-step.on .qr-step-txt b{color:var(--text)}
+  .qr-step-txt small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+  .qr-track-note{font-size:13px;color:var(--muted);margin:0}
   .qr-wait{text-align:center;padding:8px 0}
   .qr-wait-ico{font-size:46px;line-height:1}
   .qr-wait h3{margin:10px 0 4px;font-size:19px}
@@ -1176,7 +1189,7 @@
 <body>
 <header>
   <div class="wrap header-in">
-    <a class="logo" href="#" id="logoHome" title="На главную" aria-label="DematrixShop — на главную" onclick="return false"><span class="mark"><img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%236c5ce7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233aa0ff%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M18%2020h14a12%2012%200%200%201%200%2024H18z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M26%2027h6a5%205%200%200%201%200%2010h-6z%22%20fill%3D%22%236c5ce7%22%2F%3E%3C%2Fsvg%3E" alt="" width="34" height="34"></span>DematrixShop</a>
+    <a class="logo" href="#" id="logoHome" title="На главную" aria-label="DematrixShop — на главную" onclick="return false"><span class="mark"><img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%236c5ce7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233aa0ff%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22h%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ff4d4d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c81e1e%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M18%2030h14a11%2011%200%200%201%200%2022H18z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M26%2037h6a4%204%200%200%201%200%208h-6z%22%20fill%3D%22%236c5ce7%22%2F%3E%3Cpath%20d%3D%22M9%2044c8-6%2017-10%2027-11%208-1%2014%200%2019%203-4%209-13%2014-24%2014-9%200-16-2-22-6z%22%20fill%3D%22url(%23h)%22%2F%3E%3Cpath%20d%3D%22M9%2044c-3-1-5-4-4-7%201-2%204-3%207-2%200%204%201%207%203%2010-2%201-4%201-6-1z%22%20fill%3D%22%23ff4d4d%22%2F%3E%3Ccircle%20cx%3D%2253%22%20cy%3D%2237%22%20r%3D%224%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%226%22%20y%3D%2241%22%20width%3D%2256%22%20height%3D%225%22%20rx%3D%222.5%22%20fill%3D%22%23fff%22%20opacity%3D%220.92%22%2F%3E%3C%2Fsvg%3E" alt="" width="34" height="34"></span>DematrixShop</a>
     <div class="search">
       <input id="searchInput" type="search" placeholder="Поиск по товарам…" aria-label="Поиск по товарам">
     </div>
@@ -3912,54 +3925,95 @@ addP("cr","80 гемов",96,199,"gem");
     });
 
     var body = document.getElementById("payBody");
-    body.innerHTML =
-      '<div class="qr-wait">'+
-        '<div class="qr-wait-ico">⏳</div>'+
-        '<h3>Заявка отправлена</h3>'+
-        '<p class="qr-wait-sub">Ожидает подтверждения администратора</p>'+
-        '<div class="qr-order-box">'+
-          '<div class="sbp-req"><span>Номер заявки</span><b id="qrOrderId">'+order.id+'</b></div>'+
-          '<div class="sbp-req"><span>Сумма перевода</span><b>'+money(sum)+'</b></div>'+
-          '<div class="sbp-req"><span>Товаров</span><b>'+items.length+'</b></div>'+
-          '<div class="sbp-req"><span>Статус</span><b id="qrStatus">На проверке<span class="qr-dots"><span>.</span><span>.</span><span>.</span></span></b></div>'+
-        '</div>'+
-        '<div class="hint-box" style="text-align:left">Обычно проверка занимает до 15 минут. Не закрывайте страницу — статус обновится автоматически.</div>'+
-        '<div class="qr-actions">'+
-          '<button class="primary-btn" id="qrGoPay" style="display:none;width:100%;margin-bottom:10px">Оплатить ' + money(sum) + ' в Т-Банке</button>'+
-          '<button class="ghost-btn" style="width:100%" id="qrCancel">Отменить заявку</button>'+
-        '</div>'+
-      '</div>';
-
-    var cancel = document.getElementById("qrCancel");
+    body.innerHTML = qrWaitHtml(order, sum, items);
 
     var goPay = document.getElementById("qrGoPay");
     if(goPay) goPay.addEventListener("click", function(){ window.location.href = TBANK_URL(); });
 
-    if(cancel) cancel.addEventListener("click", function(){
-      var btnC = this;
-      btnC.disabled = true; btnC.textContent = "Отменяем…";
-      var oid = order.id;
-      /* 1) статус на сервере */
-      apiFetch("/api/orders/cancel", {method: "POST", body: {id: oid}}).then(function(){
-        /* 2) статус на странице */
-        var all = safeGet("dematrix-qr-orders", []) || [];
-        all.forEach(function(o){ if(String(o.id) === String(oid)) o.status = "cancelled"; });
-        safeSet("dematrix-qr-orders", all);
-        if(qrWatchTimer){ clearInterval(qrWatchTimer); qrWatchTimer = null; }
-        state.directOrder = null;
-        state.robloxOrder = null;
-        state.steamOrder = null;
-        state.cart = {};
-        saveAll();
-        forceClosePay();
-        toast("Заявка " + oid + " отменена. Деньги не списаны.", false);
-      });
-    });
+    savePendingOrder(order, items);
 
     toast("Заявка отправлена администратору");
   }
 
+  /* Заявка, ожидающая подтверждения: возвращаем окно после перезагрузки */
+  function savePendingOrder(order, items){
+    try{
+      safeSet("dematrix-pending-order", {
+        order: {id: order.id, ts: order.ts || Date.now(), sum: order.sum, items: items || []},
+        items: items || [],
+        savedAt: Date.now()
+      });
+    }catch(e){}
+  }
+  function clearPendingOrder(){ try{ safeSet("dematrix-pending-order", "null"); }catch(e){} }
+
+  /* При загрузке: если заявка ещё не закрыта — показать окно с трекером */
+  function restorePendingOrder(){
+    var p = null;
+    try{ p = JSON.parse(safeGet("dematrix-pending-order", "null") || "null"); }catch(e){ p = null; }
+    if(!p || !p.order || !p.order.id) return;
+    if(Date.now() - (p.savedAt || 0) > 86400000){ clearPendingOrder(); return; }
+    var id = p.order.id;
+    fetch(API_BASE + "/api/orders/watch?ids=" + encodeURIComponent(id), {cache: "no-store"})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){
+        var got = j && Array.isArray(j.orders) ? j.orders.filter(function(x){ return String(x.id) === String(id); })[0] : null;
+        if(!got){ clearPendingOrder(); return; }
+        if(got.status === "cancelled"){ clearPendingOrder(); return; }
+        var body = document.getElementById("payBody");
+        if(!body) return;
+        body.innerHTML = qrWaitHtml(p.order, p.order.sum, p.items);
+        var goPay = document.getElementById("qrGoPay");
+        if(goPay) goPay.addEventListener("click", function(){ window.location.href = TBANK_URL(); });
+        openModal("payModal");
+        qrTrackStep(got.status);
+        if(got.status === "done" || got.status === "paid"){
+          approveQrOrder({id: id, sum: p.order.sum, status: got.status}, p.items);
+          return;
+        }
+        qrWatch(id, {id: id, sum: p.order.sum}, p.items);
+      })
+      .catch(function(){});
+  }
+
   var qrWatchTimer = null;
+
+  /* Окно ожидания с трекером: этапы как у доставки */
+  function qrWaitHtml(order, sum, items){
+    var steps = [
+      {k:"order", t:"Заявка оформлена", s:"Номер " + esc(String(order.id))},
+      {k:"pay", t:"Оплачено", s:"Проверяем поступление перевода"},
+      {k:"work", t:"В работе", s:"Собираем и выдаём заказ"},
+      {k:"done", t:"Завершено", s:"Заказ выполнен"}
+    ];
+    return '<div class="qr-wait">'+
+      '<div class="qr-wait-ico">🎁</div>'+
+      '<h3>Заявка ' + esc(String(order.id)) + '</h3>'+
+      '<p class="qr-wait-sub">К оплате ' + money(sum) + '</p>'+
+      '<div class="qr-track" id="qrTrack">'+
+        steps.map(function(st){
+          return '<div class="qr-step" data-step="' + st.k + '">'+
+            '<span class="qr-step-dot"></span>'+
+            '<div class="qr-step-txt"><b>' + st.t + '</b><small>' + st.s + '</small></div>'+
+          '</div>';
+        }).join("")+
+      '</div>'+
+      '<p class="qr-track-note" id="qrStatus">Ждём подтверждения администратора<span class="qr-dots"><span>.</span><span>.</span><span>.</span></span></p>'+
+      '<button class="primary-btn" id="qrGoPay" style="display:none;width:100%;margin-top:14px">Оплатить ' + money(sum) + ' в Т-Банке</button>'+
+    '</div>';
+  }
+
+  /* Подсветка этапа трекера */
+  function qrTrackStep(state){
+    var map = {created:"order", paid:"pay", processing:"work", done:"done", cancelled:"order"};
+    var active = map[state] || "order";
+    var order = ["order","pay","work","done"];
+    var idx = order.indexOf(active);
+    document.querySelectorAll("#qrTrack .qr-step").forEach(function(el, i){
+      el.classList.toggle("on", i <= idx);
+      el.classList.toggle("cur", i === idx);
+    });
+  }
 
   /* Отмена зависшей заявки, если покупатель перезагрузил страницу */
   function offerCancelIfPending(){
@@ -4004,16 +4058,26 @@ addP("cr","80 гемов",96,199,"gem");
         if(el0 && missingTicks >= 3) el0.textContent = "Заявка не найдена на сервере";
         return;
       }
-      if(status === "created") return;
-      if(status === "paid" || status === "approved" || status === "done"){
+      if(status === "created"){ qrTrackStep("created"); return; }
+      if(status === "paid" || status === "approved"){
+        qrTrackStep("paid");
         if(qrWatchTimer){ clearInterval(qrWatchTimer); qrWatchTimer = null; }
         order.status = status;
         approveQrOrder(order, items || []);
         return;
       }
       if(status === "processing"){
+        qrTrackStep("processing");
         var elp = document.getElementById("qrStatus");
-        if(elp) elp.innerHTML = "В работе<span class=\"qr-dots\"><span>.</span><span>.</span><span>.</span></span>";
+        if(elp) elp.textContent = "В работе — собираем ваш заказ";
+        return;
+      }
+      if(status === "done"){
+        qrTrackStep("done");
+        if(qrWatchTimer){ clearInterval(qrWatchTimer); qrWatchTimer = null; }
+        clearPendingOrder();
+        order.status = "done";
+        approveQrOrder(order, items || []);
         return;
       }
       if(status === "cancelled"){
@@ -4027,6 +4091,7 @@ addP("cr","80 гемов",96,199,"gem");
             '<button class="ghost-btn" style="width:100%" onclick="forceClosePay()">Закрыть</button>' +
           '</div>';
         }
+        clearPendingOrder();
         toast("Заявка " + orderId + " отменена", true);
         return;
       }
@@ -4035,12 +4100,14 @@ addP("cr","80 гемов",96,199,"gem");
         if(el) el.innerHTML = "На проверке<span class=\"qr-dots\"><span>.</span><span>.</span><span>.</span></span>";
       }
     }
+    qrTrackStep("created");
     qrWatchTimer = setInterval(check, 2000);
     check();
   }
 
   function approveQrOrder(order, items){
     allowPayClose();
+    try{ clearPendingOrder(); }catch(e){}
     order.status = "approved";
     safeSet("dematrix-qr-orders", state.qrOrders);
     var paid = money(order.sum);
@@ -6077,8 +6144,8 @@ var ADMIN_PASSWORD = "Dematrix2026";
   setInterval(srvFetchOrders, 15000);
 
   /* ---- PWA: приложение «только админка» ---- */
-  /* если осталась незавершённая заявка — предложим отменить */
-  setTimeout(function(){ try{ offerCancelIfPending(); }catch(e){} }, 2500);
+  /* если заявка ещё ждёт подтверждения — вернуть окно с трекером */
+  setTimeout(function(){ try{ restorePendingOrder(); }catch(e){} }, 1500);
   var ADMIN_APP = /[?&]admin=1/.test(location.search) || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
 
   function adminAppMode(on){
