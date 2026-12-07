@@ -1746,8 +1746,8 @@
         }
       ],
       "method": "sbp",
-      "status": "paid",
-      "updated": 1796683941559
+      "status": "processing",
+      "updated": 1796683946670
     }
   ],
   "chats": {},
