@@ -2009,6 +2009,11 @@ addP("cr","80 гемов",96,199,"gem");
         grid.innerHTML = "";
         bindGameHeader();
         return;
+      if(state.openGame === "roblox"){
+        grid.innerHTML = "";
+        bindGameHeader();
+        return;
+      }
       }
     }
     if(!items.length){
