@@ -274,34 +274,48 @@
   }
   .st-submit:hover{filter:brightness(1.08)}
 
-  /* Roblox — вёрстка как на rbxsel */
+  /* Roblox — вёрстка как на rbxsel, фиолетовый цвет */
   .rb-wrap{max-width:760px;margin:0 auto}
   .rb-hero{font-size:52px;font-weight:900;line-height:1.05;margin:8px 0 26px;letter-spacing:-1.5px;text-align:center}
-  .rb-tabs{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap;margin:0 auto 30px;max-width:100%}
-  .rb-tab{display:flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;font-size:15px;font-weight:600;color:#8b8b96;background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap}
-  .rb-tab.on{background:#25252c;color:#fff}
-  .rb-tab:disabled{opacity:.5;cursor:default}
-  .rb-new{background:var(--accent);color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:3px 7px}
   .rb-card{background:#141418;border:1px solid #232329;border-radius:20px;padding:30px;margin:0 auto 18px;max-width:620px}
   .rb-row{display:flex;align-items:center;gap:14px}
   .rb-inp{flex:1;min-width:0;background:none;border:none;color:#fff;font-size:34px;font-weight:800;font-family:inherit;padding:0;outline:none;width:100%}
-  .rb-inp.small{font-size:20px;font-weight:600}
   .rb-unit{color:#8b8b96;font-size:24px;font-weight:700;flex-shrink:0}
   .rb-lbl{font-size:15px;color:#8b8b96;font-weight:500;margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-  .rb-plus{color:var(--accent);font-size:15px;font-weight:700;white-space:nowrap}
+  .rb-plus{color:#a78bfa;font-size:15px;font-weight:700;white-space:nowrap}
   .rb-quick{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0}
-  .rb-q{background:none;border:1px solid var(--accent);color:var(--accent);border-radius:10px;padding:10px 20px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
+  .rb-q{background:none;border:1px solid #7c5cff;color:#a78bfa;border-radius:10px;padding:10px 20px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
   .rb-q:hover{background:rgba(124,92,255,.15)}
-  .rb-q.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .rb-q.on{background:#7c5cff;border-color:#7c5cff;color:#fff}
   .rb-div{height:1px;background:#232329;margin:24px 0}
-  .rb-range{width:100%;-webkit-appearance:none;appearance:none;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--accent) 0%,var(--accent) 50%,#2a2a33 50%,#2a2a33 100%);outline:none;margin:22px 0 0;cursor:pointer}
-  .rb-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;background:var(--accent);border:3px solid #fff;cursor:pointer;box-shadow:0 0 0 4px rgba(108,92,231,.25)}
-  .rb-range::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--accent);border:3px solid #fff;cursor:pointer}
+  .rb-range{width:100%;-webkit-appearance:none;appearance:none;height:8px;border-radius:99px;background:linear-gradient(90deg,#7c5cff 0%,#7c5cff 50%,#2a2a33 50%,#2a2a33 100%);outline:none;margin:22px 0 0;cursor:pointer}
+  .rb-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;background:#7c5cff;border:3px solid #fff;cursor:pointer;box-shadow:0 0 0 4px rgba(124,92,255,.25)}
+  .rb-range::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#7c5cff;border:3px solid #fff;cursor:pointer}
   .rb-scale{display:flex;justify-content:space-between;font-size:12px;color:#5f6478;margin-top:10px}
   .rb-avail{display:flex;justify-content:space-between;font-size:15px;color:#8b8b96;margin-top:24px}
-  .rb-avail b{color:var(--accent);font-weight:700}
-  .rb-buy{width:100%;max-width:620px;margin:0 auto;display:block;background:var(--accent);border:none;border-radius:14px;padding:20px;font-size:18px;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;transition:.15s}
+  .rb-avail b{color:#a78bfa;font-weight:700}
+  .rb-buy{width:100%;max-width:620px;margin:0 auto;display:block;background:#7c5cff;border:none;border-radius:14px;padding:20px;font-size:18px;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;transition:.15s}
   .rb-buy:hover{background:#6b4be0}
+
+  /* шаг ввода никнейма после «Купить робуксы» */
+  .rb-modal{position:fixed;inset:0;background:rgba(10,10,14,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:1200}
+  .rb-modal-box{position:relative;background:#1a1a1f;border:1px solid #2a2a33;border-radius:20px;padding:30px;width:100%;max-width:560px}
+  .rb-modal-x{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;background:#7c5cff;border:none;color:#fff;font-size:18px;cursor:pointer;font-family:inherit}
+  .rb-modal-h{font-size:30px;font-weight:900;margin:0 0 8px;letter-spacing:-.6px}
+  .rb-modal-p{font-size:14px;color:#8b8b96;margin:0 0 20px}
+  .rb-search{display:flex;align-items:center;gap:10px;background:#232329;border:1px solid #2e2e38;border-radius:12px;padding:12px 14px}
+  .rb-search-ico{color:#a78bfa;flex-shrink:0}
+  .rb-search input{flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;font-size:15px;font-family:inherit}
+  .rb-search input::placeholder{color:#6d6d78}
+  .rb-empty{text-align:center;color:#5f6478;font-size:14px;padding:26px 0 30px}
+  .rb-next{width:100%;background:#7c5cff;border:none;border-radius:12px;padding:15px;font-size:16px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit}
+  .rb-next:hover{background:#6b4be0}
+  @media(max-width:700px){
+    .rb-hero{font-size:34px;letter-spacing:-.6px}
+    .rb-card{padding:20px}
+    .rb-inp{font-size:26px}
+    .rb-modal-h{font-size:23px}
+  }
   .rb-promo{text-align:center;font-size:14px;color:#5f6478;margin:16px 0 0}
   @media(max-width:700px){
     .rb-hero{font-size:34px;letter-spacing:-.6px}
@@ -2283,6 +2297,45 @@ addP("cr","80 гемов",96,199,"gem");
 
 
 
+  /* Шаг 2: ввод никнейма после «Купить робуксы» */
+  function robloxAskNick(onOk){
+    var old = document.getElementById("rbNickModal");
+    if(old && old.parentNode) old.parentNode.removeChild(old);
+    var wrap = document.createElement("div");
+    wrap.className = "rb-modal";
+    wrap.id = "rbNickModal";
+    wrap.innerHTML = '<div class="rb-modal-box">'+
+      '<button type="button" class="rb-modal-x" id="rbNickClose" aria-label="Закрыть">✕</button>'+
+      '<h2 class="rb-modal-h">Введите ваш никнейм</h2>'+
+      '<p class="rb-modal-p">Сумма выбрана. Укажите ник Roblox, на который придёт перевод.</p>'+
+      '<div class="rb-search">'+
+        '<span class="rb-search-ico">'+icon("user")+'</span>'+
+        '<input id="rbNickInput" type="text" autocomplete="off" spellcheck="false" placeholder="Введите ваш никнейм...">'+
+      '</div>'+
+      '<div class="err" id="rbNickErr"></div>'+
+      '<div class="rb-empty">Данные появятся после ввода никнейма...</div>'+
+      '<button type="button" class="rb-next" id="rbNickNext">Далее</button>'+
+    '</div>';
+    document.body.appendChild(wrap);
+    var inp = document.getElementById("rbNickInput");
+    var err = document.getElementById("rbNickErr");
+    function close(){ if(wrap.parentNode) wrap.parentNode.removeChild(wrap); }
+    function go(){
+      var v = String(inp.value || "").trim().replace(/^@+/, "");
+      err.textContent = "";
+      inp.classList.remove("inp-bad");
+      if(!v){ err.textContent = "Введите никнейм"; inp.classList.add("inp-bad"); return; }
+      if(!/^[A-Za-z0-9_]{3,20}$/.test(v)){ err.textContent = "Никнейм: 3–20 символов, латиница, цифры и _"; inp.classList.add("inp-bad"); return; }
+      close();
+      onOk(v);
+    }
+    document.getElementById("rbNickClose").addEventListener("click", close);
+    document.getElementById("rbNickNext").addEventListener("click", go);
+    inp.addEventListener("keydown", function(e){ if(e.key === "Enter") go(); });
+    wrap.addEventListener("click", function(e){ if(e.target === wrap) close(); });
+    try{ inp.focus(); }catch(e){}
+  }
+
   function bindRobloxHeader(){
     var rub = document.getElementById("rbRub");
     var rob = document.getElementById("rbRobux");
@@ -2347,13 +2400,16 @@ addP("cr","80 гемов",96,199,"gem");
       }
       if(robux > ROBLOX_MAX_ROBUX){ setErr("rbSumErr", "Максимум " + ROBLOX_MAX_ROBUX + " R$"); return; }
       if(!state.user){ openAuth("login"); toast("Войдите, чтобы купить робуксы"); return; }
-      var pid = robloxProductFor(rubV);
-      state.cart = {};
-      state.cart[pid] = 1;
-      state.robloxOrder = {amount: robux, rub: rubV, login: (state.user && state.user.login) || "", productId: pid};
-      saveAll(); renderCart();
-      openDrawer();
+      robloxAskNick(function(nick){
+        var pid = robloxProductFor(rubV);
+        state.cart = {};
+        state.cart[pid] = 1;
+        state.robloxOrder = {amount: robux, rub: rubV, login: nick, productId: pid};
+        saveAll(); renderCart();
+        openDrawer();
+      });
     });
+
     syncRub(robloxAmount || Math.ceil(ROBLOX_MIN_ROBUX / rate));
   }
 
