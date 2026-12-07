@@ -3934,7 +3934,8 @@ addP("cr","80 гемов",96,199,"gem");
       status: "created",
       ownerUid: 970123,
       roblox: (extra && extra.roblox) ? extra.roblox : null,
-      steam: (extra && extra.steam) ? extra.steam : null
+      steam: (extra && extra.steam) ? extra.steam : null,
+      details: orderDetails(items, extra)
     };
     var boxNow = document.getElementById("payModal"); if(boxNow) boxNow.classList.add("locked");
     var watchStarted = {on: false};
@@ -4304,10 +4305,34 @@ var ADMIN_PASSWORD = "Dematrix2026";
     }).then(function(r){ return r.json(); }).catch(function(){ return null; });
   }
 
+  function orderDetails(items, extra){
+    var out = [];
+    var seen = {};
+    (items || []).forEach(function(id){
+      var p = PRODUCTS.find(function(x){ return x.id === Number(id); });
+      if(!p || !GAME_FIELDS[p.ref] || seen[p.ref]) return;
+      seen[p.ref] = 1;
+      var val = gameIdOf(p.ref);
+      if(!val) return;
+      var fs2 = GAME_FIELDS[p.ref] || [];
+      fs2.forEach(function(f){
+        var v = (typeof val === "object") ? val[f.k] : (fs2.length === 1 ? val : "");
+        if(v) out.push({label: p.ref.toUpperCase() + " · " + f.label, value: String(v)});
+      });
+    });
+    if(extra && extra.roblox){
+      if(extra.roblox.nick) out.push({label:"Roblox · Ник", value:String(extra.roblox.nick)});
+      if(extra.roblox.amount) out.push({label:"Roblox · К получению", value:String(extra.roblox.amount) + " R$"});
+    }
+    if(extra && extra.steam && extra.steam.login) out.push({label:"Steam · Логин", value:String(extra.steam.login)});
+    return out;
+  }
+
   function srvCreateOrder(order){
     return apiFetch("/api/orders", {method: "POST", body: {
       sum: order.sum, items: order.items, names: itemNames(order.items || []),
-      user: order.user, email: order.email, method: order.method || "sbp"
+      user: order.user, email: order.email, method: order.method || "sbp",
+      details: order.details || []
     }}).then(function(j){
       if(j && j.order){
         order.id = j.order.id;
