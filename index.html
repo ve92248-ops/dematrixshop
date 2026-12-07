@@ -6272,6 +6272,15 @@ var ADMIN_PASSWORD = "Dematrix2026";
     makeSnow();
     applyMaint();
   }
+  /* Не даём серверу Render заснуть, пока открыта вкладка */
+  var KEEPALIVE_MS = 4 * 60 * 1000;
+  function keepAlivePing(){
+    try{
+      fetch(API_BASE + "/api/health?keepalive=1", {cache: "no-store", mode: "cors"}).catch(function(){});
+    }catch(e){}
+  }
+  keepAlivePing();
+  setInterval(keepAlivePing, KEEPALIVE_MS);
   boot();
   tgServerLoad();
   srvFetchOrders();
