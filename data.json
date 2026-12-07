@@ -927,7 +927,7 @@
       "gameId": "",
       "method": "sbp",
       "status": "cancelled",
-      "updated": 1796670870697
+      "updated": 1796671058655
     },
     {
       "id": "QR896923",
@@ -989,5 +989,5 @@
     "chat": "1359488697",
     "supChat": ""
   },
-  "tgLastUpdate": 321703316
+  "tgLastUpdate": 321703317
 }
