@@ -441,19 +441,36 @@
   .settings-row b{display:block;font-size:14px}
   .settings-row small{color:var(--muted);font-size:12px}
 
-  .accent-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:4px 0 2px}
-.accent-swatch{aspect-ratio:1/1;width:100%;border:2px solid transparent;border-radius:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;padding:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-.accent-swatch:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
-.accent-swatch.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
-@media(max-width:520px){.accent-grid{grid-template-columns:repeat(6,1fr);gap:7px}}
+  #settingsModal .modal{width:min(1000px,100%)}
+  .set-cards{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .set-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px}
+  .set-card-title{font-size:19px;font-weight:800;letter-spacing:-.2px;margin-bottom:6px}
+  .set-card-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+  .set-main{display:flex;align-items:center;gap:14px;justify-content:space-between}
+  .set-ctrl{flex:0 0 auto;max-width:56%}
+  .accent-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+  .accent-swatch{aspect-ratio:1/1;width:100%;border:2px solid transparent;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;padding:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 -8px 16px rgba(0,0,0,.20)}
+  .accent-swatch:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.32)}
+  .accent-swatch.on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.22)}
+  #fxSnow{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.6;
+    background-image:radial-gradient(2px 2px at 20px 30px,rgba(255,255,255,.85),transparent),
+      radial-gradient(2px 2px at 70px 90px,rgba(255,255,255,.60),transparent),
+      radial-gradient(1.5px 1.5px at 130px 50px,rgba(255,255,255,.70),transparent),
+      radial-gradient(2px 2px at 180px 130px,rgba(255,255,255,.50),transparent);
+    background-size:200px 170px;animation:snowMove 9s linear infinite}
+  @keyframes snowMove{from{background-position:0 0}to{background-position:20px 170px}}
+  .no-motion #fxSnow{animation:none}
+  #fxMemes{position:fixed;inset:0;pointer-events:none;z-index:60}
+  #fxMemes span{position:fixed;font-size:26px;opacity:.85}
+  @media(max-width:900px){.set-cards{grid-template-columns:1fr}}
+  @media(max-width:520px){.accent-grid{grid-template-columns:repeat(6,1fr);gap:8px}}
 .set-section{margin-bottom:22px}
   .set-section-title{
     font-size:12px;text-transform:uppercase;letter-spacing:.7px;font-weight:800;
     color:var(--muted);margin-bottom:10px;
   }
-  .set-row{
-    display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--panel2);
-    border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-bottom:8px;
+  .set-row{border-top:1px solid var(--line);padding:16px 0}
+  .set-card-title + .set-row,.set-card-sub + .accent-grid{border-top:none;padding-top:0}
   }
   .set-ico{
     width:34px;height:34px;border-radius:10px;background:var(--panel);
@@ -1695,11 +1712,11 @@ addP("cr","80 гемов",96,199,"gem");
   }
 
   /* ---------- settings ---------- */
-  var defaultSettings = {theme:"dark", accent:"#6c5ce7", compact:false, showOldPrice:true, notif:true, season:"auto", bulkLayout:false, largeText:false, noMotion:false, showRatings:true, dimImages:false, roundAll:false, noShadows:false};
+  var defaultSettings = {theme:"dark", accent:"#6c5ce7", memes:false, snow:false, compact:false, showOldPrice:true, notif:true, season:"auto", bulkLayout:false, largeText:false, noMotion:false, showRatings:true, dimImages:false, roundAll:false, noShadows:false};
   var ACCENT_COLORS = [
-    "#6c5ce7","#8b5cf6","#a78bfa","#4f46e5","#2563eb","#0ea5e9","#0f9d8a",
-    "#0d9488","#16a34a","#65a30d","#ca8a04","#ea580c","#f97316","#ef4444",
-    "#e11d48","#db2777","#c026d3","#9333ea","#0891b2","#1e40af","#7c3aed",
+    "#6c5ce7","#8b5cf6","#a78bfa","#5b5bd6","#2563eb","#0ea5e9","#0f9d8a",
+    "#0d9488","#16a34a","#65a30d","#ca8a04","#ea580c","#f97316","#f43f5e",
+    "#dc2626","#be123c","#db2777","#c026d3","#0891b2","#1e3a8a","#7c3aed",
     "#4d7c0f","#b45309","#475569"
   ];
   function hexToRgb(h){ h = String(h).replace("#",""); if(h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2]; return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)]; }
@@ -1741,7 +1758,9 @@ addP("cr","80 гемов",96,199,"gem");
   function applySettings(){
     var s = state.settings;
     applyAccent(s.accent || "");
-    ["light","midnight","coffee","sakura","forest","mono"].forEach(function(t){ document.body.classList.toggle("theme-" + t, s.theme === t); });
+    var th = s.theme;
+    if(th === "auto"){ th = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark"; }
+    ["light","midnight","coffee","sakura","forest","mono"].forEach(function(t){ document.body.classList.toggle("theme-" + t, th === t); });
     document.body.classList.toggle("compact", !!s.compact);
     document.body.classList.toggle("large-text", !!s.largeText);
     document.body.classList.toggle("no-motion", !!s.noMotion);
@@ -1754,7 +1773,26 @@ addP("cr","80 гемов",96,199,"gem");
     document.body.classList.toggle("dim-images", !!s.dimImages);
     document.body.classList.toggle("round-all", !!s.roundAll);
     document.body.classList.toggle("no-shadows", !!s.noShadows);
+    applyFx();
   }
+
+  function applyFx(){
+    var s = state.settings;
+    var snow = document.getElementById("fxSnow");
+    if(s.snow && !snow){
+      snow = document.createElement("div"); snow.id = "fxSnow";
+      document.body.appendChild(snow);
+    } else if(!s.snow && snow){ snow.parentNode.removeChild(snow); }
+    var mem = document.getElementById("fxMemes");
+    if(s.memes && !mem){
+      mem = document.createElement("div"); mem.id = "fxMemes";
+      mem.innerHTML = '<span style="left:14px;bottom:14px">😎</span>' +
+        '<span style="right:16px;bottom:74px">🚀</span>' +
+        '<span style="right:14px;top:96px">🔥</span>';
+      document.body.appendChild(mem);
+    } else if(!s.memes && mem){ mem.parentNode.removeChild(mem); }
+  }
+
 
   function openSettings(){
     var s = state.settings;
@@ -1776,34 +1814,67 @@ addP("cr","80 гемов",96,199,"gem");
       }).join("")+'</div>';
     }
 
-    var h = '<div class="set-section"><div class="set-section-title">Цвет сайта</div>'+
-      '<div class="accent-grid" id="accentGrid">'+
-        ACCENT_COLORS.map(function(c){
-          var on = String(s.accent||"").toLowerCase() === c.toLowerCase();
-          return '<button type="button" class="accent-swatch'+(on?" on":"")+'" data-accent="'+c+'" style="background:'+c+'" aria-label="'+c+'" aria-pressed="'+on+'">'+
-            (on ? '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 12.5l5 5 11-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '')+
-          '</button>';
-        }).join("")+
-      '</div>'+
-      '<button class="ghost-btn" id="accentReset" style="margin-top:10px;width:100%">Стандартный цвет</button>'+
+    function setRow(title, sub, ctrl, id){
+      return '<div class="set-row">'+
+        '<div class="set-main"><div class="set-txt"><b>'+title+'</b><small>'+sub+'</small></div>'+
+        '<div class="set-ctrl">'+ctrl+'</div></div>'+
+      '</div>';
+    }
+
+    var h = '<div class="set-cards">'+
+
+      '<div class="set-card">'+
+        '<div class="set-card-title">Внешний вид</div>'+
+        setRow("Тема","Светлая, тёмная или как в системе.",
+          '<div class="seg" data-group="theme">'+
+            [{v:"light",t:"Светлая"},{v:"dark",t:"Тёмная"},{v:"auto",t:"Системная"}].map(function(o){
+              return '<button class="seg-btn'+((s.theme||"dark")===o.v?" on":"")+'" data-set-theme="'+o.v+'">'+o.t+'</button>';
+            }).join("")+
+          '</div>')+
+        setRow("Мем-заметки","Шуточные стикеры по углам страницы.",
+          '<button class="toggle'+(s.memes?" on":"")+'" id="tMemes" role="switch" aria-checked="'+!!s.memes+'"><span></span></button>')+
+        setRow("Меньше движений","Отключить анимации и плавные переходы.",
+          '<button class="toggle'+(s.noMotion?" on":"")+'" id="tNoMotion" role="switch" aria-checked="'+!!s.noMotion+'"><span></span></button>')+
+        setRow("Снегопад","Мягкий снег на фоне — просто для настроения.",
+          '<button class="toggle'+(s.snow?" on":"")+'" id="tSnow" role="switch" aria-checked="'+!!s.snow+'"><span></span></button>')+
       '</div>'+
 
-      '<div class="set-section"><div class="set-section-title">Оформление</div>'+
-      row("palette","Тема","Оформление сайта", seg("data-set-theme",[{v:"dark",t:"Тёмная"},{v:"light",t:"Светлая"},{v:"midnight",t:"Полночь"},{v:"coffee",t:"Кофе"},{v:"sakura",t:"Сакура"},{v:"forest",t:"Лес"},{v:"mono",t:"Моно"}], s.theme))+
-      row("grid","Компактные карточки","Меньше отступов в каталоге", toggle("tCompact", s.compact))+
-      row("list","Список товаров","Товары игры строками", toggle("tBulk", s.bulkLayout))+
-      row("text","Крупный текст","Увеличить шрифт", toggle("tLarge", s.largeText))+
+      '<div class="set-card">'+
+        '<div class="set-card-title">Цвет сайта</div>'+
+        '<div class="set-card-sub">Выберите оттенок — он запомнится.</div>'+
+        '<div class="accent-grid" id="accentGrid">'+
+          ACCENT_COLORS.map(function(c){
+            var on = String(s.accent||"").toLowerCase() === c.toLowerCase();
+            return '<button type="button" class="accent-swatch'+(on?" on":"")+'" data-accent="'+c+'" style="background:'+c+'" aria-label="'+c+'" aria-pressed="'+on+'">'+
+              (on ? '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 12.5l5 5 11-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '')+
+            '</button>';
+          }).join("")+
+        '</div>'+
       '</div>'+
 
-      '<div class="set-section"><div class="set-section-title">Показ и уведомления</div>'+
-      row("bell","Уведомления","Всплывающие сообщения", toggle("tNotif", s.notif))+
-      row("tag","Показывать рейтинг","Звёзды на плитках и карточках", toggle("tRatings", s.showRatings))+
-      row("image","Приглушить картинки","Спокойнее обложки в каталоге", toggle("tDim", s.dimImages))+
-      row("corners","Мягкие углы","Крупное скругление карточек", toggle("tRound", s.roundAll))+
-      row("contrast","Без теней","Плоский интерфейс", toggle("tNoShadow", s.noShadows))+
+      '<div class="set-card">'+
+        '<div class="set-card-title">Каталог и показ</div>'+
+        setRow("Компактные карточки","Меньше отступов в каталоге.",
+          '<button class="toggle'+(s.compact?" on":"")+'" id="tCompact" role="switch" aria-checked="'+!!s.compact+'"><span></span></button>')+
+        setRow("Список товаров","Товары игры строками.",
+          '<button class="toggle'+(s.bulkLayout?" on":"")+'" id="tBulk" role="switch" aria-checked="'+!!s.bulkLayout+'"><span></span></button>')+
+        setRow("Крупный текст","Увеличить шрифт.",
+          '<button class="toggle'+(s.largeText?" on":"")+'" id="tLarge" role="switch" aria-checked="'+!!s.largeText+'"><span></span></button>')+
+        setRow("Показывать рейтинг","Звёзды на плитках и карточках.",
+          '<button class="toggle'+(s.showRatings!==false?" on":"")+'" id="tRatings" role="switch" aria-checked="'+(s.showRatings!==false)+'"><span></span></button>')+
+        setRow("Приглушить картинки","Спокойнее обложки в каталоге.",
+          '<button class="toggle'+(s.dimImages?" on":"")+'" id="tDim" role="switch" aria-checked="'+!!s.dimImages+'"><span></span></button>')+
+        setRow("Мягкие углы","Крупное скругление карточек.",
+          '<button class="toggle'+(s.roundAll?" on":"")+'" id="tRound" role="switch" aria-checked="'+!!s.roundAll+'"><span></span></button>')+
+        setRow("Без теней","Плоский интерфейс.",
+          '<button class="toggle'+(s.noShadows?" on":"")+'" id="tNoShadow" role="switch" aria-checked="'+!!s.noShadows+'"><span></span></button>')+
+        setRow("Уведомления","Всплывающие сообщения.",
+          '<button class="toggle'+(s.notif?" on":"")+'" id="tNotif" role="switch" aria-checked="'+!!s.notif+'"><span></span></button>')+
+      '</div>'+
+
       '</div>';
 
-    h += '<div class="set-section"><div class="set-section-title">Аккаунт</div>';
+    h += '<div class="set-card" style="margin-top:18px"><div class="set-card-title">Аккаунт</div>';
     if(state.user){
       h += '<div class="set-user">'+
         '<span class="avatar">'+esc((state.user.name||"U").trim().charAt(0).toUpperCase())+'</span>'+
@@ -1816,7 +1887,7 @@ addP("cr","80 гемов",96,199,"gem");
         '<button class="ghost-btn" id="settingsLogin">Войти</button></div>';
     }
     h += '</div>';
-    h += '<div class="set-footer">Настройки сохраняются в этом браузере</div>';
+    h += '<div class="set-footer" style="margin-top:16px">Настройки сохраняются в этом браузере</div>';
     body.innerHTML = h;
 
     body.querySelectorAll("[data-accent]").forEach(function(b){
@@ -1833,6 +1904,12 @@ addP("cr","80 гемов",96,199,"gem");
     body.querySelectorAll("[data-set-theme]").forEach(function(b){
       b.addEventListener("click", function(){ state.settings.theme = this.dataset.setTheme; saveSettings(); openSettings(); });
     });
+    var tm = document.getElementById("tMemes");
+    if(tm) tm.addEventListener("click", function(){ state.settings.memes = !state.settings.memes; saveSettings(); openSettings(); });
+    var tsn = document.getElementById("tSnow");
+    if(tsn) tsn.addEventListener("click", function(){ state.settings.snow = !state.settings.snow; saveSettings(); openSettings(); });
+    var tnm = document.getElementById("tNoMotion");
+    if(tnm) tnm.addEventListener("click", function(){ state.settings.noMotion = !state.settings.noMotion; saveSettings(); openSettings(); });
     document.getElementById("tCompact").addEventListener("click", function(){ state.settings.compact = !state.settings.compact; saveSettings(); openSettings(); });
     document.getElementById("tBulk").addEventListener("click", function(){ state.settings.bulkLayout = !state.settings.bulkLayout; saveSettings(); renderGrid(); openSettings(); });
     document.getElementById("tLarge").addEventListener("click", function(){ state.settings.largeText = !state.settings.largeText; saveSettings(); openSettings(); });
