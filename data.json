@@ -960,7 +960,8 @@
       "email": "ывавыало@gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "cancelled",
+      "updated": 1796671055123
     },
     {
       "id": "QR032381",
@@ -988,5 +989,5 @@
     "chat": "1359488697",
     "supChat": ""
   },
-  "tgLastUpdate": 321703315
+  "tgLastUpdate": 321703316
 }
