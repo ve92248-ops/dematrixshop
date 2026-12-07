@@ -182,10 +182,27 @@
       "gameId": "",
       "method": "sbp",
       "status": "created"
+    },
+    {
+      "id": "QR702019",
+      "n": 11,
+      "ts": 1796652702019,
+      "sum": 442,
+      "items": [
+        69
+      ],
+      "names": [
+        "Roblox — 400 Robux (429 ₽)"
+      ],
+      "user": "",
+      "email": "",
+      "gameId": "",
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 11,
+  "seq": 12,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
