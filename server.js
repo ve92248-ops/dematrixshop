@@ -71,12 +71,15 @@ async function ghSave(){
     if(j && j.content && j.content.sha) ghSha = j.content.sha; else console.error("ghSave", j && j.message);
   }catch(e){ console.error("ghSave", e.message); }
   ghBusy = false;
+  if(ghPending){ ghPending = false; setTimeout(() => ghSave(), 50); }
 }
 
+let ghPending = false;
 function saveDb(){
   try{ fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2), "utf8"); }
   catch(e){ console.error("db write error", e.message); }
-  ghSave();
+  if(ghBusy){ ghPending = true; return; }
+  ghSave().then(() => { if(ghPending){ ghPending = false; ghSave(); } });
 }
 loadDb();
 
@@ -112,12 +115,14 @@ async function tgPoll(){
   if(!db.tg.token) return;
   let r;
   try{
-    r = await fetch("https://api.telegram.org/bot" + db.tg.token + "/getUpdates?offset=" + (tgLastUpdate + 1) + "&timeout=25&limit=20&allowed_updates=%5B%22callback_query%22%5D");
+    const controller = new AbortController();
+    const t = setTimeout(() => controller.abort(), 8000);
+    r = await fetch("https://api.telegram.org/bot" + db.tg.token + "/getUpdates?offset=" + (tgLastUpdate + 1) + "&timeout=0&limit=20&allowed_updates=%5B%22callback_query%22%5D", {signal: controller.signal}).finally(() => clearTimeout(t));
   }catch(e){ return; }
   let j;
   try{ j = await r.json(); }catch(e){ return; }
   if(!j || !j.ok || !Array.isArray(j.result)) return;
-  if(j.result.length) tgSaveOffset();
+  let changed = false;
   for(const up of j.result){
     if(up.update_id > tgLastUpdate) tgLastUpdate = up.update_id;
     const cq = up.callback_query;
@@ -128,8 +133,8 @@ async function tgPoll(){
     const o = db.orders.find(x => x.id === id);
     let answer = "";
     if(!o){ answer = "Заказ не найден"; }
-    else if(act === "ok"){ o.status = "paid"; o.updated = Date.now(); saveDb(); answer = "Оплата подтверждена — " + id; }
-    else if(act === "no"){ o.status = "cancelled"; o.updated = Date.now(); saveDb(); answer = "Заказ отменён — " + id; }
+    else if(act === "ok"){ o.status = "paid"; o.updated = Date.now(); changed = true; answer = "Оплата подтверждена — " + id; }
+    else if(act === "no"){ o.status = "cancelled"; o.updated = Date.now(); changed = true; answer = "Заказ отменён — " + id; }
     else { answer = "Неизвестное действие"; }
     await tgApi("answerCallbackQuery", {callback_query_id: cq.id, text: answer});
     if(cq.message && o){
@@ -137,9 +142,16 @@ async function tgPoll(){
       await tgApi("editMessageText", {chat_id: cq.message.chat.id, message_id: cq.message.message_id, text: String(cq.message.text || "").split("\n\n✅")[0].split("\n\n❌")[0] + mark, parse_mode: "HTML", disable_web_page_preview: true});
     }
   }
+  if(j.result.length){ tgSaveOffset(); }
+  if(changed){ await ghSaveNow(); }
 }
 function tgLoop(){
-  tgPoll().then(() => setTimeout(tgLoop, 1500)).catch(() => setTimeout(tgLoop, 3000));
+  tgPollOnce().then(() => setTimeout(tgLoop, 2000)).catch(() => setTimeout(tgLoop, 3000));
+}
+/* Немедленно записать базу в GitHub (после смены статуса из Telegram) */
+async function ghSaveNow(){
+  ghBusy = false;
+  try{ await ghSave(); }catch(e){}
 }
 
 function json(res, code, obj){
