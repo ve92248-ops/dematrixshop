@@ -309,6 +309,12 @@
   .rb-search input::placeholder{color:#6d6d78}
   .rb-empty{text-align:center;color:#5f6478;font-size:14px;padding:26px 0 30px}
   .rb-next{width:100%;background:#7c5cff;border:none;border-radius:12px;padding:15px;font-size:16px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit}
+.rb-step2{margin-top:22px;padding-top:22px;border-top:1px solid #2a2a33}
+.rb-step2-act{display:flex;gap:10px;margin-top:16px}
+.rb-ghost{flex:0 0 34%;background:#232329;border:1px solid #2e2e38;border-radius:12px;padding:15px;font-size:15px;font-weight:700;color:#c9c9d4;cursor:pointer;font-family:inherit}
+.rb-ghost:hover{border-color:#7c5cff;color:#fff}
+.rb-place-cover{width:64px;height:40px;border-radius:8px;object-fit:cover;background:#2a2a33;flex-shrink:0}
+.rb-place-owner{color:#8b8b96;font-size:12px;margin-top:1px}
   .rb-next:hover{background:#6b4be0}
   .rb-profile{margin-top:18px}
   .rb-profile-card{display:flex;align-items:center;gap:14px;background:#232329;border:1px solid #7c5cff;border-radius:14px;padding:14px}
@@ -2342,6 +2348,21 @@ addP("cr","80 гемов",96,199,"gem");
       '<div id="rbFound" class="rb-found"></div>'+
       '<div class="rb-empty" id="rbEmpty">Данные появятся после ввода никнейма...</div>'+
       '<button type="button" class="rb-next" id="rbNickNext">Далее</button>'+
+      '<div class="rb-step2" id="rbStep2" hidden>'+
+        '<h2 class="rb-modal-h">Выберите ваш Place</h2>'+
+        '<p class="rb-modal-p">Мы перенесём настройки выбранного плейса после создания оплаты</p>'+
+        '<div class="rb-search">'+
+          '<span class="rb-search-ico">'+icon("search")+'</span>'+
+          '<input id="rbPlaceInput" type="text" autocomplete="off" spellcheck="false" placeholder="Поиск плейса или ID...">'+
+        '</div>'+
+        '<div class="err" id="rbPlaceErr"></div>'+
+        '<div id="rbPlaceList" class="rb-found"></div>'+
+        '<div class="rb-empty" id="rbPlaceEmpty">Введите название плейса или его ID...</div>'+
+        '<div class="rb-step2-act">'+
+          '<button type="button" class="rb-ghost" id="rbPlaceBack">Назад</button>'+
+          '<button type="button" class="rb-next" id="rbPlaceNext">Настроить Place</button>'+
+        '</div>'+
+      '</div>'+
     '</div>';
     document.body.appendChild(wrap);
     var inp = document.getElementById("rbNickInput");
@@ -2383,6 +2404,81 @@ addP("cr","80 гемов",96,199,"gem");
         });
       });
     }
+    var step2 = document.getElementById("rbStep2");
+    var placeInp = document.getElementById("rbPlaceInput");
+    var placeErr = document.getElementById("rbPlaceErr");
+    var placeList = document.getElementById("rbPlaceList");
+    var placeEmpty = document.getElementById("rbPlaceEmpty");
+    var placeNext = document.getElementById("rbPlaceNext");
+    var pickedPlace = null;
+    var pTimer = null, pSeq = 0;
+
+    function showPlaceStep(){
+      step2.hidden = false;
+      try{ placeInp.focus(); }catch(e){}
+    }
+    function clearPlaces(msg){
+      pickedPlace = null;
+      placeList.innerHTML = "";
+      placeEmpty.style.display = "";
+      placeEmpty.textContent = msg || "Введите название плейса или его ID...";
+    }
+    function pickPlace(p){
+      pickedPlace = p;
+    }
+    function renderPlaces(items){
+      pickedPlace = null;
+      if(!items.length){ clearPlaces("Плейсы не найдены. Проверьте название или ID."); return; }
+      placeEmpty.style.display = "none";
+      placeList.innerHTML = items.map(function(g, idx){
+        return '<button type="button" class="rb-found-item" data-idx="'+idx+'">'+
+          '<img class="rb-place-cover" src="'+esc(g.icon || "")+'" alt="" loading="lazy">'+
+          '<div class="rb-found-txt">'+
+            '<b>'+esc(g.name)+'</b>'+
+            '<span>ID '+g.placeId+' · игроков '+g.playing+'</span>'+
+            '<span class="rb-place-owner">by '+esc(g.creator || "—")+'</span>'+
+          '</div>'+
+          '<span class="rb-found-ok" hidden>'+icon("check")+'</span>'+
+        '</button>';
+      }).join("");
+      placeList.querySelectorAll(".rb-found-item").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          placeList.querySelectorAll(".rb-found-item").forEach(function(b){ b.classList.remove("on"); var ok = b.querySelector(".rb-found-ok"); if(ok) ok.hidden = true; });
+          this.classList.add("on");
+          var ok = this.querySelector(".rb-found-ok"); if(ok) ok.hidden = false;
+          pickedPlace = items[Number(this.getAttribute("data-idx"))] || null;
+          placeErr.textContent = "";
+        });
+      });
+    }
+    function searchPlaces(v){
+      var my = ++pSeq;
+      clearPlaces("Ищем плейсы...");
+      fetch(API_BASE + "/api/roblox/places?q=" + encodeURIComponent(v), {cache: "no-store"})
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          if(my !== pSeq) return;
+          renderPlaces((j && Array.isArray(j.places)) ? j.places : []);
+        })
+        .catch(function(){ if(my === pSeq) clearPlaces("Не удалось найти плейсы. Попробуйте ещё раз."); });
+    }
+    placeInp.addEventListener("input", function(){
+      var v = String(this.value || "").trim();
+      placeErr.textContent = "";
+      if(pTimer) clearTimeout(pTimer);
+      if(v.length < 1){ clearPlaces(); return; }
+      pTimer = setTimeout(function(){ searchPlaces(v); }, 450);
+    });
+    placeInp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); searchPlaces(String(placeInp.value || "").trim()); } });
+    document.getElementById("rbPlaceBack").addEventListener("click", function(){
+      step2.hidden = true;
+    });
+    placeNext.addEventListener("click", function(){
+      if(!pickedPlace){ placeErr.textContent = "Выберите плейс из списка или введите его ID"; return; }
+      close();
+      onOk(checked.name, pickedPlace);
+    });
+
     function search(v){
       var my = ++seq;
       clearList("Ищем похожие ники...");
@@ -2403,8 +2499,7 @@ addP("cr","80 гемов",96,199,"gem");
         inp.classList.add("inp-bad");
         return;
       }
-      close();
-      onOk(checked.name);
+      showPlaceStep();
     }
     inp.addEventListener("input", function(){
       var v = String(this.value || "").trim().replace(/^@+/, "");
@@ -2425,15 +2520,9 @@ addP("cr","80 гемов",96,199,"gem");
 
   /* Оплата Roblox: сразу заказ, минуя корзину */
   function robloxPayNow(pid, rubV, robux, nick){
-    var orderId = "RB" + Date.now().toString().slice(-6);
-    var items = [pid];
-    var name = "Roblox — перевод " + robux + " Robux на " + nick;
-    try{
-      tgNotify({id: orderId, sum: rubV, method: "sbp",
-        user: state.user ? state.user.name : "", email: state.user ? state.user.email : "",
-        items: items, names: [name + " (" + money(rubV) + ")"], roblox: {nick: nick, robux: robux}});
-    }catch(e){}
-    requestAdminApproval(items, rubV, orderId, {roblox: {nick: nick, robux: robux, name: name}});
+    state.robloxOrder = {amount: robux, rub: rubV, login: nick, productId: pid};
+    saveAll();
+    openPayment();
   }
 
   function bindRobloxHeader(){
@@ -2500,9 +2589,9 @@ addP("cr","80 гемов",96,199,"gem");
       }
       if(robux > ROBLOX_MAX_ROBUX){ setErr("rbSumErr", "Максимум " + ROBLOX_MAX_ROBUX + " R$"); return; }
       if(!state.user){ openAuth("login"); toast("Войдите, чтобы купить робуксы"); return; }
-      robloxAskNick(function(nick){
+      robloxAskNick(function(nick, place){
         var pid = robloxProductFor(rubV);
-        state.robloxOrder = {amount: robux, rub: rubV, login: nick, productId: pid};
+        state.robloxOrder = {amount: robux, rub: rubV, login: nick, productId: pid, place: place || null};
         saveAll();
         robloxPayNow(pid, rubV, robux, nick);
       });
@@ -2816,7 +2905,7 @@ addP("cr","80 гемов",96,199,"gem");
   var payMethod = (function(){ try{ return localStorage.getItem("dematrix-paymethod") || "tbank"; }catch(e){ return "tbank"; } })();
 
   function openPayment(){
-    if(!Object.keys(state.cart).length){ toast("Корзина пуста", true); return; }
+    if(!Object.keys(state.cart).length && !robloxPaySum()){ toast("Корзина пуста", true); return; }
 
     renderPayment();
     openModal("payModal");
@@ -2824,11 +2913,13 @@ addP("cr","80 гемов",96,199,"gem");
 
   function renderPayment(){
     var body = document.getElementById("payBody");
-    var sub = cartSubtotal(), total = cartTotal();
+    var isRb = !!robloxPaySum();
+    var sub = isRb ? robloxPaySum() : cartSubtotal();
+    var total = isRb ? robloxPaySum() : cartTotal();
     var why = {"sbp":"Перевод по QR или номеру","tbank":"Оплата банковской картой"},
         bonus = {"sbp":0, "tbank":0};
     var h = '<div class="pay-summary">'+
-      '<div class="line"><span>Товаров</span><span>'+cartQty()+'</span></div>'+
+      '<div class="line"><span>' + (isRb ? 'Robux' : 'Товаров') + '</span><span>' + (isRb ? state.robloxOrder.amount + ' R$' : cartQty()) + '</span></div>'+
       '<div class="line"><span>Сумма</span><span>'+money(sub)+'</span></div>'+
       (bonus[payMethod] ? '<div class="line"><span>Бонус способа оплаты</span><span>−'+money(-bonus[payMethod])+'</span></div>' : '')+
       '<div class="line total"><span>К оплате</span><span id="payTotal">'+money(total + (bonus[payMethod]||0))+'</span></div>'+
@@ -2891,6 +2982,14 @@ addP("cr","80 гемов",96,199,"gem");
     '</svg>';
   }
 
+  function robloxPaySum(){
+    return (state.robloxOrder && state.robloxOrder.rub) ? state.robloxOrder.rub : 0;
+  }
+  function paySum(){
+    if(state.robloxOrder && state.robloxOrder.rub && !Object.keys(state.cart).length) return robloxPaySum();
+    return cartTotal();
+  }
+
   function renderPayFields(){
     var f = document.getElementById("pfFields");
     if(!f) return;
@@ -2902,7 +3001,7 @@ addP("cr","80 гемов",96,199,"gem");
           '<div class="sbp-sub">или переведите по номеру телефона</div>'+
           '<div class="sbp-req"><span>Получатель</span><b>DematrixShop</b></div>'+
           '<div class="sbp-req"><span>Телефон</span><b>+7 900 000-00-00</b></div>'+
-          '<div class="sbp-req"><span>Сумма</span><b>'+money(cartTotal())+'</b></div>'+
+          '<div class="sbp-req"><span>Сумма</span><b>'+money(paySum())+'</b></div>'+
         '</div>'+
       '</div>'+
       '<div class="hint-box">После перевода нажмите «Отправить заявку» — администратор проверит платёж и подтвердит заказ.</div>';
@@ -2923,36 +3022,27 @@ addP("cr","80 гемов",96,199,"gem");
   }
 
   function doPay(){
-    var base = cartTotal();
+    var isRb = !!robloxPaySum();
+    var base = isRb ? robloxPaySum() : cartTotal();
     var btn = document.getElementById("payNow");
     btn.disabled = true; btn.textContent = "Обработка…";
-    var boughtIds = Object.keys(state.cart).map(Number);
+    var boughtIds = isRb ? [state.robloxOrder.productId] : Object.keys(state.cart).map(Number);
     var finalSum = base;
+    var rbName = isRb ? ("Roblox — перевод " + state.robloxOrder.amount + " Robux на " + state.robloxOrder.login) : "";
     var orderId = (payMethod === "sbp" ? "QR" : "TB") + Date.now().toString().slice(-6);
     try{
       tgNotify({id: orderId, sum: finalSum, method: payMethod,
         user: state.user ? state.user.name : "", email: state.user ? state.user.email : "",
-        items: boughtIds, names: itemNames(boughtIds)});
+        items: boughtIds, names: isRb ? [rbName] : itemNames(boughtIds)});
     }catch(e){}
 
     if(payMethod === "sbp"){
-      requestAdminApproval(boughtIds, finalSum, orderId);
+      requestAdminApproval(boughtIds, finalSum, orderId, isRb ? {roblox: {nick: state.robloxOrder.login, robux: state.robloxOrder.amount, name: rbName}} : null);
       return;
     }
 
     if(payMethod === "tbank"){
-      try{
-        state.orders = state.orders || [];
-        state.orders.push({ts: Date.now(), total: money(finalSum), method: "tbank", items: JSON.parse(JSON.stringify(state.cart)), status: "redirect"});
-        safeSet("dematrix-orders", state.orders);
-      }catch(e){}
-
-      tgNotify({id: orderId, sum: finalSum, method: "tbank",
-        user: state.user ? state.user.name : "", email: state.user ? state.user.email : "",
-        items: boughtIds, names: itemNames(boughtIds)});
-
-      toast("Переходим на страницу оплаты Т-Банка");
-      window.location.href = TBANK_PAY_URL;
+      requestAdminApproval(boughtIds, finalSum, orderId, isRb ? {roblox: {nick: state.robloxOrder.login, robux: state.robloxOrder.amount, name: rbName}} : null);
       return;
     }
 
@@ -2964,6 +3054,7 @@ addP("cr","80 гемов",96,199,"gem");
       safeSet("dematrix-balance", state.balance != null ? state.balance : 10000);
       boughtIds.forEach(function(id){ state.purchased[id] = true; });
       state.cart = {};
+      state.robloxOrder = null;
       saveAll(); renderCart(); closeDrawer(); renderGrid();
       var firstBought = boughtIds[0];
       document.getElementById("payBody").innerHTML =
