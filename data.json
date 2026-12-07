@@ -386,10 +386,25 @@
       "gameId": "",
       "method": "sbp",
       "status": "created"
+    },
+    {
+      "id": "QR019027",
+      "n": 23,
+      "ts": 1796665019027,
+      "sum": 100,
+      "items": [],
+      "names": [
+        "Тест"
+      ],
+      "user": "test",
+      "email": "t@t.ru",
+      "gameId": "",
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 23,
+  "seq": 24,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
