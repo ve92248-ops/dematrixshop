@@ -3085,9 +3085,9 @@ addP("cr","80 гемов",96,199,"gem");
     var h = '<div class="pay-summary">'+
       '<div class="line"><span>' + (isRb ? 'Robux' : (isSt ? 'Пополнение Steam' : 'Товаров')) + '</span><span>' + (isRb ? state.robloxOrder.amount + ' R$' : (isSt ? money(steamPaySum()) : cartQty())) + '</span></div>'+
       (isSt ? '<div class="line"><span>Комиссия 3%</span><span>+'+money(commissionOf(sub))+'</span></div>' : '')+
-      '<div class="line"><span>Сумма</span><span>'+money(sub)+'</span></div>'+
+      (isSt ? '' : '<div class="line"><span>Сумма</span><span>'+money(sub)+'</span></div>')+
       (bonus[payMethod] ? '<div class="line"><span>Бонус способа оплаты</span><span>−'+money(-bonus[payMethod])+'</span></div>' : '')+
-      '<div class="line total"><span>К оплате</span><span id="payTotal">'+money(total + (bonus[payMethod]||0))+'</span></div>'+
+      '<div class="line total"><span>' + (isSt ? 'Итог с комиссией' : 'К оплате') + '</span><span id="payTotal">'+money(total + (bonus[payMethod]||0))+'</span></div>'+
     '</div>';
 
     h += '<div class="pay-options" role="radiogroup" aria-label="Способ оплаты">'+
@@ -3186,7 +3186,8 @@ addP("cr","80 гемов",96,199,"gem");
     }
     var tot = document.getElementById("payTotal");
     if(tot){
-      var base = cartTotal();
+      var base = robloxPaySum() ? robloxPaySum()
+               : (steamPaySum() ? withPayFee(steamPaySum()) : cartTotal());
       tot.textContent = money(base);
     }
   }
