@@ -1363,7 +1363,7 @@
   var SERVICE_ART = {
     steam:"play", tgstars:"star", discord:"play"
   };
-  var SERVICE_IMG = {steam:"steam-cover.png", tgstars:"tgstars-cover.png"};
+  var SERVICE_IMG = {steam:"steam-cover.png", tgstars:"tgstars-cover.png", discord:"discord-cover.jpg"};
   SERVICES.forEach(function(s){
     s.artKind = SERVICE_ART[s.id] || "gem";
     s.cover = SERVICE_IMG[s.id] || cover(s);
@@ -2123,7 +2123,9 @@ addP("cr","80 гемов",96,199,"gem");
       cr:"Кристаллы и пропуска для Clash Royale (Россия/РБ).",
       coc:"Кристаллы и золотой пропуск для Clash of Clans (Россия/РБ).",
       so2:"Голда и боевой пропуск для Standoff 2.",
-      fn:"В-баксы и боевой пропуск для Fortnite."
+      fn:"В-баксы и боевой пропуск для Fortnite.",
+      discord:"Nitro и Nitro Basic для Discord: подписка зачисляется на ваш аккаунт сразу после оплаты.",
+      tgstars:"Звёзды и Premium для Telegram — зачисление на ваш @username."
     };
     var d = descs[id] || ("Пополнение " + ent.cur + " для " + ent.name + ". Быстрое зачисление сразу после оплаты.");
     var tgBlock = "";
