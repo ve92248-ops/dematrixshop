@@ -169,6 +169,30 @@ const server = http.createServer(async function(req, res){
   if(req.method === "OPTIONS"){ res.writeHead(204); return res.end(); }
 
   // ---------- API ----------
+  if(p === "/api/roblox/search" && req.method === "GET"){
+    const q = String(url.searchParams.get("q") || "").trim();
+    if(q.length < 2) return json(res, 200, {users: []});
+    try{
+      const r = await fetch("https://users.roblox.com/v1/users/search?keyword=" + encodeURIComponent(q) + "&limit=10");
+      const j = await r.json();
+      const list = (j && Array.isArray(j.data)) ? j.data.slice(0, 10) : [];
+      if(!list.length) return json(res, 200, {users: []});
+      let avatars = {};
+      try{
+        const ids = list.map(u => u.id).join(",");
+        const th = await fetch("https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=" + ids + "&size=150x150&format=Png&isCircular=true");
+        const tj = await th.json();
+        if(tj && Array.isArray(tj.data)){
+          tj.data.forEach(d => { if(d && d.imageUrl) avatars[d.targetId] = d.imageUrl; });
+        }
+      }catch(e){}
+      return json(res, 200, {users: list.map(u => ({
+        id: u.id, name: u.name, displayName: u.displayName || u.name,
+        avatar: avatars[u.id] || ""
+      }))});
+    }catch(e){ return json(res, 200, {users: [], error: String(e.message || e)}); }
+  }
+
   if(p === "/api/roblox/user" && req.method === "GET"){
     const nick = String(url.searchParams.get("name") || "").trim();
     if(!nick) return json(res, 400, {error: "empty"});
@@ -181,16 +205,34 @@ const server = http.createServer(async function(req, res){
       });
       const j = await r.json();
       const list = (j && Array.isArray(j.data)) ? j.data : [];
-      if(!list.length) return json(res, 200, {found: false, name: nick});
+      if(!list.length){
+        // точного нет — предложим похожие ники
+        let similar = [];
+        try{
+          const s = await fetch("https://users.roblox.com/v1/users/search?keyword=" + encodeURIComponent(nick) + "&limit=8");
+          const sj = await s.json();
+          const sl = (sj && Array.isArray(sj.data)) ? sj.data.slice(0, 8) : [];
+          let av = {};
+          if(sl.length){
+            try{
+              const th = await fetch("https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=" + sl.map(u => u.id).join(",") + "&size=150x150&format=Png&isCircular=true");
+              const tj = await th.json();
+              if(tj && Array.isArray(tj.data)) tj.data.forEach(d => { if(d && d.imageUrl) av[d.targetId] = d.imageUrl; });
+            }catch(e2){}
+          }
+          similar = sl.map(u => ({id: u.id, name: u.name, displayName: u.displayName || u.name, avatar: av[u.id] || ""}));
+        }catch(e2){}
+        return json(res, 200, {found: false, name: nick, similar: similar});
+      }
       const u = list[0];
       let avatar = "";
       try{
         const th = await fetch("https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=" + u.id + "&size=150x150&format=Png&isCircular=true");
         const tj = await th.json();
         if(tj && tj.data && tj.data[0] && tj.data[0].imageUrl) avatar = tj.data[0].imageUrl;
-      }catch(e){}
-      return json(res, 200, {found: true, id: u.id, name: u.name, displayName: u.displayName || u.name, avatar: avatar});
-    }catch(e){ return json(res, 200, {found: false, error: String(e.message || e)}); }
+      }catch(e2){}
+      return json(res, 200, {found: true, id: u.id, name: u.name, displayName: u.displayName || u.name, avatar: avatar, similar: []});
+    }catch(e2){ return json(res, 200, {found: false, error: String(e2.message || e2)}); }
   }
 
   if(p === "/api/health" && req.method === "GET"){
