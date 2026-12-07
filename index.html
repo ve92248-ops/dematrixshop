@@ -281,26 +281,26 @@
   .rb-tab{display:flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;font-size:15px;font-weight:600;color:#8b8b96;background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap}
   .rb-tab.on{background:#25252c;color:#fff}
   .rb-tab:disabled{opacity:.5;cursor:default}
-  .rb-new{background:#7c5cff;color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:3px 7px}
+  .rb-new{background:var(--accent);color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:3px 7px}
   .rb-card{background:#141418;border:1px solid #232329;border-radius:20px;padding:30px;margin:0 auto 18px;max-width:620px}
   .rb-row{display:flex;align-items:center;gap:14px}
   .rb-inp{flex:1;min-width:0;background:none;border:none;color:#fff;font-size:34px;font-weight:800;font-family:inherit;padding:0;outline:none;width:100%}
   .rb-inp.small{font-size:20px;font-weight:600}
   .rb-unit{color:#8b8b96;font-size:24px;font-weight:700;flex-shrink:0}
   .rb-lbl{font-size:15px;color:#8b8b96;font-weight:500;margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-  .rb-plus{color:#a78bfa;font-size:15px;font-weight:700;white-space:nowrap}
+  .rb-plus{color:var(--accent);font-size:15px;font-weight:700;white-space:nowrap}
   .rb-quick{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0}
-  .rb-q{background:none;border:1px solid #7c5cff;color:#a78bfa;border-radius:10px;padding:10px 20px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
+  .rb-q{background:none;border:1px solid var(--accent);color:var(--accent);border-radius:10px;padding:10px 20px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
   .rb-q:hover{background:rgba(124,92,255,.15)}
-  .rb-q.on{background:#7c5cff;border-color:#7c5cff;color:#fff}
+  .rb-q.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .rb-div{height:1px;background:#232329;margin:24px 0}
-  .rb-range{width:100%;-webkit-appearance:none;appearance:none;height:8px;border-radius:99px;background:linear-gradient(90deg,#7c5cff 0%,#7c5cff 50%,#2a2a33 50%,#2a2a33 100%);outline:none;margin:22px 0 0;cursor:pointer}
-  .rb-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;background:#7c5cff;border:3px solid #fff;cursor:pointer;box-shadow:0 0 0 4px rgba(124,92,255,.25)}
-  .rb-range::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#7c5cff;border:3px solid #fff;cursor:pointer}
+  .rb-range{width:100%;-webkit-appearance:none;appearance:none;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--accent) 0%,var(--accent) 50%,#2a2a33 50%,#2a2a33 100%);outline:none;margin:22px 0 0;cursor:pointer}
+  .rb-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;background:var(--accent);border:3px solid #fff;cursor:pointer;box-shadow:0 0 0 4px rgba(108,92,231,.25)}
+  .rb-range::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--accent);border:3px solid #fff;cursor:pointer}
   .rb-scale{display:flex;justify-content:space-between;font-size:12px;color:#5f6478;margin-top:10px}
   .rb-avail{display:flex;justify-content:space-between;font-size:15px;color:#8b8b96;margin-top:24px}
-  .rb-avail b{color:#a78bfa;font-weight:700}
-  .rb-buy{width:100%;max-width:620px;margin:0 auto;display:block;background:#7c5cff;border:none;border-radius:14px;padding:20px;font-size:18px;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;transition:.15s}
+  .rb-avail b{color:var(--accent);font-weight:700}
+  .rb-buy{width:100%;max-width:620px;margin:0 auto;display:block;background:var(--accent);border:none;border-radius:14px;padding:20px;font-size:18px;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;transition:.15s}
   .rb-buy:hover{background:#6b4be0}
   .rb-promo{text-align:center;font-size:14px;color:#5f6478;margin:16px 0 0}
   @media(max-width:700px){
@@ -2247,22 +2247,12 @@ addP("cr","80 гемов",96,199,"gem");
   }
 
   function renderRobloxHeader(ent){
-    var ro = state.robloxOrder || {};
     if(!robloxAmount || robloxAmount < ROBLOX_MIN_ROBUX) robloxAmount = 400;
-    var savedLogin = ro.login || "";
     var rate = robloxRate();
-    var rubMin = Math.ceil(ROBLOX_MIN_ROBUX / rate);
-    var rubMax = Math.floor(ROBLOX_MAX_ROBUX / rate);
     return '<div class="gp">'+
       '<button class="gp-back" id="gpBack">← Назад</button>'+
       '<div class="rb-wrap">'+
         '<h1 class="rb-hero">Покупайте робуксы выгодно</h1>'+
-        '<div class="rb-tabs">'+
-          '<button class="rb-tab on">'+icon("bolt")+' Трансфер</button>'+
-          '<button class="rb-tab" disabled>'+icon("clock")+' Моментальный трансфер</button>'+
-          '<button class="rb-tab" disabled>'+icon("card")+' Подарочные карты</button>'+
-          '<button class="rb-tab" disabled>Plus<span class="rb-new">Новое</span></button>'+
-        '</div>'+
         '<div class="rb-card">'+
           '<div class="rb-lbl">Ты платишь</div>'+
           '<div class="rb-row">'+
@@ -2283,15 +2273,10 @@ addP("cr","80 гемов",96,199,"gem");
           '</div>'+
           '<input id="rbRangeRobux" class="rb-range" type="range" min="'+ROBLOX_MIN_ROBUX+'" max="'+ROBLOX_MAX_ROBUX+'" step="5" value="'+Math.min(Math.floor(robloxAmount*rate), ROBLOX_MAX_ROBUX)+'">'+
           '<div class="rb-scale"><span>от '+ROBLOX_MIN_ROBUX+' R$</span><span>'+ROBLOX_MAX_ROBUX+' R$</span></div>'+
-          '<div class="rb-avail"><span>Доступно:</span><b>'+String(rate).replace(".", ",")+' R$ за 1 ₽</b></div>'+
-        '</div>'+
-        '<div class="rb-card">'+
-          '<div class="rb-lbl"><span for="rbLogin">Никнейм Roblox</span><span class="rb-plus" id="rbHelp" style="cursor:pointer">Где найти?</span></div>'+
-          '<input id="rbLogin" class="rb-inp small" type="text" placeholder="Например Vasya_228" autocomplete="off" value="'+esc(savedLogin)+'">'+
-          '<div class="err" id="rbLoginErr"></div>'+
+          '<div class="rb-avail"><span>Курс:</span><b>'+String(rate).replace(".", ",")+' R$ за 1 ₽</b></div>'+
         '</div>'+
         '<button class="rb-buy" id="rbPay">Купить робуксы</button>'+
-        '<div class="rb-promo">Перевод на указанный ник в течение 15 минут. Минимум '+ROBLOX_MIN_ROBUX+' R$.</div>'+
+        '<div class="rb-promo">Доставка в течение 15 минут. Минимум '+ROBLOX_MIN_ROBUX+' R$.</div>'+
       '</div>'+
     '</div>';
   }
@@ -2307,7 +2292,7 @@ addP("cr","80 гемов",96,199,"gem");
       if(!rng) return;
       var min = Number(rng.min), max = Number(rng.max), v = Number(rng.value) || min;
       var pct = max > min ? Math.round((v - min) / (max - min) * 100) : 0;
-      rng.style.background = "linear-gradient(90deg,#7c5cff 0%,#7c5cff " + pct + "%,#2a2a33 " + pct + "%,#2a2a33 100%)";
+      rng.style.background = "linear-gradient(90deg,var(--accent) 0%,var(--accent) " + pct + "%,var(--line) " + pct + "%,var(--line) 100%)";
     }
     function markQuick(){
       var v = parseInt(String(rub.value).replace(/\D/g, ""), 10) || 0;
@@ -2351,31 +2336,21 @@ addP("cr","80 гемов",96,199,"gem");
     document.querySelectorAll("#rbQuick .rb-q").forEach(function(o){
       o.addEventListener("click", function(){ syncRub(Number(this.dataset.rub) || 0); });
     });
-    var help = document.getElementById("rbHelp");
-    if(help) help.addEventListener("click", function(){ toast("Никнейм Roblox — в профиле под аватаром. Это не логин для входа."); });
     var pay = document.getElementById("rbPay");
     if(pay) pay.addEventListener("click", function(){
-      var inp = document.getElementById("rbLogin");
-      var login = String(inp && inp.value || "").trim().replace(/^@+/, "");
-      var robux = parseInt(String(rob.value).replace(/\D/g, ""), 10) || 0;
       var rubV = parseInt(String(rub.value).replace(/\D/g, ""), 10) || 0;
-      if(inp) inp.classList.remove("inp-bad");
+      var robux = parseInt(String(rob.value).replace(/\D/g, ""), 10) || 0;
       setErr("rbSumErr", "");
-      setErr("rbLoginErr", "");
-      var ok = true;
       if(robux < ROBLOX_MIN_ROBUX){
         setErr("rbSumErr", "Минимум " + ROBLOX_MIN_ROBUX + " R$ (около " + Math.ceil(ROBLOX_MIN_ROBUX / rate) + " ₽)");
-        ok = false;
+        return;
       }
-      if(robux > ROBLOX_MAX_ROBUX){ setErr("rbSumErr", "Максимум " + ROBLOX_MAX_ROBUX + " R$"); ok = false; }
-      if(!login){ setErr("rbLoginErr", "Заполните это поле"); if(inp) inp.classList.add("inp-bad"); ok = false; }
-      else if(!/^[A-Za-z0-9_]{3,20}$/.test(login)){ setErr("rbLoginErr", "Никнейм: 3-20 символов, латиница, цифры и _"); if(inp) inp.classList.add("inp-bad"); ok = false; }
-      if(!ok) return;
+      if(robux > ROBLOX_MAX_ROBUX){ setErr("rbSumErr", "Максимум " + ROBLOX_MAX_ROBUX + " R$"); return; }
       if(!state.user){ openAuth("login"); toast("Войдите, чтобы купить робуксы"); return; }
       var pid = robloxProductFor(rubV);
       state.cart = {};
       state.cart[pid] = 1;
-      state.robloxOrder = {amount: robux, rub: rubV, login: login, productId: pid};
+      state.robloxOrder = {amount: robux, rub: rubV, login: (state.user && state.user.login) || "", productId: pid};
       saveAll(); renderCart();
       openDrawer();
     });
@@ -2616,7 +2591,7 @@ addP("cr","80 гемов",96,199,"gem");
       return "Steam — пополнение " + money(state.steamOrder.amount);
     }
     if(p.ref === "roblox" && state.robloxOrder && state.robloxOrder.amount){
-      return "Roblox — перевод " + state.robloxOrder.amount + " Robux на " + state.robloxOrder.login;
+      return "Roblox — перевод " + state.robloxOrder.amount + " Robux";
     }
     return p.name;
   }
@@ -2886,7 +2861,7 @@ addP("cr","80 гемов",96,199,"gem");
       out.push((e ? e.name : p.ref) + ": " + txt);
     });
     if(state.robloxOrder && state.robloxOrder.amount){
-      out.push("Roblox: перевод " + state.robloxOrder.amount + " Robux на ник " + state.robloxOrder.login);
+      out.push("Roblox: перевод " + state.robloxOrder.amount + " Robux" + (state.robloxOrder.rub ? " за " + money(state.robloxOrder.rub) : ""));
     }
     return out;
   }
