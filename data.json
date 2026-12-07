@@ -1665,10 +1665,28 @@
       "method": "sbp",
       "status": "cancelled",
       "updated": 1796678541729
+    },
+    {
+      "id": "QR586316",
+      "num": 93,
+      "n": 93,
+      "ts": 1796678586316,
+      "sum": 556,
+      "items": [
+        81
+      ],
+      "names": [
+        "Steam — Пополнение 500 ₽ (500 ₽)"
+      ],
+      "user": "Чурка",
+      "email": "ggdhx@gmail.com",
+      "gameId": "",
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 93,
+  "seq": 94,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
