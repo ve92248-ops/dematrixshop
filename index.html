@@ -3834,23 +3834,41 @@ addP("cr","80 гемов",96,199,"gem");
           var parts = cd.split(":");
           if(parts[0] === "ord" && parts.length >= 3){
             off = Math.max(off, u.update_id + 1);
-            var okPay = parts[1] === "ok";
+            var actKey = parts[1];
             var ordId = parts.slice(2).join(":");
+            var actMap = {ok:"paid", work:"processing", done:"done", no:"cancelled"};
+            var newStatus = actMap[actKey];
+            if(!newStatus){
+              tgApi("answerCallbackQuery", {callback_query_id: cbq.id, text: "Неизвестное действие"}).catch(function(){});
+              return;
+            }
             var done = safeGet("dematrix-tg-done", {}) || {};
-            if(done[ordId + ":" + parts[1]]){
+            if(done[ordId + ":" + actKey]){
               tgApi("answerCallbackQuery", {callback_query_id: cbq.id, text: "Уже обработано"}).catch(function(){});
               return;
             }
             var remote = safeGet("dematrix-tg-status", {}) || {};
-            remote[ordId] = okPay ? "paid" : "cancelled";
+            remote[ordId] = newStatus;
             safeSet("dematrix-tg-status", remote);
-            done[ordId + ":" + parts[1]] = Date.now();
+            done[ordId + ":" + actKey] = Date.now();
             safeSet("dematrix-tg-done", done);
-            setOrderStatus(ordId, okPay ? "paid" : "cancelled");
-            try{ safeSet("dematrix-order-notice", JSON.stringify({id: ordId, ok: okPay, ts: Date.now()})); }catch(e){}
-            tgApi("answerCallbackQuery", {callback_query_id: cbq.id, text: okPay ? "Оплата подтверждена" : "Заказ отменён"}).catch(function(){});
-            tgApi("editMessageReplyMarkup", {chat_id: (cbq.message && cbq.message.chat) ? cbq.message.chat.id : c, message_id: (cbq.message ? cbq.message.message_id : 0), reply_markup: {inline_keyboard: []}}).catch(function(){});
-            botSay((okPay ? "✅ <b>Оплата подтверждена</b>" : "❌ <b>Заказ отменён</b>") + "\n—" + " . " + "<code>" + tgEsc(ordId) + "</code>\n" + botWhen(), {reply_markup: botKeyboard()});
+            if(typeof setOrderStatus === "function"){ try{ setOrderStatus(ordId, newStatus); }catch(e){} }
+            try{
+              safeSet("dematrix-order-notice", JSON.stringify({
+                id: ordId,
+                ok: newStatus !== "cancelled",
+                status: newStatus,
+                ts: Date.now()
+              }));
+            }catch(e){}
+            var titles = {
+              paid: "✅ Оплата подтверждена",
+              processing: "⏳ Заказ в работе",
+              done: "📦 Заказ выдан",
+              cancelled: "❌ Заказ отменён"
+            };
+            tgApi("answerCallbackQuery", {callback_query_id: cbq.id, text: titles[newStatus]}).catch(function(){});
+            botSay("<b>" + titles[newStatus] + "</b>\n—" + " . " + "<code>" + tgEsc(ordId) + "</code>\n" + botWhen(), {reply_markup: botKeyboard()});
             return;
           }
           if(parts[0] === "nav"){
@@ -4174,10 +4192,11 @@ addP("cr","80 гемов",96,199,"gem");
       }
       if(status === "created"){ qrTrackStep("created"); return; }
       if(status === "paid" || status === "approved"){
+        /* заказ оплачен, но ещё не выдан — трекер идёт дальше */
         qrTrackStep("paid");
-        if(qrWatchTimer){ clearInterval(qrWatchTimer); qrWatchTimer = null; }
         order.status = status;
-        approveQrOrder(order, items || []);
+        var elPaid = document.getElementById("qrStatus");
+        if(elPaid) elPaid.textContent = "Оплата получена — собираем ваш заказ";
         return;
       }
       if(status === "processing"){
