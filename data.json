@@ -473,10 +473,27 @@
       "method": "sbp",
       "status": "cancelled",
       "updated": 1796665619667
+    },
+    {
+      "id": "QR653231",
+      "n": 28,
+      "ts": 1796665653231,
+      "sum": 556,
+      "items": [
+        81
+      ],
+      "names": [
+        "Steam — Пополнение 500 ₽ (500 ₽)"
+      ],
+      "user": "adssad",
+      "email": "ывавыало@gmail.com",
+      "gameId": "",
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 28,
+  "seq": 29,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
