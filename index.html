@@ -1047,6 +1047,12 @@
   .qr-step.cur .qr-step-txt b{color:var(--accent2)}
   .qr-step-txt small{display:block;font-size:12px;color:var(--muted);margin-top:-4px;line-height:1.35}
   .qr-track-note{font-size:13px;color:var(--muted);margin:0;text-align:center}
+  .qr-done-ico{width:64px;height:64px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;
+    background:linear-gradient(145deg,#2ee6b0,#0fb88e);box-shadow:0 8px 26px rgba(0,210,168,.35);animation:qrDonePop .55s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes qrDonePop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+  .qr-success h3{margin:6px 0 4px;font-size:21px}
+  .qr-success .qr-track{margin-top:16px}
+  .qr-success .qr-step.on .qr-step-dot{animation:none}
   .qr-step.flash .qr-step-dot{animation:qrFlash .9s ease-out}
   @keyframes qrFlash{0%{box-shadow:0 0 0 0 rgba(0,210,168,.55)}70%{box-shadow:0 0 0 10px rgba(0,210,168,0)}100%{box-shadow:0 0 0 0 rgba(0,210,168,0)}}
   .qr-step.cancel .qr-step-dot{background:var(--danger);border-color:var(--danger);color:#fff;box-shadow:0 0 0 6px rgba(255,92,108,.14)}
@@ -3372,13 +3378,8 @@ addP("cr","80 гемов",96,199,"gem");
       saveAll(); renderCart(); closeDrawer(); renderGrid();
       var firstBought = boughtIds[0];
       document.getElementById("payBody").innerHTML =
-        '<div style="text-align:center;padding:20px 0">'+
-        '<img src="'+ICON_IMG.check+'" width="60" height="60" alt="">'+
-        '<h3 style="margin:10px 0 6px">Оплата прошла</h3>'+
-        '<p style="color:var(--muted)">Заказ на '+paid+' оформлен.'+(state.user ? ' Чек отправлен на '+esc(state.user.email)+'.' : '')+'</p>'+
-        (firstBought ? '<button class="primary-btn" style="margin-top:16px" id="leaveReviewBtn">Оставить отзыв о товаре</button>' : '')+
-        '<button class="ghost-btn" style="margin-top:10px;width:100%" onclick="forceClosePay()">Готово</button>'+
-        '</div>';
+        successScreen({id: "TB" + String(Date.now()).slice(-6), sum: finalSum}, finalSum, boughtIds,
+          "Заказ на " + paid + " оформлен" + (state.user ? ", чек на " + state.user.email : ""));
       var lrb = document.getElementById("leaveReviewBtn");
       if(lrb) lrb.addEventListener("click", function(){ forceClosePay(); openReviews(firstBought); });
       toast("Заказ оплачен. Теперь можно оставить отзыв");
@@ -4032,6 +4033,36 @@ addP("cr","80 гемов",96,199,"gem");
   }
 
   /* Подсветка этапа трекера */
+  /* Современный экран завершённого заказа: трекер целиком + действия */
+  function successScreen(order, sum, items, note){
+    var steps = [
+      {k:"order", t:"Заявка оформлена", s:"Номер " + esc(String(order.id))},
+      {k:"pay",   t:"Оплачено",         s:"Оплата зачислена"},
+      {k:"work",  t:"В работе",         s:"Заказ собран и выдан"},
+      {k:"done",  t:"Завершено",        s:"Всё готово — приятной игры!"}
+    ];
+    var firstBought = items && items.length ? items[0] : null;
+    return '<div class="qr-wait qr-success">'+
+      '<div class="qr-done-ico"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#06251c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5 11-11"/></svg></div>'+
+      '<h3>Заказ выполнен</h3>'+
+      '<p class="qr-wait-sub">' + esc(note || ("Заявка " + order.id + " на " + money(sum))) + '</p>'+
+      '<div class="qr-head">'+
+        '<div class="qr-head-txt"><span class="qr-head-k">Заявка</span><b class="qr-head-id">' + esc(String(order.id)) + '</b></div>'+
+        '<div class="qr-head-sum">' + money(sum) + '</div>'+
+      '</div>'+
+      '<div class="qr-track" id="qrTrack">'+
+        steps.map(function(st){
+          return '<div class="qr-step on' + (st.k === "done" ? ' cur' : '') + '" data-step="' + st.k + '">'+
+            '<span class="qr-step-dot">' + (QR_STEP_ICONS[st.k] || "") + '</span>'+
+            '<div class="qr-step-txt"><b>' + st.t + '</b><small>' + st.s + '</small></div>'+
+          '</div>';
+        }).join("")+
+      '</div>'+
+      (firstBought ? '<button class="primary-btn" style="margin-top:4px;width:100%" id="leaveReviewBtn">Оставить отзыв о товаре</button>' : '')+
+      '<button class="ghost-btn" style="margin-top:10px;width:100%" onclick="forceClosePay()">Готово</button>'+
+    '</div>';
+  }
+
   var qrLastState = "";
   function qrTrackStep(state){
     var map = {created:"order", paid:"pay", processing:"work", done:"done", cancelled:"order"};
@@ -4176,14 +4207,7 @@ addP("cr","80 гемов",96,199,"gem");
     state.cart = {};
     saveAll(); renderCart(); closeDrawer(); renderGrid();
     var firstBought = items[0];
-    document.getElementById("payBody").innerHTML =
-      '<div style="text-align:center;padding:20px 0">'+
-        '<img src="'+ICON_IMG.check+'" width="60" height="60" alt="">'+
-        '<h3 style="margin:10px 0 6px">Платёж подтверждён</h3>'+
-        '<p style="color:var(--muted)">Администратор подтвердил заявку '+order.id+' на '+paid+'.</p>'+
-        (firstBought ? '<button class="primary-btn" style="margin-top:16px" id="leaveReviewBtn">Оставить отзыв о товаре</button>' : '')+
-        '<button class="ghost-btn" style="margin-top:10px;width:100%" onclick="forceClosePay()">Готово</button>'+
-      '</div>';
+    document.getElementById("payBody").innerHTML = successScreen(order, order.sum, items, "Администратор подтвердил заявку " + order.id);
     var lrb = document.getElementById("leaveReviewBtn");
     if(lrb) lrb.addEventListener("click", function(){ closeModal("payModal"); openReviews(firstBought); });
     toast("Платёж подтверждён администратором");
