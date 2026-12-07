@@ -2334,6 +2334,209 @@ addP("cr","80 гемов",96,199,"gem");
 
 
   /* Шаг 2: ввод никнейма после «Купить робуксы» */
+  function rbModalShell(title, sub, extra){
+    var wrap = document.createElement("div");
+    wrap.className = "rb-modal";
+    wrap.innerHTML = '<div class="rb-modal-box">'+
+      '<button type="button" class="rb-modal-x" data-rb-x aria-label="Закрыть">✕</button>'+
+      '<h2 class="rb-modal-h">'+title+'</h2>'+
+      '<p class="rb-modal-p">'+sub+'</p>'+
+      (extra || '')+
+    '</div>';
+    document.body.appendChild(wrap);
+    var box = wrap.querySelector(".rb-modal-box");
+    function shut(){ if(wrap.parentNode) wrap.parentNode.removeChild(wrap); }
+    wrap.querySelector("[data-rb-x]").addEventListener("click", shut);
+    wrap.addEventListener("click", function(e){ if(e.target === wrap) shut(); });
+    return {wrap: wrap, box: box, shut: shut};
+  }
+
+  function robloxAskPlace(onPlace){
+    var m = rbModalShell("Выберите ваш Place", "Мы перенесём настройки выбранного плейса после создания оплаты",
+      '<div class="rb-search">'+
+        '<span class="rb-search-ico">'+icon("search")+'</span>'+
+        '<input id="rbPlaceInput" type="text" autocomplete="off" spellcheck="false" placeholder="Поиск плейса или ID...">'+
+      '</div>'+
+      '<div class="err" id="rbPlaceErr"></div>'+
+      '<div id="rbPlaceList" class="rb-found"></div>'+
+      '<div class="rb-empty" id="rbPlaceEmpty">Введите название плейса или его ID...</div>'+
+      '<div class="rb-step2-act">'+
+        '<button type="button" class="rb-ghost" id="rbPlaceBack">Назад</button>'+
+        '<button type="button" class="rb-next" id="rbPlaceNext">Далее</button>'+
+      '</div>');
+    var inp = m.box.querySelector("#rbPlaceInput");
+    var err = m.box.querySelector("#rbPlaceErr");
+    var list = m.box.querySelector("#rbPlaceList");
+    var empty = m.box.querySelector("#rbPlaceEmpty");
+    var next = m.box.querySelector("#rbPlaceNext");
+    var picked = null, timer = null, seq = 0;
+
+    function clear(msg){
+      picked = null;
+      list.innerHTML = "";
+      empty.style.display = "";
+      empty.textContent = msg || "Введите название плейса или его ID...";
+    }
+    function render(items){
+      picked = null;
+      if(!items.length){ clear("Плейсы не найдены. Проверьте название или ID."); return; }
+      empty.style.display = "none";
+      list.innerHTML = items.map(function(g, idx){
+        return '<button type="button" class="rb-found-item" data-idx="'+idx+'">'+
+          '<img class="rb-place-cover" src="'+esc(g.icon || "")+'" alt="" loading="lazy">'+
+          '<div class="rb-found-txt">'+
+            '<b>'+esc(g.name)+'</b>'+
+            '<span>ID '+g.placeId+' · игроков '+g.playing+'</span>'+
+            '<span class="rb-place-owner">by '+esc(g.creator || "—")+'</span>'+
+          '</div>'+
+          '<span class="rb-found-ok" hidden>'+icon("check")+'</span>'+
+        '</button>';
+      }).join("");
+      list.querySelectorAll(".rb-found-item").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          list.querySelectorAll(".rb-found-item").forEach(function(b){
+            b.classList.remove("on");
+            var ok = b.querySelector(".rb-found-ok"); if(ok) ok.hidden = true;
+          });
+          this.classList.add("on");
+          var ok = this.querySelector(".rb-found-ok"); if(ok) ok.hidden = false;
+          picked = items[Number(this.getAttribute("data-idx"))] || null;
+          err.textContent = "";
+        });
+      });
+    }
+    function search(v){
+      var my = ++seq;
+      clear("Ищем плейсы...");
+      fetch(API_BASE + "/api/roblox/places?q=" + encodeURIComponent(v), {cache: "no-store"})
+        .then(function(r){ return r.json(); })
+        .then(function(j){ if(my === seq) render((j && Array.isArray(j.places)) ? j.places : []); })
+        .catch(function(){ if(my === seq) clear("Не удалось найти плейсы. Попробуйте ещё раз."); });
+    }
+    inp.addEventListener("input", function(){
+      var v = String(this.value || "").trim();
+      err.textContent = "";
+      if(timer) clearTimeout(timer);
+      if(!v){ clear(); return; }
+      timer = setTimeout(function(){ search(v); }, 450);
+    });
+    inp.addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); search(String(inp.value || "").trim()); }
+    });
+    m.box.querySelector("#rbPlaceBack").addEventListener("click", function(){
+      m.shut();
+    });
+    next.addEventListener("click", function(){
+      if(!picked){ err.textContent = "Выберите плейс из списка или введите его ID"; return; }
+      var place = picked;
+      m.shut();
+      robloxAskPass(place, function(pass){
+        onPlace(place, pass);
+      });
+    });
+    try{ inp.focus(); }catch(e){}
+  }
+
+  function robloxAskPass(place, onPass){
+    var m = rbModalShell("Создание Game-Pass", "Создайте геймпасс в своём плейсе и укажите его ID — мы проверим его стоимость",
+      '<ol class="rb-hint-list">'+
+        '<li>Откройте Creator Dashboard → <b>Monetization → Passes</b> своего плейса.</li>'+
+        '<li>Нажмите «Create a pass», название латиницей (например, <b>Test</b>), нажмите «Create pass».</li>'+
+        '<li>В блоке <b>Price</b> укажите цену <span id="rbPassPrice">—</span> и сохраните.</li>'+
+        '<li>Скопируйте ID геймпасса и вставьте сюда.</li>'+
+      '</ol>'+
+      '<div class="rb-search">'+
+        '<span class="rb-search-ico">'+icon("search")+'</span>'+
+        '<input id="rbPassInput" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Например, 1234567890">'+
+      '</div>'+
+      '<div class="err" id="rbPassErr"></div>'+
+      '<div id="rbPassFound" class="rb-found"></div>'+
+      '<div class="rb-empty" id="rbPassEmpty">Укажите ID геймпасса после создания</div>'+
+      '<div class="rb-step2-act">'+
+        '<button type="button" class="rb-ghost" id="rbPassBack">Назад</button>'+
+        '<button type="button" class="rb-next" id="rbPassNext">Проверить и продолжить</button>'+
+      '</div>');
+    var inp = m.box.querySelector("#rbPassInput");
+    var err = m.box.querySelector("#rbPassErr");
+    var found = m.box.querySelector("#rbPassFound");
+    var empty = m.box.querySelector("#rbPassEmpty");
+    var next = m.box.querySelector("#rbPassNext");
+    var priceEl = m.box.querySelector("#rbPassPrice");
+    var check = null, timer = null, seq = 0;
+    if(priceEl) priceEl.textContent = money(state.rbOrderRub || 0);
+
+    function reset(msg){
+      check = null;
+      found.innerHTML = "";
+      empty.style.display = "";
+      empty.textContent = msg || "Укажите ID геймпасса после создания";
+      next.disabled = false;
+      next.textContent = "Проверить и продолжить";
+    }
+    function verify(){
+      var id = String(inp.value || "").replace(/\D/g, "");
+      err.textContent = "";
+      if(!/^\d{6,}$/.test(id)){
+        err.textContent = "ID геймпасса — это число из 6 и более цифр";
+        return;
+      }
+      var my = ++seq;
+      check = null;
+      found.innerHTML = "";
+      empty.style.display = "";
+      empty.textContent = "Проверяем геймпасс...";
+      next.disabled = true;
+      var placeId = place ? place.placeId : "";
+      fetch(API_BASE + "/api/roblox/pass?id=" + id + (placeId ? "&place=" + placeId : ""), {cache: "no-store"})
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          if(my !== seq) return;
+          next.disabled = false;
+          if(!j || !j.ok){
+            empty.style.display = "none";
+            found.innerHTML = '<div class="rb-pass-bad" style="padding:6px 0">Геймпасс не найден. Проверьте ID и что пасс создан в этом плейсе.</div>';
+            return;
+          }
+          var it = j.item;
+          check = {id: it.assetId, name: it.name, price: it.price, productId: it.productId, placeId: it.placeId || placeId || null};
+          empty.style.display = "none";
+          found.innerHTML = '<div class="rb-found-item on" style="cursor:default">'+
+            '<div class="rb-found-txt">'+
+              '<b>'+esc(it.name)+'</b>'+
+              '<span>ID '+esc(String(it.assetId))+' · цена '+(it.price ? (it.price + " R$") : "не указана")+'</span>'+
+              '<span class="rb-pass-ok">Геймпасс создан и найден</span>'+
+            '</div>'+
+            '<span class="rb-found-ok">'+icon("check")+'</span>'+
+          '</div>';
+        })
+        .catch(function(){
+          if(my !== seq) return;
+          next.disabled = false;
+          empty.style.display = "none";
+          found.innerHTML = '<div class="rb-pass-bad" style="padding:6px 0">Не удалось проверить геймпасс. Попробуйте ещё раз.</div>';
+        });
+    }
+    inp.addEventListener("input", function(){
+      err.textContent = "";
+      this.classList.remove("inp-bad");
+      reset();
+      if(timer) clearTimeout(timer);
+      var v = String(this.value || "").replace(/\D/g, "");
+      if(v.length >= 6) timer = setTimeout(verify, 500);
+    });
+    inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); verify(); } });
+    m.box.querySelector("#rbPassBack").addEventListener("click", function(){
+      m.shut();
+    });
+    next.addEventListener("click", function(){
+      if(!check){ verify(); return; }
+      var pass = check;
+      m.shut();
+      onPass(pass);
+    });
+    try{ inp.focus(); }catch(e){}
+  }
+
   function robloxAskNick(onOk){
     var old = document.getElementById("rbNickModal");
     if(old && old.parentNode) old.parentNode.removeChild(old);
@@ -2352,42 +2555,6 @@ addP("cr","80 гемов",96,199,"gem");
       '<div id="rbFound" class="rb-found"></div>'+
       '<div class="rb-empty" id="rbEmpty">Данные появятся после ввода никнейма...</div>'+
       '<button type="button" class="rb-next" id="rbNickNext">Далее</button>'+
-      '<div class="rb-step2" id="rbStep2" hidden>'+
-        '<h2 class="rb-modal-h">Выберите ваш Place</h2>'+
-        '<p class="rb-modal-p">Мы перенесём настройки выбранного плейса после создания оплаты</p>'+
-        '<div class="rb-search">'+
-          '<span class="rb-search-ico">'+icon("search")+'</span>'+
-          '<input id="rbPlaceInput" type="text" autocomplete="off" spellcheck="false" placeholder="Поиск плейса или ID...">'+
-        '</div>'+
-        '<div class="err" id="rbPlaceErr"></div>'+
-        '<div id="rbPlaceList" class="rb-found"></div>'+
-        '<div class="rb-empty" id="rbPlaceEmpty">Введите название плейса или его ID...</div>'+
-        '<div class="rb-step2-act">'+
-          '<button type="button" class="rb-ghost" id="rbPlaceBack">Назад</button>'+
-          '<button type="button" class="rb-next" id="rbPlaceNext">Далее</button>'+
-        '</div>'+
-      '</div>'+
-      '<div class="rb-step2" id="rbStep3" hidden>'+
-        '<h2 class="rb-modal-h">Создание Game-Pass</h2>'+
-        '<p class="rb-modal-p">Создайте геймпасс в своём плейсе и укажите его ID — мы проверим его стоимость</p>'+
-        '<ol class="rb-hint-list">'+
-          '<li>Откройте Creator Dashboard → <b>Monetization → Passes</b> своего плейса.</li>'+
-          '<li>Нажмите «Create a pass», название латиницей (например, <b>Test</b>), нажмите «Create pass».</li>'+
-          '<li>В блоке <b>Price</b> укажите цену <span id="rbPassPrice">—</span> и сохраните.</li>'+
-          '<li>Скопируйте ID геймпасса и вставьте сюда.</li>'+
-        '</ol>'+
-        '<div class="rb-search">'+
-          '<span class="rb-search-ico">'+icon("search")+'</span>'+
-          '<input id="rbPassInput" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Например, 1234567890">'+
-        '</div>'+
-        '<div class="err" id="rbPassErr"></div>'+
-        '<div id="rbPassFound" class="rb-found"></div>'+
-        '<div class="rb-empty" id="rbPassEmpty">Укажите ID геймпасса после создания</div>'+
-        '<div class="rb-step2-act">'+
-          '<button type="button" class="rb-ghost" id="rbPassBack">Назад</button>'+
-          '<button type="button" class="rb-next" id="rbPassNext">Проверить и продолжить</button>'+
-        '</div>'+
-      '</div>'+
     '</div>';
     document.body.appendChild(wrap);
     var inp = document.getElementById("rbNickInput");
@@ -2429,161 +2596,6 @@ addP("cr","80 гемов",96,199,"gem");
         });
       });
     }
-    var step2 = document.getElementById("rbStep2");
-    var placeInp = document.getElementById("rbPlaceInput");
-    var placeErr = document.getElementById("rbPlaceErr");
-    var placeList = document.getElementById("rbPlaceList");
-    var placeEmpty = document.getElementById("rbPlaceEmpty");
-    var placeNext = document.getElementById("rbPlaceNext");
-    var pickedPlace = null;
-    var pTimer = null, pSeq = 0;
-
-    function showPlaceStep(){
-      step2.hidden = false;
-      try{ placeInp.focus(); }catch(e){}
-    }
-    function clearPlaces(msg){
-      pickedPlace = null;
-      placeList.innerHTML = "";
-      placeEmpty.style.display = "";
-      placeEmpty.textContent = msg || "Введите название плейса или его ID...";
-    }
-    function pickPlace(p){
-      pickedPlace = p;
-    }
-    function renderPlaces(items){
-      pickedPlace = null;
-      if(!items.length){ clearPlaces("Плейсы не найдены. Проверьте название или ID."); return; }
-      placeEmpty.style.display = "none";
-      placeList.innerHTML = items.map(function(g, idx){
-        return '<button type="button" class="rb-found-item" data-idx="'+idx+'">'+
-          '<img class="rb-place-cover" src="'+esc(g.icon || "")+'" alt="" loading="lazy">'+
-          '<div class="rb-found-txt">'+
-            '<b>'+esc(g.name)+'</b>'+
-            '<span>ID '+g.placeId+' · игроков '+g.playing+'</span>'+
-            '<span class="rb-place-owner">by '+esc(g.creator || "—")+'</span>'+
-          '</div>'+
-          '<span class="rb-found-ok" hidden>'+icon("check")+'</span>'+
-        '</button>';
-      }).join("");
-      placeList.querySelectorAll(".rb-found-item").forEach(function(btn){
-        btn.addEventListener("click", function(){
-          placeList.querySelectorAll(".rb-found-item").forEach(function(b){ b.classList.remove("on"); var ok = b.querySelector(".rb-found-ok"); if(ok) ok.hidden = true; });
-          this.classList.add("on");
-          var ok = this.querySelector(".rb-found-ok"); if(ok) ok.hidden = false;
-          pickedPlace = items[Number(this.getAttribute("data-idx"))] || null;
-          placeErr.textContent = "";
-        });
-      });
-    }
-    function searchPlaces(v){
-      var my = ++pSeq;
-      clearPlaces("Ищем плейсы...");
-      fetch(API_BASE + "/api/roblox/places?q=" + encodeURIComponent(v), {cache: "no-store"})
-        .then(function(r){ return r.json(); })
-        .then(function(j){
-          if(my !== pSeq) return;
-          renderPlaces((j && Array.isArray(j.places)) ? j.places : []);
-        })
-        .catch(function(){ if(my === pSeq) clearPlaces("Не удалось найти плейсы. Попробуйте ещё раз."); });
-    }
-    placeInp.addEventListener("input", function(){
-      var v = String(this.value || "").trim();
-      placeErr.textContent = "";
-      if(pTimer) clearTimeout(pTimer);
-      if(v.length < 1){ clearPlaces(); return; }
-      pTimer = setTimeout(function(){ searchPlaces(v); }, 450);
-    });
-    placeInp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); searchPlaces(String(placeInp.value || "").trim()); } });
-    var step3 = document.getElementById("rbStep3");
-    var passInp = document.getElementById("rbPassInput");
-    var passErr = document.getElementById("rbPassErr");
-    var passFound = document.getElementById("rbPassFound");
-    var passEmpty = document.getElementById("rbPassEmpty");
-    var passNext = document.getElementById("rbPassNext");
-    var passPrice = document.getElementById("rbPassPrice");
-    var passCheck = null;
-    var passTimer = null, passSeq = 0;
-
-    document.getElementById("rbPlaceBack").addEventListener("click", function(){
-      step2.hidden = true;
-    });
-    placeNext.addEventListener("click", function(){
-      if(!pickedPlace){ placeErr.textContent = "Выберите плейс из списка или введите его ID"; return; }
-      step3.hidden = false;
-      if(passPrice) passPrice.textContent = money(state.rbOrderRub || 0);
-      try{ passInp.focus(); }catch(e){}
-    });
-    document.getElementById("rbPassBack").addEventListener("click", function(){
-      step3.hidden = true;
-    });
-
-    function passReset(msg){
-      passCheck = null;
-      passFound.innerHTML = "";
-      passEmpty.style.display = "";
-      passEmpty.textContent = msg || "Укажите ID геймпасса после создания";
-      passNext.disabled = false;
-      passNext.textContent = "Проверить и продолжить";
-    }
-    function passVerify(){
-      var id = String(passInp.value || "").replace(/\D/g, "");
-      passErr.textContent = "";
-      if(!/^\d{6,}$/.test(id)){
-        passErr.textContent = "ID геймпасса — это число из 6 и более цифр";
-        return;
-      }
-      var my = ++passSeq;
-      passCheck = null;
-      passFound.innerHTML = "";
-      passEmpty.style.display = "";
-      passEmpty.textContent = "Проверяем геймпасс...";
-      passNext.disabled = true;
-      var placeId = pickedPlace ? pickedPlace.placeId : "";
-      fetch(API_BASE + "/api/roblox/pass?id=" + id + (placeId ? "&place=" + placeId : ""), {cache: "no-store"})
-        .then(function(r){ return r.json(); })
-        .then(function(j){
-          if(my !== passSeq) return;
-          passNext.disabled = false;
-          if(!j || !j.ok){
-            passEmpty.textContent = "";
-            passFound.innerHTML = '<div class="rb-pass-bad" style="padding:6px 0">Геймпасс не найден. Проверьте ID и что пасс создан в этом плейсе.</div>';
-            return;
-          }
-          var it = j.item;
-          passCheck = {id: it.assetId, name: it.name, price: it.price, productId: it.productId, placeId: it.placeId || placeId || null};
-          passEmpty.style.display = "none";
-          passFound.innerHTML = '<div class="rb-found-item on" style="cursor:default">'+
-            '<div class="rb-found-txt">'+
-              '<b>'+esc(it.name)+'</b>'+
-              '<span>ID '+esc(String(it.assetId))+' · цена '+(it.price ? (it.price + " R$") : "не указана")+'</span>'+
-              '<span class="rb-pass-ok">Геймпасс создан и найден</span>'+
-            '</div>'+
-            '<span class="rb-found-ok">'+icon("check")+'</span>'+
-          '</div>';
-        })
-        .catch(function(){
-          if(my !== passSeq) return;
-          passNext.disabled = false;
-          passEmpty.textContent = "";
-          passFound.innerHTML = '<div class="rb-pass-bad" style="padding:6px 0">Не удалось проверить геймпасс. Попробуйте ещё раз.</div>';
-        });
-    }
-    passInp.addEventListener("input", function(){
-      passErr.textContent = "";
-      this.classList.remove("inp-bad");
-      passReset();
-      if(passTimer) clearTimeout(passTimer);
-      var v = String(this.value || "").replace(/\D/g, "");
-      if(v.length >= 6) passTimer = setTimeout(passVerify, 500);
-    });
-    passInp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); passVerify(); } });
-    passNext.addEventListener("click", function(){
-      if(!passCheck){ passVerify(); return; }
-      close();
-      onOk(checked.name, pickedPlace, passCheck);
-    });
-
     function search(v){
       var my = ++seq;
       clearList("Ищем похожие ники...");
@@ -2604,7 +2616,10 @@ addP("cr","80 гемов",96,199,"gem");
         inp.classList.add("inp-bad");
         return;
       }
-      showPlaceStep();
+      close();
+      robloxAskPlace(function(place, pass){
+        onOk(checked.name, place, pass);
+      });
     }
     inp.addEventListener("input", function(){
       var v = String(this.value || "").trim().replace(/^@+/, "");
