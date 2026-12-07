@@ -532,6 +532,22 @@ const server = http.createServer(async function(req, res){
     return json(res, 200, {order: o});
   }
 
+  // Отмена заявки покупателем (пока не оплачена)
+  if(p === "/api/orders/cancel" && req.method === "POST"){
+    const body = await readBody(req);
+    const id = String(body.id || "");
+    const o = db.orders.find(x => x.id === id);
+    if(!o) return json(res, 404, {error: "not found"});
+    if(o.status === "paid" || o.status === "done"){
+      return json(res, 409, {error: "already_paid", status: o.status});
+    }
+    o.status = "cancelled";
+    o.updated = Date.now();
+    saveDb();
+    try{ await ghSaveNow(); }catch(e){}
+    return json(res, 200, {ok: true, order: {id: o.id, status: o.status}});
+  }
+
   if(p === "/api/orders/watch" && req.method === "GET"){
     // Сайт присылает свои заказы, сервер опрашивает Telegram и возвращает актуальные статусы
     try{ await tgPollOnce(); }catch(e){}
