@@ -1446,10 +1446,28 @@
       "method": "sbp",
       "status": "cancelled",
       "updated": 1796675212142
+    },
+    {
+      "id": "QR229419",
+      "num": 83,
+      "n": 83,
+      "ts": 1796675229419,
+      "sum": 9403,
+      "items": [
+        106
+      ],
+      "names": [
+        "Discord Nitro — Nitro на год (9 129 ₽)"
+      ],
+      "user": "adssad",
+      "email": "ывавыало@gmail.com",
+      "gameId": "",
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 83,
+  "seq": 84,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
