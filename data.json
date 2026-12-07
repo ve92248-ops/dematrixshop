@@ -1682,7 +1682,8 @@
       "email": "ggdhx@gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "cancelled",
+      "updated": 1796678689324
     }
   ],
   "chats": {},
