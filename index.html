@@ -4067,24 +4067,33 @@ addP("cr","80 гемов",96,199,"gem");
   /* Подсветка этапа трекера */
   /* Экран отменённой заявки в том же стиле */
   function cancelScreen(order, sum, note){
+    var reached = (order && order.lastStep) || "created";
     var steps = [
       {k:"order", t:"Заявка оформлена", s:"Номер " + esc(String(order.id))},
-      {k:"pay",   t:"Оплата не прошла", s:"Перевод не подтверждён"},
-      {k:"work",  t:"Заказ не выдан",   s:"Заявка закрыта"},
-      {k:"done",  t:"Отменена",         s:"Деньги не списаны"}
+      {k:"pay",   t:"Оплачено",         s:"Перевод получен"},
+      {k:"work",  t:"В работе",         s:"Заказ выполнялся"},
+      {k:"done",  t:"Завершено",        s:"Не доведено до конца"}
     ];
+    var map = {created:"order", paid:"pay", processing:"work", done:"done"};
+    var activeK = map[reached] || "order";
+    var orderKeys = ["order","pay","work","done"];
+    var activeIdx = orderKeys.indexOf(activeK);
     return '<div class="qr-wait qr-success qr-cancelled">'+
       '<div class="qr-cancel-ico"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>'+
       '<h3>Заявка отменена</h3>'+
       '<p class="qr-wait-sub">' + esc(note || ("Заявка " + order.id + " отменена. Деньги не списаны.")) + '</p>'+
       '<div class="qr-head">'+
-        '<div class="qr-head-txt"><span class="qr-head-k">Заявка</span><b class="qr-head-id">' + esc(String(order.id)) + '</b></div>'+
-        '<div class="qr-head-sum" style="color:var(--muted)">' + money(sum || 0) + '</div>'+
+        '<div class="qr-head-txt"><span class="qr-head-k">' + (order.num ? ("№" + order.num + " · заявка") : "Заявка") + '</span><b class="qr-head-id">' + esc(String(order.id)) + '</b></div>'+
+        '<div class="qr-head-sum" style="color:var(--muted);text-decoration:line-through">' + money(sum || 0) + '</div>'+
       '</div>'+
       '<div class="qr-track" id="qrTrack">'+
         steps.map(function(st, i){
-          return '<div class="qr-step' + (i === 0 ? ' on cur cancel' : '') + '" data-step="' + st.k + '">'+
-            '<span class="qr-step-dot">' + (st.k === "order" ? QR_STEP_ICONS.cancel : (QR_STEP_ICONS[st.k] || "")) + '</span>'+
+          var done = i <= activeIdx;
+          var isLast = i === activeIdx;
+          var cls = done ? " on cancel" : "";
+          if(isLast) cls += " cur";
+          return '<div class="qr-step' + cls + '" data-step="' + st.k + '">'+
+            '<span class="qr-step-dot">' + (isLast ? QR_STEP_ICONS.cancel : (QR_STEP_ICONS[st.k] || "")) + '</span>'+
             '<div class="qr-step-txt"><b>' + st.t + '</b><small>' + st.s + '</small></div>'+
           '</div>';
         }).join("")+
@@ -4193,6 +4202,17 @@ addP("cr","80 гемов",96,199,"gem");
         .catch(function(){});
     }
     var missingTicks = 0;
+    var lastStep = "created";
+    function rememberStep(st){
+      lastStep = st;
+      var pend = null;
+      try{ pend = JSON.parse(safeGet("dematrix-pending-order", "null") || "null"); }catch(e){ pend = null; }
+      if(pend && pend.order && String(pend.order.id) === String(orderId)){
+        pend.order.lastStep = st;
+        try{ safeSet("dematrix-pending-order", pend); }catch(e){}
+      }
+    }
+
     function applyStatus(status){
       status = String(status || "created");
       if(status === "missing"){
@@ -4201,10 +4221,11 @@ addP("cr","80 гемов",96,199,"gem");
         if(el0 && missingTicks >= 3) el0.textContent = "Заявка не найдена на сервере";
         return;
       }
-      if(status === "created"){ qrTrackStep("created"); return; }
+      if(status === "created"){ qrTrackStep("created"); rememberStep("created"); return; }
       if(status === "paid" || status === "approved"){
         /* заказ оплачен, но ещё не выдан — трекер идёт дальше */
         qrTrackStep("paid");
+        rememberStep("paid");
         order.status = status;
         var elPaid = document.getElementById("qrStatus");
         if(elPaid) elPaid.textContent = "Оплата получена — собираем ваш заказ";
@@ -4212,12 +4233,14 @@ addP("cr","80 гемов",96,199,"gem");
       }
       if(status === "processing"){
         qrTrackStep("processing");
+        rememberStep("processing");
         var elp = document.getElementById("qrStatus");
         if(elp) elp.textContent = "В работе — собираем ваш заказ";
         return;
       }
       if(status === "done"){
         qrTrackStep("done");
+        rememberStep("done");
         if(qrWatchTimer){ clearInterval(qrWatchTimer); qrWatchTimer = null; }
         clearPendingOrder();
         order.status = "done";
@@ -4226,9 +4249,11 @@ addP("cr","80 гемов",96,199,"gem");
       }
       if(status === "cancelled"){
         if(qrWatchTimer){ clearInterval(qrWatchTimer); qrWatchTimer = null; }
+        var cancelledOrder = order || {id: orderId};
+        cancelledOrder.lastStep = lastStep;
         var box = document.getElementById("payBody");
         if(box){
-          box.innerHTML = cancelScreen(order || {id: orderId}, (order && order.sum) || 0,
+          box.innerHTML = cancelScreen(cancelledOrder, (order && order.sum) || 0,
             "Заявка " + orderId + " отменена. Деньги не списаны.");
         }
         clearPendingOrder();
