@@ -94,7 +94,53 @@ h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px}
       return v.replace(/[^\x20-\x7E]/g, "");
     }
   }
-  var pass = localStorage.getItem("dmx-pass") || "";
+  function getJson(url, headers, tries){
+    var left = typeof tries === "number" ? tries : 3;
+    function attempt(n){
+      var ctrl = (window.AbortController) ? new AbortController() : null;
+      var to = setTimeout(function(){ try { if(ctrl) ctrl.abort(); } catch(e){} }, 20000);
+      var opts = {headers: headers, cache: "no-store"};
+      if(ctrl) opts.signal = ctrl.signal;
+      return fetch(url, opts).then(function(r){
+        clearTimeout(to);
+        if(r.status === 401){ var e = new Error("unauthorized"); e.code = 401; throw e; }
+        if(!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }).catch(function(err){
+        clearTimeout(to);
+        if(err && err.code === 401) throw err;
+        if(n > 0){
+          return new Promise(function(ok){ setTimeout(ok, 900 * (4 - n)); }).then(function(){ return attempt(n - 1); });
+        }
+        throw err;
+      });
+    }
+    return attempt(left - 1);
+  }
+  function postJson(url, headers, body, tries){
+    var left = typeof tries === "number" ? tries : 2;
+    function attempt(n){
+      var ctrl = (window.AbortController) ? new AbortController() : null;
+      var to = setTimeout(function(){ try { if(ctrl) ctrl.abort(); } catch(e){} }, 20000);
+      var opts = {method: "POST", headers: headers, body: body, cache: "no-store"};
+      if(ctrl) opts.signal = ctrl.signal;
+      return fetch(url, opts).then(function(r){
+        clearTimeout(to);
+        if(r.status === 401){ var e = new Error("пароль неверный"); e.code = 401; throw e; }
+        if(!r.ok && r.status >= 500) throw new Error("HTTP " + r.status);
+        if(!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }).catch(function(err){
+        clearTimeout(to);
+        if(err && err.code === 401) throw err;
+        if(n > 0){
+          return new Promise(function(ok){ setTimeout(ok, 800); }).then(function(){ return attempt(n - 1); });
+        }
+        throw err;
+      });
+    }
+    return attempt(left - 1);
+  }  var pass = localStorage.getItem("dmx-pass") || "";
   var orders = [];
   var seen = null;
   var tabName = sessionStorage.getItem("dmx-tab") || "orders";
@@ -160,12 +206,7 @@ function statusBadge(st){
   function load(){
     clearTimeout(timer);
     if(!pass){ gate(); return; }
-    fetch("/api/orders", {headers: {"x-admin-pass": passHeader(pass)}, cache: "no-store"})
-      .then(function(r){
-        if(r.status === 401){ var e = new Error("unauthorized"); e.code = 401; throw e; }
-        if(!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
-      })
+    getJson("/api/orders", {"x-admin-pass": passHeader(pass)}, 3)
       .then(function(data){
         localStorage.setItem("dmx-pass", pass);
         var fresh = data.orders || [];
@@ -288,15 +329,9 @@ function statusBadge(st){
     var old = btn ? btn.textContent : "";
     if(btn){ btn.disabled = true; btn.textContent = "…"; }
 
-    fetch("/api/orders/status", {
-      method: "POST",
-      headers: {"Content-Type": "application/json", "x-admin-pass": passHeader(pass)},
-      body: JSON.stringify({id: id, status: status})
-    }).then(function(r){
-      if(r.status === 401) throw new Error("пароль неверный");
-      if(!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
-    }).then(function(data){
+    postJson("/api/orders/status", {"Content-Type": "application/json", "x-admin-pass": passHeader(pass)},
+      JSON.stringify({id: id, status: status}), 2
+    ).then(function(data){
       var o = data.order;
       if(o) orders = orders.map(function(x){ return x.id === o.id ? Object.assign({}, x, o) : x; });
       window.__cancelOk = false;
