@@ -2414,6 +2414,19 @@ addP("cr","80 гемов",96,199,"gem");
   }
 
 
+  /* Оплата Roblox: сразу заказ, минуя корзину */
+  function robloxPayNow(pid, rubV, robux, nick){
+    var orderId = "RB" + Date.now().toString().slice(-6);
+    var items = [pid];
+    var name = "Roblox — перевод " + robux + " Robux на " + nick;
+    try{
+      tgNotify({id: orderId, sum: rubV, method: "sbp",
+        user: state.user ? state.user.name : "", email: state.user ? state.user.email : "",
+        items: items, names: [name + " (" + money(rubV) + ")"], roblox: {nick: nick, robux: robux}});
+    }catch(e){}
+    requestAdminApproval(items, rubV, orderId, {roblox: {nick: nick, robux: robux, name: name}});
+  }
+
   function bindRobloxHeader(){
     var rub = document.getElementById("rbRub");
     var rob = document.getElementById("rbRobux");
@@ -2480,11 +2493,9 @@ addP("cr","80 гемов",96,199,"gem");
       if(!state.user){ openAuth("login"); toast("Войдите, чтобы купить робуксы"); return; }
       robloxAskNick(function(nick){
         var pid = robloxProductFor(rubV);
-        state.cart = {};
-        state.cart[pid] = 1;
         state.robloxOrder = {amount: robux, rub: rubV, login: nick, productId: pid};
-        saveAll(); renderCart();
-        openDrawer();
+        saveAll();
+        robloxPayNow(pid, rubV, robux, nick);
       });
     });
 
@@ -3445,7 +3456,7 @@ addP("cr","80 гемов",96,199,"gem");
     }).catch(function(){}).then(function(){ botPollBusy = false; });
   }
 
-  function requestAdminApproval(items, sum, orderId){
+  function requestAdminApproval(items, sum, orderId, extra){
     var order = {
       id: orderId || ("QR" + Date.now().toString().slice(-6)),
       ts: Date.now(),
@@ -3454,11 +3465,12 @@ addP("cr","80 гемов",96,199,"gem");
       user: state.user ? state.user.name : "",
       email: state.user ? state.user.email : "",
       status: "created",
-      ownerUid: 970123
+      ownerUid: 970123,
+      roblox: (extra && extra.roblox) ? extra.roblox : null
     };
     srvCreateOrder(order).then(function(){
       tgNotify({id: order.id, sum: sum, method: "sbp", user: order.user, email: order.email,
-        items: items, names: itemNames(items)});
+        items: items, names: (extra && extra.roblox && extra.roblox.name) ? [extra.roblox.name + " (" + money(sum) + ")"] : itemNames(items)});
     });
 
     var body = document.getElementById("payBody");
