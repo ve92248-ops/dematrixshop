@@ -115,7 +115,8 @@
       "gameId": "",
       "details": [],
       "method": "sbp",
-      "status": "created"
+      "status": "cancelled",
+      "updated": 1796685510536
     },
     {
       "id": "QR500063",
