@@ -198,7 +198,8 @@
       "email": "",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "cancelled",
+      "updated": 1796677336282
     },
     {
       "id": "QR245540",
