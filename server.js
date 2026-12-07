@@ -193,6 +193,82 @@ const server = http.createServer(async function(req, res){
     }catch(e){ return json(res, 200, {users: [], error: String(e.message || e)}); }
   }
 
+  if(p === "/api/roblox/places" && req.method === "GET"){
+    const q = String(url.searchParams.get("q") || "").trim();
+    if(!q) return json(res, 200, {places: []});
+    const norm = a => ({placeId: a.id, name: a.name || "Без названия", playing: a.playing || 0, creator: a.creatorName || ""});
+    let places = [];
+    try{
+      if(/^\d{5,}$/.test(q)){
+        // точный ID плейса
+        try{
+          const u = await fetch("https://games.roblox.com/v1/games?universeIds=" + encodeURIComponent(q));
+          const uj = await u.json();
+          if(uj && Array.isArray(uj.data) && uj.data[0]){
+            const g = uj.data[0];
+            places = [{placeId: g.rootPlaceId || g.id, name: g.name || "Без названия", playing: g.playing || 0, creator: (g.creator && g.creator.name) || ""}];
+          }
+        }catch(e){}
+        if(!places.length){
+          try{
+            const d = await fetch("https://apis.roblox.com/universes/v1/places/" + encodeURIComponent(q) + "/universe");
+            const dj = await d.json();
+            if(dj && dj.universeId){
+              const u2 = await fetch("https://games.roblox.com/v1/games?universeIds=" + dj.universeId);
+              const uj2 = await u2.json();
+              if(uj2 && Array.isArray(uj2.data) && uj2.data[0]){
+                const g = uj2.data[0];
+                places = [{placeId: Number(q), name: g.name || "Без названия", playing: g.playing || 0, creator: (g.creator && g.creator.name) || ""}];
+              }
+            }
+          }catch(e){}
+        }
+        if(!places.length) places = [{placeId: Number(q), name: "Place ID " + q, playing: 0, creator: ""}];
+      } else {
+        for(const sort of ["relevance", "all"]){
+          try{
+            const r = await fetch("https://apis.roblox.com/search-api/omni-search?searchQuery=" + encodeURIComponent(q) + "&pageToken=&sessionId=&pageType=all".replace("&pageType=all", ""), {
+              headers: {"User-Agent": "Mozilla/5.0"}
+            });
+            const j = await r.json();
+            const groups = (j && Array.isArray(j.searchResults)) ? j.searchResults : [];
+            const seen = new Set();
+            groups.forEach(g => {
+              (g.contents || []).forEach(c => {
+                if(c && c.name && c.name !== "Game" && c.placeId && c.placeId > 0 && !seen.has(c.placeId)){
+                  seen.add(c.placeId);
+                  places.push({placeId: c.placeId, name: c.name, playing: c.playerCount || 0, creator: c.creatorName || ""});
+                }
+              });
+            });
+            if(places.length) break;
+          }catch(e){}
+        }
+        if(!places.length){
+          try{
+            const r = await fetch("https://games.roblox.com/v1/games/list?model.keyword=" + encodeURIComponent(q) + "&model.maxRows=10", {headers: {"User-Agent": "Mozilla/5.0"}});
+            const j = await r.json();
+            const arr = (j && Array.isArray(j.games)) ? j.games : [];
+            places = arr.slice(0, 10).map(norm);
+          }catch(e){}
+        }
+      }
+      places = places.slice(0, 10);
+      // иконки
+      if(places.length){
+        try{
+          const ids = places.map(x => x.placeId).join(",");
+          const th = await fetch("https://thumbnails.roblox.com/v1/places/gameicons?placeIds=" + ids + "&size=256x144&format=Png&isCircular=false");
+          const tj = await th.json();
+          const icons = {};
+          if(tj && Array.isArray(tj.data)) tj.data.forEach(d => { if(d && d.imageUrl) icons[d.targetId] = d.imageUrl; });
+          places.forEach(x => { x.icon = icons[x.placeId] || ""; });
+        }catch(e){ places.forEach(x => { x.icon = ""; }); }
+      }
+      return json(res, 200, {places: places});
+    }catch(e){ return json(res, 200, {places: [], error: String(e.message || e)}); }
+  }
+
   if(p === "/api/roblox/user" && req.method === "GET"){
     const nick = String(url.searchParams.get("name") || "").trim();
     if(!nick) return json(res, 400, {error: "empty"});
