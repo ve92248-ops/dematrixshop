@@ -1644,7 +1644,8 @@
       "email": "ve92248@gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "processing",
+      "updated": 1796677908125
     }
   ],
   "chats": {},
