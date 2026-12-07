@@ -1196,10 +1196,27 @@
       "method": "sbp",
       "status": "done",
       "updated": 1796672270989
+    },
+    {
+      "id": "QR328181",
+      "n": 69,
+      "ts": 1796672328181,
+      "sum": 565,
+      "items": [
+        88
+      ],
+      "names": [
+        "Telegram Stars — 350 звёзд (549 ₽)"
+      ],
+      "user": "adssad",
+      "email": "ывавыало@gmail.com",
+      "gameId": "",
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 69,
+  "seq": 70,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
