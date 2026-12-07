@@ -1606,7 +1606,8 @@
       "email": "ывавыало@gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "paid",
+      "updated": 1796677426724
     }
   ],
   "chats": {},
