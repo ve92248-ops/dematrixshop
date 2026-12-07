@@ -157,7 +157,8 @@
       "email": "",
       "gameId": "",
       "method": "sbp",
-      "status": "created"
+      "status": "cancelled",
+      "updated": 1796651487418
     }
   ],
   "chats": {},
