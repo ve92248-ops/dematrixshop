@@ -1352,10 +1352,28 @@
       "method": "sbp",
       "status": "cancelled",
       "updated": 1796672849837
+    },
+    {
+      "id": "QR855599",
+      "num": 78,
+      "n": 78,
+      "ts": 1796672855599,
+      "sum": 1194,
+      "items": [
+        45
+      ],
+      "names": [
+        "Fortnite — В-баксы 2400 (1 159 ₽)"
+      ],
+      "user": "adssad",
+      "email": "ывавыало@gmail.com",
+      "gameId": "",
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 78,
+  "seq": 79,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
