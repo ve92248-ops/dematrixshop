@@ -1022,19 +1022,35 @@
   .sbp-req{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-top:1px solid var(--line)}
   .sbp-req span{color:var(--muted)}
 
-  .qr-track{margin:6px 0 14px;text-align:left}
-  .qr-step{display:flex;gap:12px;position:relative;padding:0 0 18px 0}
+  .qr-head{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:18px}
+  .qr-head-txt{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+  .qr-head-k{font-size:11.5px;color:var(--muted);letter-spacing:.4px;text-transform:uppercase}
+  .qr-head-id{font-size:15.5px;font-weight:800;overflow-wrap:anywhere}
+  .qr-head-sum{font-size:19px;font-weight:900;color:var(--accent2);white-space:nowrap}
+  .qr-track{margin:10px 0 16px;text-align:left;position:relative}
+  .qr-step{display:flex;gap:14px;position:relative;padding:0 0 22px 0;opacity:.55;transition:opacity .35s}
   .qr-step:last-child{padding-bottom:0}
-  .qr-step-dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--panel);flex:0 0 22px;position:relative;z-index:2;display:grid;place-items:center;transition:.2s}
-  .qr-step.on .qr-step-dot{background:var(--accent2);border-color:var(--accent2)}
-  .qr-step.on .qr-step-dot:after{content:"";width:7px;height:11px;border:solid #08211a;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
-  .qr-step.cur .qr-step-dot{box-shadow:0 0 0 5px rgba(0,210,168,.16)}
-  .qr-step:not(:last-child):before{content:"";position:absolute;left:10px;top:22px;bottom:0;width:2px;background:var(--line);z-index:1}
-  .qr-step.on:not(:last-child):before{background:var(--accent2)}
-  .qr-step-txt b{display:block;font-size:14px;color:var(--muted);font-weight:700;line-height:22px}
+  .qr-step.on,.qr-step.cur{opacity:1}
+  .qr-step:not(:last-child):before{content:"";position:absolute;left:15px;top:32px;bottom:0;width:2px;background:var(--line);z-index:1;transition:background .4s}
+  .qr-step.on:not(:last-child):before{background:linear-gradient(180deg,var(--accent2),rgba(0,210,168,.35))}
+  .qr-step.cur:not(:last-child):before{animation:qrLinePulse 1.6s ease-in-out infinite}
+  @keyframes qrLinePulse{0%,100%{opacity:1}50%{opacity:.45}}
+  .qr-step-dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--panel);flex:0 0 32px;position:relative;z-index:2;display:grid;place-items:center;transition:.3s cubic-bezier(.34,1.56,.64,1);font-size:15px;line-height:1}
+  .qr-step-dot svg{width:15px;height:15px;display:block}
+  .qr-step.on .qr-step-dot{background:var(--accent2);border-color:var(--accent2);color:#06251c;transform:scale(1)}
+  .qr-step.cur .qr-step-dot{box-shadow:0 0 0 6px rgba(0,210,168,.14);animation:qrDotPop .5s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes qrDotPop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+  .qr-step.cur[data-step="work"] .qr-step-dot{animation:qrSpinPulse 1.8s ease-in-out infinite}
+  @keyframes qrSpinPulse{0%,100%{box-shadow:0 0 0 4px rgba(0,210,168,.12)}50%{box-shadow:0 0 0 9px rgba(0,210,168,.05)}}
+  .qr-step-txt b{display:block;font-size:14.5px;color:var(--muted);font-weight:700;line-height:32px;transition:color .3s}
   .qr-step.on .qr-step-txt b{color:var(--text)}
-  .qr-step-txt small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
-  .qr-track-note{font-size:13px;color:var(--muted);margin:0}
+  .qr-step.cur .qr-step-txt b{color:var(--accent2)}
+  .qr-step-txt small{display:block;font-size:12px;color:var(--muted);margin-top:-4px;line-height:1.35}
+  .qr-track-note{font-size:13px;color:var(--muted);margin:0;text-align:center}
+  .qr-step.flash .qr-step-dot{animation:qrFlash .9s ease-out}
+  @keyframes qrFlash{0%{box-shadow:0 0 0 0 rgba(0,210,168,.55)}70%{box-shadow:0 0 0 10px rgba(0,210,168,0)}100%{box-shadow:0 0 0 0 rgba(0,210,168,0)}}
+  .qr-step.cancel .qr-step-dot{background:var(--danger);border-color:var(--danger);color:#fff;box-shadow:0 0 0 6px rgba(255,92,108,.14)}
+  .qr-step.cancel .qr-step-txt b{color:var(--danger)}
   .qr-wait{text-align:center;padding:8px 0}
   .qr-wait-ico{font-size:46px;line-height:1}
   .qr-wait h3{margin:10px 0 4px;font-size:19px}
@@ -3979,21 +3995,33 @@ addP("cr","80 гемов",96,199,"gem");
   var qrWatchTimer = null;
 
   /* Окно ожидания с трекером: этапы как у доставки */
+  var QR_STEP_ICONS = {
+    order: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l1.5 2H19a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h2.5z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></svg>',
+    pay: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 14.5h4"/></svg>',
+    work: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.9 1.9M16.7 16.7l1.9 1.9M18.6 5.4l-1.9 1.9M7.3 16.7l-1.9 1.9"/></svg>',
+    done: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5 11-11"/></svg>',
+    cancel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+  };
+
   function qrWaitHtml(order, sum, items){
     var steps = [
       {k:"order", t:"Заявка оформлена", s:"Номер " + esc(String(order.id))},
-      {k:"pay", t:"Оплачено", s:"Проверяем поступление перевода"},
-      {k:"work", t:"В работе", s:"Собираем и выдаём заказ"},
-      {k:"done", t:"Завершено", s:"Заказ выполнен"}
+      {k:"pay",   t:"Оплачено",         s:"Проверяем поступление перевода"},
+      {k:"work",  t:"В работе",         s:"Собираем и выдаём заказ"},
+      {k:"done",  t:"Завершено",        s:"Заказ выполнен"}
     ];
     return '<div class="qr-wait">'+
-      '<div class="qr-wait-ico">🎁</div>'+
-      '<h3>Заявка ' + esc(String(order.id)) + '</h3>'+
-      '<p class="qr-wait-sub">К оплате ' + money(sum) + '</p>'+
+      '<div class="qr-head">'+
+        '<div class="qr-head-txt">'+
+          '<span class="qr-head-k">Заявка</span>'+
+          '<b class="qr-head-id">' + esc(String(order.id)) + '</b>'+
+        '</div>'+
+        '<div class="qr-head-sum">' + money(sum) + '</div>'+
+      '</div>'+
       '<div class="qr-track" id="qrTrack">'+
         steps.map(function(st){
           return '<div class="qr-step" data-step="' + st.k + '">'+
-            '<span class="qr-step-dot"></span>'+
+            '<span class="qr-step-dot">' + (QR_STEP_ICONS[st.k] || "") + '</span>'+
             '<div class="qr-step-txt"><b>' + st.t + '</b><small>' + st.s + '</small></div>'+
           '</div>';
         }).join("")+
@@ -4004,15 +4032,39 @@ addP("cr","80 гемов",96,199,"gem");
   }
 
   /* Подсветка этапа трекера */
+  var qrLastState = "";
   function qrTrackStep(state){
     var map = {created:"order", paid:"pay", processing:"work", done:"done", cancelled:"order"};
     var active = map[state] || "order";
     var order = ["order","pay","work","done"];
     var idx = order.indexOf(active);
-    document.querySelectorAll("#qrTrack .qr-step").forEach(function(el, i){
+    var steps = document.querySelectorAll("#qrTrack .qr-step");
+
+    steps.forEach(function(el, i){
+      var wasOn = el.classList.contains("on");
       el.classList.toggle("on", i <= idx);
       el.classList.toggle("cur", i === idx);
+      /* короткая вспышка на этапе, который только что включился */
+      if(!wasOn && i <= idx){
+        el.classList.remove("flash");
+        void el.offsetWidth;
+        el.classList.add("flash");
+        setTimeout(function(){ el.classList.remove("flash"); }, 900);
+      }
     });
+
+    /* подпись под трекером */
+    var note = document.getElementById("qrStatus");
+    if(note){
+      if(state === "paid") note.textContent = "Оплата получена — проверяем зачисление";
+      else if(state === "processing") note.innerHTML = "Собираем и выдаём заказ<span class=\"qr-dots\"><span>.</span><span>.</span><span>.</span></span>";
+      else if(state === "done") note.textContent = "Заказ выполнен";
+      else if(state !== "cancelled") note.innerHTML = "Ждём подтверждения администратора<span class=\"qr-dots\"><span>.</span><span>.</span><span>.</span></span>";
+    }
+    if(state !== qrLastState && qrLastState && state !== "created"){
+      try{ toast(state === "paid" ? "Оплата подтверждена" : (state === "processing" ? "Заказ в работе" : "Заказ выполнен"), false); }catch(e){}
+    }
+    qrLastState = state;
   }
 
   /* Отмена зависшей заявки, если покупатель перезагрузил страницу */
@@ -4092,6 +4144,12 @@ addP("cr","80 гемов",96,199,"gem");
           '</div>';
         }
         clearPendingOrder();
+        var stC = document.querySelector('#qrTrack .qr-step[data-step="order"]');
+        if(stC){
+          stC.classList.add("on","cur","cancel");
+          var dot = stC.querySelector(".qr-step-dot");
+          if(dot) dot.innerHTML = QR_STEP_ICONS.cancel;
+        }
         toast("Заявка " + orderId + " отменена", true);
         return;
       }
