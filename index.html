@@ -2266,15 +2266,13 @@ addP("cr","80 гемов",96,199,"gem");
       if(login.length < 3){ setErr("stLoginErr","Введите логин Steam (не никнейм)"); ok = false; }
       if(!ok) return;
       if(!state.user){ openAuth("login"); toast("Войдите, чтобы пополнить Steam"); return; }
-      state.steamOrder = {amount:v, login:login};
-      saveAll();
       steamPayNow(steamProductId(), v, login);
     });
   }
 
   /* Оплата Steam: сразу окно способа оплаты, минуя корзину */
   function steamPayNow(pid, amount, login){
-    state.steamOrder = {amount: amount, login: login};
+    state.steamOrder = {amount: amount, pay: Math.round(amount*1.08), login: login};
     saveAll();
     openPayment();
   }
@@ -3151,12 +3149,15 @@ addP("cr","80 гемов",96,199,"gem");
     return (state.robloxOrder && state.robloxOrder.rub) ? state.robloxOrder.rub : 0;
   }
   function steamPaySum(){
-    return (state.steamOrder && state.steamOrder.amount) ? state.steamOrder.amount : 0;
+    if(!state.steamOrder) return 0;
+    if(state.steamOrder.pay) return state.steamOrder.pay;
+    return state.steamOrder.amount ? Math.round(state.steamOrder.amount*1.08) : 0;
   }
   /* Итог к оплате: сумма + 3% комиссии платёжной системы */
   function withPayFee(sum){ return sum + Math.round(sum * COMMISSION_PCT / 100); }
   function paySum(){
     if(state.robloxOrder && state.robloxOrder.rub && !Object.keys(state.cart).length) return robloxPaySum();
+    if(steamPaySum()) return withPayFee(steamPaySum());
     return cartTotal();
   }
 
@@ -3201,7 +3202,7 @@ addP("cr","80 гемов",96,199,"gem");
     var boughtIds = isRb ? [state.robloxOrder.productId] : (isSt ? [steamProductId()] : Object.keys(state.cart).map(Number));
     var finalSum = base;
     var rbName = isRb ? ("Roblox — перевод " + state.robloxOrder.amount + " Robux на " + state.robloxOrder.login) : "";
-    var stName = isSt ? ("Steam — пополнение " + money(state.steamOrder.amount) + " на логин " + state.steamOrder.login) : "";
+    var stName = isSt ? ("Steam — пополнение " + money(state.steamOrder.amount) + " на логин " + state.steamOrder.login + " (к оплате " + money(finalSum) + ")") : "";
     var orderId = (payMethod === "sbp" ? "QR" : "TB") + Date.now().toString().slice(-6);
     try{
       tgNotify({id: orderId, sum: finalSum, method: payMethod,
