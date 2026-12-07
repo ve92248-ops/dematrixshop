@@ -1050,8 +1050,8 @@
       "email": "ывавыало@gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "processing",
-      "updated": 1796671638265
+      "status": "cancelled",
+      "updated": 1796677117147
     },
     {
       "id": "QR783337",
@@ -1068,8 +1068,8 @@
       "email": "ывавыало@gmail.com",
       "gameId": "",
       "method": "sbp",
-      "status": "paid",
-      "updated": 1796671813626
+      "status": "cancelled",
+      "updated": 1796677116577
     },
     {
       "id": "QR870169",
