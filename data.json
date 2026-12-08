@@ -757,10 +757,12 @@
     "chat": "1359488697",
     "supChat": ""
   },
-  "tgLastUpdate": 321703407,
+  "tgLastUpdate": 321703408,
   "tgDiag": {
-    "callErr": "Conflict: terminated by other getUpdates request; make sure that only one bot in",
-    "at": 1796771714196
+    "text": "Ппп",
+    "reply": false,
+    "chatId": 1359488697,
+    "at": 1796771886070
   },
-  "tgBeat": 1796771752836
+  "tgBeat": 1796771884359
 }
