@@ -103,6 +103,7 @@ function tgApi(method, payload){
   }).then(r => r.json()).catch(e => ({ok: false, description: String(e.message || e)}));
 }
 let tgLastUpdate = db.tgLastUpdate || 0;
+let tgNotifyKey = "";
 function tgSaveOffset(){ db.tgLastUpdate = tgLastUpdate; saveDb(); }
 
 let tgPollBusy = null;
@@ -135,26 +136,39 @@ async function tgPoll(){
       try{ isCmd = (await handleTgCommand(msg)) || false; }catch(e){}
       if(isCmd){ changed = true; continue; }
       if(msg.reply_to_message && msg.reply_to_message.text){
-        const src = String(msg.reply_to_message.text);
+        const src = String(msg.reply_to_message.text).replace(/<[^>]*>/g, "");
         let who = "";
         const mm = src.match(/От:\s*([^\n]+)/);
         if(mm) who = mm[1].trim();
+        let key = null;
         if(who){
           const wl = who.toLowerCase();
-          let key = null;
           Object.keys(db.chats || {}).forEach(k => {
             if(key) return;
             const th = db.chats[k] || {};
             if(th.name === who) key = k;
             else if(String(k).toLowerCase() === wl) key = k;
           });
-          if(key){
-            if(!Array.isArray(db.chats[key].msgs)) db.chats[key].msgs = [];
-            db.chats[key].msgs.push({from: "admin", text: String(msg.text), ts: Date.now(), read: true});
-            db.chats[key].updated = Date.now();
-            changed = true;
-            sseBroadcast(key, {type: "chat", key: key, chat: db.chats[key]});
+        }
+        if(!key){
+          const alt = src.match(/Почта:\s*([^\n]+)/);
+          if(alt){
+            const em = alt[1].trim().toLowerCase();
+            Object.keys(db.chats || {}).forEach(k => {
+              if(key) return;
+              const th = db.chats[k] || {};
+              if(th.email && String(th.email).toLowerCase() === em) key = k;
+            });
           }
+        }
+        if(!key && tgNotifyKey && db.chats[tgNotifyKey]) key = tgNotifyKey;
+        db.tgDiag = {text: String(msg.text||"").slice(0,50), reply: true, who: who, key: key || "", at: Date.now()};
+        if(key){
+          if(!Array.isArray(db.chats[key].msgs)) db.chats[key].msgs = [];
+          db.chats[key].msgs.push({from: "admin", text: String(msg.text), ts: Date.now(), read: true});
+          db.chats[key].updated = Date.now();
+          changed = true;
+          sseBroadcast(key, {type: "chat", key: key, chat: db.chats[key]});
         }
       }
       continue;
@@ -743,6 +757,7 @@ const server = http.createServer(async function(req, res){
     if(!db.tg.token || !db.tg.chat) return json(res, 503, {error: "not configured"});
     const text = String(body.text || "").slice(0, 4000);
     if(!text) return json(res, 400, {error: "empty"});
+    if(body.chatKey) tgNotifyKey = String(body.chatKey);
     const payload = {chat_id: body.sup ? (db.tg.supChat || db.tg.chat) : db.tg.chat, text: text, parse_mode: "HTML", disable_web_page_preview: true};
     if(body.reply_markup) payload.reply_markup = body.reply_markup;
     try{
