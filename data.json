@@ -541,6 +541,19 @@
       "name": "ResetUser",
       "email": "after-reset-639323828019299159",
       "updated": 1796768002567
+    },
+    "restart-639323828310414116": {
+      "msgs": [
+        {
+          "from": "user",
+          "text": "???????? ????? ??????",
+          "ts": 1796768031401,
+          "read": false
+        }
+      ],
+      "name": "RestartUser",
+      "email": "restart-639323828310414116",
+      "updated": 1796768031401
     }
   },
   "seq": 113,
