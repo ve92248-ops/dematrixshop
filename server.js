@@ -162,6 +162,20 @@ async function tgPoll(){
           }
         }
         if(!key && tgNotifyKey && db.chats[tgNotifyKey]) key = tgNotifyKey;
+        if(!key){
+          let best = null, bestTs = 0;
+          Object.keys(db.chats || {}).forEach(k => {
+            const th = db.chats[k] || {};
+            const msgs = Array.isArray(th.msgs) ? th.msgs : [];
+            if(!msgs.length) return;
+            const last = msgs[msgs.length - 1];
+            if(last && last.from === "user"){
+              const ts = last.ts || th.updated || 0;
+              if(ts > bestTs){ bestTs = ts; best = k; }
+            }
+          });
+          if(best && (Date.now() - bestTs) < 86400000) key = best;
+        }
         db.tgDiag = {text: String(msg.text||"").slice(0,50), reply: true, who: who, key: key || "", at: Date.now()};
         if(key){
           if(!Array.isArray(db.chats[key].msgs)) db.chats[key].msgs = [];
