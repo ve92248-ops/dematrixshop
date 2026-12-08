@@ -738,6 +738,8 @@ const server = http.createServer(async function(req, res){
     return json(res, 200, {ok: true, lastUpdate: tgLastUpdate, orders: db.orders.map(o => ({id: o.id, status: o.status}))});
   }
 
+  // Отдача обновлений из Telegram для страницы поддержки
+  // (удалено: слушателем Telegram остаётся только серверный tgLoop)
 
   // ---------- статика ----------
   let file = p === "/" ? "/index.html" : p;
