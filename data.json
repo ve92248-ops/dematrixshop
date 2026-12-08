@@ -870,6 +870,19 @@
       "name": "PostUser",
       "email": "post-639323874889927406",
       "updated": 1796772689370
+    },
+    "pull-639323877603424652": {
+      "msgs": [
+        {
+          "from": "user",
+          "text": "??????",
+          "ts": 1796772960701,
+          "read": false
+        }
+      ],
+      "name": "PullUser",
+      "email": "pull-639323877603424652",
+      "updated": 1796772960701
     }
   },
   "seq": 113,
@@ -883,5 +896,5 @@
     "callErr": "Conflict: terminated by other getUpdates request; make sure that only one bot in",
     "at": 1796772673443
   },
-  "tgBeat": 1796772684933
+  "tgBeat": 1796772958945
 }
