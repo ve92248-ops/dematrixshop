@@ -679,6 +679,7 @@ const server = http.createServer(async function(req, res){
   if(p === "/api/chat/stream" && req.method === "GET"){
     const key = String(url.searchParams.get("key") || "").slice(0,160);
     if(!key) return json(res, 400, {error: "key required"});
+    tgNotifyKey = key;
     res.writeHead(200, {
       "Content-Type": "text/event-stream; charset=utf-8",
       "Cache-Control": "no-cache, no-transform",
