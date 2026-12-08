@@ -758,6 +758,18 @@ tgNotifyKey = key; tgActiveKey = key;
       return json(res, 200, {ok: !!(j && j.ok), description: (j && j.description) || "ok"});
     }catch(e){ return json(res, 200, {ok: false, description: String(e.message || e)}); }
   }
+  // Простая доставка: страница забирает ответы поддержки по ключу своего чата
+  if(p === "/api/support/pull" && req.method === "GET"){
+    const key = String(url.searchParams.get("key") || "").slice(0,160);
+    const ch = db.chats[key];
+    const out = {ok: true, messages: []};
+    if(ch && Array.isArray(ch.msgs)){
+      out.messages = ch.msgs.filter(function(m){ return m.from === "admin" && !m.pulled; });
+      out.messages.forEach(function(m){ m.pulled = true; });
+      if(out.messages.length) saveDb();
+    }
+    return json(res, 200, out);
+  }
 
   if(p === "/api/tg/send" && req.method === "POST"){
     const body = await readBody(req);
