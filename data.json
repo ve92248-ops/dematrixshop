@@ -437,6 +437,19 @@
       "name": "LiveTest",
       "email": "fin-639323821519777695",
       "updated": 1796767352550
+    },
+    "trace-639323822018797687": {
+      "msgs": [
+        {
+          "from": "user",
+          "text": "trace test",
+          "ts": 1796767402458,
+          "read": false
+        }
+      ],
+      "name": "TraceUser",
+      "email": "trace-639323822018797687",
+      "updated": 1796767402458
     }
   },
   "seq": 113,
