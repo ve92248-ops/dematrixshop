@@ -135,8 +135,8 @@ async function tgPoll(){
       let isCmd = false;
       try{ isCmd = (await handleTgCommand(msg)) || false; }catch(e){}
       if(isCmd){ changed = true; continue; }
-      if(msg.reply_to_message && msg.reply_to_message.text){
-        const src = String(msg.reply_to_message.text).replace(/<[^>]*>/g, "");
+      {
+        const src = msg.reply_to_message && msg.reply_to_message.text ? String(msg.reply_to_message.text).replace(/<[^>]*>/g, "") : "";
         let who = "";
         const mm = src.match(/От:\s*([^\n]+)/);
         if(mm) who = mm[1].trim();
@@ -150,16 +150,12 @@ async function tgPoll(){
             else if(String(k).toLowerCase() === wl) key = k;
           });
         }
-        if(!key){
-          const alt = src.match(/Почта:\s*([^\n]+)/);
-          if(alt){
-            const em = alt[1].trim().toLowerCase();
-            Object.keys(db.chats || {}).forEach(k => {
-              if(key) return;
-              const th = db.chats[k] || {};
-              if(th.email && String(th.email).toLowerCase() === em) key = k;
-            });
-          }
+        if(!key && who){
+          Object.keys(db.chats || {}).forEach(k => {
+            if(key) return;
+            const th = db.chats[k] || {};
+            if(th.name && String(th.name).toLowerCase().indexOf(who.toLowerCase()) > -1) key = k;
+          });
         }
         if(!key && tgNotifyKey && db.chats[tgNotifyKey]) key = tgNotifyKey;
         if(!key){
@@ -169,15 +165,13 @@ async function tgPoll(){
             const msgs = Array.isArray(th.msgs) ? th.msgs : [];
             if(!msgs.length) return;
             const last = msgs[msgs.length - 1];
-            if(last && last.from === "user"){
-              const ts = last.ts || th.updated || 0;
-              if(ts > bestTs){ bestTs = ts; best = k; }
-            }
+            const ts = (last && last.ts) || th.updated || 0;
+            if(last && last.from === "user" && ts > bestTs){ bestTs = ts; best = k; }
           });
-          if(best && (Date.now() - bestTs) < 86400000) key = best;
+          key = best;
         }
-        db.tgDiag = {text: String(msg.text||"").slice(0,50), reply: true, who: who, key: key || "", at: Date.now()};
-        if(key){
+        db.tgDiag = {text: String(msg.text||"").slice(0,50), who: who, key: key || "", at: Date.now()};
+        if(key && db.chats[key]){
           if(!Array.isArray(db.chats[key].msgs)) db.chats[key].msgs = [];
           db.chats[key].msgs.push({from: "admin", text: String(msg.text), ts: Date.now(), read: true});
           db.chats[key].updated = Date.now();
