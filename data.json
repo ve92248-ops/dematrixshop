@@ -235,10 +235,34 @@
       "method": "sbp",
       "status": "done",
       "updated": 1796694164945
+    },
+    {
+      "id": "QR002042",
+      "num": 110,
+      "n": 110,
+      "ts": 1796700002042,
+      "sum": 486,
+      "items": [
+        21
+      ],
+      "names": [
+        "Brawl Stars — Улучшить до Плюс (при наличии обычного БП) (472 ₽)"
+      ],
+      "user": "M.  B. B b",
+      "email": "ve92248@gmail.com",
+      "gameId": "",
+      "details": [
+        {
+          "label": "BS · Электронная почта Supercell ID",
+          "value": "ve92248@gmail.com"
+        }
+      ],
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 110,
+  "seq": 111,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
