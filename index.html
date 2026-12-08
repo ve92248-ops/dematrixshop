@@ -3851,6 +3851,11 @@ addP("cr","80 гемов",96,199,"gem");
   var botAdminSession = false;
   var botPollBusy = false;
   function pollSupReplies(){
+    /* Telegram-обновления читает только сервер (tgLoop), иначе Telegram отвечает Conflict.
+       Ответы поддержки приходят на страницу через SSE (/api/chat/stream). */
+    return;
+  }
+  function pollSupRepliesLegacy(){
     var c = supChatId();
     if(!TG_CFG.token || !c) return;
     if(!botAdminSession && !isAdminViewer()) return;
