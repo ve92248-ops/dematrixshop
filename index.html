@@ -3855,14 +3855,7 @@ addP("cr","80 гемов",96,199,"gem");
     if(botPollBusy) return;
     if(!state.user) return;
     botPollBusy = true;
-    var key = chatThreadKey();
-    apiFetch("/api/support/pull?key=" + encodeURIComponent(key), {method: "GET"}).then(function(j){
-      botPollBusy = false;
-      if(j && j.ok && j.messages && j.messages.length){
-        j.messages.forEach(function(m){ pushMsg("auto", m.text); });
-        if(document.getElementById("chatLog")) renderProfile();
-      }
-    }).catch(function(){ botPollBusy = false; });
+    syncFromServer().then(function(){ botPollBusy = false; }).catch(function(){ botPollBusy = false; });
   }
 
   function requestAdminApproval(items, sum, orderId, extra, redirectPay){
@@ -5142,6 +5135,35 @@ var ADMIN_PASSWORD = "Dematrix2026";
     t[k].updated = Date.now();
     saveChats(t);
   }
+  /* Отправка сообщения покупателя на сервер */
+  function sendToServer(text){
+    if(!text) return;
+    apiFetch("/api/chat", {method: "POST", body: {
+      key: chatThreadKey(), text: text, from: "user",
+      name: (state.user && state.user.name) || "Гость"
+    }}).catch(function(){});
+  }
+  /* Забрать с сервера всю переписку и показать новые ответы */
+  function syncFromServer(){
+    if(!state.user) return Promise.resolve();
+    var k = chatThreadKey();
+    return apiFetch("/api/chat/" + encodeURIComponent(k), {method: "GET"}).then(function(j){
+      if(!j || !j.chat || !Array.isArray(j.chat.msgs)) return;
+      var local = loadThread();
+      var seen = {};
+      local.msgs.forEach(function(m){ seen[m.ts + "|" + m.text] = true; });
+      var added = false;
+      j.chat.msgs.forEach(function(m){
+        if(m.from !== "admin") return;
+        var sig = m.ts + "|" + m.text;
+        if(seen[sig]) return;
+        seen[sig] = true;
+        pushMsg("auto", m.text);
+        added = true;
+      });
+      if(added && document.getElementById("chatLog")) renderProfile();
+    }).catch(function(){});
+  }
 
   /* ---------- админ: префикс Helper по ID ---------- */
   function helperMap(){ return safeGet("dematrix-helpers", {}) || {}; }
@@ -6171,6 +6193,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
         if(!v) return;
         var auto = adminChatReply(v);
         pushMsg("user", v);
+        sendToServer(v);
         var who = state.user && state.user.name ? state.user.name : "Гость";
         supNotify(who, v);
         inp.value = "";
