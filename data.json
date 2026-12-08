@@ -744,11 +744,17 @@
           "text": "????????? ??????????",
           "ts": 1796771753753,
           "read": false
+        },
+        {
+          "from": "admin",
+          "text": "Рро",
+          "ts": 1796771890396,
+          "read": true
         }
       ],
       "name": "FallbackUser",
       "email": "fb-639323865533263715",
-      "updated": 1796771753753
+      "updated": 1796771890396
     }
   },
   "seq": 113,
@@ -757,12 +763,13 @@
     "chat": "1359488697",
     "supChat": ""
   },
-  "tgLastUpdate": 321703408,
+  "tgLastUpdate": 321703409,
   "tgDiag": {
-    "text": "Ппп",
-    "reply": false,
-    "chatId": 1359488697,
-    "at": 1796771886070
+    "text": "Рро",
+    "reply": true,
+    "who": "adssad",
+    "key": "fb-639323865533263715",
+    "at": 1796771890396
   },
-  "tgBeat": 1796771884359
+  "tgBeat": 1796771890234
 }
