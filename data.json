@@ -630,6 +630,6 @@
   "tgLastUpdate": 0,
   "tgDiag": {
     "callErr": "Conflict: terminated by other getUpdates request; make sure that only one bot in",
-    "at": 1796769004718
+    "at": 1796769239509
   }
 }
