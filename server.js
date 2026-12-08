@@ -718,9 +718,15 @@ const server = http.createServer(async function(req, res){
       out.updates = jg && jg.ok ? {ok: true, count: (jg.result||[]).length} : {ok: false, desc: jg && jg.description};
     }catch(e){ out.updates = "err: " + e.message; }
     out.tgLastUpdate = tgLastUpdate;
+    if(url.searchParams.get("reset") === "1"){
+      tgLastUpdate = 0;
+      db.tgLastUpdate = 0;
+      saveDb();
+      out.tgLastUpdate = 0;
+      out.reset = true;
+    }
     return json(res, 200, out);
   }
-
   if(p === "/api/tg/test" && req.method === "POST"){
     if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
     if(!db.tg.token || !db.tg.chat) return json(res, 400, {error: "not configured"});
