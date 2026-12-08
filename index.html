@@ -2311,16 +2311,10 @@ addP("cr","80 гемов",96,199,"gem");
     var d = descs[id] || ("Пополнение " + ent.cur + " для " + ent.name + ". Быстрое зачисление сразу после оплаты.");
     var tgBlock = "";
     if(id === "tgstars"){
-      var tgCurObj = gameIdOf("tgstars");
-      var tgCur = (tgCurObj && typeof tgCurObj === "object") ? (tgCurObj.tg || "") : (tgCurObj || "");
       tgBlock =
+        '<div class="tg-warn">'+icon("bolt")+'<span><b>Важно:</b> на время пополнения отключите в Telegram получение платных сообщений (за звёзды). Иначе минимальная сумма зачисления будет равна цене отправки сообщения.</span></div>'+
         '<div class="tg-user">'+
-          '<div class="tg-user-row">'+
-            '<label class="tg-user-lbl" for="tgUsername">Имя пользователя</label>'+
-            '<span class="tg-user-help" id="tgHelp">Где найти?</span>'+
-          '</div>'+
-          '<input id="tgUsername" class="tg-user-inp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@username" value="'+esc(tgCur)+'">'+
-          '<div class="tg-user-hint">Звёзды и Premium зачисляются на этот аккаунт Telegram — @username обязателен.</div>'+
+          '<div class="tg-user-hint">Звёзды и Premium зачисляются на этот аккаунт Telegram — укажите @username при оформлении заказа.</div>'+
         '</div>';
     }
     return '<div class="gp">'+
