@@ -114,6 +114,7 @@ function tgPollOnce(){
 }
 async function tgPoll(){
   if(!db.tg.token) return;
+  db.tgBeat = Date.now();
   let r;
   try{
     const controller = new AbortController();
@@ -725,6 +726,8 @@ const server = http.createServer(async function(req, res){
     }catch(e){ out.directPoll = "err: " + e.message; }
     out.updates = "getUpdates вызывается только серверным циклом";
     out.tgLastUpdate = tgLastUpdate;
+    out.beat = db.tgBeat || 0;
+    out.now = Date.now();
     if(url.searchParams.get("reset") === "1"){
       tgLastUpdate = 0;
       db.tgLastUpdate = 0;
