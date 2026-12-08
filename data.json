@@ -193,7 +193,8 @@
         }
       ],
       "method": "sbp",
-      "status": "created"
+      "status": "cancelled",
+      "updated": 1796688271420
     }
   ],
   "chats": {},
