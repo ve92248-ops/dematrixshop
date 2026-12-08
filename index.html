@@ -3852,9 +3852,17 @@ addP("cr","80 гемов",96,199,"gem");
   var botAdminSession = false;
   var botPollBusy = false;
   function pollSupReplies(){
-    /* Telegram-обновления читает только сервер (tgLoop), иначе Telegram отвечает Conflict.
-       Ответы поддержки приходят на страницу через SSE (/api/chat/stream). */
-    return;
+    if(botPollBusy) return;
+    if(!state.user) return;
+    botPollBusy = true;
+    var key = chatThreadKey();
+    apiFetch("/api/support/pull?key=" + encodeURIComponent(key), {method: "GET"}).then(function(j){
+      botPollBusy = false;
+      if(j && j.ok && j.messages && j.messages.length){
+        j.messages.forEach(function(m){ pushMsg("auto", m.text); });
+        if(document.getElementById("chatLog")) renderProfile();
+      }
+    }).catch(function(){ botPollBusy = false; });
   }
 
   function requestAdminApproval(items, sum, orderId, extra, redirectPay){
