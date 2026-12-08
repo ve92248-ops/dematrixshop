@@ -166,10 +166,38 @@
       "method": "sbp",
       "status": "done",
       "updated": 1796688212980
+    },
+    {
+      "id": "QR232270",
+      "num": 107,
+      "n": 107,
+      "ts": 1796688232270,
+      "sum": 452,
+      "items": [
+        50
+      ],
+      "names": [
+        "Call of Duty Mobile — 420 CP (439 ₽)"
+      ],
+      "user": "adssad",
+      "email": "ывавыало@gmail.com",
+      "gameId": "",
+      "details": [
+        {
+          "label": "COD · Электронная почта",
+          "value": "ывавыало@gmail.com"
+        },
+        {
+          "label": "COD · Пароль от аккаунта",
+          "value": "bUfyeZzg48jek2B"
+        }
+      ],
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 107,
+  "seq": 108,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
