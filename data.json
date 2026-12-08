@@ -857,6 +857,19 @@
       "name": "WhUser",
       "email": "wh-639323874613578191",
       "updated": 1796772661722
+    },
+    "post-639323874889927406": {
+      "msgs": [
+        {
+          "from": "user",
+          "text": "???? ????? ???????",
+          "ts": 1796772689370,
+          "read": false
+        }
+      ],
+      "name": "PostUser",
+      "email": "post-639323874889927406",
+      "updated": 1796772689370
     }
   },
   "seq": 113,
@@ -867,8 +880,8 @@
   },
   "tgLastUpdate": 321703414,
   "tgDiag": {
-    "callErr": "Conflict: can't use getUpdates method while webhook is active; use deleteWebhook",
-    "at": 1796772657631
+    "callErr": "Conflict: terminated by other getUpdates request; make sure that only one bot in",
+    "at": 1796772673443
   },
-  "tgBeat": 1796772659632
+  "tgBeat": 1796772684933
 }
