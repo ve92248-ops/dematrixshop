@@ -528,6 +528,19 @@
       "name": "FinalUser",
       "email": "final-639323826186865268",
       "updated": 1796767819251
+    },
+    "after-reset-639323828019299159": {
+      "msgs": [
+        {
+          "from": "user",
+          "text": "????? ??????",
+          "ts": 1796768002567,
+          "read": false
+        }
+      ],
+      "name": "ResetUser",
+      "email": "after-reset-639323828019299159",
+      "updated": 1796768002567
     }
   },
   "seq": 113,
