@@ -265,7 +265,10 @@ async function handleTgCommand(msg){
   return false;
 }
 
+let tgLoopStarted = false;
 function tgLoop(){
+  if(tgLoopStarted) return;
+  tgLoopStarted = true;
   tgPollOnce().then(() => setTimeout(tgLoop, 2000)).catch(() => setTimeout(tgLoop, 3000));
 }
 /* Немедленно записать базу в GitHub (после смены статуса из Telegram) */
