@@ -831,6 +831,19 @@
       "name": "SimpUser",
       "email": "simp-639323873194063565",
       "updated": 1796772519792
+    },
+    "fin2-639323874406848669": {
+      "msgs": [
+        {
+          "from": "user",
+          "text": "???????? ?????",
+          "ts": 1796772641067,
+          "read": false
+        }
+      ],
+      "name": "Fin2User",
+      "email": "fin2-639323874406848669",
+      "updated": 1796772641067
     }
   },
   "seq": 113,
@@ -841,10 +854,8 @@
   },
   "tgLastUpdate": 321703414,
   "tgDiag": {
-    "text": "Ппп",
-    "who": "adssad",
-    "key": "live-639323871344673924",
-    "at": 1796772470565
+    "callErr": "Conflict: can't use getUpdates method while webhook is active; use deleteWebhook",
+    "at": 1796772637838
   },
-  "tgBeat": 1796772515816
+  "tgBeat": 1796772639838
 }
