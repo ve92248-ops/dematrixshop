@@ -282,7 +282,21 @@
       "updated": 1796738822144
     }
   ],
-  "chats": {},
+  "chats": {
+    "test-sse-check": {
+      "msgs": [
+        {
+          "from": "admin",
+          "text": "???? SSE",
+          "ts": 1796765930078,
+          "read": true
+        }
+      ],
+      "name": "",
+      "email": "test-sse-check",
+      "updated": 1796765930078
+    }
+  },
   "seq": 112,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
