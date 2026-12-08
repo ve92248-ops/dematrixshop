@@ -702,6 +702,25 @@ const server = http.createServer(async function(req, res){
     return json(res, 200, {ok: true, configured: !!(db.tg.token && db.tg.chat)});
   }
 
+  // Диагностика: состояние опроса и webhook
+  if(p === "/api/tg/debug" && req.method === "GET"){
+    if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
+    if(!db.tg.token) return json(res, 503, {error: "not configured"});
+    const out = {token: db.tg.token.slice(0,8) + "..."};
+    try{
+      const wh = await fetch("https://api.telegram.org/bot" + db.tg.token + "/getWebhookInfo");
+      const jw = await wh.json();
+      out.webhook = jw && jw.result ? {url: jw.result.url, pending: jw.result.pending_update_count, error: jw.result.last_error_message || ""} : null;
+    }catch(e){ out.webhook = "err: " + e.message; }
+    try{
+      const gu = await fetch("https://api.telegram.org/bot" + db.tg.token + "/getUpdates?offset=-1&limit=1");
+      const jg = await gu.json();
+      out.updates = jg && jg.ok ? {ok: true, count: (jg.result||[]).length} : {ok: false, desc: jg && jg.description};
+    }catch(e){ out.updates = "err: " + e.message; }
+    out.tgLastUpdate = tgLastUpdate;
+    return json(res, 200, out);
+  }
+
   if(p === "/api/tg/test" && req.method === "POST"){
     if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
     if(!db.tg.token || !db.tg.chat) return json(res, 400, {error: "not configured"});
