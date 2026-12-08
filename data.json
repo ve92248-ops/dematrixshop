@@ -736,6 +736,19 @@
       "name": "BindUser",
       "email": "chk-639323861339190024",
       "updated": 1796771334352
+    },
+    "fb-639323865533263715": {
+      "msgs": [
+        {
+          "from": "user",
+          "text": "????????? ??????????",
+          "ts": 1796771753753,
+          "read": false
+        }
+      ],
+      "name": "FallbackUser",
+      "email": "fb-639323865533263715",
+      "updated": 1796771753753
     }
   },
   "seq": 113,
@@ -746,10 +759,8 @@
   },
   "tgLastUpdate": 321703407,
   "tgDiag": {
-    "text": "Сроо",
-    "reply": false,
-    "chatId": 1359488697,
-    "at": 1796771584731
+    "callErr": "Conflict: terminated by other getUpdates request; make sure that only one bot in",
+    "at": 1796771714196
   },
-  "tgBeat": 1796771582806
+  "tgBeat": 1796771752836
 }
