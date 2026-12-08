@@ -593,6 +593,19 @@
       "name": "EndUser",
       "email": "end-639323833479419743",
       "updated": 1796768548541
+    },
+    "fin-639323835512024784": {
+      "msgs": [
+        {
+          "from": "user",
+          "text": "???????? ????????",
+          "ts": 1796768751878,
+          "read": false
+        }
+      ],
+      "name": "FinUser",
+      "email": "fin-639323835512024784",
+      "updated": 1796768751878
     }
   },
   "seq": 113,
@@ -601,5 +614,9 @@
     "chat": "1359488697",
     "supChat": ""
   },
-  "tgLastUpdate": 0
+  "tgLastUpdate": 0,
+  "tgDiag": {
+    "callErr": "Conflict: terminated by other getUpdates request; make sure that only one bot in",
+    "at": 1796768718082
+  }
 }
