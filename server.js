@@ -129,6 +129,7 @@ async function tgPoll(){
 
     /* --- команды в чате --- */
     const msg = up.message;
+    if(msg) db.tgDiag = {text: String(msg.text||"").slice(0,50), reply: !!(msg.reply_to_message && msg.reply_to_message.text), chatId: msg.chat && msg.chat.id, at: Date.now()};
     if(msg && msg.text){
       let isCmd = false;
       try{ isCmd = (await handleTgCommand(msg)) || false; }catch(e){}
@@ -735,7 +736,7 @@ const server = http.createServer(async function(req, res){
     if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
     if(!db.tg.token) return json(res, 503, {error: "not configured"});
     await tgPoll();
-    return json(res, 200, {ok: true, lastUpdate: tgLastUpdate, orders: db.orders.map(o => ({id: o.id, status: o.status}))});
+    return json(res, 200, {ok: true, lastUpdate: tgLastUpdate, diag: db.tgDiag || null, orders: db.orders.map(o => ({id: o.id, status: o.status}))});
   }
 
   // Отдача обновлений из Telegram для страницы поддержки
