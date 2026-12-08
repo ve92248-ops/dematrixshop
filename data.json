@@ -303,7 +303,8 @@
         }
       ],
       "method": "sbp",
-      "status": "created"
+      "status": "paid",
+      "updated": 1796766901867
     }
   ],
   "chats": {
