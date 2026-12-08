@@ -744,13 +744,12 @@
     "chat": "1359488697",
     "supChat": ""
   },
-  "tgLastUpdate": 321703405,
+  "tgLastUpdate": 321703406,
   "tgDiag": {
-    "text": "Ауу",
-    "reply": true,
-    "who": "adssad",
-    "key": "",
-    "at": 1796771495029
+    "text": "Прор",
+    "reply": false,
+    "chatId": 1359488697,
+    "at": 1796771571293
   },
-  "tgBeat": 1796771492736
+  "tgBeat": 1796771569895
 }
