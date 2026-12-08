@@ -3941,9 +3941,21 @@ addP("cr","80 гемов",96,199,"gem");
         if(!who) return;
         var t = adminChats();
         var key = null;
+        var whoLc = String(who).toLowerCase();
         Object.keys(t).forEach(function(k){
-          if(!key && t[k] && t[k].name === who) key = k;
+          if(key) return;
+          var th = t[k] || {};
+          if(th.name === who) key = k;
+          else if(String(k).toLowerCase() === whoLc) key = k;
+          else if(th.email && String(th.email).toLowerCase() === whoLc) key = k;
         });
+        if(!key){
+          Object.keys(t).forEach(function(k){
+            if(key) return;
+            var th = t[k] || {};
+            if(th.name && String(th.name).toLowerCase() === whoLc) key = k;
+          });
+        }
         if(!key) return;
         t[key].msgs.push({from: "admin", text: String(m.text), ts: Date.now(), read: true});
         t[key].updated = Date.now();
