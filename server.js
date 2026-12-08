@@ -130,7 +130,32 @@ async function tgPoll(){
     /* --- команды в чате --- */
     const msg = up.message;
     if(msg && msg.text){
-      try{ changed = (await handleTgCommand(msg)) || changed; }catch(e){}
+      let isCmd = false;
+      try{ isCmd = (await handleTgCommand(msg)) || false; }catch(e){}
+      if(isCmd){ changed = true; continue; }
+      if(msg.reply_to_message && msg.reply_to_message.text){
+        const src = String(msg.reply_to_message.text);
+        let who = "";
+        const mm = src.match(/От:\s*([^\n]+)/);
+        if(mm) who = mm[1].trim();
+        if(who){
+          const wl = who.toLowerCase();
+          let key = null;
+          Object.keys(db.chats || {}).forEach(k => {
+            if(key) return;
+            const th = db.chats[k] || {};
+            if(th.name === who) key = k;
+            else if(String(k).toLowerCase() === wl) key = k;
+          });
+          if(key){
+            if(!Array.isArray(db.chats[key].msgs)) db.chats[key].msgs = [];
+            db.chats[key].msgs.push({from: "admin", text: String(msg.text), ts: Date.now(), read: true});
+            db.chats[key].updated = Date.now();
+            changed = true;
+            sseBroadcast(key, {type: "chat", key: key, chat: db.chats[key]});
+          }
+        }
+      }
       continue;
     }
 
