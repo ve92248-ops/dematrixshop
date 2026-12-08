@@ -37,7 +37,6 @@ async function loadDbRemote(){
     if(Array.isArray(r.data.orders)) db.orders = r.data.orders;
     if(r.data.chats && typeof r.data.chats === "object") db.chats = r.data.chats;
     if(r.data.seq) db.seq = r.data.seq;
-    if(r.data.tgLastUpdate) db.tgLastUpdate = r.data.tgLastUpdate;
     if(Array.isArray(r.data.orders)) db.seq = Math.max(db.seq, r.data.orders.length + 1);
     if(process.env.TG_TOKEN) db.tg.token = process.env.TG_TOKEN;
     if(process.env.TG_CHAT) db.tg.chat = process.env.TG_CHAT;
