@@ -502,6 +502,19 @@
       "name": "WhoUser",
       "email": "who-639323825359751302",
       "updated": 1796767736536
+    },
+    "eat-639323825801359950": {
+      "msgs": [
+        {
+          "from": "user",
+          "text": "check delivery",
+          "ts": 1796767780668,
+          "read": false
+        }
+      ],
+      "name": "EatUser",
+      "email": "eat-639323825801359950",
+      "updated": 1796767780668
     }
   },
   "seq": 113,
