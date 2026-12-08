@@ -489,6 +489,19 @@
       "name": "DiagUser",
       "email": "dg-639323824098828801",
       "updated": 1796767610448
+    },
+    "who-639323825359751302": {
+      "msgs": [
+        {
+          "from": "user",
+          "text": "who eats updates",
+          "ts": 1796767736536,
+          "read": false
+        }
+      ],
+      "name": "WhoUser",
+      "email": "who-639323825359751302",
+      "updated": 1796767736536
     }
   },
   "seq": 113,
