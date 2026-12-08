@@ -756,7 +756,6 @@ const server = http.createServer(async function(req, res){
   if(p === "/api/tg/poll" && req.method === "POST"){
     if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
     if(!db.tg.token) return json(res, 503, {error: "not configured"});
-    await tgPoll();
     return json(res, 200, {ok: true, lastUpdate: tgLastUpdate, diag: db.tgDiag || null, orders: db.orders.map(o => ({id: o.id, status: o.status}))});
   }
 
