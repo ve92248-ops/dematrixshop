@@ -715,20 +715,6 @@ const server = http.createServer(async function(req, res){
     out.tgLastUpdate = tgLastUpdate;
     out.beat = db.tgBeat || 0;
     out.now = Date.now();
-    if(url.searchParams.get("probe") === "1"){
-      try{
-        const gu = await fetch("https://api.telegram.org/bot" + db.tg.token + "/getUpdates?offset=-1&limit=3&timeout=0");
-        const jg = await gu.json();
-        const arr = (jg && Array.isArray(jg.result)) ? jg.result : [];
-        out.probe = {
-          ok: !!(jg && jg.ok),
-          desc: (jg && jg.description) || "",
-          count: arr.length,
-          ids: arr.map(u => u.update_id),
-          lastText: arr.length ? String((arr[arr.length-1].message && arr[arr.length-1].message.text) || "").slice(0,40) : ""
-        };
-      }catch(e){ out.probe = "err: " + e.message; }
-    }
     if(url.searchParams.get("reset") === "1"){
       tgLastUpdate = 0;
       db.tgLastUpdate = 0;
