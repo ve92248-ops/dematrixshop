@@ -6186,11 +6186,11 @@ var ADMIN_PASSWORD = "Dematrix2026";
   }
 
   function supSchedule(){
+    /* время поддержки считаем по Москве (UTC+3), независимо от часового пояса браузера */
     var now = new Date();
-    var h = now.getHours(), m = now.getMinutes();
-    var t = h * 60 + m;
-    var open = (t >= 9 * 60 && t < 13 * 60) || (t >= 14 * 60 && t < 19 * 60) || (t >= 20 * 60 && t < 23 * 60);
-    return open;
+    var msk = new Date(now.getTime() + (now.getTimezoneOffset() + 180) * 60000);
+    var t = msk.getHours() * 60 + msk.getMinutes();
+    return (t >= 9 * 60 && t < 13 * 60) || (t >= 14 * 60 && t < 19 * 60) || (t >= 20 * 60 && t < 23 * 60);
   }
   function renderChatBox(){
     var on = supSchedule();
