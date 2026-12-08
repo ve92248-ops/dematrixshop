@@ -863,7 +863,13 @@
   .sup-a{background:var(--panel2);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:10px 13px;margin:2px 0 10px 30px;font-size:13px;line-height:1.55;color:var(--muted)}
   .chat-box{display:flex;flex-direction:column;height:min(520px,70vh);background:var(--panel2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .chat-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
-  .chat-head .dot{width:9px;height:9px;border-radius:50%;background:#2fd6a8;box-shadow:0 0 8px #2fd6a8}
+  .chat-head .dot{width:9px;height:9px;border-radius:50%;background:#2fd6a8;box-shadow:0 0 8px #2fd6a8;position:relative;animation:dotPulse 1.8s ease-in-out infinite}
+  .chat-head .dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(47,214,168,.55);animation:dotRing 1.8s ease-out infinite}
+  @keyframes dotPulse{0%,100%{box-shadow:0 0 6px #2fd6a8;transform:scale(1)}50%{box-shadow:0 0 14px #2fd6a8;transform:scale(1.12)}}
+  @keyframes dotRing{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+  body.no-motion .chat-head .dot,body.no-motion .chat-head .dot::after{animation:none}
+  .chat-head .dot.off{background:#f0a63c;box-shadow:0 0 8px rgba(240,166,60,.6);animation:none}
+  .chat-head .dot.off::after{display:none}
   .chat-head b{font-size:14px}
   .chat-head small{color:var(--muted);font-size:12px}
   .chat-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -878,6 +884,16 @@
   .chat-form button:hover{filter:brightness(1.1)}
   @media (max-width:640px){ .sup-btns{flex-direction:column} .sup-btn{justify-content:center} }
   #userArea .user-chip:hover{border-color:var(--accent)}
+  #userArea .user-chip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text);font:inherit;font-weight:600;font-size:13px;cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
+  #userArea .user-chip:hover{box-shadow:0 4px 16px rgba(0,0,0,.28);transform:translateY(-1px)}
+  #userArea .user-ava{width:28px;height:28px;flex:0 0 28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2,#4a9cff))}
+  #userArea .user-name{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #userArea .user-id{font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+  #userArea .gear-btn{background:var(--panel);border:1px solid var(--line);transition:border-color .18s,box-shadow .18s,transform .18s}
+  #userArea .gear-btn:hover{border-color:var(--accent);box-shadow:0 4px 16px rgba(0,0,0,.28);transform:translateY(-1px)}
+  #userArea .gear-btn svg,#userArea .gear-btn img{transition:transform .35s ease}
+  #userArea .gear-btn:hover svg,#userArea .gear-btn:hover img{transform:rotate(60deg)}
+  @media (max-width:520px){ #userArea .user-id{display:none} #userArea .user-name{max-width:74px} }
   @media (max-width:640px){
   .prof-tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;margin-bottom:18px;box-shadow:0 6px 22px rgba(0,0,0,.22)}
     .prof-head{gap:12px}
@@ -993,6 +1009,12 @@
   .dmi-tabs{display:flex;gap:6px;margin-bottom:14px}
   .dmi-tabs button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:8px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
   .dmi-tabs button.on{background:rgba(108,92,231,.18);border-color:var(--accent);color:var(--text)}
+  .idcard{background:linear-gradient(135deg,rgba(108,92,231,.22),rgba(74,156,255,.14));border:1px solid var(--accent);border-radius:14px;padding:18px;text-align:center;margin-bottom:12px}
+  .idcard-lbl{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .idcard-num{font-size:30px;font-weight:800;letter-spacing:.06em;margin:8px 0 6px;font-variant-numeric:tabular-nums}
+  .idcard-hint{font-size:12px;color:var(--muted);line-height:1.4}
+  .pw-toggle{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin:-4px 0 12px;cursor:pointer;user-select:none}
+  .pw-toggle input{width:15px;height:15px;accent-color:var(--accent);cursor:pointer;margin:0}
   .switch-line{text-align:center;font-size:14px;color:var(--muted);margin-top:16px}
   .switch-line button{background:none;border:none;color:var(--accent2);font-weight:600;cursor:pointer;font-size:14px}
   .hint-box{background:var(--panel2);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--muted);margin-top:14px}
@@ -1766,9 +1788,11 @@ addP("cr","80 гемов",96,199,"gem");
     if(state.user){
       var initial = (state.user.name || "U").trim().charAt(0).toUpperCase();
       el.innerHTML = '<button class="user-chip" id="userChip" title="Профиль и настройки">'+
-        '<img src="avatar.png" alt="" width="26" height="26" style="width:26px;height:26px;max-width:26px;max-height:26px;min-width:26px;min-height:26px;object-fit:cover;border-radius:50%;display:block;flex:0 0 26px">'+esc(state.user.name)+'</button>'+
+        '<span class="user-ava" aria-hidden="true">' + esc(initial) + '</span>'+
+        '<span class="user-name">' + esc(state.user.name) + '</span>'+
+        '<span class="user-id">ID ' + esc(state.user.uid || "—") + '</span></button>'+
         adminBtn+
-        '<button class="icon-btn" id="settingsBtn" title="Настройки" aria-label="Настройки">'+icon("gear")+'</button>';
+        '<button class="icon-btn gear-btn" id="settingsBtn" title="Настройки" aria-label="Настройки">'+icon("gear")+'</button>';
       document.getElementById("userChip").addEventListener("click", function(){
         openProfile();
       });
@@ -1776,7 +1800,7 @@ addP("cr","80 гемов",96,199,"gem");
     } else {
       el.innerHTML = '<button class="ghost-btn" id="loginBtnSel">Войти</button>'+
         adminBtn+
-        '<button class="icon-btn" id="settingsBtn" title="Настройки" aria-label="Настройки">'+icon("gear")+'</button>';
+        '<button class="icon-btn gear-btn" id="settingsBtn" title="Настройки" aria-label="Настройки">'+icon("gear")+'</button>';
       document.getElementById("loginBtnSel").addEventListener("click", function(){ openAuth("login"); });
       document.getElementById("settingsBtn").addEventListener("click", openSettings);
     }
@@ -1982,10 +2006,16 @@ addP("cr","80 гемов",96,199,"gem");
         '<div class="field"><label for="regEmail">Email</label><input id="regEmail" type="email" autocomplete="email" placeholder="you@example.com"><div class="err" id="regEmailErr"></div></div>',
         '<div class="field"><label for="regPass">Пароль</label><input id="regPass" type="password" autocomplete="new-password" placeholder="Минимум 6 символов"><div class="err" id="regPassErr"></div></div>',
         '<div class="field"><label for="regPass2">Повторите пароль</label><input id="regPass2" type="password" autocomplete="new-password" placeholder="Ещё раз"><div class="err" id="regPass2Err"></div></div>',
+        '<label class="pw-toggle"><input type="checkbox" id="regShowPass"> Показать пароль</label>',
         '<button class="primary-btn" id="regSubmit">Создать аккаунт</button>',
         '<div class="switch-line">Уже есть аккаунт? <button data-switch="login">Войти</button></div>'
       ].join("");
       body.querySelector('[data-switch="login"]').addEventListener("click", function(){ openAuth("login"); });
+      var rsp = document.getElementById("regShowPass");
+      if(rsp) rsp.addEventListener("change", function(){
+        var t = this.checked ? "text" : "password";
+        ["regPass","regPass2"].forEach(function(id){ var e = document.getElementById(id); if(e) e.type = t; });
+      });
       document.getElementById("regSubmit").addEventListener("click", doRegister);
     } else {
       title.textContent = "Вход в DematrixShop";
@@ -1994,6 +2024,7 @@ addP("cr","80 гемов",96,199,"gem");
         '<div id="paneEmail">' +
           '<div class="field"><label for="logEmail">Email</label><input id="logEmail" type="email" autocomplete="email" placeholder="you@example.com"><div class="err" id="logEmailErr"></div></div>' +
           '<div class="field"><label for="logPass">Пароль</label><input id="logPass" type="password" autocomplete="current-password" placeholder="Ваш пароль"><div class="err" id="logPassErr"></div></div>' +
+          '<label class="pw-toggle"><input type="checkbox" id="logShowPass"> Показать пароль</label>' +
           '<button class="primary-btn" id="logSubmit">Войти</button>' +
         '</div>' +
         '<div id="paneId" style="display:none">' +
@@ -2018,6 +2049,11 @@ addP("cr","80 гемов",96,199,"gem");
       tabE.addEventListener("click", function(){ showTab("email"); });
       tabI.addEventListener("click", function(){ showTab("id"); });
       document.getElementById("logSubmit").addEventListener("click", doLogin);
+      var lsp = document.getElementById("logShowPass");
+      if(lsp) lsp.addEventListener("change", function(){
+        var e = document.getElementById("logPass");
+        if(e) e.type = this.checked ? "text" : "password";
+      });
       document.getElementById("logIdSubmit").addEventListener("click", function(){ loginById(document.getElementById("logId").value); });
       var li = document.getElementById("logId");
       if(li) li.addEventListener("keydown", function(e){ if(e.key === "Enter"){ loginById(this.value); } });
@@ -2052,7 +2088,31 @@ addP("cr","80 гемов",96,199,"gem");
     saveAll();
     renderUserArea();
     closeModal("authModal");
-    toast("Аккаунт создан. Добро пожаловать, " + name + "!");
+    toast("Аккаунт создан! Ваш Dematrix ID: " + newUid);
+    showIdCard(newUid, name);
+  }
+
+  /* Показать новый Dematrix ID сразу после регистрации */
+  function showIdCard(uid, name){
+    var body = document.getElementById("authBody");
+    var title = document.getElementById("authTitle");
+    if(!body || !title) return;
+    title.textContent = "Готово";
+    body.innerHTML =
+      '<div class="idcard">' +
+        '<div class="idcard-lbl">Ваш Dematrix ID</div>' +
+        '<div class="idcard-num" id="newIdNum">' + esc(String(uid)) + '</div>' +
+        '<div class="idcard-hint">Сохраните его — по нему можно войти без email и пароля.</div>' +
+      '</div>' +
+      '<button class="primary-btn" id="idCopy">Скопировать ID</button>' +
+      '<button class="ghost-btn" id="idDone" style="width:100%;margin-top:8px">Продолжить</button>';
+    var cp = document.getElementById("idCopy");
+    if(cp) cp.addEventListener("click", function(){
+      try{ navigator.clipboard.writeText(String(uid)); toast("ID скопирован"); }catch(e){ toast("ID: " + uid); }
+    });
+    var dn = document.getElementById("idDone");
+    if(dn) dn.addEventListener("click", function(){ closeModal("authModal"); });
+    openModal("authModal");
   }
 
   function doLogin(){
@@ -6125,9 +6185,20 @@ var ADMIN_PASSWORD = "Dematrix2026";
     return h;
   }
 
+  function supSchedule(){
+    var now = new Date();
+    var h = now.getHours(), m = now.getMinutes();
+    var t = h * 60 + m;
+    var open = (t >= 9 * 60 && t < 13 * 60) || (t >= 14 * 60 && t < 19 * 60) || (t >= 20 * 60 && t < 23 * 60);
+    return open;
+  }
   function renderChatBox(){
+    var on = supSchedule();
+    var head = on
+      ? '<span class="dot"></span><div><b>Поддержка DematrixShop</b><br><small>Онлайн · перерыв 13:00–14:00 и 19:00–20:00</small></div>'
+      : '<span class="dot off"></span><div><b>Поддержка DematrixShop</b><br><small>Перерыв · ответим после 14:00 или 20:00</small></div>';
     return '<div class="chat-box">' +
-      '<div class="chat-head"><span class="dot"></span><div><b>Поддержка DematrixShop</b><br><small>Онлайн · сообщение уходит в Telegram поддержки</small></div></div>' +
+      '<div class="chat-head">' + head + '</div>' +
       '<div class="chat-log" id="chatLog">' + loadThread().msgs.map(function(m){ return '<div class="chat-msg ' + (m.from === "user" ? "me" : "bot") + '">' + esc(m.text) + '<span class="t">' + esc(chatTimeOf(m)) + '</span></div>'; }).join("") + '</div>' +
       '<div class="chat-form"><input id="chatInput" type="text" placeholder="Напишите сообщение…" maxlength="500" autocomplete="off"><button id="chatSend">Отправить</button></div>' +
     '</div>';
