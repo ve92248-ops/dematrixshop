@@ -1453,12 +1453,13 @@
     {id:"mlbb",    name:"Mobile Legends: Bang Bang", cur:"Алмазы", ic:"gem", c1:"#0b2a4a", c2:"#f0b429", sub:"MOONTON"},
     {id:"genshin", name:"Genshin Impact",        cur:"Гемы",   ic:"moon", c1:"#2c3e63", c2:"#7ec8e3", sub:"HOYOVERSE"},
     {id:"roblox",  name:"Roblox",                cur:"Robux",  ic:"vbuck", c1:"#1f1f26", c2:"#e2231a", sub:"ROBLOX"},
-    {id:"warframe", name:"Warframe",               cur:"Платина", ic:"gem", c1:"#0b1b2b", c2:"#4a90d9", sub:"DIGITAL EXTREMES"}
+    {id:"warframe", name:"Warframe",               cur:"Платина", ic:"gem", c1:"#0b1b2b", c2:"#4a90d9", sub:"DIGITAL EXTREMES"},
+    {id:"stumble", name:"Stumble Guys",        cur:"Гемы",     ic:"gem", c1:"#1c2b1c", c2:"#7ed957", sub:"KITKAJU"}
   ];
   var GAME_ART = {
     pubg:"coin", bs:"star", cr:"gem", coc:"shield", so2:"gem2", fn:"play", cod:"play", warframe:"gem"
   };
-  var GAME_IMG = {pubg:"pubg-cover.png", bs:"brawl-cover.png", cr:"clash-royale-cover.png", coc:"clash-of-clans-cover.png", so2:"standoff-cover.png", fn:"fortnite-cover.jpg", cod:"cod-cover.jpg", mlbb:"mlbb-cover.png", genshin:"genshin-cover.jpg", roblox:"roblox-cover.png", warframe:"warframe-cover.png"};
+  var GAME_IMG = {pubg:"pubg-cover.png", bs:"brawl-cover.png", cr:"clash-royale-cover.png", coc:"clash-of-clans-cover.png", so2:"standoff-cover.png", fn:"fortnite-cover.jpg", cod:"cod-cover.jpg", mlbb:"mlbb-cover.png", genshin:"genshin-cover.jpg", roblox:"roblox-cover.png", warframe:"warframe-cover.png", stumble:"stumble-cover.png"};
   GAMES.forEach(function(g){ g.artKind = GAME_ART[g.id] || "gem"; g.cover = GAME_IMG[g.id] || cover(g); g.kind = "games"; });
 
   var CATEGORIES = {games:"Игры", services:"Сервисы"};
@@ -1517,6 +1518,14 @@ addP("cr","80 гемов",96,199,"gem");
   addP("so2","Голда 3000",2599,3299,"coin");
   addP("so2","Боевой пропуск (текущий сезон)",349,0,"voucher");
   addP("so2","Боевой пропуск + 10 уровней",849,0,"voucher");
+  addP("stumble","Гемы 250",64,99,"gem");
+  addP("stumble","Гемы 800",177,199,"gem");
+  addP("stumble","Гемы 1600",273,299,"gem");
+  addP("stumble","Гемы 5000",649,0,"gem");
+  addP("stumble","Гемы 10 000",1289,1399,"gem");
+  addP("stumble","Гемы 15 000",1929,1999,"gem");
+  addP("stumble","Гемы 25 000",3209,0,"gem");
+  addP("stumble","Гемы 50 000",6419,0,"gem");
   addP("fn","В-баксы 800",463,599,"coin");
   addP("fn","В-баксы 2400",1159,1499,"coin");
   addP("fn","В-баксы 4500",1859,2399,"coin");
@@ -2278,6 +2287,7 @@ addP("cr","80 гемов",96,199,"gem");
       cr:"Кристаллы и пропуска для Clash Royale (Россия/РБ).",
       coc:"Кристаллы и золотой пропуск для Clash of Clans (Россия/РБ).",
       so2:"Голда и боевой пропуск для Standoff 2.",
+      stumble:"Гемы для Stumble Guys — на покупку уровней, премиум-пропуска и скинов.",
       fn:"В-баксы и боевой пропуск для Fortnite.",
       discord:"Nitro и Nitro Basic для Discord: подписка зачисляется на ваш аккаунт сразу после оплаты.",
       warframe:"Платина для Warframe: официальное пополнение через вход в аккаунт. Зачисление в течение нескольких минут.",
@@ -3011,7 +3021,7 @@ addP("cr","80 гемов",96,199,"gem");
 
   /* ---------- cart ---------- */
 
-  var GAME_FIELDS = { pubg: [{k:"id", label:"ID в PUBG Mobile", type:"digits", ph:"Например 5123456789"}], tgstars: [{k:"tg", label:"Имя пользователя (username)", type:"tg", ph:"@username"}], bs: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], cr: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], coc: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], so2: [{k:"id", label:"ID в Standoff 2", type:"digits", ph:"Введите ID"}], fn: [{k:"login", label:"Электронная почта", type:"email", ph:"name@mail.ru"}, {k:"pass", label:"Пароль от аккаунта", type:"password", ph:"Пароль Epic Games"}], cod: [{k:"login", label:"Электронная почта", type:"email", ph:"name@mail.ru"}, {k:"pass", label:"Пароль от аккаунта", type:"password", ph:"Пароль аккаунта"}], mlbb: [{k:"id", label:"Player ID", type:"digits", ph:"Введите Player ID"}, {k:"server", label:"Server ID", type:"digits", ph:"Например 2001"}], genshin: [{k:"uid", label:"UID", type:"digits", ph:"Например 812345678"}], warframe: [{k:"login", label:"Логин Warframe", type:"text", ph:"Введите логин аккаунта"}]};
+  var GAME_FIELDS = { pubg: [{k:"id", label:"ID в PUBG Mobile", type:"digits", ph:"Например 5123456789"}], tgstars: [{k:"tg", label:"Имя пользователя (username)", type:"tg", ph:"@username"}], bs: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], cr: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], coc: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], so2: [{k:"id", label:"ID в Standoff 2", type:"digits", ph:"Введите ID"}], fn: [{k:"login", label:"Электронная почта", type:"email", ph:"name@mail.ru"}, {k:"pass", label:"Пароль от аккаунта", type:"password", ph:"Пароль Epic Games"}], cod: [{k:"login", label:"Электронная почта", type:"email", ph:"name@mail.ru"}, {k:"pass", label:"Пароль от аккаунта", type:"password", ph:"Пароль аккаунта"}], mlbb: [{k:"id", label:"Player ID", type:"digits", ph:"Введите Player ID"}, {k:"server", label:"Server ID", type:"digits", ph:"Например 2001"}], genshin: [{k:"uid", label:"UID", type:"digits", ph:"Например 812345678"}], warframe: [{k:"login", label:"Логин Warframe", type:"text", ph:"Введите логин аккаунта"}], stumble: [{k:"nick", label:"Имя в игре", type:"text", ph:"Например DonnyCat"}]};
   function gameNeedsId(ref){ return !!GAME_FIELDS[ref]; }
   function gameIdOf(ref){
     var ids = state.gameIds || {};
