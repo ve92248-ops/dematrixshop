@@ -1454,12 +1454,13 @@
     {id:"genshin", name:"Genshin Impact",        cur:"Гемы",   ic:"moon", c1:"#2c3e63", c2:"#7ec8e3", sub:"HOYOVERSE"},
     {id:"roblox",  name:"Roblox",                cur:"Robux",  ic:"vbuck", c1:"#1f1f26", c2:"#e2231a", sub:"ROBLOX"},
     {id:"warframe", name:"Warframe",               cur:"Платина", ic:"gem", c1:"#0b1b2b", c2:"#4a90d9", sub:"DIGITAL EXTREMES"},
-    {id:"stumble", name:"Stumble Guys",        cur:"Гемы",     ic:"gem", c1:"#1c2b1c", c2:"#7ed957", sub:"KITKAJU"}
+    {id:"stumble", name:"Stumble Guys",        cur:"Гемы",     ic:"gem", c1:"#1c2b1c", c2:"#7ed957", sub:"KITKAJU"},
+    {id:"hayday", name:"Hay Day",             cur:"Алмазы",   ic:"gem", c1:"#2e4a1e", c2:"#f0c14b", sub:"SUPERCELL"}
   ];
   var GAME_ART = {
     pubg:"coin", bs:"star", cr:"gem", coc:"shield", so2:"gem2", fn:"play", cod:"play", warframe:"gem"
   };
-  var GAME_IMG = {pubg:"pubg-cover.png", bs:"brawl-cover.png", cr:"clash-royale-cover.png", coc:"clash-of-clans-cover.png", so2:"standoff-cover.png", fn:"fortnite-cover.jpg", cod:"cod-cover.jpg", mlbb:"mlbb-cover.png", genshin:"genshin-cover.jpg", roblox:"roblox-cover.png", warframe:"warframe-cover.png", stumble:"stumble-cover.png"};
+  var GAME_IMG = {pubg:"pubg-cover.png", bs:"brawl-cover.png", cr:"clash-royale-cover.png", coc:"clash-of-clans-cover.png", so2:"standoff-cover.png", fn:"fortnite-cover.jpg", cod:"cod-cover.jpg", mlbb:"mlbb-cover.png", genshin:"genshin-cover.jpg", roblox:"roblox-cover.png", warframe:"warframe-cover.png", stumble:"stumble-cover.png", hayday:"hayday-cover.png"};
   GAMES.forEach(function(g){ g.artKind = GAME_ART[g.id] || "gem"; g.cover = GAME_IMG[g.id] || cover(g); g.kind = "games"; });
 
   var CATEGORIES = {games:"Игры", services:"Сервисы"};
@@ -1526,6 +1527,18 @@ addP("cr","80 гемов",96,199,"gem");
   addP("stumble","Гемы 15 000",1929,1999,"gem");
   addP("stumble","Гемы 25 000",3209,0,"gem");
   addP("stumble","Гемы 50 000",6419,0,"gem");
+  addP("hayday","50 бриллиантов",199,220,"gem");
+  addP("hayday","130 бриллиантов",476,499,"gem");
+  addP("hayday","275 бриллиантов",959,999,"gem");
+  addP("hayday","570 бриллиантов",1929,1999,"gem");
+  addP("hayday","1500 бриллиантов",3849,3999,"gem");
+  addP("hayday","4000 бриллиантов",9619,9999,"gem");
+  addP("hayday","Куча монет",99,119,"coin");
+  addP("hayday","Мешочек монет",278,299,"coin");
+  addP("hayday","Куль монет",779,999,"coin");
+  addP("hayday","Ящик монет",1449,1499,"coin");
+  addP("hayday","Сундук монет",2879,2999,"coin");
+  addP("hayday","Кофр монет",7679,7999,"coin");
   addP("fn","В-баксы 800",463,599,"coin");
   addP("fn","В-баксы 2400",1159,1499,"coin");
   addP("fn","В-баксы 4500",1859,2399,"coin");
@@ -2288,6 +2301,7 @@ addP("cr","80 гемов",96,199,"gem");
       coc:"Кристаллы и золотой пропуск для Clash of Clans (Россия/РБ).",
       so2:"Голда и боевой пропуск для Standoff 2.",
       stumble:"Гемы для Stumble Guys — на покупку уровней, премиум-пропуска и скинов.",
+      hayday:"Алмазы, монеты и пропуск для Hay Day (Россия/РБ).",
       fn:"В-баксы и боевой пропуск для Fortnite.",
       discord:"Nitro и Nitro Basic для Discord: подписка зачисляется на ваш аккаунт сразу после оплаты.",
       warframe:"Платина для Warframe: официальное пополнение через вход в аккаунт. Зачисление в течение нескольких минут.",
@@ -3021,7 +3035,7 @@ addP("cr","80 гемов",96,199,"gem");
 
   /* ---------- cart ---------- */
 
-  var GAME_FIELDS = { pubg: [{k:"id", label:"ID в PUBG Mobile", type:"digits", ph:"Например 5123456789"}], tgstars: [{k:"tg", label:"Имя пользователя (username)", type:"tg", ph:"@username"}], bs: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], cr: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], coc: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], so2: [{k:"id", label:"ID в Standoff 2", type:"digits", ph:"Введите ID"}], fn: [{k:"login", label:"Электронная почта", type:"email", ph:"name@mail.ru"}, {k:"pass", label:"Пароль от аккаунта", type:"password", ph:"Пароль Epic Games"}], cod: [{k:"login", label:"Электронная почта", type:"email", ph:"name@mail.ru"}, {k:"pass", label:"Пароль от аккаунта", type:"password", ph:"Пароль аккаунта"}], mlbb: [{k:"id", label:"Player ID", type:"digits", ph:"Введите Player ID"}, {k:"server", label:"Server ID", type:"digits", ph:"Например 2001"}], genshin: [{k:"uid", label:"UID", type:"digits", ph:"Например 812345678"}], warframe: [{k:"login", label:"Логин Warframe", type:"text", ph:"Введите логин аккаунта"}], stumble: [{k:"nick", label:"Имя в игре", type:"text", ph:"Например DonnyCat"}]};
+  var GAME_FIELDS = { pubg: [{k:"id", label:"ID в PUBG Mobile", type:"digits", ph:"Например 5123456789"}], tgstars: [{k:"tg", label:"Имя пользователя (username)", type:"tg", ph:"@username"}], bs: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], cr: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], coc: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], so2: [{k:"id", label:"ID в Standoff 2", type:"digits", ph:"Введите ID"}], fn: [{k:"login", label:"Электронная почта", type:"email", ph:"name@mail.ru"}, {k:"pass", label:"Пароль от аккаунта", type:"password", ph:"Пароль Epic Games"}], cod: [{k:"login", label:"Электронная почта", type:"email", ph:"name@mail.ru"}, {k:"pass", label:"Пароль от аккаунта", type:"password", ph:"Пароль аккаунта"}], mlbb: [{k:"id", label:"Player ID", type:"digits", ph:"Введите Player ID"}, {k:"server", label:"Server ID", type:"digits", ph:"Например 2001"}], genshin: [{k:"uid", label:"UID", type:"digits", ph:"Например 812345678"}], warframe: [{k:"login", label:"Логин Warframe", type:"text", ph:"Введите логин аккаунта"}], stumble: [{k:"nick", label:"Имя в игре", type:"text", ph:"Например DonnyCat"}], hayday: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}]};
   function gameNeedsId(ref){ return !!GAME_FIELDS[ref]; }
   function gameIdOf(ref){
     var ids = state.gameIds || {};
