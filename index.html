@@ -3224,7 +3224,7 @@ addP("cr","80 гемов",96,199,"gem");
         (old > sub ? '<div class="sum-line"><span>Выгода по скидкам</span><span>−'+money(old-sub)+'</span></div>' : '')+
         (cartHasSteam()
           ? '<div class="sum-line"><span>Комиссия Steam (уже в сумме)</span><span>8%</span></div>'
-          : '<div class="sum-line"><span>Комиссия 3%</span><span>+'+money(commissionOf(sub))+'</span></div>')+
+          : '<div class="sum-line"><span>Комиссия платёжной системы</span><span>+'+money(commissionOf(sub))+'</span></div>')+
         '<div class="sum-line total"><span>Итого</span><span>'+money(cartTotal())+'</span></div>'+
         '<button class="clear-cart" id="clearCart">Очистить корзину</button>';
 
@@ -3265,7 +3265,7 @@ addP("cr","80 гемов",96,199,"gem");
     var h = '<div class="pay-summary">'+
       (isDir ? '<div class="line"><span>Товар</span><span style="text-align:right;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(cartItemName(productById(state.directOrder.itemId))) + '</span></div>' : '')+
       '<div class="line"><span>' + (isRb ? 'Robux' : (isSt ? 'Пополнение Steam' : (isDir ? 'Цена' : 'Товаров'))) + '</span><span>' + (isRb ? state.robloxOrder.amount + ' R$' : (isSt ? money(steamPaySum()) : (isDir ? money(directSum()) : cartQty()))) + '</span></div>'+
-      ((isSt || isDir) ? '<div class="line"><span>Комиссия 3%</span><span>+'+money(commissionOf(sub))+'</span></div>' : '')+
+      ((isSt || isDir) ? '<div class="line"><span>Комиссия платёжной системы</span><span>+'+money(commissionOf(sub))+'</span></div>' : '')+
       ((isSt || isDir) ? '' : '<div class="line"><span>Сумма</span><span>'+money(sub)+'</span></div>')+
       (bonus[payMethod] ? '<div class="line"><span>Бонус способа оплаты</span><span>−'+money(-bonus[payMethod])+'</span></div>' : '')+
       '<div class="line total"><span>' + ((isSt || isDir) ? 'Итог с комиссией' : 'К оплате') + '</span><span id="payTotal">'+money(total + (bonus[payMethod]||0))+'</span></div>'+
