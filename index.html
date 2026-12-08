@@ -5181,6 +5181,36 @@ var ADMIN_PASSWORD = "Dematrix2026";
 
 
   /* ---------- админ: обращения покупателей ---------- */
+  var supSse = null, supSseKey = "";
+  function openChatStream(){
+    try{
+      if(typeof EventSource === "undefined") return;
+      var k = chatThreadKey();
+      if(supSse && supSseKey === k) return;
+      closeChatStream();
+      supSseKey = k;
+      supSse = new EventSource("/api/chat/stream?key=" + encodeURIComponent(k));
+      supSse.onmessage = function(ev){
+        try{
+          var d = JSON.parse(ev.data);
+          if(d && d.type === "chat" && d.chat && Array.isArray(d.chat.msgs)){
+            var t = adminChats();
+            var cur = t[k] || {msgs: []};
+            if((d.chat.msgs || []).length >= (cur.msgs || []).length){
+              t[k] = d.chat;
+              saveChats(t);
+              if(chatOpen) renderProfile();
+            }
+          }
+        }catch(e){}
+      };
+    }catch(e){ supSse = null; }
+  }
+  function closeChatStream(){
+    try{ if(supSse){ supSse.close(); } }catch(e){}
+    supSse = null; supSseKey = "";
+  }
+
   function chatThreadKey(){
     return state.user && state.user.email ? state.user.email : "guest";
   }
@@ -6194,6 +6224,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
         if(a === "chat"){
           chatOpen = true;
           if(!loadThread().msgs.length) pushMsg("auto", "Здравствуйте! Это поддержка DematrixShop. Опишите проблему — поможем с заказом, оплатой или зачислением.");
+          openChatStream();
           pollSupReplies();
           renderProfile();
           return;
