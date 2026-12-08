@@ -3560,10 +3560,8 @@ addP("cr","80 гемов",96,199,"gem");
       return Promise.resolve({ok: tgSrvCfg.configured, description: tgSrvCfg.configured ? "сервер подключён" : "не настроен"});
     }
     if(method === "getUpdates"){
-      var off = (payload && payload.offset) || 0;
-      return apiFetch("/api/tg/updates?offset=" + encodeURIComponent(off), {admin: true}).then(function(j){
-        return j || {ok: false};
-      });
+      /* слушатель Telegram — только сервер, страница получает ответы через SSE */
+      return Promise.resolve({ok: false, result: []});
     }
     if(method === "sendMessage"){
       return apiFetch("/api/tg/send", {method: "POST", body: {
