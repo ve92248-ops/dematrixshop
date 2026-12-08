@@ -834,4 +834,4 @@ server.listen(PORT, function(){
   console.log("Заявки: " + db.orders.length + ", чатов: " + Object.keys(db.chats).length);
 });
 
-loadDbRemote().finally(function(){ tgLoop(); });
+loadDbRemote().finally(function(){ /* tgLoop отключён: простой режим без серверного опроса */ });
