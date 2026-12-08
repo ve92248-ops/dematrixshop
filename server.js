@@ -122,7 +122,7 @@ async function tgPoll(){
   }catch(e){ return; }
   let j;
   try{ j = await r.json(); }catch(e){ return; }
-  if(!j || !j.ok || !Array.isArray(j.result)) return;
+  if(!j || !j.ok || !Array.isArray(j.result)){ db.tgDiag = {callErr: String((j && (j.description||j.error_code)) || "нет ответа").slice(0,80), at: Date.now()}; return; }
   let changed = false;
   for(const up of j.result){
     if(up.update_id > tgLastUpdate) tgLastUpdate = up.update_id;
