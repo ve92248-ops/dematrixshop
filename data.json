@@ -424,6 +424,19 @@
       "name": "LiveTest",
       "email": "chk-639323819988355431",
       "updated": 1796767199405
+    },
+    "fin-639323821519777695": {
+      "msgs": [
+        {
+          "from": "user",
+          "text": "final test",
+          "ts": 1796767352550,
+          "read": false
+        }
+      ],
+      "name": "LiveTest",
+      "email": "fin-639323821519777695",
+      "updated": 1796767352550
     }
   },
   "seq": 113,
