@@ -896,6 +896,19 @@
       "name": "T2User",
       "email": "t2-639323877959707146",
       "updated": 1796772996314
+    },
+    "ывавыало@gmail.com": {
+      "msgs": [
+        {
+          "from": "user",
+          "text": "фыв",
+          "ts": 1796773855224,
+          "read": false
+        }
+      ],
+      "name": "adssad",
+      "email": "ывавыало@gmail.com",
+      "updated": 1796773855224
     }
   },
   "seq": 113,
