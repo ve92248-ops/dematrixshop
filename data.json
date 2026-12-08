@@ -215,10 +215,29 @@
       "method": "sbp",
       "status": "cancelled",
       "updated": 1796694130727
+    },
+    {
+      "id": "QR159709",
+      "num": 109,
+      "n": 109,
+      "ts": 1796694159709,
+      "sum": 2883,
+      "items": [
+        74
+      ],
+      "names": [
+        "Genshin Impact — 1980 + 260 кристаллов (2 799 ₽)"
+      ],
+      "user": "M.  B. B b",
+      "email": "ve92248@gmail.com",
+      "gameId": "",
+      "details": [],
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {},
-  "seq": 109,
+  "seq": 110,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
