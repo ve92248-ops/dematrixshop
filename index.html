@@ -3629,7 +3629,8 @@ addP("cr","80 гемов",96,199,"gem");
     L2.push(tgEsc(text));
     L2.push("");
     L2.push("<i>Ответьте на это сообщение — текст уйдёт покупателю в чат на сайте.</i>");
-    apiFetch("/api/tg/send", {method: "POST", body: {text: L2.join("\n")}}).then(function(j){
+    var chatKey = (state.user && state.user.email) ? state.user.email : from;
+    apiFetch("/api/tg/send", {method: "POST", body: {text: L2.join("\n"), chatKey: chatKey}}).then(function(j){
       if(j && j.ok){ safeSet("dematrix-sup-last", String(j.message_id || "")); return; }
       pushMsg("auto", "Сообщение сохранено на сайте. Telegram-поддержка не подключена: сообщите администратору, что нужно задать токен и Chat ID.");
       if(chatOpen) renderProfile();
