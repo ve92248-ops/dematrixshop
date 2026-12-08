@@ -144,7 +144,9 @@ async function tgPoll(){
           if(mm) who = mm[1].trim();
         }
         let key = null;
-        if(who){
+        if(tgNotifyKey && db.chats[tgNotifyKey]) key = tgNotifyKey;
+        if(!key && tgActiveKey && db.chats[tgActiveKey]) key = tgActiveKey;
+        if(!key && who){
           const wl = who.toLowerCase();
           Object.keys(db.chats || {}).forEach(k => {
             if(key) return;
@@ -152,17 +154,8 @@ async function tgPoll(){
             if(th.name === who) key = k;
             else if(String(k).toLowerCase() === wl) key = k;
           });
-          if(!key){
-            Object.keys(db.chats || {}).forEach(k => {
-              if(key) return;
-              const th = db.chats[k] || {};
-              if(th.name && String(th.name).toLowerCase().indexOf(wl) > -1) key = k;
-            });
-          }
         }
-        if(!key) key = tgNotifyKey;
-        if(!key || !db.chats[key]) key = tgActiveKey;
-        if(!key || !db.chats[key]){
+        if(!key){
           let best = null, bestTs = 0;
           Object.keys(db.chats || {}).forEach(k => {
             const th = db.chats[k] || {};
