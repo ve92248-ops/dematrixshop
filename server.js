@@ -738,22 +738,6 @@ const server = http.createServer(async function(req, res){
     return json(res, 200, {ok: true, lastUpdate: tgLastUpdate, orders: db.orders.map(o => ({id: o.id, status: o.status}))});
   }
 
-  // Отдача обновлений из Telegram для страницы поддержки
-  if(p === "/api/tg/updates" && req.method === "GET"){
-    if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
-    if(!db.tg.token) return json(res, 503, {ok: false, error: "not configured"});
-    try{
-      const r = await fetch("https://api.telegram.org/bot" + db.tg.token + "/getUpdates?offset=" + (tgLastUpdate + 1) + "&timeout=0&limit=20&allowed_updates=%5B%22message%22%2C%22callback_query%22%5D");
-      const j = await r.json();
-      if(!j || !j.ok) return json(res, 200, {ok: false, result: [], description: (j && j.description) || ""});
-      for(const up of (j.result || [])){
-        if(up.update_id > tgLastUpdate) tgLastUpdate = up.update_id;
-      }
-      return json(res, 200, {ok: true, result: j.result || [], lastUpdate: tgLastUpdate});
-    }catch(e){
-      return json(res, 200, {ok: false, result: [], error: String(e.message || e)});
-    }
-  }
 
   // ---------- статика ----------
   let file = p === "/" ? "/index.html" : p;
