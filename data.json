@@ -476,6 +476,19 @@
       "name": "ProbeUser",
       "email": "probe-639323822640383270",
       "updated": 1796767464621
+    },
+    "dg-639323824098828801": {
+      "msgs": [
+        {
+          "from": "user",
+          "text": "diag msg",
+          "ts": 1796767610448,
+          "read": false
+        }
+      ],
+      "name": "DiagUser",
+      "email": "dg-639323824098828801",
+      "updated": 1796767610448
     }
   },
   "seq": 113,
