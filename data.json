@@ -463,6 +463,19 @@
       "name": "TraceUser",
       "email": "trace-639323822316841015",
       "updated": 1796767432301
+    },
+    "probe-639323822640383270": {
+      "msgs": [
+        {
+          "from": "user",
+          "text": "reply me",
+          "ts": 1796767464621,
+          "read": false
+        }
+      ],
+      "name": "ProbeUser",
+      "email": "probe-639323822640383270",
+      "updated": 1796767464621
     }
   },
   "seq": 113,
