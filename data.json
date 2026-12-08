@@ -844,6 +844,19 @@
       "name": "Fin2User",
       "email": "fin2-639323874406848669",
       "updated": 1796772641067
+    },
+    "wh-639323874613578191": {
+      "msgs": [
+        {
+          "from": "user",
+          "text": "????? ?????? ???????",
+          "ts": 1796772661722,
+          "read": false
+        }
+      ],
+      "name": "WhUser",
+      "email": "wh-639323874613578191",
+      "updated": 1796772661722
     }
   },
   "seq": 113,
@@ -855,7 +868,7 @@
   "tgLastUpdate": 321703414,
   "tgDiag": {
     "callErr": "Conflict: can't use getUpdates method while webhook is active; use deleteWebhook",
-    "at": 1796772637838
+    "at": 1796772657631
   },
-  "tgBeat": 1796772639838
+  "tgBeat": 1796772659632
 }
