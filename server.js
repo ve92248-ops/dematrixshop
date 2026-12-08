@@ -277,6 +277,14 @@ const MIME = {".html":"text/html; charset=utf-8", ".js":"application/javascript;
   ".css":"text/css; charset=utf-8", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg",
   ".webp":"image/webp", ".svg":"image/svg+xml", ".json":"application/json; charset=utf-8", ".ico":"image/x-icon"};
 
+const sseClients = new Set();
+function sseBroadcast(key, payload){
+  const msg = "data: " + JSON.stringify(payload) + "\n\n";
+  sseClients.forEach(function(c){
+    if(c.key === key || key === "*"){ try { c.res.write(msg); } catch(e){} }
+  });
+}
+
 const server = http.createServer(async function(req, res){
   const url = new URL(req.url, "http://" + (req.headers.host || "localhost"));
   const p = url.pathname;
@@ -616,7 +624,26 @@ const server = http.createServer(async function(req, res){
     db.chats[key].msgs.push({from: from, text: text, ts: Date.now(), read: from === "admin"});
     db.chats[key].updated = Date.now();
     saveDb();
+    sseBroadcast(key, {type: "chat", key: key, chat: db.chats[key]});
     return json(res, 200, {ok: true, chat: db.chats[key]});
+  }
+
+  // Поток событий чата (Server-Sent Events) — мгновенная доставка сообщений
+  if(p === "/api/chat/stream" && req.method === "GET"){
+    const key = String(url.searchParams.get("key") || "").slice(0,160);
+    if(!key) return json(res, 400, {error: "key required"});
+    res.writeHead(200, {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      "Connection": "keep-alive",
+      "X-Accel-Buffering": "no"
+    });
+    res.write("retry: 3000\n\n");
+    const client = {key: key, res: res};
+    sseClients.add(client);
+    const ping = setInterval(function(){ try { res.write(": ping\n\n"); } catch(e){} }, 25000);
+    req.on("close", function(){ clearInterval(ping); sseClients.delete(client); });
+    return;
   }
 
   if(p.startsWith("/api/chat/") && req.method === "GET"){
