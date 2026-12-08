@@ -104,6 +104,7 @@ function tgApi(method, payload){
 }
 let tgLastUpdate = db.tgLastUpdate || 0;
 let tgNotifyKey = "";
+let tgActiveKey = "";
 function tgSaveOffset(){ db.tgLastUpdate = tgLastUpdate; saveDb(); }
 
 let tgPollBusy = null;
@@ -136,10 +137,12 @@ async function tgPoll(){
       try{ isCmd = (await handleTgCommand(msg)) || false; }catch(e){}
       if(isCmd){ changed = true; continue; }
       {
-        const src = msg.reply_to_message && msg.reply_to_message.text ? String(msg.reply_to_message.text).replace(/<[^>]*>/g, "") : "";
         let who = "";
-        const mm = src.match(/От:\s*([^\n]+)/);
-        if(mm) who = mm[1].trim();
+        if(msg.reply_to_message && msg.reply_to_message.text){
+          const src = String(msg.reply_to_message.text).replace(/<[^>]*>/g, "");
+          const mm = src.match(/От:\s*([^\n]+)/);
+          if(mm) who = mm[1].trim();
+        }
         let key = null;
         if(who){
           const wl = who.toLowerCase();
@@ -149,16 +152,17 @@ async function tgPoll(){
             if(th.name === who) key = k;
             else if(String(k).toLowerCase() === wl) key = k;
           });
+          if(!key){
+            Object.keys(db.chats || {}).forEach(k => {
+              if(key) return;
+              const th = db.chats[k] || {};
+              if(th.name && String(th.name).toLowerCase().indexOf(wl) > -1) key = k;
+            });
+          }
         }
-        if(!key && who){
-          Object.keys(db.chats || {}).forEach(k => {
-            if(key) return;
-            const th = db.chats[k] || {};
-            if(th.name && String(th.name).toLowerCase().indexOf(who.toLowerCase()) > -1) key = k;
-          });
-        }
-        if(!key && tgNotifyKey && db.chats[tgNotifyKey]) key = tgNotifyKey;
-        if(!key){
+        if(!key) key = tgNotifyKey;
+        if(!key || !db.chats[key]) key = tgActiveKey;
+        if(!key || !db.chats[key]){
           let best = null, bestTs = 0;
           Object.keys(db.chats || {}).forEach(k => {
             const th = db.chats[k] || {};
@@ -177,6 +181,7 @@ async function tgPoll(){
           db.chats[key].updated = Date.now();
           changed = true;
           sseBroadcast(key, {type: "chat", key: key, chat: db.chats[key]});
+          await ghSaveNow();
         }
       }
       continue;
@@ -679,7 +684,7 @@ const server = http.createServer(async function(req, res){
   if(p === "/api/chat/stream" && req.method === "GET"){
     const key = String(url.searchParams.get("key") || "").slice(0,160);
     if(!key) return json(res, 400, {error: "key required"});
-    tgNotifyKey = key;
+tgNotifyKey = key; tgActiveKey = key;
     res.writeHead(200, {
       "Content-Type": "text/event-stream; charset=utf-8",
       "Cache-Control": "no-cache, no-transform",
