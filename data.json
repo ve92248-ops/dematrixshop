@@ -670,5 +670,6 @@
   "tgDiag": {
     "callErr": "Conflict: terminated by other getUpdates request; make sure that only one bot in",
     "at": 1796769395589
-  }
+  },
+  "tgBeat": 1796769771200
 }
