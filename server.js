@@ -615,8 +615,7 @@ const server = http.createServer(async function(req, res){
   }
 
   if(p === "/api/orders/watch" && req.method === "GET"){
-    // Сайт присылает свои заказы, сервер опрашивает Telegram и возвращает актуальные статусы
-    try{ await tgPollOnce(); }catch(e){}
+    // Статусы читаются из памяти: Telegram опрашивает только серверный tgLoop
     const ids = String(url.searchParams.get("ids") || "").split(",").map(s => s.trim()).filter(Boolean);
     const list = ids.map(id => {
       const o = db.orders.find(x => x.id === id);
