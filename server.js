@@ -711,18 +711,6 @@ const server = http.createServer(async function(req, res){
       const jw = await wh.json();
       out.webhook = jw && jw.result ? {url: jw.result.url, pending: jw.result.pending_update_count, error: jw.result.last_error_message || ""} : null;
     }catch(e){ out.webhook = "err: " + e.message; }
-    if(url.searchParams.get("delwebhook") === "1"){
-      try{
-        const dw = await fetch("https://api.telegram.org/bot" + db.tg.token + "/deleteWebhook?drop_pending_updates=false");
-        const jd = await dw.json();
-        out.delwebhook = jd && jd.ok ? "ok" : String((jd && jd.description) || "fail");
-      }catch(e){ out.delwebhook = "err: " + e.message; }
-    }
-    try{
-      const gu = await fetch("https://api.telegram.org/bot" + db.tg.token + "/getUpdates?offset=-1&limit=1&timeout=0");
-      const jg = await gu.json();
-      out.directPoll = jg && jg.ok ? "ok" : String((jg && (jg.description || jg.error_code)) || "fail").slice(0, 80);
-    }catch(e){ out.directPoll = "err: " + e.message; }
     out.updates = "getUpdates вызывается только серверным циклом";
     out.tgLastUpdate = tgLastUpdate;
     out.beat = db.tgBeat || 0;
