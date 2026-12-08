@@ -280,6 +280,30 @@
       "method": "sbp",
       "status": "done",
       "updated": 1796738822144
+    },
+    {
+      "id": "QR870229",
+      "num": 112,
+      "n": 112,
+      "ts": 1796766870229,
+      "sum": 802,
+      "items": [
+        110
+      ],
+      "names": [
+        "Telegram Stars — 500 звёзд (779 ₽)"
+      ],
+      "user": "adssad",
+      "email": "ывавыало@gmail.com",
+      "gameId": "",
+      "details": [
+        {
+          "label": "TGSTARS · Имя пользователя (username)",
+          "value": "@adssa"
+        }
+      ],
+      "method": "sbp",
+      "status": "created"
     }
   ],
   "chats": {
@@ -336,7 +360,7 @@
       "updated": 1796766306829
     }
   },
-  "seq": 112,
+  "seq": 113,
   "tg": {
     "token": "7839553395:AAGhYS4AyIBcA1HuXR0ba0COc-YiQKc_6N8",
     "chat": "1359488697",
