@@ -164,7 +164,8 @@
         }
       ],
       "method": "sbp",
-      "status": "created"
+      "status": "paid",
+      "updated": 1796688188434
     }
   ],
   "chats": {},
