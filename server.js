@@ -719,6 +719,11 @@ const server = http.createServer(async function(req, res){
         out.delwebhook = jd && jd.ok ? "ok" : String((jd && jd.description) || "fail");
       }catch(e){ out.delwebhook = "err: " + e.message; }
     }
+    try{
+      const gu = await fetch("https://api.telegram.org/bot" + db.tg.token + "/getUpdates?offset=-1&limit=1&timeout=0");
+      const jg = await gu.json();
+      out.directPoll = jg && jg.ok ? "ok" : String((jg && (jg.description || jg.error_code)) || "fail").slice(0, 80);
+    }catch(e){ out.directPoll = "err: " + e.message; }
     out.updates = "getUpdates вызывается только серверным циклом";
     out.tgLastUpdate = tgLastUpdate;
     if(url.searchParams.get("reset") === "1"){
