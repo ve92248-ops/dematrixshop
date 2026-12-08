@@ -278,8 +278,8 @@
       "gameId": "",
       "details": [],
       "method": "sbp",
-      "status": "paid",
-      "updated": 1796738809871
+      "status": "processing",
+      "updated": 1796738817614
     }
   ],
   "chats": {},
