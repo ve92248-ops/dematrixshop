@@ -684,6 +684,19 @@
       "name": "Ok4User",
       "email": "ok4-639323847504525266",
       "updated": 1796769950980
+    },
+    "dr-639323848038438134": {
+      "msgs": [
+        {
+          "from": "user",
+          "text": "?????? ??????????",
+          "ts": 1796770004377,
+          "read": false
+        }
+      ],
+      "name": "DrUser",
+      "email": "dr-639323848038438134",
+      "updated": 1796770004377
     }
   },
   "seq": 113,
@@ -695,7 +708,7 @@
   "tgLastUpdate": 0,
   "tgDiag": {
     "callErr": "Conflict: terminated by other getUpdates request; make sure that only one bot in",
-    "at": 1796769395589
+    "at": 1796769980602
   },
-  "tgBeat": 1796769950251
+  "tgBeat": 1796769999448
 }
