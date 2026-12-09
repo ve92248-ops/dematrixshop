@@ -255,6 +255,8 @@ function statusBadge(st){
     h += '</aside>';
 
     if(search){ var q = search.toLowerCase(); list = list.filter(function(o){ return ((o.id||'')+' '+(o.user||'')+' '+(o.email||'')+' '+(o.gameId||'')+' '+(itemsText(o)||'')+' '+(o.num||o.n||'')).toLowerCase().indexOf(q) !== -1; }); }
+    var list = (tabName === "done" ? finished : active);
+    var need = active.filter(function(o){ return o.status === "created"; }).length;
     var sumAct = active.reduce(function(s,o){ return s + (Number(o.sum)||0); }, 0);
     h += '<header><div><h1>' + (tabName === "done" ? "Завершённые" : "Заказы") + '</h1>' +
          '<div class="sub">' + list.length + ' шт · ' + money(sumAct) + ' · ' + when(Date.now()) + '</div></div>' +
@@ -364,3 +366,4 @@ function statusBadge(st){
 </script>
 </body>
 </html>
+
