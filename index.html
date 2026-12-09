@@ -2282,7 +2282,21 @@ addP("cr","80 гемов",96,199,"gem");
     {tag:"Хит", ic:"gem", t:"Telegram Stars", d:"50 звёзд — 79 ₽ вместо 164 ₽", go:"К звёздам", c:"#54c1ef",
      act:function(){ state.activeCat = "services"; state.openGame = "tgstars"; renderFilters(); renderGrid(); scrollTop(); }},
     {tag:"Поддержка", ic:"chat", t:"Чат с администратором", d:"Ответим и поможем с заказом", go:"Написать в поддержку", c:"#ffc857",
-     act:function(){ if(!state.user){ openAuth("login"); return; } profTab = "support"; openProfile(); }}
+     act:function(){ if(!state.user){ openAuth("login"); return; } profTab = "support"; openProfile(); }},
+    {tag:"Купоны", ic:"voucher", t:"Купоны и промокоды", d:"Скидки на следующий заказ", go:"Мои купоны", c:"#a855f7",
+     act:function(){ if(!state.user){ openAuth("login"); return; } profTab = "coupons"; openProfile(); }},
+    {tag:"Задания", ic:"trophy", t:"Задания и XP", d:"Выполняйте и получайте награды", go:"Открыть задания", c:"#f59e0b",
+     act:function(){ if(!state.user){ openAuth("login"); return; } profTab = "tasks"; openProfile(); }},
+    {tag:"Steam", ic:"disc", t:"Пополнение Steam", d:"Зачисление на логин за 5 минут", go:"Пополнить Steam", c:"#54c1ef",
+     act:function(){ state.activeCat = "services"; state.openGame = "steam"; renderFilters(); renderGrid(); scrollTop(); }},
+    {tag:"Акции", ic:"bolt", t:"Скидки до 35%", d:"На популярные игры и сервисы", go:"Смотреть скидки", c:"#f43f5e",
+     act:function(){ state.activeCat = ""; state.openGame = null; renderFilters(); renderGrid(); scrollTop(); }},
+    {tag:"Roblox", ic:"crystals", t:"Robux без налога", d:"Перевод на ник, от 50 R$", go:"Купить Robux", c:"#22c55e",
+     act:function(){ state.activeCat = "games"; state.openGame = "roblox"; renderFilters(); renderGrid(); scrollTop(); }},
+    {tag:"Профиль", ic:"crown", t:"Уровни и аватары", d:"Качайте уровень, меняйте стиль", go:"Мой профиль", c:"#8b7bf0",
+     act:function(){ if(!state.user){ openAuth("login"); return; } profTab = "balance"; openProfile(); }},
+    {tag:"Отзывы", ic:"sparkle", t:"Отзывы покупателей", d:"Реальные оценки после заказа", go:"Смотреть каталог", c:"#00d2a8",
+     act:function(){ state.activeCat = ""; state.openGame = null; renderFilters(); renderGrid(); scrollTop(); }}
   ];
   function scrollTop(){ try{ window.scrollTo({top:0,behavior:"smooth"}); }catch(e){ window.scrollTo(0,0); } }
   function renderPromo(){
