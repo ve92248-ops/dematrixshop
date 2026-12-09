@@ -1295,9 +1295,7 @@
       <input id="searchInput" type="search" placeholder="Поиск по товарам…" aria-label="Поиск по товарам">
     </div>
     <div class="user-area" id="userArea"></div>
-    <button class="cart-btn" id="cartBtn" aria-haspopup="dialog" aria-controls="drawer">
-      Корзина <span class="cart-badge" id="cartCount">0</span>
-    </button>
+    <button class="cart-btn" id="ordersBtn">Мои заказы</button>
   </div>
 </header>
 
@@ -1334,17 +1332,13 @@
 </main>
 
 <div class="drawer-backdrop" id="backdrop"></div>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Корзина">
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Мои заказы">
   <div class="drawer-head">
-    <h2>Корзина</h2>
-    <button class="close-btn" id="closeCart" aria-label="Закрыть корзину">&times;</button>
+    <h2>Мои заказы</h2>
+    <button class="close-btn" id="closeCart" aria-label="Закрыть">&times;</button>
   </div>
   <div class="cart-items" id="cartItems"></div>
   <div class="drawer-summary" id="cartSummary"></div>
-  <div class="drawer-foot">
-    <div class="total-row"><span>Итого</span><span id="totalPrice">0 ₽</span></div>
-    <button class="checkout-btn" id="checkoutBtn">Перейти к оплате</button>
-  </div>
 </aside>
 
 <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
@@ -3291,51 +3285,6 @@ addP("cr","80 гемов",96,199,"gem");
     return t;
   }
 
-  function renderCart(){
-    var itemsEl = document.getElementById("cartItems");
-    var sumEl = document.getElementById("cartSummary");
-    var ids = Object.keys(state.cart).map(Number);
-    if(!ids.length){
-      itemsEl.innerHTML = '<div class="empty">Корзина пуста.<br>Добавьте товар из каталога.</div>';
-      if(sumEl) sumEl.innerHTML = "";
-    } else {
-      itemsEl.innerHTML = ids.map(function(id){
-        var p = PRODUCTS.find(function(x){ return x.id === id; });
-        var qty = state.cart[id];
-        var ent = entryById(p.ref);
-        var thumb = ent ? '<img src="'+ent.cover+'" alt="">' : p.icon;
-        return '<div class="cart-item">'+
-          '<div class="ci-thumb" aria-hidden="true">'+thumb+'</div>'+
-          '<div class="ci-info"><div class="t">'+esc(cartItemName(p))+'</div>'+
-            '<div class="p">'+money(itemPrice(p))+' × '+qty+' = <b>'+money(itemPrice(p)*qty)+'</b></div></div>'+
-          '<div class="qty"><button data-dec="'+id+'" aria-label="Уменьшить">−</button>'+
-          '<span>'+qty+'</span>'+
-          '<button data-inc="'+id+'" aria-label="Увеличить">+</button></div>'+
-          '<button class="remove-btn" data-del="'+id+'" aria-label="Удалить">×</button>'+
-        '</div>';
-      }).join("");
-
-      var sub = cartSubtotal(), total = cartTotal(), old = cartOldTotal();
-      sumEl.innerHTML =
-        '<div class="sum-line"><span>Товары ('+cartQty()+')</span><span>'+money(sub)+'</span></div>'+
-        (old > sub ? '<div class="sum-line"><span>Выгода по скидкам</span><span>−'+money(old-sub)+'</span></div>' : '')+
-        (cartHasSteam()
-          ? '<div class="sum-line"><span>Комиссия Steam (уже в сумме)</span><span>8%</span></div>'
-          : '<div class="sum-line"><span>Комиссия платёжной системы</span><span>+'+money(commissionOf(sub))+'</span></div>')+
-        '<div class="sum-line total"><span>Итого</span><span>'+money(cartTotal())+'</span></div>'+
-        '<button class="clear-cart" id="clearCart">Очистить корзину</button>';
-
-      document.getElementById("clearCart").addEventListener("click", function(){
-        if(!confirm("Очистить корзину полностью?")) return;
-        state.cart = {}; saveAll(); renderCart(); toast("Корзина очищена");
-      });
-    }
-    document.getElementById("totalPrice").textContent = money(cartTotal());
-    document.getElementById("cartCount").textContent = cartQty();
-    itemsEl.querySelectorAll("[data-inc]").forEach(function(b){ b.onclick = function(){ var id=Number(this.dataset.inc); state.cart[id]++; saveAll(); renderCart(); }; });
-    itemsEl.querySelectorAll("[data-dec]").forEach(function(b){ b.onclick = function(){ var id=Number(this.dataset.dec); state.cart[id]--; if(state.cart[id]<=0) delete state.cart[id]; saveAll(); renderCart(); }; });
-    itemsEl.querySelectorAll("[data-del]").forEach(function(b){ b.onclick = function(){ delete state.cart[Number(this.dataset.del)]; saveAll(); renderCart(); }; });
-  }
 
   /* ---------- payment ---------- */
   var TBANK_PAY_URL = "https://www.tbank-online.com/rm/r_GvYUkvlwDO.eRSWFehqmt/o9Orl69814";
@@ -3523,7 +3472,7 @@ addP("cr","80 гемов",96,199,"gem");
       state.robloxOrder = null;
       state.directOrder = null;
       allowPayClose();
-      saveAll(); renderCart(); closeDrawer(); renderGrid();
+      saveAll(); closeDrawer(); renderGrid();
       var firstBought = boughtIds[0];
       document.getElementById("payBody").innerHTML =
         successScreen({id: "TB" + String(Date.now()).slice(-6), sum: finalSum}, finalSum, boughtIds,
@@ -4307,7 +4256,7 @@ addP("cr","80 гемов",96,199,"gem");
     safeSet("dematrix-orders", state.orders);
     items.forEach(function(id){ state.purchased[id] = true; });
     state.cart = {};
-    saveAll(); renderCart(); closeDrawer(); renderGrid();
+    saveAll(); closeDrawer(); renderGrid();
     var firstBought = items[0];
     document.getElementById("payBody").innerHTML = successScreen(order, order.sum, items, "Администратор подтвердил заявку " + order.id);
     var lrb = document.getElementById("leaveReviewBtn");
@@ -5785,14 +5734,13 @@ var ADMIN_PASSWORD = "Dematrix2026";
   }
 
   /* ---------- init ---------- */
-  document.getElementById("cartBtn").addEventListener("click", openDrawer);
+  document.getElementById("ordersBtn").addEventListener("click", openProfile);
 
   document.getElementById("profBack").addEventListener("click", closeProfile);
   document.getElementById("profEye").addEventListener("click", function(){ profHidden = !profHidden; renderProfile(); });
   document.getElementById("closeCart").addEventListener("click", closeDrawer);
   document.getElementById("backdrop").addEventListener("click", closeDrawer);
   document.getElementById("searchInput").addEventListener("input", renderGrid);
-  document.getElementById("checkoutBtn").addEventListener("click", openPayment);
   document.addEventListener("keydown", function(e){
     if(e.key === "Escape"){
       closeDrawer();
@@ -6542,7 +6490,6 @@ var ADMIN_PASSWORD = "Dematrix2026";
     renderUserArea();
     renderFilters();
     renderGrid();
-    renderCart();
     renderPromo();
     makeSnow();
     applyMaint();
