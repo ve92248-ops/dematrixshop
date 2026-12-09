@@ -1917,6 +1917,7 @@ addP("cr","80 гемов",96,199,"gem");
   function loadSettings(){
     var s = safeGet("dematrix-settings", null) || {};
     state.settings = Object.assign({}, defaultSettings, s);
+    if(state.settings.theme === "auto"){ state.settings.theme = "dark"; }
   }
   function saveSettings(){
     safeSet("dematrix-settings", state.settings);
@@ -1946,7 +1947,7 @@ addP("cr","80 гемов",96,199,"gem");
     var s = state.settings;
     applyAccent(s.accent || "");
     var th = s.theme;
-    if(th === "auto"){ th = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark"; }
+    if(th === "auto" || !th){ th = "dark"; }
     ["light","midnight","coffee","sakura","forest","mono"].forEach(function(t){ document.body.classList.toggle("theme-" + t, th === t); });
     document.body.classList.toggle("compact", !!s.compact);
     document.body.classList.toggle("large-text", !!s.largeText);
