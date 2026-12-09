@@ -462,6 +462,8 @@
   .accent-swatch{aspect-ratio:1/1;width:100%;border:2px solid transparent;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;padding:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 -8px 16px rgba(0,0,0,.20)}
   .accent-swatch:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.32)}
   .accent-swatch.on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.22)}
+  .accent-reset{margin-top:14px;width:100%;padding:11px 14px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:border-color .15s,background .15s}
+  .accent-reset:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
   #fxSnow{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.6;
     background-image:radial-gradient(2px 2px at 20px 30px,rgba(255,255,255,.85),transparent),
       radial-gradient(2px 2px at 70px 90px,rgba(255,255,255,.60),transparent),
@@ -2010,9 +2012,9 @@ addP("cr","80 гемов",96,199,"gem");
 
       '<div class="set-card">'+
         '<div class="set-card-title">Внешний вид</div>'+
-        setRow("Тема","Светлая, тёмная или как в системе.",
+        setRow("Тема","Светлая или тёмная.",
           '<div class="seg" data-group="theme">'+
-            [{v:"light",t:"Светлая"},{v:"dark",t:"Тёмная"},{v:"auto",t:"Системная"}].map(function(o){
+            [{v:"light",t:"Светлая"},{v:"dark",t:"Тёмная"}].map(function(o){
               return '<button class="seg-btn'+((s.theme||"dark")===o.v?" on":"")+'" data-set-theme="'+o.v+'">'+o.t+'</button>';
             }).join("")+
           '</div>')+
@@ -2033,6 +2035,7 @@ addP("cr","80 гемов",96,199,"gem");
             '</button>';
           }).join("")+
         '</div>'+
+        '<button type="button" class="accent-reset" id="accentReset">Сбросить цвет</button>'+
       '</div>'+
       '</div>';
 
