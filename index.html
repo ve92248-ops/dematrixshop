@@ -781,7 +781,13 @@
   .prof-head{display:flex;align-items:center;gap:16px;margin-bottom:22px}
   .prof-av{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:24px;position:relative;
     background:linear-gradient(135deg,#b9a6a0,#d9cbbf);color:#3a2f28;border:2px solid rgba(255,255,255,.18);flex-shrink:0}
-  .prof-av .dev{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-size:11px}
+  .prof-av .dev{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--panel);border:3px solid var(--bg,#10131f);display:grid;place-items:center;font-size:11px;cursor:pointer;transition:transform .15s}
+  .prof-av .dev:hover{transform:scale(1.12)}
+  .prof-av .dev.online{background:#3ba55d}
+  .prof-av .dev.idle{background:#faa81a}
+  .prof-av .dev.dnd{background:#ed4245}
+  .prof-av .dev.invis{background:#747f8d}
+  .prof-av .dev::after{content:"";width:100%;height:100%;border-radius:50%;background:inherit}
   .prof-name{font-size:22px;font-weight:800;line-height:1.2}
   .prof-id{color:var(--muted);font-size:13px;margin-top:4px;font-variant-numeric:tabular-nums}
   .prof-eye{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:6px}
@@ -1255,6 +1261,18 @@
   .task-sum-pct{color:var(--accent2);font-weight:800;font-size:12.5px;font-variant-numeric:tabular-nums}
   .task-sum-top b{color:var(--text);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
   .task-row small{display:block;margin-top:2px}
+  .status-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:11px 13px;margin-bottom:8px;cursor:pointer;font-family:inherit;color:var(--text);transition:border-color .15s,background .15s}
+  .status-row:hover{background:#262c4a;border-color:var(--accent)}
+  .status-row.on{border-color:var(--accent);background:rgba(108,92,231,.14)}
+  .st-dot{width:14px;height:14px;min-width:14px;border-radius:50%;display:block}
+  .st-dot.online{background:#3ba55d}
+  .st-dot.idle{background:#faa81a}
+  .st-dot.dnd{background:#ed4245}
+  .st-dot.invis{background:#747f8d;box-shadow:inset 0 0 0 3px var(--panel2)}
+  .st-txt{flex:1;min-width:0}
+  .st-txt b{display:block;font-size:13.5px}
+  .st-txt small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .st-check{color:var(--accent2);font-weight:800}
   .tg-state{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;padding:5px 9px;border-radius:99px;white-space:nowrap}
   .tg-state.on{color:var(--accent2);background:rgba(0,210,168,.12);border:1px solid rgba(0,210,168,.32)}
   .tg-state.off{color:#ff8fa0;background:rgba(255,77,109,.12);border:1px solid rgba(255,77,109,.32)}
@@ -5880,7 +5898,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
   function renderProfile(){
     var name = state.user ? state.user.name : "Гость";
     var initial = (name || "U").trim().charAt(0).toUpperCase();
-    document.getElementById("profAvatar").innerHTML = esc(initial) + '<span class="dev" id="profDev">&#128421;</span>';
+    document.getElementById("profAvatar").innerHTML = esc(initial) + '<span class="dev ' + userStatus() + '" id="profDev" title="Статус"></span>';
     var uidNow = myUid();
     var roleNow = roleOf(uidNow);
     var hb = "";
@@ -6034,14 +6052,14 @@ var ADMIN_PASSWORD = "Dematrix2026";
   }
 
   var TASK_DEFS = [
-    {id:"start",   title:"Сделать первую покупку",       hint:"Оформите любой заказ",                 xp:250},
-    {id:"twobuy",  title:"Две покупки в разных играх",   hint:"Товары из двух разных разделов",       xp:300},
-    {id:"three",   title:"Три покупки за всё время",      hint:"Копите покупки в профиле",             xp:500},
-    {id:"basket",  title:"Три товара в одной корзине",    hint:"Добавьте три разных товара сразу",     xp:150},
-    {id:"five",    title:"Пять покупок",                  hint:"Для тех, кто не останавливается",      xp:750},
-    {id:"review",  title:"Оставить отзыв о товаре",       hint:"Отзыв пишется после покупки",          xp:200},
-    {id:"invite",  title:"Скопировать ссылку для друга",  hint:"Карточка «Пригласи друга» в профиле",  xp:100},
-    {id:"support", title:"Написать в поддержку",          hint:"Раздел «Поддержка» в профиле",         xp:100}
+    {id:"start",   title:"Сделать первую покупку",       hint:"Оформите любой заказ",                 xp:50},
+    {id:"twobuy",  title:"Две покупки в разных играх",   hint:"Товары из двух разных разделов",       xp:70},
+    {id:"three",   title:"Три покупки за всё время",      hint:"Копите покупки в профиле",             xp:100},
+    {id:"basket",  title:"Три товара в одной корзине",    hint:"Добавьте три разных товара сразу",     xp:40},
+    {id:"five",    title:"Пять покупок",                  hint:"Для тех, кто не останавливается",      xp:150},
+    {id:"review",  title:"Оставить отзыв о товаре",       hint:"Отзыв пишется после покупки",          xp:50},
+    {id:"invite",  title:"Скопировать ссылку для друга",  hint:"Карточка «Пригласи друга» в профиле",  xp:30},
+    {id:"support", title:"Написать в поддержку",          hint:"Раздел «Поддержка» в профиле",         xp:30}
   ];
 
   function taskStats(purchased){
@@ -6133,6 +6151,8 @@ var ADMIN_PASSWORD = "Dematrix2026";
     return '<div class="prof-card"><div class="prof-sect-title">Аккаунт</div>' +
       '<div class="prof-setting"><div><b>' + esc(state.user ? state.user.name : "") + '</b><small>' + esc(state.user ? state.user.email : "") + '</small></div>' +
       '<button class="prof-mini-btn" data-prof="editname">Изменить никнейм</button></div>' +
+      '<div class="prof-setting"><div><b>Статус</b><small>' + statusLabel(userStatus()) + '</small></div>' +
+      '<button class="prof-mini-btn" data-prof="status">Изменить</button></div>' +
       '<div class="prof-setting"><div><b>Пароль</b><small>Защищён шифрованием</small></div>' +
       '<button class="prof-mini-btn" data-prof="switchpass">Сменить пароль</button></div>' +
       '<div class="prof-setting"><div><b>Оформление</b><small>Тема, акцент, анимации</small></div>' +
@@ -6142,6 +6162,49 @@ var ADMIN_PASSWORD = "Dematrix2026";
       '</div>' +
       '<div class="prof-card"><div class="prof-setting"><div><b>Выйти из аккаунта</b><small>Понадобится снова войти</small></div>' +
       '<button class="prof-mini-btn prof-danger" data-prof="logout">Выйти</button></div></div>';
+  }
+
+  /* ---------- статусы (как в Discord): онлайн / неактивен / не беспокоить / невидимый ---------- */
+  var STATUS_LIST = [
+    {id:"online", label:"В сети",         hint:"Отображается как активный"},
+    {id:"idle",   label:"Неактивен",      hint:"Показывается жёлтый индикатор"},
+    {id:"dnd",    label:"Не беспокоить",  hint:"Уведомления отключены"},
+    {id:"invis",  label:"Невидимый",      hint:"Для других вы не в сети"}
+  ];
+  function userStatus(){
+    try{ return safeGet("dematrix-status", "online") || "online"; }catch(e){ return "online"; }
+  }
+  function statusLabel(id){
+    var s = STATUS_LIST.filter(function(x){ return x.id === id; })[0];
+    return s ? s.label : "В сети";
+  }
+  function openStatusMenu(){
+    var body = document.getElementById("authBody");
+    var title = document.getElementById("authTitle");
+    if(!body || !title) return;
+    var cur = userStatus();
+    title.textContent = "Статус";
+    var h = '';
+    STATUS_LIST.forEach(function(s){
+      h += '<button class="status-row' + (s.id === cur ? " on" : "") + '" data-st="' + s.id + '">' +
+        '<span class="st-dot ' + s.id + '"></span>' +
+        '<span class="st-txt"><b>' + s.label + '</b><small>' + s.hint + '</small></span>' +
+        (s.id === cur ? '<span class="st-check">✓</span>' : '') +
+      '</button>';
+    });
+    h += '<button class="ghost-btn" id="statusCancel" style="width:100%;margin-top:10px">Отмена</button>';
+    body.innerHTML = h;
+    body.querySelectorAll("[data-st]").forEach(function(b){
+      b.addEventListener("click", function(){
+        try{ safeSet("dematrix-status", this.dataset.st); }catch(e){}
+        closeModal("authModal");
+        renderProfile();
+        toast("Статус: " + statusLabel(this.dataset.st));
+      });
+    });
+    var cn = document.getElementById("statusCancel");
+    if(cn) cn.addEventListener("click", function(){ closeModal("authModal"); });
+    openModal("authModal");
   }
 
   /* Проверка никнейма: только латиница, без цифр, проверка на занятость */
@@ -6435,6 +6498,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
     if(a === "notif"){
       state.settings.notif = !state.settings.notif; saveSettings(); renderProfile(); return;
     }
+    if(a === "status"){ openStatusMenu(); return; }
     if(a === "topup"){ toast("Пополнение баланса доступно при оформлении заказа"); return; }
     if(a === "switchpass"){ toast("Смена пароля пока недоступна"); return; }
     if(a === "editname"){ openNameEditor(); return; }
