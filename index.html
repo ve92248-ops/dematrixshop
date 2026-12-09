@@ -839,6 +839,8 @@
   .prof-setting:last-child{border-bottom:none}
   .prof-setting small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
   .prof-mini-btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:8px 14px;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .prof-more{width:100%;margin-top:12px;padding:11px 14px;font-weight:700;background:var(--panel2);border:1px solid var(--line);border-radius:11px;color:var(--text)}
+  .prof-more:hover{border-color:var(--accent)}
   .prof-mini-btn:hover{border-color:var(--accent)}
   .prof-danger{color:var(--danger);border-color:rgba(255,92,108,.35)}
   /* ---------- support page ---------- */
@@ -5777,6 +5779,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
   ];
   var profTab = "balance";
   var profHidden = false;
+  var profOrdersLimit = 5;
 
   function profMask(){
     if(profHidden) return "ID ••••••";
@@ -5980,7 +5983,8 @@ var ADMIN_PASSWORD = "Dematrix2026";
         '<div class="prof-empty">У вас пока нет покупок. Выберите игру или сервис в каталоге.</div>' +
         '<button class="prof-mini-btn" style="margin-top:12px" data-prof="catalog">Перейти в каталог</button></div>';
     }
-    var rows = purchased.map(function(id){
+    var vis = purchased.slice(0, profOrdersLimit);
+    var rows = vis.map(function(id){
       var p = PRODUCTS.find(function(x){ return x.id === Number(id); });
       if(!p) return "";
       var ent = entryById(p.ref);
@@ -5989,7 +5993,12 @@ var ADMIN_PASSWORD = "Dematrix2026";
         '<div class="r-main"><b>' + esc(p.name) + '</b><small>' + (ent ? esc(ent.name) : "") + ' · ' + esc(cartItemName(p)) + '</small></div>' +
         '</div>';
     }).join("");
-    return '<div class="prof-card"><div class="prof-sect-title">Покупки (' + purchased.length + ')</div>' + rows + '</div>';
+    var more = "";
+    if(purchased.length > profOrdersLimit){
+      more = '<button class="prof-mini-btn prof-more" data-prof="moreorders">Далее · ещё ' +
+        (purchased.length - profOrdersLimit) + '</button>';
+    }
+    return '<div class="prof-card"><div class="prof-sect-title">Покупки (' + purchased.length + ')</div>' + rows + more + '</div>';
   }
 
   function renderProfCoupons(){
@@ -6453,6 +6462,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
       state.settings.notif = !state.settings.notif; saveSettings(); renderProfile(); return;
     }
     if(a === "status"){ openStatusMenu(); return; }
+    if(a === "moreorders"){ profOrdersLimit += 5; renderProfile(); return; }
     if(a === "topup"){ toast("Пополнение баланса доступно при оформлении заказа"); return; }
     if(a === "switchpass"){ toast("Смена пароля пока недоступна"); return; }
     if(a === "editname"){ openNameEditor(); return; }
