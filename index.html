@@ -1211,12 +1211,12 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   .review .rv-stars{color:var(--star);font-size:14px;letter-spacing:1px}
   .review .rv-text{font-size:13px;color:var(--muted);white-space:pre-wrap}
   .review-form{border-top:1px solid var(--line);padding-top:16px}
-  .star-input{display:flex;gap:6px;margin-bottom:12px}
-  .star-input button{background:none;border:none;font-size:26px;color:var(--line);cursor:pointer;padding:0;line-height:1;transition:.1s}
-  .star-input button.on{color:var(--star)}
-  .login-note{font-size:13px;color:var(--muted);text-align:center;background:var(--panel2);border-radius:10px;padding:14px}
-
-  .toast{
+  .star-input{display:flex;gap:8px;margin-bottom:8px}
+  .star-input .star-btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 9px;cursor:pointer;display:grid;place-items:center;transition:.12s}
+  .star-input .star-btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .star-input .star-btn.on{background:rgba(255,200,87,.14);border-color:rgba(255,200,87,.6)}
+  .rf-title{font-size:14px;font-weight:700;margin-bottom:10px}
+  .rf-hint{font-size:12.5px;color:var(--muted);margin-bottom:12px}
     position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
     background:var(--accent2);color:#0b1a15;padding:12px 22px;border-radius:99px;
     font-weight:600;z-index:300;opacity:0;transition:.25s;box-shadow:var(--shadow);max-width:90vw;text-align:center;
@@ -3263,10 +3263,11 @@ addP("cr","80 гемов",96,199,"gem");
 
     if(canReview(reviewTarget)){
       h += '<div class="review-form">'+
-        '<div style="font-size:14px;font-weight:600;margin-bottom:8px">Ваш отзыв</div>'+
+        '<div class="rf-title">Ваш отзыв</div>'+
         '<div class="star-input" id="starInput" role="radiogroup" aria-label="Оценка">'+
-          [1,2,3,4,5].map(function(n){ return '<button type="button" data-star="'+n+'" aria-label="'+n+' из 5">'+STAR_ON+'</button>'; }).join("")+
+          [1,2,3,4,5].map(function(n){ return '<button type="button" class="star-btn" data-star="'+n+'" aria-label="'+n+' из 5">'+STAR_OFF+'</button>'; }).join("")+
         '</div>'+
+        '<div class="rf-hint" id="starHint">Нажмите на звезду, чтобы поставить оценку</div>'+
         '<div class="field"><textarea id="reviewText" rows="3" placeholder="Расскажите о товаре…" style="width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 14px;font-size:14px;outline:none;resize:vertical;font-family:inherit"></textarea><div class="err" id="reviewErr"></div></div>'+
         '<button class="primary-btn" id="reviewSubmit">Отправить отзыв</button>'+
       '</div>';
@@ -3279,12 +3280,16 @@ addP("cr","80 гемов",96,199,"gem");
 
     if(canReview(reviewTarget)){
       var si = document.getElementById("starInput");
+      var hint = document.getElementById("starHint");
       si.querySelectorAll("[data-star]").forEach(function(b){
         b.addEventListener("click", function(){
           pickedStars = Number(this.dataset.star);
           si.querySelectorAll("[data-star]").forEach(function(x){
-            x.classList.toggle("on", Number(x.dataset.star) <= pickedStars);
+            var on = Number(x.dataset.star) <= pickedStars;
+            x.classList.toggle("on", on);
+            x.innerHTML = on ? STAR_ON : STAR_OFF;
           });
+          if(hint) hint.textContent = pickedStars + " из 5 — " + ["Ужасно","Плохо","Нормально","Хорошо","Отлично"][pickedStars - 1];
         });
       });
       document.getElementById("reviewSubmit").addEventListener("click", submitReview);
