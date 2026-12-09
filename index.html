@@ -106,10 +106,10 @@
 
   .user-chip .avatar-img{width:26px;height:26px;min-width:26px;max-width:26px;min-height:26px;max-height:26px;object-fit:cover;border-radius:50%;display:block;flex:0 0 26px}
   .hero{padding:52px 0 30px;text-align:center}
-  .promo{margin:0 0 26px;overflow:hidden}
+  .promo{margin:0 0 26px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
   .promo-card{position:relative;display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:18px;border:1px solid var(--line);
     background:linear-gradient(150deg,var(--panel2),var(--panel));overflow:hidden;cursor:pointer;text-align:left;color:inherit;
-    transition:transform .18s,border-color .18s,box-shadow .18s}
+    transition:transform .18s,border-color .18s,box-shadow .18s;flex:0 0 260px}
   .promo-card:before{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:var(--pc,#6c5ce7);opacity:.18;filter:blur(6px)}
   .promo-card:hover{transform:translateY(-3px);border-color:var(--pc,#6c5ce7);box-shadow:0 12px 28px rgba(0,0,0,.28)}
   .promo-tag{position:relative;align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
@@ -122,11 +122,11 @@
   .promo-t{position:relative;font-size:16px;font-weight:700}
   .promo-d{position:relative;font-size:13px;color:var(--muted)}
   .promo-go{position:relative;margin-top:4px;font-size:13px;font-weight:700;color:var(--pc,#6c5ce7)}
-  .promo-track{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-  .promo-card[data-dup]{display:none}
+  .promo-track{display:flex;flex-wrap:nowrap;width:max-content;gap:14px;animation:promoMarquee 40s linear infinite}
+  .promo-track:hover{animation-play-state:paused}
   @keyframes promoMarquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
-  @media(max-width:900px){.promo{-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}.promo-track{display:flex;flex-wrap:nowrap;width:max-content;gap:14px;animation:promoMarquee 34s linear infinite;touch-action:pan-y}.promo-track .promo-card{flex:0 0 240px;display:flex;cursor:default;pointer-events:none;-webkit-user-select:none;user-select:none}.promo-track:hover{animation-play-state:paused}}
-  @media(max-width:900px){body.no-motion .promo-track{animation:promoMarquee 34s linear infinite !important}}
+  @media(max-width:900px){.promo-track{touch-action:pan-y}.promo-track .promo-card{flex:0 0 240px;cursor:default;pointer-events:none;-webkit-user-select:none;user-select:none}}
+  body.no-motion .promo-track{animation:promoMarquee 40s linear infinite !important}
 
   .filters{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:26px 0}
   .category-pill{
