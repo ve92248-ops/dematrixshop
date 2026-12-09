@@ -1275,6 +1275,20 @@
   .st-txt b{display:block;font-size:13.5px}
   .st-txt small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
   .st-check{color:var(--accent2);font-weight:800}
+  .av-sect-title{font-size:13px;color:var(--muted);font-weight:700;margin:14px 0 8px;text-transform:uppercase;letter-spacing:.04em}
+  .av-colors{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:6px}
+  .av-color{width:34px;height:34px;border-radius:50%;border:2px solid transparent;cursor:pointer;position:relative}
+  .av-color.on{border-color:var(--text);box-shadow:0 0 0 2px var(--bg) inset}
+  .av-color-auto{width:auto;padding:0 12px;border-radius:9px;background:var(--panel2);color:var(--text);font-size:12px;font-weight:700;border:1px solid var(--line);height:34px}
+  .av-color-auto.on{border-color:var(--accent)}
+  .av-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+  .av-item{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 6px;cursor:pointer;font-family:inherit;color:var(--text);position:relative}
+  .av-item.on{border-color:var(--accent);background:rgba(108,92,231,.14)}
+  .av-item.locked{opacity:.55}
+  .av-circle{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:19px;color:#2a2320;border:2px solid rgba(255,255,255,.18)}
+  .av-lvl{font-size:10px;font-weight:800;color:var(--accent2);background:rgba(0,210,168,.14);padding:1px 6px;border-radius:5px}
+  .av-name{font-size:11px;line-height:1.25;text-align:center;color:var(--muted);min-height:26px}
+  .av-lock{position:absolute;top:6px;right:8px;font-size:11px}
   .tg-state{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;padding:5px 9px;border-radius:99px;white-space:nowrap}
   .tg-state.on{color:var(--accent2);background:rgba(0,210,168,.12);border:1px solid rgba(0,210,168,.32)}
   .tg-state.off{color:#ff8fa0;background:rgba(255,77,109,.12);border:1px solid rgba(255,77,109,.32)}
@@ -5849,7 +5863,10 @@ var ADMIN_PASSWORD = "Dematrix2026";
   function renderProfile(){
     var name = state.user ? state.user.name : "Гость";
     var initial = (name || "U").trim().charAt(0).toUpperCase();
-    document.getElementById("profAvatar").innerHTML = esc(initial) + '<span class="dev ' + userStatus() + '" id="profDev" title="Статус"></span>';
+    var avId = avatarId(), avCol = avatarColor();
+    var avBg = avCol ? ("linear-gradient(135deg," + avCol + ",#b9a6a0)") : "";
+    document.getElementById("profAvatar").innerHTML = esc(avatarById(avId).name.charAt(0)) + '<span class="dev ' + userStatus() + '" id="profDev" title="Статус"></span>';
+    document.getElementById("profAvatar").style.background = avBg || "";
     var uidNow = myUid();
     var roleNow = roleOf(uidNow);
     var hb = "";
@@ -6019,6 +6036,28 @@ var ADMIN_PASSWORD = "Dematrix2026";
     {id:"support", title:"Написать в поддержку",          hint:"Раздел «Поддержка» в профиле",         xp:30}
   ];
 
+  /* Задания сбрасываются раз в сутки в 00:00 МСК */
+  function mskDayKey(){
+    var d = new Date(Date.now() + 3*3600000);
+    var p = function(x){ return String(x).padStart(2,"0"); };
+    return d.getUTCFullYear() + "-" + p(d.getUTCMonth()+1) + "-" + p(d.getUTCDate());
+  }
+  function taskDay(){
+    var k = mskDayKey();
+    var saved = safeGet("dematrix-task-day", "");
+    if(saved !== k){ safeSet("dematrix-task-day", k); safeSet("dematrix-task-base", taskBaseline()); return k; }
+    return k;
+  }
+  function taskBaseline(){
+    return {bought: (state.purchased ? Object.keys(state.purchased).length : 0),
+            reviews: 0, chats: 0, invited: !!safeGet("dematrix-invite-copied", false)};
+  }
+  function taskMsLeft(){
+    var now = new Date(Date.now() + 3*3600000);
+    var left = Math.ceil(((24*60 - (now.getUTCHours()*60 + now.getUTCMinutes())) ) );
+    var hh = Math.floor(left/60), mm = left%60;
+    return (hh ? hh + " ч " : "") + mm + " мин";
+  }
   function taskStats(purchased){
     var entries = {};
     (purchased || []).forEach(function(id){
@@ -6043,13 +6082,16 @@ var ADMIN_PASSWORD = "Dematrix2026";
     try{
       basket = Object.keys(state.cart || {}).filter(function(k){ return state.cart[k] > 0; }).length;
     }catch(e){}
+    taskDay();
+    var base = safeGet("dematrix-task-base", null) || taskBaseline();
+    var boughtNow = Math.max(0, (purchased || []).length - (base.bought || 0));
     return {
-      bought: (purchased || []).length,
+      bought: boughtNow,
       entries: Object.keys(entries).length,
-      reviews: reviews,
-      chats: chats,
+      reviews: Math.max(0, reviews - (base.reviews || 0)),
+      chats: Math.max(0, chats - (base.chats || 0)),
       basket: basket,
-      invited: !!safeGet("dematrix-invite-copied", false)
+      invited: !!safeGet("dematrix-invite-copied", false) && !(base.invited)
     };
   }
 
@@ -6112,6 +6154,8 @@ var ADMIN_PASSWORD = "Dematrix2026";
       '<button class="prof-mini-btn" data-prof="status">Изменить</button></div>' +
       '<div class="prof-setting"><div><b>Пароль</b><small>Защищён шифрованием</small></div>' +
       '<button class="prof-mini-btn" data-prof="switchpass">Сменить пароль</button></div>' +
+      '<div class="prof-setting"><div><b>Цвет и аватар</b><small>Настройте свой стиль</small></div>' +
+      '<button class="prof-mini-btn" data-prof="avatar">Изменить</button></div>' +
       '<div class="prof-setting"><div><b>Оформление</b><small>Тема, акцент, анимации</small></div>' +
       '<button class="prof-mini-btn" data-prof="appearance">Открыть</button></div>' +
       '<div class="prof-setting"><div><b>Уведомления</b><small>' + (s.notif ? "Включены" : "Выключены") + '</small></div>' +
@@ -6164,6 +6208,102 @@ var ADMIN_PASSWORD = "Dematrix2026";
     openModal("authModal");
   }
 
+  /* ---------- аватары профиля ---------- */
+  var AVATAR_LIST = [
+    {id:"a1",  name:"Цветной монограмм", lvl:0},
+    {id:"a2",  name:"Сияющий Dematrix",  lvl:0},
+    {id:"a3",  name:"Тыква Dematrix",    lvl:0},
+    {id:"a4",  name:"Пуговая Dematrix",  lvl:0},
+    {id:"a5",  name:"Шесть сезонов",     lvl:0},
+    {id:"a6",  name:"Рождество Dematrix", lvl:0},
+    {id:"a7",  name:"Новогодний Dematrix", lvl:0},
+    {id:"a8",  name:"Дематрикс по умолчанию", lvl:0},
+    {id:"a9",  name:"Ковбой Dematrix",   lvl:1},
+    {id:"a10", name:"Молодёжный Dematrix", lvl:2},
+    {id:"a11", name:"Космо Dematrix",    lvl:2},
+    {id:"a12", name:"Акацуки Dematrix",  lvl:3},
+    {id:"a13", name:"Клоунский Dematrix", lvl:3},
+    {id:"a14", name:"Панк Dematrix",     lvl:3},
+    {id:"a15", name:"Чайный Dematrix",   lvl:3},
+    {id:"a16", name:"Сим Dematrix",      lvl:3},
+    {id:"a17", name:"Копеечный Dematrix", lvl:3},
+    {id:"a18", name:"Хакерский Dematrix", lvl:4},
+    {id:"a19", name:"Детектив Dematrix", lvl:4},
+    {id:"a20", name:"Всезнайка Dematrix", lvl:4},
+    {id:"a21", name:"Гача Dematrix",     lvl:5},
+    {id:"a22", name:"Геймер Dematrix",   lvl:5},
+    {id:"a23", name:"Эпичный Dematrix",  lvl:10},
+    {id:"a24", name:"Ретро Dematrix",    lvl:30},
+    {id:"a25", name:"Романтик Dematrix", lvl:30},
+    {id:"a26", name:"Умный Dematrix",    lvl:40},
+    {id:"a27", name:"Ангельский Dematrix", lvl:50},
+    {id:"a28", name:"Спокойный Dematrix", lvl:60},
+    {id:"a29", name:"Выживший Dematrix", lvl:70},
+    {id:"a30", name:"Рич Dematrix",      lvl:80}
+  ];
+  var AVATAR_COLORS = ["#f87171","#fbbf24","#475569","#f472b6","#2dd4bf","#4ade80","#6d28d9","#1f1f26","#64748b","#fb923c","#8b95a5"];
+  function userNameNow(){ return (state.user && state.user.name) ? state.user.name : ""; }
+  function avatarId(){
+    try{ return safeGet("dematrix-avatar-" + (userNameNow() || "guest"), "a1") || "a1"; }catch(e){ return "a1"; }
+  }
+  function avatarColor(){
+    try{ return safeGet("dematrix-avatar-color-" + (userNameNow() || "guest"), "") || ""; }catch(e){ return ""; }
+  }
+  function avatarById(id){
+    return AVATAR_LIST.filter(function(a){ return a.id === id; })[0] || AVATAR_LIST[0];
+  }
+  function userLevel(){
+    var xp = 0;
+    try{ xp = Number(safeGet("dematrix-xp", 0)) || 0; }catch(e){}
+    return Math.max(1, Math.floor(xp / 500) + 1);
+  }
+  function avatarHtml(id, cls){
+    var a = avatarById(id);
+    var col = avatarColor();
+    var grad = col ? "linear-gradient(135deg," + col + ",#b9a6a0)" : "linear-gradient(135deg,#b9a6a0,#d9cbbf)";
+    return '<span class="' + (cls || "prof-av-inner") + '" style="background:' + grad + '">' +
+      '<b>' + esc(a.name.charAt(0)) + '</b></span>';
+  }
+  function openAvatarPicker(){
+    var body = document.getElementById("authBody");
+    var title = document.getElementById("authTitle");
+    if(!body || !title) return;
+    title.textContent = "Цвет и аватар";
+    var cur = avatarId(), curCol = avatarColor(), lvl = userLevel();
+    var h = '<div class="av-sect-title">Цвет</div><div class="av-colors">';
+    AVATAR_COLORS.forEach(function(c){
+      h += '<button class="av-color' + (c === curCol ? " on" : "") + '" data-ac="' + c + '" style="background:' + c + '"></button>';
+    });
+    h += '<button class="av-color av-color-auto' + (!curCol ? " on" : "") + '" data-ac="">Авто</button>';
+    h += '</div><div class="av-sect-title">Аватар</div><div class="av-grid">';
+    AVATAR_LIST.forEach(function(a){
+      var locked = a.lvl > lvl;
+      h += '<button class="av-item' + (a.id === cur ? " on" : "") + (locked ? " locked" : "") + '" data-av="' + a.id + '">' +
+        '<span class="av-circle" style="background:' + (curCol || "#b9a6a0") + '"><b>' + esc(a.name.charAt(0)) + '</b></span>' +
+        (a.lvl ? '<span class="av-lvl">' + a.lvl + ' LVL</span>' : '') +
+        '<span class="av-name">' + esc(a.name) + '</span>' +
+        (locked ? '<span class="av-lock">🔒</span>' : '') +
+        '</button>';
+    });
+    h += '</div><button class="ghost-btn" id="avClose" style="width:100%;margin-top:12px">Готово</button>';
+    body.innerHTML = h;
+    body.querySelectorAll("[data-ac]").forEach(function(b){
+      b.addEventListener("click", function(){
+        try{ safeSet("dematrix-avatar-color-" + (userNameNow() || "guest"), this.dataset.ac); }catch(e){}
+        openAvatarPicker(); renderProfile();
+      });
+    });
+    body.querySelectorAll("[data-av]").forEach(function(b){
+      b.addEventListener("click", function(){
+        if(this.classList.contains("locked")){ toast("Аватар откроется на " + avatarById(this.dataset.av).lvl + " уровне", true); return; }
+        try{ safeSet("dematrix-avatar-" + (userNameNow() || "guest"), this.dataset.av); }catch(e){}
+        openAvatarPicker(); renderProfile(); toast("Аватар выбран");
+      });
+    });
+    var ac = document.getElementById("avClose");
+    if(ac) ac.addEventListener("click", function(){ closeModal("authModal"); });
+    openModal("authModal");
+  }
   /* Проверка никнейма: только латиница, без цифр, проверка на занятость */
   function nickProblem(v, ignoreEmail){
     if(!v) return "Введите никнейм";
@@ -6443,6 +6583,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
     if(a === "catalog"){ closeProfile(); return; }
     if(a === "orders"){ profTab = "orders"; renderProfile(); return; }
     if(a === "appearance"){ openSettings(); return; }
+    if(a === "avatar"){ openAvatarPicker(); return; }
     if(a === "logout"){
       state.user = null; saveAll(); reloadPurchased(); renderUserArea(); renderGrid();
       profHidden = false; closeProfile(); toast("Вы вышли из аккаунта");
