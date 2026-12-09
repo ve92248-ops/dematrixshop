@@ -670,7 +670,7 @@
   body.theme-light{
     --bg:#f4f6fb; --panel:#ffffff; --panel2:#eef1f8; --line:#dfe4f0;
     --text:#141830; --muted:#5d6680; --shadow:0 10px 30px rgba(30,40,80,.10);
-    background:radial-gradient(1000px 500px at 85% -10%, rgba(var(--accent-rgb),.12), transparent 60%), var(--bg);
+    background:radial-gradient(1000px 500px at 85% -10%, rgba(var(--accent-rgb),.10), transparent 60%), #f4f6fb !important; color:#141830;
   }
   body.theme-light header{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line)}
   body.theme-light .parser-note{color:var(--muted)}
@@ -700,6 +700,32 @@
   body.theme-light .adm-hero,body.theme-light .adm-faq-add{background:rgba(108,92,231,.06);border-color:var(--line)}
   body.theme-light .chat-msg.bot{background:var(--panel2);color:var(--text);border-color:var(--line)}
   body.theme-light .snow-layer{display:none}
+  /* светлая тема: светлые карточки и промо */
+  body.theme-light .promo-card{background:linear-gradient(160deg,#ffffff,#f1f4fb);border-color:#dfe4f0;box-shadow:0 6px 18px rgba(30,40,80,.08)}
+  body.theme-light .promo-card:before{opacity:.12}
+  body.theme-light .promo-t{color:#141830}
+  body.theme-light .promo-d{color:#5d6680}
+  body.theme-light .promo-ic{background:rgba(0,0,0,.05)}
+  body.theme-light .tile-cover{background:linear-gradient(150deg,#e9edf6,#dfe4f0);box-shadow:0 8px 22px rgba(30,40,80,.14)}
+  body.theme-light .tile:hover .tile-cover{box-shadow:0 14px 30px rgba(30,40,80,.20)}
+  body.theme-light .hero p{color:#5d6680}
+  body.theme-light footer{color:#5d6680}
+  body.theme-light .prof-setting{border-color:#e4e8f2}
+  body.theme-light .prof-mini-btn{background:#eef1f8;color:#141830;border-color:#dfe4f0}
+  body.theme-light .status-row{background:#eef1f8;border-color:#dfe4f0;color:#141830}
+  body.theme-light .status-row.on{background:rgba(108,92,231,.10);border-color:var(--accent)}
+  body.theme-light .av-item{background:#eef1f8;border-color:#dfe4f0;color:#141830}
+  body.theme-light .av-item.on{background:rgba(108,92,231,.10);border-color:var(--accent)}
+  body.theme-light .av-name{color:#5d6680}
+  body.theme-light .av-color-auto{background:#eef1f8;color:#141830;border-color:#dfe4f0}
+  body.theme-light .badge-status.st-wait{background:#eef1f8;color:#5d6680}
+  body.theme-light .gp-badge{background:#eef1f8;border-color:#dfe4f0;color:#141830}
+  body.theme-light .set-card,body.theme-light .set-row{background:#fff;border-color:#e4e8f2}
+  body.theme-light .seg{background:#eef1f8;border-color:#dfe4f0}
+  body.theme-light .seg-btn{color:#5d6680}
+  body.theme-light .seg-btn.on{background:var(--accent);color:#fff}
+  body.theme-light .toggle{background:#d8deeb}
+  body.theme-light .empty,body.theme-light .prof-empty{color:#5d6680}
   /* ---------- дополнительные темы ---------- */
   body.theme-midnight{
     --bg:#0a0f1c; --panel:#111a2e; --panel2:#172342; --line:#22314f;
@@ -746,7 +772,7 @@
   body.underline-links a,body.underline-links .sup-ask a{text-decoration:underline}
 
   /* сезонные оформления (без подписей в интерфейсе) */
-  body.season-ny{
+  body.season-ny:not(.theme-light){
     --accent:#e63946; --accent2:#ffd166; --star:#ffd166; --line:#2b3a5c; --panel:#141d33; --panel2:#1c2742;
     background:
       radial-gradient(900px 420px at 80% -10%, rgba(255,209,102,.22), transparent 60%),
@@ -933,7 +959,7 @@
     background-image:radial-gradient(2px 2px at 20% 15%,#fff,transparent),radial-gradient(2px 2px at 70% 25%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 60%,#fff,transparent),radial-gradient(2px 2px at 85% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 12% 85%,#fff,transparent);
   }
 
-  body.season-hw{
+  body.season-hw:not(.theme-light){
     --accent:#ff7518; --accent2:#b26bff; --star:#ffb347; --line:#3d2a52; --panel:#1a1226; --panel2:#241834;
     background:
       radial-gradient(900px 420px at 85% -10%, rgba(255,117,24,.20), transparent 60%),
@@ -943,7 +969,7 @@
   body.season-hw .mark{background:none}
   body.season-hw .tile-cover{box-shadow:0 8px 26px rgba(255,117,24,.20)}
 
-  body.season-bf{
+  body.season-bf:not(.theme-light){
     --accent:#c6ff00; --accent2:#00e5a0; --star:#c6ff00; --line:#2c2c2c; --panel:#111; --panel2:#1b1b1b;
     background:radial-gradient(900px 420px at 80% -10%, rgba(198,255,0,.16), transparent 60%), #000;
   }
