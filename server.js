@@ -319,6 +319,12 @@ function isAdmin(req){
   }
   return raw === ADMIN_PASSWORD;
 }
+/* Расписание поддержки (МСК): 9:00–13:00, 14:00–19:00, 20:00–23:00 */
+function supOpenNow(){
+  const msk = new Date(Date.now() + 3 * 3600000);
+  const t = msk.getUTCHours() * 60 + msk.getUTCMinutes();
+  return (t >= 540 && t < 780) || (t >= 840 && t < 1140) || (t >= 1200 && t < 1380);
+}
 const MIME = {".html":"text/html; charset=utf-8", ".js":"application/javascript; charset=utf-8",
   ".css":"text/css; charset=utf-8", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg",
   ".webp":"image/webp", ".svg":"image/svg+xml", ".json":"application/json; charset=utf-8", ".ico":"image/x-icon"};
@@ -665,6 +671,7 @@ const server = http.createServer(async function(req, res){
     const from = body.from === "admin" ? "admin" : "user";
     if(!text) return json(res, 400, {error: "empty"});
     if(from === "admin" && !isAdmin(req)) return json(res, 401, {error: "unauthorized"});
+    if(from === "user" && !supOpenNow()) return json(res, 403, {error: "closed", message: "Поддержка закрыта — работаем с 9:00 до 23:00 (МСК)"});
     if(!db.chats[key]) db.chats[key] = {msgs: [], name: String(body.name || "").slice(0,80), email: key};
     db.chats[key].msgs.push({from: from, text: text, ts: Date.now(), read: from === "admin"});
     db.chats[key].updated = Date.now();
