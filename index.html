@@ -890,6 +890,9 @@
   .chat-form input:focus{border-color:var(--accent)}
   .chat-form button{background:var(--accent);border:none;color:#fff;border-radius:10px;padding:0 18px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
   .chat-form button:hover{filter:brightness(1.1)}
+  .chat-form.chat-closed{opacity:.65}
+  .chat-form.chat-closed input,.chat-form.chat-closed button{cursor:not-allowed}
+  .chat-form.chat-closed button{background:var(--line);color:var(--muted)}
   @media (max-width:640px){ .sup-btns{flex-direction:column} .sup-btn{justify-content:center} }
   #userArea .user-chip:hover{border-color:var(--accent)}
   #userArea .user-chip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text);font:inherit;font-weight:600;font-size:13px;cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
@@ -6222,10 +6225,14 @@ var ADMIN_PASSWORD = "Dematrix2026";
     } else {
       head = '<span class="dot bad"></span><div><b>Поддержка DematrixShop</b><br><small>Закрыто · работаем с 9:00 до 23:00</small></div>';
     }
+    var closed = (mode === "closed");
+    var form = closed
+      ? '<div class="chat-form chat-closed"><input id="chatInput" type="text" placeholder="Поддержка закрыта — работаем с 9:00 до 23:00" maxlength="500" autocomplete="off" disabled><button id="chatSend" disabled>Отправить</button></div>'
+      : '<div class="chat-form"><input id="chatInput" type="text" placeholder="Напишите сообщение…" maxlength="500" autocomplete="off"><button id="chatSend">Отправить</button></div>';
     return '<div class="chat-box">' +
       '<div class="chat-head">' + head + '</div>' +
       '<div class="chat-log" id="chatLog">' + loadThread().msgs.map(function(m){ return '<div class="chat-msg ' + (m.from === "user" ? "me" : "bot") + '">' + esc(m.text) + '<span class="t">' + esc(chatTimeOf(m)) + '</span></div>'; }).join("") + '</div>' +
-      '<div class="chat-form"><input id="chatInput" type="text" placeholder="Напишите сообщение…" maxlength="500" autocomplete="off"><button id="chatSend">Отправить</button></div>' +
+      form +
     '</div>';
   }
 
