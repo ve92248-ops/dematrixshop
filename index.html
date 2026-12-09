@@ -3457,7 +3457,7 @@ addP("cr","80 гемов",96,199,"gem");
     }
     return p.name;
   }
-  var COMMISSION_PCT = 0;
+  var COMMISSION_PCT = 3;
   function cartHasSteam(){
     return Object.keys(state.cart).some(function(id){
       var p = PRODUCTS.find(function(x){ return x.id === Number(id); });
@@ -3505,9 +3505,9 @@ addP("cr","80 гемов",96,199,"gem");
     var h = '<div class="pay-summary">'+
       (isDir ? '<div class="line"><span>Товар</span><span style="text-align:right;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(cartItemName(productById(state.directOrder.itemId))) + '</span></div>' : '')+
       '<div class="line"><span>' + (isRb ? 'Robux' : (isSt ? 'Пополнение Steam' : (isDir ? 'Цена' : 'Товаров'))) + '</span><span>' + (isRb ? state.robloxOrder.amount + ' R$' : (isSt ? money(steamPaySum()) : (isDir ? money(directSum()) : cartQty()))) + '</span></div>'+
-      ((isSt || isDir) ? '' : '<div class="line"><span>Сумма</span><span>'+money(sub)+'</span></div>')+
+      ((isSt || isDir) ? '<div class="line"><span>Комиссия платёжной системы</span><span>+'+money(commissionOf(sub))+'</span></div>' : '<div class="line"><span>Сумма</span><span>'+money(sub)+'</span></div>')+
       (bonus[payMethod] ? '<div class="line"><span>Бонус способа оплаты</span><span>−'+money(-bonus[payMethod])+'</span></div>' : '')+
-      '<div class="line total"><span>К оплате</span><span id="payTotal">'+money(total + (bonus[payMethod]||0))+'</span></div>'+
+      '<div class="line total"><span>' + ((isSt || isDir) ? 'Итог с комиссией' : 'К оплате') + '</span><span id="payTotal">'+money(total + (bonus[payMethod]||0))+'</span></div>'+
     '</div>';
 
     h += '<div class="pay-options" role="radiogroup" aria-label="Способ оплаты">'+
