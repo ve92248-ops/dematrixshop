@@ -1252,6 +1252,7 @@
   .task-xp{display:inline-block;font-size:10.5px;font-weight:800;color:var(--accent2);background:rgba(0,210,168,.14);border:1px solid rgba(0,210,168,.3);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
   .task-sum{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 12px}
   .task-sum-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);margin-bottom:9px}
+  .task-sum-pct{color:var(--accent2);font-weight:800;font-size:12.5px;font-variant-numeric:tabular-nums}
   .task-sum-top b{color:var(--text);font-size:13.5px;font-variant-numeric:tabular-nums}
   .task-row small{display:block;margin-top:2px}
   .tg-state{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;padding:5px 9px;border-radius:99px;white-space:nowrap}
@@ -6112,7 +6113,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
     var xpPct = xpTotal ? Math.round(xpEarned / xpTotal * 100) : 0;
     return '<div class="prof-card"><div class="prof-sect-title">Задания ' + doneCount + " из " + TASK_DEFS.length + '</div>' +
       '<div class="task-sum">' +
-        '<div class="task-sum-top"><span>Выполнено на</span><b>' + xpEarned + ' / ' + xpTotal + ' XP</b></div>' +
+        '<div class="task-sum-top"><span>Выполнено на <b>' + xpEarned + ' из ' + xpTotal + ' XP</b></span><span class="task-sum-pct">' + xpPct + '%</span></div>' +
         '<div class="lvl-bar"><i style="width:' + xpPct + '%"></i></div>' +
       '</div>' +
       rows + '</div>';
