@@ -844,8 +844,7 @@
   .sup-strong{font-size:15px;font-weight:700}
   .sup-hours{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:6px}
   .sup-hour{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 14px;font-size:13.5px;font-variant-numeric:tabular-nums}
-  .sup-hour.break{border-color:#f0a63c;color:#f0a63c;animation:hourPulse 2s ease-in-out infinite}
-  @keyframes hourPulse{0%,100%{box-shadow:0 0 0 0 rgba(240,166,60,.0);border-color:#f0a63c}50%{box-shadow:0 0 14px 2px rgba(240,166,60,.45);border-color:#ffc46b}}
+  .sup-hour.break{border-color:#f0a63c;color:#f0a63c}
   .sup-btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
   .sup-btn{border:none;border-radius:10px;padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;color:#fff;display:inline-flex;align-items:center;gap:8px}
   .sup-btn.chat{background:linear-gradient(135deg,#2f7cf6,#4a9cff)}
@@ -869,9 +868,12 @@
   .chat-head .dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(47,214,168,.55);animation:dotRing 1.8s ease-out infinite}
   @keyframes dotPulse{0%,100%{box-shadow:0 0 6px #2fd6a8;transform:scale(1)}50%{box-shadow:0 0 14px #2fd6a8;transform:scale(1.12)}}
   @keyframes dotRing{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.9);opacity:0}}
-  body.no-motion .chat-head .dot,body.no-motion .chat-head .dot::after{animation:none}
-  .chat-head .dot.off{background:#f0a63c;box-shadow:0 0 8px rgba(240,166,60,.6);animation:none}
-  .chat-head .dot.off::after{display:none}
+  @keyframes dotPulseYellow{0%,100%{box-shadow:0 0 6px rgba(240,166,60,.55);transform:scale(1)}50%{box-shadow:0 0 16px rgba(240,166,60,.95);transform:scale(1.15)}}
+  @keyframes dotRingYellow{0%{transform:scale(.6);opacity:.85;border-color:rgba(240,166,60,.6)}100%{transform:scale(2);opacity:0;border-color:rgba(240,166,60,0)}}
+  body.no-motion .chat-head .dot{animation:none}
+  body.no-motion .chat-head .dot::after{animation:none}
+  .chat-head .dot.off{background:#f0a63c;box-shadow:0 0 8px rgba(240,166,60,.6);animation:dotPulseYellow 1.8s ease-in-out infinite}
+  .chat-head .dot.off::after{display:block;border-color:rgba(240,166,60,.55);animation:dotRingYellow 1.8s ease-out infinite}
   .chat-head b{font-size:14px}
   .chat-head small{color:var(--muted);font-size:12px}
   .chat-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
