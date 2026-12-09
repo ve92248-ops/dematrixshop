@@ -2095,6 +2095,7 @@ addP("cr","80 гемов",96,199,"gem");
     var ok = true;
     setErr("regNameErr",""); setErr("regEmailErr",""); setErr("regPassErr",""); setErr("regPass2Err","");
     if(name.length < 2){ setErr("regNameErr","Введите имя (минимум 2 символа)"); ok = false; }
+    else { var np = nickProblem(name); if(np){ setErr("regNameErr", np); ok = false; } }
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ setErr("regEmailErr","Введите корректный email"); ok = false; }
     else if(accounts.some(function(a){ return a.email === email; })){ setErr("regEmailErr","Этот email уже зарегистрирован"); ok = false; }
     if(pass.length < 6){ setErr("regPassErr","Пароль не короче 6 символов"); ok = false; }
@@ -6135,6 +6136,22 @@ var ADMIN_PASSWORD = "Dematrix2026";
       '<button class="prof-mini-btn prof-danger" data-prof="logout">Выйти</button></div></div>';
   }
 
+  /* Проверка никнейма: только латиница, без цифр, проверка на занятость */
+  function nickProblem(v, ignoreEmail){
+    if(!v) return "Введите никнейм";
+    if(v.length < 3) return "Никнейм — минимум 3 символа";
+    if(v.length > 18) return "Никнейм — максимум 18 символов";
+    if(/[^A-Za-z]/.test(v)) return "Только английские буквы, без цифр и символов";
+    var low = v.toLowerCase();
+    var taken = (accounts || []).some(function(a){
+      if(!a || !a.name) return false;
+      if(ignoreEmail && a.email === ignoreEmail) return false;
+      return String(a.name).toLowerCase() === low;
+    });
+    if(taken) return "Этот никнейм уже занят";
+    return "";
+  }
+
   /* Смена никнейма в профиле */
   function openNameEditor(){
     if(!state.user) return;
@@ -6150,8 +6167,8 @@ var ADMIN_PASSWORD = "Dematrix2026";
     var save = function(){
       var v = inp.value.trim();
       var err = document.getElementById("newNickErr");
-      if(v.length < 2){ if(err) err.textContent = "Никнейм — минимум 2 символа"; return; }
-      if(!/^[A-Za-zА-Яа-яЁё0-9 _.-]+$/.test(v)){ if(err) err.textContent = "Только буквы, цифры, пробел, - _ ."; return; }
+      var bad = nickProblem(v);
+      if(bad){ if(err) err.textContent = bad; return; }
       state.user.name = v;
       (accounts || []).forEach(function(a){ if(a.email === state.user.email) a.name = v; });
       try{ saveAccounts(); }catch(e){}
@@ -6163,6 +6180,14 @@ var ADMIN_PASSWORD = "Dematrix2026";
     };
     document.getElementById("newNickSave").addEventListener("click", save);
     inp.addEventListener("keydown", function(e){ if(e.key === "Enter") save(); });
+    inp.addEventListener("input", function(){
+      var err = document.getElementById("newNickErr");
+      var v = inp.value.trim();
+      var bad = v ? nickProblem(v) : "";
+      if(err) err.textContent = bad || "";
+      if(err) err.style.color = bad ? "#ff6b6b" : "#2fd6a8";
+      inp.style.borderColor = bad ? "#ff6b6b" : "";
+    });
     document.getElementById("newNickCancel").addEventListener("click", function(){ closeModal("authModal"); openProfile(); });
     openModal("authModal");
     try{ inp.focus(); inp.select(); }catch(e){}
