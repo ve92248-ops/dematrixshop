@@ -910,11 +910,17 @@
           "text": "выа",
           "ts": 1796775085797,
           "read": false
+        },
+        {
+          "from": "user",
+          "text": "фыв",
+          "ts": 1796775299890,
+          "read": false
         }
       ],
       "name": "adssad",
       "email": "ывавыало@gmail.com",
-      "updated": 1796775085797
+      "updated": 1796775299890
     }
   },
   "seq": 113,
