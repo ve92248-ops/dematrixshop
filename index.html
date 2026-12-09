@@ -3218,38 +3218,27 @@ addP("cr","80 гемов",96,199,"gem");
     var cnt = all.length;
     var sum = all.reduce(function(s,x){ return s + x.stars; }, 0);
     var a = cnt ? sum / cnt : 0;
-    var dist = {1:0,2:0,3:0,4:0,5:0};
-    all.forEach(function(x){ var k = Math.max(1, Math.min(5, Math.round(x.stars) || 5)); dist[k]++; });
     var st = document.getElementById("rvStats");
     if(st){
-      var bars = "";
-      for(var i = 5; i >= 1; i--){
-        var pc = cnt ? Math.round(dist[i] / cnt * 100) : 0;
-        bars += '<div class="rv-bar"><span class="n">' + i + '</span>' +
-          '<span class="tr"><i style="width:' + pc + '%"></i></span>' +
-          '<span class="c">' + dist[i] + '</span></div>';
-      }
       st.innerHTML =
-        '<div class="rv-stat rv-main"><img class="rv-logo" src="' + RV_LOGO + '" alt="">' +
-          '<div><div class="big">' + (cnt ? a.toFixed(1).replace(".", ",") : "—") +
-          '<small>/5</small></div>' +
-          '<div class="st-star">' + (cnt ? stars(Math.round(a)) : stars(0)) + '</div>' +
-          '<div class="sm">' + (cnt ? cnt + " " + plural(cnt, "отзыв", "отзыва", "отзывов") + " на сайте" : "Пока нет отзывов") + '</div></div></div>' +
-        '<div class="rv-stat rv-dist">' + bars + '</div>';
+        '<div class="rv-stat"><img class="rv-logo" src="' + RV_LOGO + '" alt=""><div><div class="big">' +
+          (cnt ? a.toFixed(1).replace(".", ",") : "—") + ' на сайте</div><div class="sm">' +
+          (cnt ? cnt + " " + plural(cnt, "отзыв", "отзыва", "отзывов") : "Пока нет отзывов") + '</div></div></div>' +
+        '<div class="rv-stat"><img class="rv-logo" src="' + RV_LOGO + '" alt=""><div><div class="big">' +
+          (cnt ? stars(Math.round(a)) : stars(0)) + '</div><div class="sm">Средняя оценка</div></div></div>';
     }
     var box = document.getElementById("rvList");
     if(!box) return;
     if(!cnt){
-      box.innerHTML = '<div class="rv-empty">Здесь пока пусто. Отзывы появятся после первых заказов — купите любой товар и поделитесь впечатлением.</div>';
+      box.innerHTML = '<div class="rv-ask">Пока нет отзывов — они появятся после первых заказов.</div>';
       return;
     }
-    var sorted = all.sort(function(x,y){ return y.ts - x.ts; });
-    box.innerHTML = '<div class="rv-count">Все отзывы</div>' + sorted.map(function(r){
+    box.innerHTML = all.sort(function(x,y){ return y.ts - x.ts; }).map(function(r){
       var initial = (r.author || "U").trim().charAt(0).toUpperCase();
       return '<div class="rv-item"><div class="hd"><span class="av">' + esc(initial) + '</span>' +
         '<span class="nm">' + esc(r.author || "Покупатель") + '</span>' +
-        '<span class="stars-r">' + stars(r.stars) + '</span>' +
         (r.ts ? '<span class="tm">' + fmtDate(r.ts) + '</span>' : '') + '</div>' +
+        '<div style="margin-bottom:6px">' + stars(r.stars) + '</div>' +
         '<div class="tx">' + esc(r.text || "") + '</div>' +
         '<div class="pd">' + esc(r.product) + '</div></div>';
     }).join("");
