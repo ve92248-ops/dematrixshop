@@ -1724,6 +1724,8 @@ addP("cr","80 гемов",96,199,"gem");
       saveAccounts();
     }
     if(state.user){ state.user.name = state.user.name || "Гость"; }
+    var refM = location.search.match(/[?&]ref=(\d{5,7})/);
+    if(refM && !state.user){ safeSet("dematrix-ref-inviter", refM[1]); }
     state.cart = safeGet("dematrix-cart-" + userKey(), {}) || {};
     var stored = safeGet("dematrix-reviews", null);
     state.reviews = stored || JSON.parse(JSON.stringify(SEED_REVIEWS));
@@ -6400,11 +6402,17 @@ var ADMIN_PASSWORD = "Dematrix2026";
     if(log) log.scrollTop = log.scrollHeight;
   }
 
-  function renderInviteCard(){
-    var email = state.user ? state.user.email : "";
+  function refCode(email){
     var code = 0;
     for(var i=0;i<email.length;i++){ code = (code*33 + email.charCodeAt(i)) % 1000000; }
-    var link = "https://dematrixshop.ru/inv/" + (100000 + code);
+    return String(100000 + code);
+  }
+  function refBaseUrl(){
+    return location.origin + location.pathname;
+  }
+  function renderInviteCard(){
+    var email = state.user ? state.user.email : "";
+    var link = refBaseUrl() + "?ref=" + refCode(email);
     return '<div class="prof-card"><div class="prof-invite">' +
       '<div class="inv-ico">&#129302;</div>' +
       '<div class="inv-txt">' +
