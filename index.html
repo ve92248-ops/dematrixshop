@@ -1295,7 +1295,6 @@
       <input id="searchInput" type="search" placeholder="Поиск по товарам…" aria-label="Поиск по товарам">
     </div>
     <div class="user-area" id="userArea"></div>
-    <button class="cart-btn" id="ordersBtn">Мои заказы</button>
   </div>
 </header>
 
@@ -5734,7 +5733,6 @@ var ADMIN_PASSWORD = "Dematrix2026";
   }
 
   /* ---------- init ---------- */
-  document.getElementById("ordersBtn").addEventListener("click", openProfile);
 
   document.getElementById("profBack").addEventListener("click", closeProfile);
   document.getElementById("profEye").addEventListener("click", function(){ profHidden = !profHidden; renderProfile(); });
