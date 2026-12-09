@@ -805,6 +805,22 @@
   .page-view:not(.active){display:none !important}
   .prof-wrap{max-width:880px;margin:0 auto;padding:26px 0 40px}
   .prof-back{display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:9px 14px;font-size:14px;cursor:pointer;font-family:inherit;margin-bottom:18px}
+  .rv-wrap{max-width:760px;margin:0 auto;padding:8px 0 60px}
+  .rv-title{font-size:26px;font-weight:800;margin:16px 0 18px;letter-spacing:-.3px}
+  .rv-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+  .rv-stat{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .rv-stat .big{font-size:22px;font-weight:800;line-height:1.1}
+  .rv-stat .sm{font-size:12px;color:var(--muted);margin-top:2px}
+  .rv-dot{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));flex-shrink:0}
+  .rv-ask{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;color:var(--muted);font-size:14px;line-height:1.55;margin-bottom:16px}
+  .rv-item{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+  .rv-item .hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .rv-item .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0b0e1a}
+  .rv-item .nm{font-size:13.5px;font-weight:700;color:var(--accent2)}
+  .rv-item .tm{margin-left:auto;font-size:12px;color:var(--muted)}
+  .rv-item .tx{font-size:14px;line-height:1.55}
+  .rv-item .pd{margin-top:10px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  @media(max-width:560px){.rv-stats{grid-template-columns:1fr}.rv-title{font-size:22px}}
   .prof-back:hover{color:var(--text);border-color:var(--accent)}
   .prof-head{display:flex;align-items:center;gap:16px;margin-bottom:22px}
   .prof-av{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:24px;position:relative;
@@ -1362,6 +1378,16 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   <p class="count-hint" id="countHint"></p>
   <section id="gamePage" aria-live="polite"></section>
   <section class="grid" id="grid" aria-live="polite"></section>
+  </div>
+
+  <div class="page-view" id="reviewsView">
+    <div class="rv-wrap">
+      <button class="prof-back" id="reviewsBack">&#8592; В каталог</button>
+      <h1 class="rv-title">Отзывы о DematrixShop</h1>
+      <div class="rv-stats" id="rvStats"></div>
+      <div class="rv-ask">💬 Расскажите, как прошёл ваш заказ — мы читаем каждый отзыв и заботимся о том, чтобы ваша следующая покупка была лучше предыдущей.</div>
+      <div id="rvList"></div>
+    </div>
   </div>
 
   <div class="page-view" id="profileView">
@@ -3158,30 +3184,58 @@ addP("cr","80 гемов",96,199,"gem");
     openModal("reviewModal");
   }
 
-  function openAllReviews(){
+  function collectReviews(){
     var ids = Object.keys(state.reviews || {});
     var all = [];
     ids.forEach(function(id){
       reviewsOf(Number(id) || id).forEach(function(r){
         var p = PRODUCTS.find(function(x){ return String(x.id) === String(id); });
-        all.push({author: r.author, stars: r.stars, text: r.text, product: p ? p.name : "Товар"});
+        all.push({author: r.author, stars: Number(r.stars) || 0, text: r.text, ts: r.ts || 0, product: p ? p.name : "Товар"});
       });
     });
-    var body = document.getElementById("reviewBody");
-    document.getElementById("reviewTitle").textContent = "Отзывы покупателей";
-    var h = "";
-    if(!all.length){
-      h = '<div class="empty">Пока нет отзывов. Они появятся после первых покупок.</div>';
-    } else {
-      h = '<div class="review-list">' + all.reverse().map(function(r){
-        return '<div class="review"><div class="rv-head"><span class="rv-author">'+esc(r.author)+'</span>'+
-          '<span class="rv-stars">'+stars(r.stars)+'</span></div>'+
-          '<div class="rv-prod" style="font-size:12px;color:var(--muted);margin:2px 0 6px">'+esc(r.product)+'</div>'+
-          '<div class="rv-text">'+esc(r.text)+'</div></div>';
-      }).join("") + '</div>';
+    return all;
+  }
+  function renderReviewsPage(){
+    var all = collectReviews();
+    var cnt = all.length;
+    var sum = all.reduce(function(s,x){ return s + x.stars; }, 0);
+    var a = cnt ? sum / cnt : 0;
+    var st = document.getElementById("rvStats");
+    if(st){
+      st.innerHTML =
+        '<div class="rv-stat"><span class="rv-dot"></span><div><div class="big">' +
+          (cnt ? a.toFixed(1).replace(".", ",") : "—") + ' на сайте</div><div class="sm">' +
+          (cnt ? cnt + " " + plural(cnt, "отзыв", "отзыва", "отзывов") : "Пока нет отзывов") + '</div></div></div>' +
+        '<div class="rv-stat"><span class="rv-dot"></span><div><div class="big">' +
+          (cnt ? stars(Math.round(a)) : stars(0)) + '</div><div class="sm">Средняя оценка</div></div></div>';
     }
-    body.innerHTML = h;
-    openModal("reviewModal");
+    var box = document.getElementById("rvList");
+    if(!box) return;
+    if(!cnt){
+      box.innerHTML = '<div class="rv-ask">Пока нет отзывов — они появятся после первых заказов.</div>';
+      return;
+    }
+    box.innerHTML = all.sort(function(x,y){ return y.ts - x.ts; }).map(function(r){
+      var initial = (r.author || "U").trim().charAt(0).toUpperCase();
+      return '<div class="rv-item"><div class="hd"><span class="av">' + esc(initial) + '</span>' +
+        '<span class="nm">' + esc(r.author || "Покупатель") + '</span>' +
+        (r.ts ? '<span class="tm">' + fmtDate(r.ts) + '</span>' : '') + '</div>' +
+        '<div style="margin-bottom:6px">' + stars(r.stars) + '</div>' +
+        '<div class="tx">' + esc(r.text || "") + '</div>' +
+        '<div class="pd">🏷 ' + esc(r.product) + '</div></div>';
+    }).join("");
+  }
+  function openReviewsPage(){
+    document.getElementById("catalogView").classList.remove("active");
+    document.getElementById("profileView").classList.remove("active");
+    document.getElementById("reviewsView").classList.add("active");
+    renderReviewsPage();
+    topScroll("auto");
+  }
+  function closeReviewsPage(){
+    document.getElementById("reviewsView").classList.remove("active");
+    document.getElementById("catalogView").classList.add("active");
+    topScroll("auto");
   }
 
   function renderReviews(){
@@ -5874,8 +5928,8 @@ var ADMIN_PASSWORD = "Dematrix2026";
   document.getElementById("profEye").addEventListener("click", function(){ profHidden = !profHidden; renderProfile(); });
   document.getElementById("closeCart").addEventListener("click", closeDrawer);
   var rvb = document.getElementById("reviewsBtn");
-  if(rvb) rvb.addEventListener("click", openAllReviews);
-  document.getElementById("backdrop").addEventListener("click", closeDrawer);
+  if(rvb) rvb.addEventListener("click", openReviewsPage);
+  var rbk = document.getElementById("reviewsBack"); if(rbk) rbk.addEventListener("click", closeReviewsPage);
   document.getElementById("searchInput").addEventListener("input", renderGrid);
   document.addEventListener("keydown", function(e){
     if(e.key === "Escape"){
