@@ -6200,12 +6200,28 @@ var ADMIN_PASSWORD = "Dematrix2026";
     var t = msk.getHours() * 60 + msk.getMinutes();
     return (t >= 9 * 60 && t < 13 * 60) || (t >= 14 * 60 && t < 19 * 60) || (t >= 20 * 60 && t < 23 * 60);
   }
+  function supMode(){
+    var now = new Date();
+    var msk = new Date(now.getTime() + (now.getTimezoneOffset() + 180) * 60000);
+    var t = msk.getHours() * 60 + msk.getMinutes();
+    if(t >= 9 * 60 && t < 13 * 60) return "online";
+    if(t >= 13 * 60 && t < 14 * 60) return "break";
+    if(t >= 14 * 60 && t < 19 * 60) return "online";
+    if(t >= 19 * 60 && t < 20 * 60) return "break";
+    if(t >= 20 * 60 && t < 23 * 60) return "online";
+    if(t >= 23 * 60 || t < 9 * 60) return "closed";
+    return "break";
+  }
   function renderChatBox(){
-    var on = supSchedule();
-    var isNight = !on;
-    var head = on
-      ? '<span class="dot"></span><div><b>Поддержка DematrixShop</b><br><small>Онлайн · перерыв 13:00–14:00 и 19:00–20:00</small></div>'
-      : '<span class="dot bad"></span><div><b>Поддержка DematrixShop</b><br><small>Перерыв</small></div>';
+    var mode = supMode();
+    var head;
+    if(mode === "online"){
+      head = '<span class="dot"></span><div><b>Поддержка DematrixShop</b><br><small>Онлайн · перерыв 13:00–14:00 и 19:00–20:00</small></div>';
+    } else if(mode === "break"){
+      head = '<span class="dot off"></span><div><b>Поддержка DematrixShop</b><br><small>Перерыв · скоро вернёмся</small></div>';
+    } else {
+      head = '<span class="dot bad"></span><div><b>Поддержка DematrixShop</b><br><small>Закрыто · работаем с 9:00 до 23:00</small></div>';
+    }
     return '<div class="chat-box">' +
       '<div class="chat-head">' + head + '</div>' +
       '<div class="chat-log" id="chatLog">' + loadThread().msgs.map(function(m){ return '<div class="chat-msg ' + (m.from === "user" ? "me" : "bot") + '">' + esc(m.text) + '<span class="t">' + esc(chatTimeOf(m)) + '</span></div>'; }).join("") + '</div>' +
