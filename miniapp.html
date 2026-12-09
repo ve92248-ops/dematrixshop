@@ -74,6 +74,13 @@ h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px}
 .empty{text-align:center;color:var(--dim);padding:60px 20px;font-size:14px}
 .err{background:rgba(217,69,95,.12);border:1px solid #5a2630;color:#ffb3bf;padding:11px 13px;border-radius:12px;margin-bottom:12px;font-size:13px}
 .spin{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;margin:48px auto;animation:sp .8s linear infinite}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:10px 12px;text-align:center}
+.stat b{display:block;font-size:16px;font-weight:800;letter-spacing:-.2px}
+.stat small{display:block;font-size:11px;color:var(--dim);margin-top:2px}
+.searchbox{margin:0 0 10px}
+.searchbox input{width:100%;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px 14px;font-size:15px;outline:none;font-family:inherit}
+.searchbox input:focus{border-color:var(--accent)}
 @keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
@@ -234,10 +241,10 @@ function statusBadge(st){
       });
   }
 
+  var search = "";
   function render(){
     var active = orders.filter(function(o){ return o.status !== "done" && o.status !== "cancelled"; });
     var finished = orders.filter(function(o){ return o.status === "done" || o.status === "cancelled"; });
-    var list = tabName === "done" ? finished : active;
 
     var h = '<div class="shell">';
     h += '<aside class="side">';
@@ -247,11 +254,15 @@ function statusBadge(st){
          '<span class="ic">\u2705</span>Завершённые<span class="cnt">' + finished.length + '</span></button>';
     h += '</aside>';
 
-    h += '<div class="main">';
+    if(search){ var q = search.toLowerCase(); list = list.filter(function(o){ return ((o.id||'')+' '+(o.user||'')+' '+(o.email||'')+' '+(o.gameId||'')+' '+(itemsText(o)||'')+' '+(o.num||o.n||'')).toLowerCase().indexOf(q) !== -1; }); }
+    var sumAct = active.reduce(function(s,o){ return s + (Number(o.sum)||0); }, 0);
     h += '<header><div><h1>' + (tabName === "done" ? "Завершённые" : "Заказы") + '</h1>' +
-         '<div class="sub">' + list.length + ' · ' + when(Date.now()) + '</div></div>' +
+         '<div class="sub">' + list.length + ' шт · ' + money(sumAct) + ' · ' + when(Date.now()) + '</div></div>' +
          '<button class="icon-btn" id="reload">\u21BB</button></header>';
-
+    h += '<div class="stats"><div class="stat"><b>' + need + '</b><small>новых</small></div>' +
+         '<div class="stat"><b>' + active.length + '</b><small>в работе</small></div>' +
+         '<div class="stat"><b>' + money(sumAct) + '</b><small>сумма</small></div></div>';
+    h += '<div class="searchbox"><input id="q" type="search" placeholder="Поиск: ник, игра, номер" value="' + esc(search) + '"></div>';
     if(!list.length){
       h += '<div class="empty">' + (tabName === "done" ? "Завершённых заказов нет" : "Активных заказов нет") + '</div>';
     } else {
@@ -285,6 +296,7 @@ function statusBadge(st){
 
     root.innerHTML = h;
     document.getElementById("reload").onclick = function(){ load(); };
+    var qi = document.getElementById("q"); if(qi){ qi.oninput = function(){ search = this.value; var pos=this.selectionStart; render(); var n2=document.getElementById("q"); if(n2){ n2.focus(); try{ n2.setSelectionRange(pos,pos); }catch(e){} } }; }
     Array.prototype.forEach.call(root.querySelectorAll("[data-set]"), function(b){
       b.onclick = function(){ setStatus(b.getAttribute("data-id"), b.getAttribute("data-set"), b); };
     });
