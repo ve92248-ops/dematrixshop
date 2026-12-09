@@ -123,7 +123,7 @@
   .promo-d{position:relative;font-size:13px;color:var(--muted)}
   .promo-go{position:relative;margin-top:4px;font-size:13px;font-weight:700;color:var(--pc,#6c5ce7)}
   .promo-track{display:flex;flex-wrap:nowrap;width:max-content;gap:14px;animation:promoMarquee 40s linear infinite}
-  .promo-track:hover{animation-play-state:paused}
+  /* лента не останавливается при наведении */
   @keyframes promoMarquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
   @media(max-width:900px){.promo-track{touch-action:pan-y}.promo-track .promo-card{flex:0 0 240px;cursor:default;pointer-events:none;-webkit-user-select:none;user-select:none}}
   body.no-motion .promo-track{animation:promoMarquee 40s linear infinite !important}
