@@ -6123,16 +6123,49 @@ var ADMIN_PASSWORD = "Dematrix2026";
     var s = state.settings || {};
     return '<div class="prof-card"><div class="prof-sect-title">Аккаунт</div>' +
       '<div class="prof-setting"><div><b>' + esc(state.user ? state.user.name : "") + '</b><small>' + esc(state.user ? state.user.email : "") + '</small></div>' +
+      '<button class="prof-mini-btn" data-prof="editname">Изменить никнейм</button></div>' +
+      '<div class="prof-setting"><div><b>Пароль</b><small>Защищён шифрованием</small></div>' +
       '<button class="prof-mini-btn" data-prof="switchpass">Сменить пароль</button></div>' +
-      '<div class="prof-setting"><div><b>Пароль</b><small>Хранится в виде хеша</small></div>' +
-      '<button class="prof-mini-btn" data-prof="editname">Изменить имя</button></div>' +
-      '<div class="prof-setting"><div><b>Оформление</b><small>Ещё настройки интерфейса</small></div>' +
+      '<div class="prof-setting"><div><b>Оформление</b><small>Тема, акцент, анимации</small></div>' +
       '<button class="prof-mini-btn" data-prof="appearance">Открыть</button></div>' +
       '<div class="prof-setting"><div><b>Уведомления</b><small>' + (s.notif ? "Включены" : "Выключены") + '</small></div>' +
       '<button class="prof-mini-btn" data-prof="notif">Переключить</button></div>' +
       '</div>' +
-      '<div class="prof-card"><div class="prof-setting"><div><b>Выйти из аккаунта</b><small>Данные останутся в браузере</small></div>' +
+      '<div class="prof-card"><div class="prof-setting"><div><b>Выйти из аккаунта</b><small>Понадобится снова войти</small></div>' +
       '<button class="prof-mini-btn prof-danger" data-prof="logout">Выйти</button></div></div>';
+  }
+
+  /* Смена никнейма в профиле */
+  function openNameEditor(){
+    if(!state.user) return;
+    var body = document.getElementById("authBody");
+    var title = document.getElementById("authTitle");
+    if(!body || !title) return;
+    title.textContent = "Изменить никнейм";
+    body.innerHTML =
+      '<div class="field"><label for="newNick">Новый никнейм</label><input id="newNick" type="text" maxlength="24" autocomplete="nickname" value="' + esc(state.user.name || "") + '"><div class="err" id="newNickErr"></div></div>' +
+      '<button class="primary-btn" id="newNickSave">Сохранить</button>' +
+      '<button class="ghost-btn" id="newNickCancel" style="width:100%;margin-top:8px">Отмена</button>';
+    var inp = document.getElementById("newNick");
+    var save = function(){
+      var v = inp.value.trim();
+      var err = document.getElementById("newNickErr");
+      if(v.length < 2){ if(err) err.textContent = "Никнейм — минимум 2 символа"; return; }
+      if(!/^[A-Za-zА-Яа-яЁё0-9 _.-]+$/.test(v)){ if(err) err.textContent = "Только буквы, цифры, пробел, - _ ."; return; }
+      state.user.name = v;
+      (accounts || []).forEach(function(a){ if(a.email === state.user.email) a.name = v; });
+      try{ saveAccounts(); }catch(e){}
+      saveAll();
+      renderUserArea();
+      renderProfile();
+      closeModal("authModal");
+      toast("Никнейм изменён: " + v);
+    };
+    document.getElementById("newNickSave").addEventListener("click", save);
+    inp.addEventListener("keydown", function(e){ if(e.key === "Enter") save(); });
+    document.getElementById("newNickCancel").addEventListener("click", function(){ closeModal("authModal"); openProfile(); });
+    openModal("authModal");
+    try{ inp.focus(); inp.select(); }catch(e){}
   }
 
   var FAQ_DEFAULT = {
@@ -6371,7 +6404,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
     }
     if(a === "topup"){ toast("Пополнение баланса доступно при оформлении заказа"); return; }
     if(a === "switchpass"){ toast("Смена пароля пока недоступна"); return; }
-    if(a === "editname"){ toast("Изменить имя можно при регистрации"); return; }
+    if(a === "editname"){ openNameEditor(); return; }
   }
   /* фоновая связь: проверка канала, догрузка очереди, ответы поддержки */
   function tgBootstrap(){
