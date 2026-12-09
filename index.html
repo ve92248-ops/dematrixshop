@@ -842,13 +842,10 @@
   .sup-center{text-align:center}
   .sup-label{color:var(--muted);font-size:13px;margin:16px 0 8px}
   .sup-strong{font-size:15px;font-weight:700}
-  .sup-live{display:inline-flex;align-items:center;gap:8px}
-  .sup-live .dot{position:relative;width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:#2fd6a8;box-shadow:0 0 8px #2fd6a8;animation:dotPulse 1.8s ease-in-out infinite}
-  .sup-live .dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(47,214,168,.55);animation:dotRing 1.8s ease-out infinite}
-  body.no-motion .sup-live .dot{animation:dotPulse 1.8s ease-in-out infinite}
-  body.no-motion .sup-live .dot::after{animation:dotRing 1.8s ease-out infinite}
   .sup-hours{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:6px}
-  .sup-hour{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 14px;font-size:13.5px;font-variant-numeric:tabular-nums}
+  .sup-hour{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 14px;font-size:13.5px;font-variant-numeric:tabular-nums}
+  .sup-hour.break{border-color:#f0a63c;color:#f0a63c;animation:hourPulse 2s ease-in-out infinite}
+  @keyframes hourPulse{0%,100%{box-shadow:0 0 0 0 rgba(240,166,60,.0);border-color:#f0a63c}50%{box-shadow:0 0 14px 2px rgba(240,166,60,.45);border-color:#ffc46b}}
   .sup-btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
   .sup-btn{border:none;border-radius:10px;padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;color:#fff;display:inline-flex;align-items:center;gap:8px}
   .sup-btn.chat{background:linear-gradient(135deg,#2f7cf6,#4a9cff)}
@@ -6175,9 +6172,9 @@ var ADMIN_PASSWORD = "Dematrix2026";
       '<a href="#" data-sup="chat">Открыть чат &rsaquo;</a></div></div>' +
       '<div class="sup-center">' +
         '<div class="sup-label">Работа поддержки</div>' +
-        '<div class="sup-strong sup-live"><span class="dot"></span>Круглосуточно</div>' +
+        '<div class="sup-strong">Круглосуточно</div>' +
         '<div class="sup-label">Пьем-чай перерывы</div>' +
-        '<div class="sup-hours"><span class="sup-hour">13:00 14:00</span><span class="sup-hour">19:00 20:00</span></div>' +
+        '<div class="sup-hours"><span class="sup-hour break">13:00 14:00</span><span class="sup-hour break">19:00 20:00</span></div>' +
         '<div class="sup-label">Связаться с поддержкой</div>' +
         '<div class="sup-btns">' +
           '<button class="sup-btn chat" data-sup="chat">&#128172; Открыть чат</button>' +
