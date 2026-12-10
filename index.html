@@ -3344,12 +3344,35 @@ addP("cr","80 гемов",96,199,"gem");
     setErr("reviewErr","");
     if(!pickedStars){ setErr("reviewErr","Поставьте оценку от 1 до 5"); return; }
     if(text.length < 3){ setErr("reviewErr","Напишите хотя бы пару слов"); return; }
-    if(!state.reviews[reviewTarget]) state.reviews[reviewTarget] = [];
-    state.reviews[reviewTarget].push({author: state.user.name, stars: pickedStars, text: text, ts: Date.now()});
+    var pid = reviewTarget;
+    var rv = {author: (state.user && state.user.name) || "Покупатель", stars: pickedStars, text: text, ts: Date.now()};
+    if(!state.reviews[pid]) state.reviews[pid] = [];
+    state.reviews[pid].push(rv);
     saveAll();
+    apiFetch("/api/reviews", {method: "POST", body: {productId: pid, author: rv.author, stars: rv.stars, text: rv.text}});
     pickedStars = 0;
     renderReviews();
     renderGrid();
+  }
+
+  function loadReviews(){
+    return apiFetch("/api/reviews").then(function(j){
+      if(!j || !j.reviews) return;
+      Object.keys(j.reviews).forEach(function(pid){
+        var remote = j.reviews[pid] || [];
+        var local = state.reviews[pid] || [];
+        var seen = {};
+        local.forEach(function(r){ seen[(r.author||"") + "|" + (r.ts||0) + "|" + (r.stars||0)] = 1; });
+        var merged = local.slice();
+        remote.forEach(function(r){
+          var k = (r.author||"") + "|" + (r.ts||0) + "|" + (r.stars||0);
+          if(!seen[k]){ seen[k] = 1; merged.push(r); }
+        });
+        state.reviews[pid] = merged;
+      });
+      try{ safeSet("dematrix-reviews", state.reviews); }catch(e){}
+      try{ if(document.getElementById("reviewsView") && document.getElementById("reviewsView").classList.contains("active")) renderReviewsPage(); }catch(e){}
+    });
   }
 
   /* ---------- cart ---------- */
@@ -6909,6 +6932,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
     renderFilters();
     renderGrid();
     renderPromo();
+    try{ loadReviews(); }catch(e){}
     makeSnow();
     applyMaint();
   }
