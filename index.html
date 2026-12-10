@@ -1801,6 +1801,7 @@ addP("cr","80 гемов",96,199,"gem");
 
   var SEED_REVIEWS = {};
 
+  var reviewsSynced = false;
   var state = {
     user: null,
     cart: {},
@@ -3358,19 +3359,23 @@ addP("cr","80 гемов",96,199,"gem");
   function loadReviews(){
     return apiFetch("/api/reviews").then(function(j){
       if(!j || !j.reviews) return;
+      reviewsSynced = true;
+      var fresh = {};
       Object.keys(j.reviews).forEach(function(pid){
-        var remote = j.reviews[pid] || [];
-        var local = state.reviews[pid] || [];
-        var seen = {};
-        local.forEach(function(r){ seen[(r.author||"") + "|" + (r.ts||0) + "|" + (r.stars||0)] = 1; });
-        var merged = local.slice();
-        remote.forEach(function(r){
-          var k = (r.author||"") + "|" + (r.ts||0) + "|" + (r.stars||0);
-          if(!seen[k]){ seen[k] = 1; merged.push(r); }
-        });
-        state.reviews[pid] = merged;
+        fresh[pid] = (j.reviews[pid] || []).slice();
       });
-      try{ safeSet("dematrix-reviews", state.reviews); }catch(e){}
+      Object.keys(state.reviews).forEach(function(pid){
+        var remote = fresh[pid] || [];
+        var seen = {};
+        remote.forEach(function(r){ seen[(r.author||"") + "|" + (r.ts||0) + "|" + (r.stars||0)] = 1; });
+        (state.reviews[pid] || []).forEach(function(r){
+          var k = (r.author||"") + "|" + (r.ts||0) + "|" + (r.stars||0);
+          if(!seen[k]){ seen[k] = 1; remote.push(r); }
+        });
+        fresh[pid] = remote;
+      });
+      state.reviews = fresh;
+      if(!reviewsSynced){ try{ safeSet("dematrix-reviews", state.reviews); }catch(e){} }
       try{ if(document.getElementById("reviewsView") && document.getElementById("reviewsView").classList.contains("active")) renderReviewsPage(); }catch(e){}
     });
   }
