@@ -3364,18 +3364,8 @@ addP("cr","80 гемов",96,199,"gem");
       Object.keys(j.reviews).forEach(function(pid){
         fresh[pid] = (j.reviews[pid] || []).slice();
       });
-      Object.keys(state.reviews).forEach(function(pid){
-        var remote = fresh[pid] || [];
-        var seen = {};
-        remote.forEach(function(r){ seen[(r.author||"") + "|" + (r.ts||0) + "|" + (r.stars||0)] = 1; });
-        (state.reviews[pid] || []).forEach(function(r){
-          var k = (r.author||"") + "|" + (r.ts||0) + "|" + (r.stars||0);
-          if(!seen[k]){ seen[k] = 1; remote.push(r); }
-        });
-        fresh[pid] = remote;
-      });
       state.reviews = fresh;
-      if(!reviewsSynced){ try{ safeSet("dematrix-reviews", state.reviews); }catch(e){} }
+      try{ safeSet("dematrix-reviews", state.reviews); }catch(e){}
       try{ if(document.getElementById("reviewsView") && document.getElementById("reviewsView").classList.contains("active")) renderReviewsPage(); }catch(e){}
     });
   }
