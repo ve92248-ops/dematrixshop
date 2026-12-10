@@ -861,6 +861,24 @@
   .prof-sect-title{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
   .prof-empty{color:var(--muted);font-size:13.5px}
   .prof-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  button.prof-row{width:100%;background:none;border:none;border-bottom:1px solid var(--line);color:var(--text);cursor:pointer;text-align:left;font-family:inherit;border-radius:10px;padding:12px 8px;transition:background .15s}
+  button.prof-row:hover{background:var(--panel2)}
+  button.prof-row .r-img{border-radius:9px}
+  .pb-arrow{margin-left:auto;color:var(--muted);font-size:20px;line-height:1;flex-shrink:0}
+  .pv-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .pv-cover{width:48px;height:48px;border-radius:12px;object-fit:cover;background:var(--panel2);flex-shrink:0}
+  .pv-titles{flex:1;min-width:0}
+  .pv-titles b{display:block;font-size:15px}
+  .pv-titles small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  .pv-status{font-size:11px;font-weight:800;color:#00d2a8;background:rgba(0,210,168,.14);border:1px solid rgba(0,210,168,.35);padding:4px 10px;border-radius:99px;white-space:nowrap}
+  .pv-rows{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel2)}
+  .pv-row{display:flex;justify-content:space-between;gap:12px;padding:11px 14px;font-size:13.5px;border-bottom:1px solid var(--line)}
+  .pv-row:last-child{border-bottom:none}
+  .pv-row span{color:var(--muted)}
+  .pv-row b{text-align:right;font-weight:700;overflow-wrap:anywhere}
+  .pv-ok{color:#00d2a8}
+  .pv-acts{display:flex;gap:8px;margin-top:14px}
+  .pv-acts button{flex:1}
   .prof-row:last-child{border-bottom:none}
   .prof-row .r-img{width:40px;height:40px;border-radius:9px;object-fit:cover;background:var(--panel2);flex-shrink:0}
   .prof-row .r-main{flex:1;min-width:0}
@@ -1437,7 +1455,15 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
     <div class="modal-body" id="reviewBody"></div>
   </div>
 </div>
-
+<div class="modal-backdrop" id="purchaseModal" role="dialog" aria-modal="true" aria-labelledby="purchaseTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="purchaseTitle">Покупка</h2>
+      <button class="close-btn" data-close-modal="purchaseModal" aria-label="Закрыть">&times;</button>
+    </div>
+    <div class="modal-body" id="purchaseBody"></div>
+  </div>
+</div>
 <div class="modal-backdrop" id="payModal" role="dialog" aria-modal="true" aria-labelledby="payTitle">
   <div class="modal">
     <div class="modal-head">
@@ -6186,9 +6212,10 @@ var ADMIN_PASSWORD = "Dematrix2026";
       if(!p) return "";
       var ent = entryById(p.ref);
       var img = ent ? '<img class="r-img" src="' + ent.cover + '" alt="">' : '<div class="r-img"></div>';
-      return '<div class="prof-row">' + img +
+      return '<button type="button" class="prof-row prof-buy" data-buy="' + Number(id) + '">' + img +
         '<div class="r-main"><b>' + esc(p.name) + '</b><small>' + (ent ? esc(ent.name) : "") + ' · ' + esc(cartItemName(p)) + '</small></div>' +
-        '</div>';
+        '<span class="pb-arrow">›</span>' +
+        '</button>';
     }).join("");
     var more = "";
     if(purchased.length > profOrdersLimit){
@@ -6196,6 +6223,36 @@ var ADMIN_PASSWORD = "Dematrix2026";
         (purchased.length - profOrdersLimit) + '</button>';
     }
     return '<div class="prof-card"><div class="prof-sect-title">Покупки (' + purchased.length + ')</div>' + rows + more + '</div>';
+  }
+
+  function openPurchase(id){
+    var p = PRODUCTS.find(function(x){ return x.id === Number(id); });
+    if(!p) return;
+    var ent = entryById(p.ref);
+    var body = document.getElementById("purchaseBody");
+    if(!body) return;
+    var img = ent ? '<img class="pv-cover" src="' + ent.cover + '" alt="">' : '<span class="pv-cover"></span>';
+    var h = '<div class="pv">' +
+      '<div class="pv-head">' + img +
+        '<div class="pv-titles"><b>' + esc(p.name) + '</b><small>' + (ent ? esc(ent.name) : "") + '</small></div>' +
+        '<span class="pv-status">Завершено</span></div>' +
+      '<div class="pv-rows">' +
+        '<div class="pv-row"><span>Товар</span><b>' + esc(cartItemName(p)) + '</b></div>' +
+        '<div class="pv-row"><span>Игра или сервис</span><b>' + (ent ? esc(ent.name) : "—") + '</b></div>' +
+        '<div class="pv-row"><span>Стоимость</span><b>' + money(p.price) + '</b></div>' +
+        '<div class="pv-row"><span>Статус</span><b class="pv-ok">Завершено</b></div>' +
+      '</div>' +
+      '<div class="pv-acts">' +
+        '<button type="button" class="prof-mini-btn" id="pvReviews">Отзывы о товаре</button>' +
+        '<button type="button" class="prof-mini-btn" id="pvSupport">Поддержка</button>' +
+      '</div></div>';
+    body.innerHTML = h;
+    document.getElementById("purchaseTitle").textContent = "Покупка";
+    var r1 = document.getElementById("pvReviews");
+    if(r1) r1.addEventListener("click", function(){ closeModal("purchaseModal"); openReviews(Number(id)); });
+    var r2 = document.getElementById("pvSupport");
+    if(r2) r2.addEventListener("click", function(){ closeModal("purchaseModal"); profTab = "support"; renderProfile(); });
+    openModal("purchaseModal");
   }
 
   function renderProfCoupons(){
@@ -6758,6 +6815,11 @@ var ADMIN_PASSWORD = "Dematrix2026";
       if(b.dataset.profBound) return;
       b.dataset.profBound = "1";
       b.addEventListener("click", function(){ profAction(this.dataset.prof); });
+    });
+    document.querySelectorAll("[data-buy]").forEach(function(b){
+      if(b.dataset.buyBound) return;
+      b.dataset.buyBound = "1";
+      b.addEventListener("click", function(){ openPurchase(this.dataset.buy); });
     });
   }
 
