@@ -21,6 +21,7 @@ function loadDb(){
     if(fs.existsSync(DATA_FILE)){ var _raw = fs.readFileSync(DATA_FILE, "utf8").replace(/^\uFEFF/, "").trim(); if(_raw) db = JSON.parse(_raw); }
   }catch(e){ console.error("db read error", e.message); }
   if(!Array.isArray(db.orders)) db.orders = [];
+  if(!db.reviews || typeof db.reviews !== "object" || Array.isArray(db.reviews)) db.reviews = {};
   if(!db.chats || typeof db.chats !== "object") db.chats = {};
   if(!db.seq) db.seq = db.orders.length + 1;
   if(!db.tg || typeof db.tg !== "object") db.tg = { token: "", chat: "", supChat: "" };
@@ -558,6 +559,28 @@ const server = http.createServer(async function(req, res){
 
   if(p === "/api/gh/status" && req.method === "GET"){
     return json(res, 200, {enabled: !!GH_TOKEN, repo: GH_REPO, orders: db.orders.length, sha: ghSha ? ghSha.slice(0,7) : ""});
+  }
+
+  /* ---------- отзывы: общие для всех ---------- */
+  if(p === "/api/reviews" && req.method === "GET"){
+    if(!db.reviews || typeof db.reviews !== "object") db.reviews = {};
+    return json(res, 200, {reviews: db.reviews});
+  }
+
+  if(p === "/api/reviews" && req.method === "POST"){
+    const body = await readBody(req);
+    const pid = String(body.productId || "").slice(0, 40);
+    const stars = Math.max(1, Math.min(5, Math.round(Number(body.stars) || 5)));
+    const text = String(body.text || "").trim().slice(0, 1000);
+    const author = String(body.author || "Покупатель").trim().slice(0, 60) || "Покупатель";
+    if(!pid || text.length < 3) return json(res, 400, {error: "bad_review"});
+    if(!db.reviews || typeof db.reviews !== "object") db.reviews = {};
+    if(!Array.isArray(db.reviews[pid])) db.reviews[pid] = [];
+    const rv = {author: author, stars: stars, text: text, ts: Date.now()};
+    db.reviews[pid].push(rv);
+    if(db.reviews[pid].length > 300) db.reviews[pid] = db.reviews[pid].slice(-300);
+    saveDb();
+    return json(res, 200, {ok: true, review: rv});
   }
 
   if(p === "/api/orders" && req.method === "GET"){
