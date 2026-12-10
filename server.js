@@ -582,6 +582,26 @@ const server = http.createServer(async function(req, res){
     saveDb();
     return json(res, 200, {ok: true, review: rv});
   }
+  if(p === "/api/reviews" && req.method === "DELETE"){
+    if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
+    const body = await readBody(req);
+    const pid = String(body.productId || "");
+    const ts = Number(body.ts) || 0;
+    if(!db.reviews || typeof db.reviews !== "object") db.reviews = {};
+    if(pid && db.reviews[pid]){
+      if(ts){
+        const before = db.reviews[pid].length;
+        db.reviews[pid] = db.reviews[pid].filter(r => Number(r.ts) !== ts);
+        saveDb();
+        return json(res, 200, {ok: true, before: before, after: db.reviews[pid].length});
+      }
+      delete db.reviews[pid];
+      saveDb();
+      return json(res, 200, {ok: true, cleared: pid});
+    }
+    if(body.all === true){ db.reviews = {}; saveDb(); return json(res, 200, {ok: true, cleared: "all"}); }
+    return json(res, 400, {error: "bad_request"});
+  }
 
   if(p === "/api/orders" && req.method === "GET"){
     if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
