@@ -878,6 +878,13 @@
   .pv-row b{text-align:right;font-weight:700;overflow-wrap:anywhere}
   .pv-ok{color:#00d2a8}
   .pv-acts{display:flex;gap:8px;margin-top:14px}
+  .pv-track{margin-top:16px;padding:4px 0 0 4px}
+  .pv-step{position:relative;display:flex;gap:12px;padding-bottom:18px}
+  .pv-step:last-child{padding-bottom:0}
+  .pv-step:not(:last-child):before{content:"";position:absolute;left:11px;top:26px;bottom:0;width:2px;background:rgba(0,210,168,.45)}
+  .pv-dot{width:24px;height:24px;border-radius:50%;background:#00b894;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex-shrink:0;z-index:1}
+  .pv-step-txt b{display:block;font-size:13.5px;font-weight:700;line-height:1.4}
+  .pv-step-txt small{display:block;font-size:12px;color:var(--muted);line-height:1.4}
   .pv-acts button{flex:1}
   .prof-row:last-child{border-bottom:none}
   .prof-row .r-img{width:40px;height:40px;border-radius:9px;object-fit:cover;background:var(--panel2);flex-shrink:0}
@@ -6241,6 +6248,16 @@ var ADMIN_PASSWORD = "Dematrix2026";
         '<div class="pv-row"><span>Игра или сервис</span><b>' + (ent ? esc(ent.name) : "—") + '</b></div>' +
         '<div class="pv-row"><span>Стоимость</span><b>' + money(p.price) + '</b></div>' +
         '<div class="pv-row"><span>Статус</span><b class="pv-ok">Завершено</b></div>' +
+      '</div>' +
+      '<div class="pv-track">' +
+        [['Покупка оформлена','Заказ создан'],
+         ['Оплачено','Оплата зачислена'],
+         ['Передано в доставку','Заказ передан в доставку'],
+         ['Доставляем','Доставка выполнена'],
+         ['Завершено','Все заказы успешно доставлены!']].map(function(step){
+           return '<div class="pv-step"><span class="pv-dot">✓</span>' +
+             '<div class="pv-step-txt"><b>' + step[0] + '</b><small>' + step[1] + '</small></div></div>';
+         }).join("") +
       '</div>' +
       '<div class="pv-acts">' +
         '<button type="button" class="prof-mini-btn" id="pvReviews">Отзывы о товаре</button>' +
