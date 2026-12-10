@@ -683,6 +683,17 @@ const server = http.createServer(async function(req, res){
     return json(res, 200, {ok: true, order: {id: o.id, status: o.status}});
   }
 
+  if(p === "/api/orders/mine" && req.method === "GET"){
+    const email = String(url.searchParams.get("email") || "").trim().toLowerCase();
+    if(!email) return json(res, 200, {orders: []});
+    const list = db.orders.filter(o => String(o.email || "").trim().toLowerCase() === email);
+    return json(res, 200, {orders: list.map(o => ({
+      id: o.id, num: o.num || o.n || 0, ts: o.ts, sum: o.sum,
+      items: o.items || [], names: o.names || [], method: o.method || "sbp",
+      status: o.status || "created", details: o.details || []
+    })).sort((a,b) => (b.ts||0)-(a.ts||0))});
+  }
+
   if(p === "/api/orders/watch" && req.method === "GET"){
     // Статусы читаются из памяти: Telegram опрашивает только серверный tgLoop
     const ids = String(url.searchParams.get("ids") || "").split(",").map(s => s.trim()).filter(Boolean);
