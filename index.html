@@ -4442,29 +4442,18 @@ addP("cr","80 гемов",96,199,"gem");
         return;
       }
       if(status === "created"){ qrTrackStep("created"); rememberStep("created"); return; }
-      if(status === "paid" || status === "approved"){
-        /* заказ оплачен, но ещё не выдан — трекер идёт дальше */
-        qrTrackStep("paid");
-        rememberStep("paid");
+      if(status === "paid" || status === "approved" || status === "processing" || status === "done"){
+        qrTrackStep(status === "done" ? "done" : (status === "processing" ? "processing" : "paid"));
+        rememberStep(status);
         order.status = status;
+        grantPurchase(order, items);
         var elPaid = document.getElementById("qrStatus");
-        if(elPaid) elPaid.textContent = "Оплата получена — собираем ваш заказ";
-        return;
-      }
-      if(status === "processing"){
-        qrTrackStep("processing");
-        rememberStep("processing");
-        var elp = document.getElementById("qrStatus");
-        if(elp) elp.textContent = "В работе — собираем ваш заказ";
-        return;
-      }
-      if(status === "done"){
-        qrTrackStep("done");
-        rememberStep("done");
-        if(qrWatchTimer){ clearInterval(qrWatchTimer); qrWatchTimer = null; }
-        clearPendingOrder();
-        order.status = "done";
-        approveQrOrder(order, items || []);
+        if(elPaid) elPaid.textContent = (status === "done" ? "Готово — заказ выдан" : (status === "processing" ? "В работе — собираем ваш заказ" : "Оплата получена — собираем ваш заказ"));
+        if(status === "done"){
+          if(qrWatchTimer){ clearInterval(qrWatchTimer); qrWatchTimer = null; }
+          clearPendingOrder();
+          approveQrOrder(order, items || []);
+        }
         return;
       }
       if(status === "cancelled"){
@@ -4490,6 +4479,41 @@ addP("cr","80 гемов",96,199,"gem");
     check();
   }
 
+  function grantPurchase(order, items){
+    var ids = (items || []).filter(function(x){ return x !== null && x !== undefined && x !== ""; });
+    if(!ids.length) return;
+    state.purchased = state.purchased || {};
+    var changed = false;
+    ids.forEach(function(id){
+      var k = String(id);
+      if(!state.purchased[k]){ state.purchased[k] = true; changed = true; }
+    });
+    if(!changed) return;
+    saveAll();
+    try{ if(document.getElementById("profileView") && document.getElementById("profileView").classList.contains("active")) renderProfile(); }catch(e){}
+  }
+
+  function syncPurchasesFromServer(){
+    if(!state.user || !state.user.email) return Promise.resolve();
+    return apiFetch("/api/orders/mine?email=" + encodeURIComponent(state.user.email)).then(function(j){
+      if(!j || !Array.isArray(j.orders)) return;
+      state.purchased = state.purchased || {};
+      var changed = false;
+      j.orders.forEach(function(o){
+        var st = String(o.status || "created");
+        if(st === "cancelled" || st === "created") return;
+        (o.items || []).forEach(function(id){
+          var k = String(id);
+          if(!state.purchased[k]){ state.purchased[k] = true; changed = true; }
+        });
+      });
+      if(changed){
+        saveAll();
+        try{ if(document.getElementById("profileView") && document.getElementById("profileView").classList.contains("active")) renderProfile(); }catch(e){}
+      }
+    }).catch(function(){});
+  }
+
   function approveQrOrder(order, items){
     allowPayClose();
     try{ clearPendingOrder(); }catch(e){}
@@ -4497,9 +4521,11 @@ addP("cr","80 гемов",96,199,"gem");
     safeSet("dematrix-qr-orders", state.qrOrders);
     var paid = money(order.sum);
     state.orders = state.orders || [];
-    state.orders.push({ts: Date.now(), total: paid, method: "sbp", items: {}});
+    var map = {};
+    (items || []).forEach(function(id){ map[String(id)] = 1; });
+    state.orders.push({ts: Date.now(), total: paid, method: "sbp", items: map});
     safeSet("dematrix-orders", state.orders);
-    items.forEach(function(id){ state.purchased[id] = true; });
+    grantPurchase(order, items);
     state.cart = {};
     saveAll(); closeDrawer(); renderGrid();
     var firstBought = items[0];
@@ -6071,6 +6097,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
     document.getElementById("profileView").classList.add("active");
     profTab = profTab || "balance";
     renderProfile();
+    syncPurchasesFromServer().then(function(){ renderProfile(); }).catch(function(){});
     topScroll("auto");
   }
   function closeProfile(){
