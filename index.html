@@ -6382,14 +6382,13 @@ function renderProfOrders(purchased){
     var stages = [
       ['Покупка оформлена','Заказ создан'],
       ['Оплачено','Оплата зачислена'],
-      ['Передано в доставку','Заказ передан в доставку'],
-      ['Доставляем','Доставка выполнена'],
-      ['Завершено','Все заказы успешно доставлены!']
+      ['В работе','Заказ выполняется'],
+      ['Завершено','Заказ выдан покупателю']
     ];
-    var doneBy = {"created":1, "paid":2, "approved":2, "processing":3, "done":5};
+    var atBy = {"created":0, "paid":1, "approved":1, "processing":2, "done":3};
     if(stKey === "cancelled"){
-      var at = doneBy[fromKey] !== undefined ? doneBy[fromKey] : 1;
-      if(at > 4) at = 4;
+      var at = atBy[fromKey] !== undefined ? atBy[fromKey] : 2;
+      if(at > 3) at = 3;
       return stages.map(function(step, i){
         if(i < at){
           return '<div class="pv-step"><span class="pv-dot">✓</span>' +
@@ -6405,8 +6404,8 @@ function renderProfOrders(purchased){
     }
     var done = 1;
     if(stKey === "paid" || stKey === "approved") done = 2;
-    else if(stKey === "processing") done = 4;
-    else if(stKey === "done") done = 5;
+    else if(stKey === "processing") done = 3;
+    else if(stKey === "done") done = 4;
     return stages.map(function(step, i){
       var on = i < done;
       return '<div class="pv-step' + (on ? "" : " off") + '"><span class="pv-dot">' + (on ? "✓" : "•") + '</span>' +
