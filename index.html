@@ -6355,7 +6355,11 @@ function renderProfOrders(purchased){
         '<button class="prof-mini-btn" style="margin-top:12px" data-prof="catalog">Перейти в каталог</button></div>';
     }
     var open = !!profOrdersOpen;
-    var shown = open ? purchased : purchased.slice(0, 5);
+    var sorted = purchased.slice().sort(function(a, b){
+      var oa = orderForItem(a), ob = orderForItem(b);
+      return (ob ? Number(ob.ts) || 0 : 0) - (oa ? Number(oa.ts) || 0 : 0);
+    });
+    var shown = open ? sorted : sorted.slice(0, 5);
     var rows = shown.map(function(id){
       var p = PRODUCTS.find(function(x){ return x.id === Number(id); });
       if(!p) return "";
@@ -6385,7 +6389,7 @@ function renderProfOrders(purchased){
       ['В работе','Заказ выполняется'],
       ['Завершено','Заказ выдан покупателю']
     ];
-    var atBy = {"created":0, "paid":1, "approved":1, "processing":2, "done":3};
+    var atBy = {"created":1, "paid":2, "approved":2, "processing":2, "done":3};
     if(stKey === "cancelled"){
       var at = atBy[fromKey] !== undefined ? atBy[fromKey] : 2;
       if(at > 3) at = 3;
