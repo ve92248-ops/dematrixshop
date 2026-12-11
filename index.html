@@ -5459,8 +5459,8 @@ var ADMIN_PASSWORD = "Dematrix2026";
 
   function setOrderStatus(id, status){
     var local = safeGet("dematrix-qr-orders", []) || [];
-    local.forEach(function(o){ if(String(o.id) === String(id)){ o.status = status; } });
-    (srvOrders || []).forEach(function(o){ if(String(o.id) === String(id)){ o.status = status; } });
+    local.forEach(function(o){ if(String(o.id) === String(id)){ if(status === "cancelled" && o.status !== "cancelled") o.cancelledFrom = o.status || "created"; o.status = status; } });
+    (srvOrders || []).forEach(function(o){ if(String(o.id) === String(id)){ if(status === "cancelled" && o.status !== "cancelled") o.cancelledFrom = o.status || "created"; o.status = status; } });
     safeSet("dematrix-qr-orders", local);
     srvSetStatus(id, status).then(function(){
       try{ renderAdmin(); }catch(e){}
@@ -6342,7 +6342,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
       var items = o.items || [];
       if(items.map(String).indexOf(k) === -1) return;
       var ts = Number(o.ts) || 0;
-      if(!best || ts > best.ts) best = {id: o.id, num: o.num || o.n || 0, ts: ts, status: st, sum: o.sum};
+      if(!best || ts > best.ts) best = {id: o.id, num: o.num || o.n || 0, ts: ts, status: st, sum: o.sum, cancelledFrom: o.cancelledFrom || ""};
     });
     return best;
   }
@@ -6377,7 +6377,7 @@ function renderProfOrders(purchased){
     return '<div class="prof-card"><div class="prof-sect-title">Покупки (' + purchased.length + ')</div>' + rows + moreBtn + '</div>';
   }
 
-  function pvTrack(stKey){
+  function pvTrack(stKey, fromKey){
     var stages = [
       ['Покупка оформлена','Заказ создан'],
       ['Оплачено','Оплата зачислена'],
@@ -6385,11 +6385,21 @@ function renderProfOrders(purchased){
       ['Доставляем','Доставка выполнена'],
       ['Завершено','Все заказы успешно доставлены!']
     ];
+    var idx = {"created":0, "paid":1, "approved":1, "processing":3, "done":4};
     if(stKey === "cancelled"){
-      return '<div class="pv-step"><span class="pv-dot">✓</span>' +
-          '<div class="pv-step-txt"><b>Покупка оформлена</b><small>Заказ создан</small></div></div>' +
-        '<div class="pv-step cancel"><span class="pv-dot">✕</span>' +
-          '<div class="pv-step-txt"><b>Отменено</b><small>Заявка отклонена администратором — товар не выдан</small></div></div>';
+      var at = (fromKey && idx[fromKey] !== undefined) ? idx[fromKey] : 0;
+      return stages.map(function(step, i){
+        if(i < at){
+          return '<div class="pv-step"><span class="pv-dot">✓</span>' +
+            '<div class="pv-step-txt"><b>' + step[0] + '</b><small>' + step[1] + '</small></div></div>';
+        }
+        if(i === at){
+          return '<div class="pv-step cancel"><span class="pv-dot">✕</span>' +
+            '<div class="pv-step-txt"><b>' + step[0] + ' — отменено</b><small>Заявка отклонена администратором на этом этапе, товар не выдан</small></div></div>';
+        }
+        return '<div class="pv-step off"><span class="pv-dot">•</span>' +
+          '<div class="pv-step-txt"><b>' + step[0] + '</b><small>' + step[1] + '</small></div></div>';
+      }).join("");
     }
     var done = 1;
     if(stKey === "paid" || stKey === "approved") done = 2;
@@ -6425,7 +6435,7 @@ function renderProfOrders(purchased){
         '<div class="pv-row"><span>Стоимость</span><b>' + money(p.price) + '</b></div>' +
         '<div class="pv-row"><span>Статус</span><b class="pv-ok' + (stKey === "cancelled" ? "" : "") + '"' + (stKey === "cancelled" ? ' style="color:#ff5c6c"' : '') + '>' + esc(stLabel) + '</b></div>' +
       '</div>' +
-      '<div class="pv-track">' + pvTrack(stKey) + '</div>' +
+      '<div class="pv-track">' + pvTrack(stKey, oi ? oi.cancelledFrom : "") + '</div>' +
       '<div class="pv-acts">' +
         '<button type="button" class="prof-mini-btn" id="pvReviews">Отзывы о товаре</button>' +
         '<button type="button" class="prof-mini-btn" id="pvSupport">Поддержка</button>' +
