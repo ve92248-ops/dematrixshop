@@ -4534,6 +4534,7 @@ addP("cr","80 гемов",96,199,"gem");
 
     return apiFetch("/api/orders/mine?email=" + encodeURIComponent(state.user.email)).then(function(j){
       if(j && Array.isArray(j.orders)){
+        state.myOrders = j.orders.slice();
         var active = {}, cancelled = {};
         j.orders.forEach(function(o){
           var st = String(o.status || "created");
@@ -6293,35 +6294,62 @@ var ADMIN_PASSWORD = "Dematrix2026";
       '</div>';
   }
 
+  function fmtOrderTs(ts){
+    if(!ts) return "—";
+    var d = new Date(Number(ts));
+    if(isNaN(d.getTime())) return "—";
+    var p = function(n){ return (n < 10 ? "0" : "") + n; };
+    return p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear() + ", " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function orderForItem(id){
+    var k = String(Number(id));
+    var list = [];
+    try{ list = (state.myOrders || []).slice(); }catch(e){ list = []; }
+    try{
+      (safeGet("dematrix-qr-orders", []) || []).forEach(function(o){
+        if(!list.some(function(x){ return String(x.id) === String(o.id); })) list.push(o);
+      });
+    }catch(e){}
+    var best = null;
+    list.forEach(function(o){
+      var st = String(o.status || "created");
+      if(st === "cancelled" || st === "created") return;
+      var items = o.items || [];
+      if(items.map(String).indexOf(k) === -1) return;
+      var ts = Number(o.ts) || 0;
+      if(!best || ts > best.ts) best = {id: o.id, num: o.num || o.n || 0, ts: ts, status: st, sum: o.sum};
+    });
+    return best;
+  }
+
   function renderProfOrders(purchased){
     if(!purchased.length){
       return '<div class="prof-card"><div class="prof-sect-title">Покупки</div>' +
         '<div class="prof-empty">У вас пока нет покупок. Выберите игру или сервис в каталоге.</div>' +
         '<button class="prof-mini-btn" style="margin-top:12px" data-prof="catalog">Перейти в каталог</button></div>';
     }
-    var vis = purchased.slice(0, profOrdersLimit);
-    var rows = vis.map(function(id){
+    var rows = purchased.map(function(id){
       var p = PRODUCTS.find(function(x){ return x.id === Number(id); });
       if(!p) return "";
       var ent = entryById(p.ref);
       var img = ent ? '<img class="r-img" src="' + ent.cover + '" alt="">' : '<div class="r-img"></div>';
+      var oi = orderForItem(id);
+      var ordLine = oi
+        ? '<small style="opacity:.75">Заказ ' + (oi.num ? ("№" + oi.num) : esc(oi.id)) + ' · ' + fmtOrderTs(oi.ts) + '</small>'
+        : '';
       return '<button type="button" class="prof-row prof-buy" data-buy="' + Number(id) + '">' + img +
-        '<div class="r-main"><b>' + esc(p.name) + '</b><small>' + (ent ? esc(ent.name) : "") + ' · ' + esc(cartItemName(p)) + '</small></div>' +
+        '<div class="r-main"><b>' + esc(p.name) + '</b><small>' + (ent ? esc(ent.name) : "") + ' · ' + esc(cartItemName(p)) + '</small>' + ordLine + '</div>' +
         '<span class="pb-arrow">›</span>' +
         '</button>';
     }).join("");
-    var more = "";
-    if(purchased.length > profOrdersLimit){
-      more = '<button class="prof-mini-btn prof-more" data-prof="moreorders">Далее · ещё ' +
-        (purchased.length - profOrdersLimit) + '</button>';
-    }
-    return '<div class="prof-card"><div class="prof-sect-title">Покупки (' + purchased.length + ')</div>' + rows + more + '</div>';
+    return '<div class="prof-card"><div class="prof-sect-title">Покупки (' + purchased.length + ')</div>' + rows + '</div>';
   }
 
   function openPurchase(id){
     var p = PRODUCTS.find(function(x){ return x.id === Number(id); });
     if(!p) return;
     var ent = entryById(p.ref);
+    var oi = orderForItem(id);
     var body = document.getElementById("purchaseBody");
     if(!body) return;
     var img = ent ? '<img class="pv-cover" src="' + ent.cover + '" alt="">' : '<span class="pv-cover"></span>';
@@ -6332,6 +6360,8 @@ var ADMIN_PASSWORD = "Dematrix2026";
       '<div class="pv-rows">' +
         '<div class="pv-row"><span>Товар</span><b>' + esc(cartItemName(p)) + '</b></div>' +
         '<div class="pv-row"><span>Игра или сервис</span><b>' + (ent ? esc(ent.name) : "—") + '</b></div>' +
+        '<div class="pv-row"><span>Номер заказа</span><b>' + (oi ? (oi.num ? ("№" + oi.num) : esc(oi.id)) : "—") + '</b></div>' +
+        '<div class="pv-row"><span>Дата и время</span><b>' + (oi ? fmtOrderTs(oi.ts) : "—") + '</b></div>' +
         '<div class="pv-row"><span>Стоимость</span><b>' + money(p.price) + '</b></div>' +
         '<div class="pv-row"><span>Статус</span><b class="pv-ok">Завершено</b></div>' +
       '</div>' +
