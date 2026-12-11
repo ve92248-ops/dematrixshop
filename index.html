@@ -4503,31 +4503,56 @@ addP("cr","80 гемов",96,199,"gem");
   }
 
   function syncPurchasesFromServer(){
-    if(!state.user || !state.user.email) return Promise.resolve();
-    return apiFetch("/api/orders/mine?email=" + encodeURIComponent(state.user.email)).then(function(j){
-      if(!j || !Array.isArray(j.orders)) return;
-      state.purchased = state.purchased || {};
-      var active = {}, cancelled = {};
-      j.orders.forEach(function(o){
+    state.purchased = state.purchased || {};
+    var changed = false;
+
+    function refresh(){
+      if(!changed) return;
+      saveAll();
+      try{ if(document.getElementById("profileView") && document.getElementById("profileView").classList.contains("active")) renderProfile(); }catch(e){}
+    }
+
+    try{
+      var local = safeGet("dematrix-qr-orders", []) || [];
+      var latest = {};
+      local.forEach(function(o){
+        var ts = Number(o.ts) || 0;
         var st = String(o.status || "created");
         (o.items || []).forEach(function(id){
           var k = String(id);
-          if(st === "paid" || st === "approved" || st === "processing" || st === "done") active[k] = true;
-          else if(st === "cancelled") cancelled[k] = true;
+          if(!latest[k] || ts >= latest[k].ts) latest[k] = {ts: ts, status: st};
         });
       });
-      var changed = false;
-      Object.keys(active).forEach(function(k){
-        if(!state.purchased[k]){ state.purchased[k] = true; changed = true; }
+      Object.keys(latest).forEach(function(k){
+        if(latest[k].status === "cancelled" && state.purchased[k]){
+          delete state.purchased[k];
+          changed = true;
+        }
       });
-      Object.keys(cancelled).forEach(function(k){
-        if(!active[k] && state.purchased[k]){ delete state.purchased[k]; changed = true; }
-      });
-      if(changed){
-        saveAll();
-        try{ if(document.getElementById("profileView") && document.getElementById("profileView").classList.contains("active")) renderProfile(); }catch(e){}
+    }catch(e){}
+
+    if(!state.user || !state.user.email){ refresh(); return Promise.resolve(); }
+
+    return apiFetch("/api/orders/mine?email=" + encodeURIComponent(state.user.email)).then(function(j){
+      if(j && Array.isArray(j.orders)){
+        var active = {}, cancelled = {};
+        j.orders.forEach(function(o){
+          var st = String(o.status || "created");
+          (o.items || []).forEach(function(id){
+            var k = String(id);
+            if(st === "paid" || st === "approved" || st === "processing" || st === "done") active[k] = true;
+            else if(st === "cancelled") cancelled[k] = true;
+          });
+        });
+        Object.keys(active).forEach(function(k){
+          if(!state.purchased[k]){ state.purchased[k] = true; changed = true; }
+        });
+        Object.keys(cancelled).forEach(function(k){
+          if(!active[k] && state.purchased[k]){ delete state.purchased[k]; changed = true; }
+        });
       }
-    }).catch(function(){});
+      refresh();
+    }).catch(function(){ refresh(); });
   }
 
   function approveQrOrder(order, items){
