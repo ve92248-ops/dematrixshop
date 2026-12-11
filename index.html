@@ -6278,7 +6278,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
     else if(profTab === "settings") out = lvlHtml + renderProfSettings();
     else out = lvlHtml + renderProfSupport();
 
-    if(profTab === "balance" || profTab === "orders" || profTab === "tasks" || profTab === "support") out += renderInviteCard();
+    if(profTab === "orders") out += renderInviteCard();
 
     body.innerHTML = out;
     bindProfileBody();
