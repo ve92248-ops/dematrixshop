@@ -891,6 +891,12 @@
   .pv-step:last-child{padding-bottom:0}
   .pv-step:not(:last-child):before{content:"";position:absolute;left:11px;top:26px;bottom:0;width:2px;background:rgba(0,210,168,.45)}
   .pv-dot{width:24px;height:24px;border-radius:50%;background:#00b894;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex-shrink:0;z-index:1}
+  .pv-step.off .pv-dot{background:#3a4060;color:#8a93b2}
+  .pv-step.off .pv-step-txt b{color:var(--muted);font-weight:600}
+  .pv-step.off:not(:last-child):before{background:var(--line)}
+  .pv-step.cancel .pv-dot{background:#ff4d5e}
+  .pv-step.cancel .pv-step-txt b{color:#ff5c6c}
+  .pv-step.cancel:not(:last-child):before{background:rgba(255,77,94,.4)}
   .pv-step-txt b{display:block;font-size:13.5px;font-weight:700;line-height:1.4}
   .pv-step-txt small{display:block;font-size:12px;color:var(--muted);line-height:1.4}
   .pv-acts button{flex:1}
@@ -6371,6 +6377,31 @@ function renderProfOrders(purchased){
     return '<div class="prof-card"><div class="prof-sect-title">Покупки (' + purchased.length + ')</div>' + rows + moreBtn + '</div>';
   }
 
+  function pvTrack(stKey){
+    var stages = [
+      ['Покупка оформлена','Заказ создан'],
+      ['Оплачено','Оплата зачислена'],
+      ['Передано в доставку','Заказ передан в доставку'],
+      ['Доставляем','Доставка выполнена'],
+      ['Завершено','Все заказы успешно доставлены!']
+    ];
+    if(stKey === "cancelled"){
+      return '<div class="pv-step"><span class="pv-dot">✓</span>' +
+          '<div class="pv-step-txt"><b>Покупка оформлена</b><small>Заказ создан</small></div></div>' +
+        '<div class="pv-step cancel"><span class="pv-dot">✕</span>' +
+          '<div class="pv-step-txt"><b>Отменено</b><small>Заявка отклонена администратором — товар не выдан</small></div></div>';
+    }
+    var done = 1;
+    if(stKey === "paid" || stKey === "approved") done = 2;
+    else if(stKey === "processing") done = 4;
+    else if(stKey === "done") done = 5;
+    return stages.map(function(step, i){
+      var on = i < done;
+      return '<div class="pv-step' + (on ? "" : " off") + '"><span class="pv-dot">' + (on ? "✓" : "•") + '</span>' +
+        '<div class="pv-step-txt"><b>' + step[0] + '</b><small>' + step[1] + '</small></div></div>';
+    }).join("");
+  }
+
   function openPurchase(id){
     var p = PRODUCTS.find(function(x){ return x.id === Number(id); });
     if(!p) return;
@@ -6394,16 +6425,7 @@ function renderProfOrders(purchased){
         '<div class="pv-row"><span>Стоимость</span><b>' + money(p.price) + '</b></div>' +
         '<div class="pv-row"><span>Статус</span><b class="pv-ok' + (stKey === "cancelled" ? "" : "") + '"' + (stKey === "cancelled" ? ' style="color:#ff5c6c"' : '') + '>' + esc(stLabel) + '</b></div>' +
       '</div>' +
-      '<div class="pv-track">' +
-        [['Покупка оформлена','Заказ создан'],
-         ['Оплачено','Оплата зачислена'],
-         ['Передано в доставку','Заказ передан в доставку'],
-         ['Доставляем','Доставка выполнена'],
-         ['Завершено','Все заказы успешно доставлены!']].map(function(step){
-           return '<div class="pv-step"><span class="pv-dot">✓</span>' +
-             '<div class="pv-step-txt"><b>' + step[0] + '</b><small>' + step[1] + '</small></div></div>';
-         }).join("") +
-      '</div>' +
+      '<div class="pv-track">' + pvTrack(stKey) + '</div>' +
       '<div class="pv-acts">' +
         '<button type="button" class="prof-mini-btn" id="pvReviews">Отзывы о товаре</button>' +
         '<button type="button" class="prof-mini-btn" id="pvSupport">Поддержка</button>' +
