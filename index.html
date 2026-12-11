@@ -4474,6 +4474,7 @@ addP("cr","80 гемов",96,199,"gem");
             "Заявка " + orderId + " отменена. Деньги не списаны.");
         }
         clearPendingOrder();
+        syncPurchasesFromServer();
         toast("Заявка " + orderId + " отменена", true);
         return;
       }
@@ -4506,14 +4507,21 @@ addP("cr","80 гемов",96,199,"gem");
     return apiFetch("/api/orders/mine?email=" + encodeURIComponent(state.user.email)).then(function(j){
       if(!j || !Array.isArray(j.orders)) return;
       state.purchased = state.purchased || {};
-      var changed = false;
+      var active = {}, cancelled = {};
       j.orders.forEach(function(o){
         var st = String(o.status || "created");
-        if(st === "cancelled" || st === "created") return;
         (o.items || []).forEach(function(id){
           var k = String(id);
-          if(!state.purchased[k]){ state.purchased[k] = true; changed = true; }
+          if(st === "paid" || st === "approved" || st === "processing" || st === "done") active[k] = true;
+          else if(st === "cancelled") cancelled[k] = true;
         });
+      });
+      var changed = false;
+      Object.keys(active).forEach(function(k){
+        if(!state.purchased[k]){ state.purchased[k] = true; changed = true; }
+      });
+      Object.keys(cancelled).forEach(function(k){
+        if(!active[k] && state.purchased[k]){ delete state.purchased[k]; changed = true; }
       });
       if(changed){
         saveAll();
