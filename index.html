@@ -6109,6 +6109,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
   var profTab = "balance";
   var profHidden = false;
   var profOrdersLimit =1000;
+  var profOrdersOpen = false;
 
   function profMask(){
     if(profHidden) return "ID ••••••";
@@ -6346,7 +6347,9 @@ function renderProfOrders(purchased){
         '<div class="prof-empty">У вас пока нет покупок. Выберите игру или сервис в каталоге.</div>' +
         '<button class="prof-mini-btn" style="margin-top:12px" data-prof="catalog">Перейти в каталог</button></div>';
     }
-    var rows = purchased.map(function(id){
+    var open = !!profOrdersOpen;
+    var shown = open ? purchased : purchased.slice(0, 5);
+    var rows = shown.map(function(id){
       var p = PRODUCTS.find(function(x){ return x.id === Number(id); });
       if(!p) return "";
       var ent = entryById(p.ref);
@@ -6360,7 +6363,12 @@ function renderProfOrders(purchased){
         '<span class="pb-arrow">›</span>' +
         '</button>';
     }).join("");
-    return '<div class="prof-card"><div class="prof-sect-title">Покупки (' + purchased.length + ')</div>' + rows + '</div>';
+    var moreBtn = "";
+    if(purchased.length > 5){
+      moreBtn = '<button type="button" class="prof-more" data-prof="moreorders">' +
+        (open ? 'Свернуть' : 'Показать все заказы (' + purchased.length + ')') + '</button>';
+    }
+    return '<div class="prof-card"><div class="prof-sect-title">Покупки (' + purchased.length + ')</div>' + rows + moreBtn + '</div>';
   }
 
   function openPurchase(id){
@@ -7001,7 +7009,7 @@ function renderProfOrders(purchased){
       state.settings.notif = !state.settings.notif; saveSettings(); renderProfile(); return;
     }
     if(a === "status"){ openStatusMenu(); return; }
-    if(a === "moreorders"){ profOrdersLimit += 5; renderProfile(); return; }
+    if(a === "moreorders"){ profOrdersOpen = !profOrdersOpen; renderProfile(); return; }
     if(a === "topup"){ toast("Пополнение баланса доступно при оформлении заказа"); return; }
     if(a === "switchpass"){ toast("Смена пароля пока недоступна"); return; }
     if(a === "editname"){ openNameEditor(); return; }
