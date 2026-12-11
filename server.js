@@ -193,7 +193,7 @@ async function tgPoll(){
     else if(act === "ok"){ o.status = "paid"; o.updated = Date.now(); changed = true; answer = "Оплата подтверждена — " + id; }
     else if(act === "work"){ o.status = "processing"; o.updated = Date.now(); changed = true; answer = "В работе — " + id; }
     else if(act === "done"){ o.status = "done"; o.updated = Date.now(); changed = true; answer = "Выдано — " + id; }
-    else if(act === "no"){ o.status = "cancelled"; o.updated = Date.now(); changed = true; answer = "Заказ отменён — " + id; }
+    else if(act === "no"){ o.cancelledFrom = o.status || "created"; o.status = "cancelled"; o.updated = Date.now(); changed = true; answer = "Заказ отменён — " + id; }
     else { answer = "Неизвестное действие"; }
     await tgApi("answerCallbackQuery", {callback_query_id: cq.id, text: answer});
     if(cq.message && o){
@@ -676,11 +676,12 @@ const server = http.createServer(async function(req, res){
     if(o.status === "paid" || o.status === "done"){
       return json(res, 409, {error: "already_paid", status: o.status});
     }
+    o.cancelledFrom = o.status || "created";
     o.status = "cancelled";
     o.updated = Date.now();
     saveDb();
     try{ await ghSaveNow(); }catch(e){}
-    return json(res, 200, {ok: true, order: {id: o.id, status: o.status}});
+    return json(res, 200, {ok: true, order: {id: o.id, status: o.status, cancelledFrom: o.cancelledFrom}});
   }
 
   if(p === "/api/orders/mine" && req.method === "GET"){
@@ -690,7 +691,7 @@ const server = http.createServer(async function(req, res){
     return json(res, 200, {orders: list.map(o => ({
       id: o.id, num: o.num || o.n || 0, ts: o.ts, sum: o.sum,
       items: o.items || [], names: o.names || [], method: o.method || "sbp",
-      status: o.status || "created", details: o.details || []
+      status: o.status || "created", cancelledFrom: o.cancelledFrom || "", details: o.details || []
     })).sort((a,b) => (b.ts||0)-(a.ts||0))});
   }
 
