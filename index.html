@@ -4575,6 +4575,18 @@ addP("cr","80 гемов",96,199,"gem");
         Object.keys(cancelled).forEach(function(k){
           if(!state.purchased[k]){ state.purchased[k] = true; changed = true; }
         });
+        /* товары без единого заказа больше не покупки — чистим хвосты */
+        var keep = {};
+        Object.keys(active).forEach(function(k){ keep[k] = 1; });
+        Object.keys(cancelled).forEach(function(k){ keep[k] = 1; });
+        try{
+          (safeGet("dematrix-qr-orders", []) || []).forEach(function(o){
+            (o.items || []).forEach(function(id){ keep[String(id)] = 1; });
+          });
+        }catch(e){}
+        Object.keys(state.purchased).forEach(function(k){
+          if(!keep[k]){ delete state.purchased[k]; changed = true; }
+        });
       }
       refresh();
     }).catch(function(){ refresh(); });
