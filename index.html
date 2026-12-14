@@ -2931,7 +2931,13 @@ addP("cr","80 гемов",96,199,"gem");
         .then(function(r){ return r.json(); })
         .then(function(j){
           if(my !== seq) return;
-          render((j && Array.isArray(j.places)) ? j.places : []);
+          var arr = (j && Array.isArray(j.places)) ? j.places : [];
+          if(!arr.length && j && j.busy){
+            clear("Roblox временно ограничил поиск — подождите пару секунд и попробуйте снова или введите ID плейса.");
+            setStatus("");
+            return;
+          }
+          render(arr);
         })
         .catch(function(){ if(my === seq) clear("Не удалось найти плейсы. Попробуйте ещё раз."); });
     }
