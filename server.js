@@ -564,22 +564,37 @@ const server = http.createServer(async function(req, res){
   /* ---------- отзывы: общие для всех ---------- */
   if(p === "/api/reviews" && req.method === "GET"){
     if(!db.reviews || typeof db.reviews !== "object") db.reviews = {};
-    return json(res, 200, {reviews: db.reviews});
+    const out = {};
+    Object.keys(db.reviews).forEach(k => {
+      const list = Array.isArray(db.reviews[k]) ? db.reviews[k] : [];
+      out[k] = list.slice().sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+    });
+    return json(res, 200, {reviews: out});
   }
 
   if(p === "/api/reviews" && req.method === "POST"){
     const body = await readBody(req);
     const pid = String(body.productId || "").slice(0, 40);
     const stars = Math.max(1, Math.min(5, Math.round(Number(body.stars) || 5)));
-    const text = String(body.text || "").trim().slice(0, 1000);
+    const text = String(body.text || "").trim().replace(/\s+/g, " ").slice(0, 1000);
     const author = String(body.author || "Покупатель").trim().slice(0, 60) || "Покупатель";
     if(!pid || text.length < 3) return json(res, 400, {error: "bad_review"});
     if(!db.reviews || typeof db.reviews !== "object") db.reviews = {};
     if(!Array.isArray(db.reviews[pid])) db.reviews[pid] = [];
-    const rv = {author: author, stars: stars, text: text, ts: Date.now()};
+    const now = Date.now();
+    /* защита от повторной отправки одного и того же отзыва */
+    const dup = db.reviews[pid].find(r =>
+      String(r.author) === author && String(r.text) === text && (now - (Number(r.ts) || 0)) < 120000
+    );
+    if(dup) return json(res, 200, {ok: true, duplicate: true, review: dup});
+    const rv = {
+      rid: "r" + now.toString(36) + Math.floor(Math.random() * 1296).toString(36),
+      author: author, stars: stars, text: text, ts: now
+    };
     db.reviews[pid].push(rv);
     if(db.reviews[pid].length > 300) db.reviews[pid] = db.reviews[pid].slice(-300);
     saveDb();
+    try{ await ghSaveNow(); }catch(e){}
     return json(res, 200, {ok: true, review: rv});
   }
   if(p === "/api/reviews" && req.method === "DELETE"){
@@ -593,13 +608,15 @@ const server = http.createServer(async function(req, res){
         const before = db.reviews[pid].length;
         db.reviews[pid] = db.reviews[pid].filter(r => Number(r.ts) !== ts);
         saveDb();
+        try{ await ghSaveNow(); }catch(e){}
         return json(res, 200, {ok: true, before: before, after: db.reviews[pid].length});
       }
       delete db.reviews[pid];
       saveDb();
+      try{ await ghSaveNow(); }catch(e){}
       return json(res, 200, {ok: true, cleared: pid});
     }
-    if(body.all === true){ db.reviews = {}; saveDb(); return json(res, 200, {ok: true, cleared: "all"}); }
+    if(body.all === true){ db.reviews = {}; saveDb(); try{ await ghSaveNow(); }catch(e){} return json(res, 200, {ok: true, cleared: "all"}); }
     return json(res, 400, {error: "bad_request"});
   }
 
