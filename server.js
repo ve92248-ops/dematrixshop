@@ -587,6 +587,7 @@ const server = http.createServer(async function(req, res){
     try{
       // 1) продукт по ID ассета
       let productId = 0, price = 0, name = "";
+      let isForSale = null;
       try{
         const pr = await fetch("https://apis.roblox.com/game-passes/v1/game-passes/" + id + "/product-info");
         if(pr.ok){
@@ -594,6 +595,7 @@ const server = http.createServer(async function(req, res){
           productId = pj.ProductId || pj.productId || 0;
           price = pj.PriceInRobux || pj.priceInRobux || 0;
           name = pj.Name || pj.name || "";
+          if(typeof pj.IsForSale === "boolean") isForSale = pj.IsForSale;
         }
       }catch(e){}
       // 2) данные ассета + universe/place
@@ -627,6 +629,7 @@ const server = http.createServer(async function(req, res){
             const ej = await er.json();
             if(typeof ej.PriceInRobux === "number") price = ej.PriceInRobux;
             if(ej.Name && !name) name = ej.Name;
+            if(typeof ej.IsForSale === "boolean") isForSale = ej.IsForSale;
           }
         }catch(e){}
       }
@@ -637,6 +640,7 @@ const server = http.createServer(async function(req, res){
           productId: productId || null,
           name: name || assetName || ("Game-Pass " + id),
           price: price || 0,
+          isForSale: isForSale,
           placeId: assetPlace || (place ? Number(place) : null)
         }
       });
