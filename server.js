@@ -338,6 +338,29 @@ function sseBroadcast(key, payload){
   });
 }
 
+/* Roblox: разбор запроса и кэш поиска плейсов */
+const rbPlaceCache = new Map();
+const RB_PLACE_TTL = 5 * 60 * 1000;
+function rbCacheGet(key){
+  const hit = rbPlaceCache.get(key);
+  if(!hit) return null;
+  if(Date.now() - hit.at > RB_PLACE_TTL){ rbPlaceCache.delete(key); return null; }
+  return hit.val;
+}
+function rbCacheSet(key, val){
+  if(rbPlaceCache.size > 200) rbPlaceCache.clear();
+  rbPlaceCache.set(key, {at: Date.now(), val: val});
+}
+function rbParsePlaceQuery(raw){
+  const s = String(raw || "").trim();
+  const link = s.match(/roblox\.com\/games\/(\d{5,})/i);
+  if(link) return {kind: "id", id: link[1]};
+  const param = s.match(/[?&](?:placeId|place_id|universeId)=(\d{5,})/i);
+  if(param) return {kind: "id", id: param[1]};
+  if(/^\d{5,}$/.test(s)) return {kind: "id", id: s};
+  return {kind: "text", q: s};
+}
+
 const server = http.createServer(async function(req, res){
   const url = new URL(req.url, "http://" + (req.headers.host || "localhost"));
   const p = url.pathname;
@@ -371,77 +394,92 @@ const server = http.createServer(async function(req, res){
   }
 
   if(p === "/api/roblox/places" && req.method === "GET"){
-    const q = String(url.searchParams.get("q") || "").trim();
-    if(!q) return json(res, 200, {places: []});
-    const norm = a => ({placeId: a.id, name: a.name || "Без названия", playing: a.playing || 0, creator: a.creatorName || ""});
-    let places = [];
+    const qRaw = String(url.searchParams.get("q") || "").trim().slice(0, 120);
+    const q = qRaw.replace(/\s+/g, " ");
+    if(q.length < 2) return json(res, 200, {places: []});
+    const cacheKey = "q:" + q.toLowerCase();
+    const cached = rbCacheGet(cacheKey);
+    if(cached) return json(res, 200, {places: cached, cached: true});
+    const out = [];
+    const seen = new Set();
+    const push = x => {
+      if(!x || !x.placeId || seen.has(Number(x.placeId))) return;
+      seen.add(Number(x.placeId));
+      out.push({placeId: Number(x.placeId), name: x.name || "Без названия", playing: Number(x.playing) || 0, creator: x.creator || ""});
+    };
+    const gameOf = g => g ? ({placeId: g.rootPlaceId || g.id, name: g.name || "Без названия", playing: g.playing || 0, creator: (g.creator && g.creator.name) || ""}) : null;
     try{
-      if(/^\d{5,}$/.test(q)){
-        // точный ID плейса
+      const parsed = rbParsePlaceQuery(q);
+      if(parsed.kind === "id"){
+        const id = parsed.id;
+        /* 1) по universeId */
         try{
-          const u = await fetch("https://games.roblox.com/v1/games?universeIds=" + encodeURIComponent(q));
-          const uj = await u.json();
-          if(uj && Array.isArray(uj.data) && uj.data[0]){
-            const g = uj.data[0];
-            places = [{placeId: g.rootPlaceId || g.id, name: g.name || "Без названия", playing: g.playing || 0, creator: (g.creator && g.creator.name) || ""}];
+          const u = await fetch("https://games.roblox.com/v1/games?universeIds=" + encodeURIComponent(id));
+          if(u.ok){
+            const uj = await u.json();
+            (uj && Array.isArray(uj.data) ? uj.data : []).forEach(g => push(gameOf(g)));
           }
         }catch(e){}
-        if(!places.length){
+        /* 2) по placeId -> universeId */
+        if(!out.length){
           try{
-            const d = await fetch("https://apis.roblox.com/universes/v1/places/" + encodeURIComponent(q) + "/universe");
-            const dj = await d.json();
-            if(dj && dj.universeId){
-              const u2 = await fetch("https://games.roblox.com/v1/games?universeIds=" + dj.universeId);
-              const uj2 = await u2.json();
-              if(uj2 && Array.isArray(uj2.data) && uj2.data[0]){
-                const g = uj2.data[0];
-                places = [{placeId: Number(q), name: g.name || "Без названия", playing: g.playing || 0, creator: (g.creator && g.creator.name) || ""}];
+            const d = await fetch("https://apis.roblox.com/universes/v1/places/" + encodeURIComponent(id) + "/universe");
+            if(d.ok){
+              const dj = await d.json();
+              if(dj && dj.universeId){
+                const u2 = await fetch("https://games.roblox.com/v1/games?universeIds=" + encodeURIComponent(dj.universeId));
+                if(u2.ok){
+                  const uj2 = await u2.json();
+                  (uj2 && Array.isArray(uj2.data) ? uj2.data : []).forEach(g => push(Object.assign({}, gameOf(g), {placeId: Number(id)})));
+                }
               }
             }
           }catch(e){}
         }
-        if(!places.length) places = [{placeId: Number(q), name: "Place ID " + q, playing: 0, creator: ""}];
+        if(!out.length) push({placeId: Number(id), name: "Place ID " + id, playing: 0, creator: ""});
       } else {
-        for(const sort of ["relevance", "all"]){
-          try{
-            const r = await fetch("https://apis.roblox.com/search-api/omni-search?searchQuery=" + encodeURIComponent(q) + "&pageToken=&sessionId=&pageType=all".replace("&pageType=all", ""), {
-              headers: {"User-Agent": "Mozilla/5.0"}
-            });
+        /* поиск по названию: omni-search Roblox */
+        try{
+          const r = await fetch("https://apis.roblox.com/search-api/omni-search?searchQuery=" + encodeURIComponent(q) + "&pageToken=&sessionId=", {
+            headers: {"User-Agent": "Mozilla/5.0"}
+          });
+          if(r.ok){
             const j = await r.json();
             const groups = (j && Array.isArray(j.searchResults)) ? j.searchResults : [];
-            const seen = new Set();
             groups.forEach(g => {
               (g.contents || []).forEach(c => {
-                if(c && c.name && c.name !== "Game" && c.placeId && c.placeId > 0 && !seen.has(c.placeId)){
-                  seen.add(c.placeId);
-                  places.push({placeId: c.placeId, name: c.name, playing: c.playerCount || 0, creator: c.creatorName || ""});
-                }
+                if(c && c.name && c.placeId > 0) push({placeId: c.placeId, name: c.name, playing: c.playerCount || 0, creator: c.creatorName || ""});
               });
             });
-            if(places.length) break;
-          }catch(e){}
-        }
-        if(!places.length){
+          }
+        }catch(e){}
+        /* запасной вариант: games/list */
+        if(out.length < 5){
           try{
-            const r = await fetch("https://games.roblox.com/v1/games/list?model.keyword=" + encodeURIComponent(q) + "&model.maxRows=10", {headers: {"User-Agent": "Mozilla/5.0"}});
-            const j = await r.json();
-            const arr = (j && Array.isArray(j.games)) ? j.games : [];
-            places = arr.slice(0, 10).map(norm);
+            const r2 = await fetch("https://games.roblox.com/v1/games/list?model.keyword=" + encodeURIComponent(q) + "&model.maxRows=10", {headers: {"User-Agent": "Mozilla/5.0"}});
+            if(r2.ok){
+              const j2 = await r2.json();
+              const arr = (j2 && Array.isArray(j2.games)) ? j2.games : [];
+              arr.slice(0, 10).forEach(g => push(gameOf(g)));
+            }
           }catch(e){}
         }
       }
-      places = places.slice(0, 10);
-      // иконки
+      const places = out.slice(0, 10);
       if(places.length){
+        places.forEach(x => { x.icon = ""; });
         try{
           const ids = places.map(x => x.placeId).join(",");
           const th = await fetch("https://thumbnails.roblox.com/v1/places/gameicons?placeIds=" + ids + "&size=256x144&format=Png&isCircular=false");
-          const tj = await th.json();
-          const icons = {};
-          if(tj && Array.isArray(tj.data)) tj.data.forEach(d => { if(d && d.imageUrl) icons[d.targetId] = d.imageUrl; });
-          places.forEach(x => { x.icon = icons[x.placeId] || ""; });
-        }catch(e){ places.forEach(x => { x.icon = ""; }); }
+          if(th.ok){
+            const tj = await th.json();
+            const icons = {};
+            if(tj && Array.isArray(tj.data)) tj.data.forEach(d => { if(d && d.imageUrl) icons[d.targetId] = d.imageUrl; });
+            places.forEach(x => { x.icon = icons[x.placeId] || ""; });
+          }
+        }catch(e){}
       }
+      rbCacheSet(cacheKey, places);
       return json(res, 200, {places: places});
     }catch(e){ return json(res, 200, {places: [], error: String(e.message || e)}); }
   }
