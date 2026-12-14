@@ -361,6 +361,13 @@
 .rb-hint-list b{color:#fff}
 .rb-pass-ok{color:#3ddc97}
 .rb-pass-bad{color:#ff6b6b}
+.rb-pass-miss{background:#232329;border:1px solid #ff6b6b;border-radius:12px;padding:12px 14px}
+.rb-pass-miss .pm-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.rb-pass-miss .pm-head b{color:#fff;font-size:15px}
+.rb-pass-miss .pm-head span{color:#8b8b96;font-size:12px}
+.rb-pass-miss .rb-price-box{margin:0 0 10px}
+.rb-pass-miss .rb-pass-bad{display:block;font-size:12.5px;line-height:1.45}
+.rb-pass-miss .pm-wait{display:block;color:#8b8b96;font-size:11.5px;margin-top:6px}
   .rb-next:hover{background:#6b4be0}
   .rb-profile{margin-top:18px}
   .rb-profile-card{display:flex;align-items:center;gap:14px;background:#232329;border:1px solid var(--accent);border-radius:14px;padding:14px}
@@ -3065,15 +3072,16 @@ addP("cr","80 гемов",96,199,"gem");
     var next = m.box.querySelector("#rbPassNext");
     var copyBtn = m.box.querySelector("#rbPassCopy");
     var check = null, timer = null, seq = 0;
-    if(copyBtn) copyBtn.addEventListener("click", function(){
+    function copyPassPrice(btn){
+      if(!btn) return;
       var val = String(passRobux);
       var done = function(){
-        copyBtn.classList.add("done");
-        var lbl = copyBtn.querySelector("span");
+        btn.classList.add("done");
+        var lbl = btn.querySelector("span");
         if(lbl) lbl.textContent = "Скопировано";
         toast("Цена " + val + " R$ скопирована");
         setTimeout(function(){
-          copyBtn.classList.remove("done");
+          btn.classList.remove("done");
           if(lbl) lbl.textContent = "Скопировать";
         }, 1800);
       };
@@ -3086,7 +3094,8 @@ addP("cr","80 гемов",96,199,"gem");
           done();
         }catch(e){ toast("Скопируйте значение вручную: " + val, true); }
       }
-    });
+    }
+    if(copyBtn) copyBtn.addEventListener("click", function(){ copyPassPrice(copyBtn); });
 
     function reset(msg){
       check = null;
@@ -3132,15 +3141,26 @@ addP("cr","80 гемов",96,199,"gem");
             var why = saleOff
               ? "Геймпасс не выставлен на продажу — включите «Item for sale» в настройках пасса."
               : (gotPrice
-                  ? "Цена не совпадает: в Roblox " + gotPrice + " R$, а нужно " + passRobux + " R$. Исправьте цену и сохраните — проверим автоматически."
-                  : "Цена геймпасса не указана — установите " + passRobux + " R$ в блоке Price и сохраните.");
-            found.innerHTML = '<div class="rb-found-item on" style="cursor:default;border-color:#ff6b6b">'+
-              '<div class="rb-found-txt">'+
-                '<b>'+esc(it.name)+'</b>'+
-                '<span>ID '+esc(String(it.assetId))+' · цена '+(gotPrice ? (gotPrice + " R$") : "не указана")+'</span>'+
-                '<span class="rb-pass-bad">'+esc(why)+'</span>'+
-              '</div>'+
+                  ? "Сейчас в пассе " + gotPrice + " R$. Исправьте цену и сохраните пасс — проверим автоматически."
+                  : "Цена геймпасса не указана. Установите " + passRobux + " R$ в блоке Price и сохраните.");
+            found.innerHTML = '<div class="rb-pass-miss">'+
+              '<div class="pm-head"><b>'+esc(it.name)+'</b><span>ID '+esc(String(it.assetId))+'</span></div>'+
+              (saleOff ? '' :
+                '<div class="rb-price-box">'+
+                  '<div class="rb-price-info">'+
+                    '<div class="rb-price-lbl">Нужная цена в Game-Pass</div>'+
+                    '<div class="rb-price-val" style="font-size:22px">' + passRobux + ' R$</div>'+
+                    '<div class="rb-place-owner">Сейчас в Roblox: ' + (gotPrice ? (gotPrice + ' R$') : 'не указана') + '</div>'+
+                  '</div>'+
+                  '<button type="button" class="rb-price-copy" id="rbPassCopyFix" aria-label="Скопировать нужную цену">'+
+                    '<span>Скопировать</span>'+
+                  '</button>'+
+                '</div>')+
+              '<span class="rb-pass-bad">'+esc(why)+'</span>'+
+              (retryLeft > 0 && !saleOff ? '<span class="pm-wait">Проверим автоматически через пару секунд…</span>' : '')+
             '</div>';
+            var fixBtn = found.querySelector("#rbPassCopyFix");
+            if(fixBtn) fixBtn.addEventListener("click", function(){ copyPassPrice(fixBtn); });
             if(retryLeft > 0 && !saleOff){
               retryLeft--;
               setTimeout(function(){ if(my === seq) verify(); }, 3500);
