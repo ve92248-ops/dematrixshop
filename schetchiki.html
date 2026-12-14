@@ -124,6 +124,8 @@
   .field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--muted)}
   .field input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:14.5px;outline:none;color:var(--text);background:var(--field)}
   .field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,87,214,.12)}
+  .field select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:14.5px;outline:none;color:var(--text);background:var(--field);font-family:inherit;cursor:pointer}
+  .field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,87,214,.12)}
   .m-err{color:var(--danger);font-size:12.5px;min-height:16px;margin-bottom:8px}
   .m-actions{display:flex;gap:8px;justify-content:flex-end}
 
@@ -158,6 +160,14 @@
   .m-last .m-last-date{font-size:12px;opacity:.85}
   .m-read .add-row{margin-bottom:0}
   .meter-card .history{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+
+  /* разделы: Кухня / Ванна */
+  .room-group{margin-top:20px}
+  .room-group:first-child{margin-top:0}
+  .room-title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;margin:0 0 10px;padding-left:2px}
+  .room-title::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--accent);display:inline-block}
+  .room-count{font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:1px 8px}
+  .room-group .meter-card + .meter-card{margin-top:12px}
 
   @media (max-width:600px){
     header.top h1{font-size:22px}
@@ -228,6 +238,14 @@
       <label for="meterUnit">Единица измерения</label>
       <input id="meterUnit" type="text" maxlength="16" placeholder="кВт·ч или м³" autocomplete="off">
     </div>
+    <div class="field">
+      <label for="meterRoom">Раздел</label>
+      <select id="meterRoom">
+        <option value="">Без раздела</option>
+        <option value="Кухня">Кухня</option>
+        <option value="Ванна">Ванна</option>
+      </select>
+    </div>
     <div class="m-err" id="meterErr"></div>
     <div class="m-actions">
       <button class="btn ghost" id="meterCancel" type="button">Отмена</button>
@@ -242,14 +260,14 @@
   var ACCOUNT_KEY = "meters_account";
   var LEGACY_KEY = "meters_v1";
 
-  /* Официальные данные по лицевому счёту: счётчики, номера ПУ и последние значения */
+  /* Официальные данные по лицевому счёту: счётчики, номера ПУ, разделы и последние значения */
   var OFFICIAL = {
     "4335741000": [
-      { id: "off-50368390",  name: "ХВС",              number: "50368390",  unit: "м³",    last: 60 },
-      { id: "off-093185781", name: "Электроснабжение", number: "093185781", unit: "кВт·ч", last: 24716 },
-      { id: "off-50368325",  name: "ГВС в Гкал.",      number: "50368325",  unit: "Гкал",  last: 47 },
-      { id: "off-50380721",  name: "ГВС в Гкал.",      number: "50380721",  unit: "Гкал",  last: 34 },
-      { id: "off-50368704",  name: "ХВС",              number: "50368704",  unit: "м³",    last: 138 }
+      { id: "off-50368390",  name: "ХВС",              number: "50368390",  unit: "м³",    last: 60,    room: "Кухня" },
+      { id: "off-093185781", name: "Электроснабжение", number: "093185781", unit: "кВт·ч", last: 24716, room: "" },
+      { id: "off-50368325",  name: "ГВС в Гкал.",      number: "50368325",  unit: "Гкал",  last: 47,    room: "Кухня" },
+      { id: "off-50380721",  name: "ГВС в Гкал.",      number: "50380721",  unit: "Гкал",  last: 34,    room: "Ванна" },
+      { id: "off-50368704",  name: "ХВС",              number: "50368704",  unit: "м³",    last: 138,   room: "Ванна" }
     ]
   };
 
@@ -266,8 +284,16 @@
   var nameInp = $("meterName");
   var numberInp = $("meterNumber");
   var unitInp = $("meterUnit");
+  var roomInp = $("meterRoom");
   var errEl = $("meterErr");
 
+  function officialDefaultsById(id){
+    for(var acc in OFFICIAL){
+      var arr = OFFICIAL[acc];
+      for(var i = 0; i < arr.length; i++){ if(arr[i].id === id) return arr[i]; }
+    }
+    return null;
+  }
   function accountStorageKey(acc){ return "meters_v1@" + acc; }
   function parseMeters(raw){
     try{
@@ -275,11 +301,14 @@
       var arr = JSON.parse(raw);
       if(!Array.isArray(arr)) return [];
       return arr.filter(function(m){ return m && typeof m === "object" && m.id; }).map(function(m){
+        var id = String(m.id);
+        var def = officialDefaultsById(id);
         return {
-          id: String(m.id),
+          id: id,
           name: String(m.name || "Счётчик"),
           number: String(m.number || ""),
           unit: String(m.unit || ""),
+          room: (typeof m.room === "string") ? m.room : ((def && def.room) || ""),
           last: (typeof m.last === "number" && isFinite(m.last)) ? m.last : undefined,
           readings: Array.isArray(m.readings) ? m.readings.filter(function(r){ return r && typeof r.value === "number" && isFinite(r.value); }).map(function(r){
             return {id: String(r.id || r.date || ""), value: Number(r.value), date: String(r.date || ""), added: Number(r.added) || 0};
@@ -292,7 +321,7 @@
     var src = OFFICIAL[acc];
     if(!src) return [];
     return src.map(function(o){
-      return {id: o.id, name: o.name, number: o.number, unit: o.unit, last: o.last, readings: []};
+      return {id: o.id, name: o.name, number: o.number, unit: o.unit, room: o.room || "", last: o.last, readings: []};
     });
   }
   function loadForAccount(acc){
@@ -368,55 +397,69 @@
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>';
   }
 
+  function renderCard(m){
+    var list = sortedReadings(m);
+    var last = list[0] || null;
+    var hist = list.map(function(r){
+      return '<div class="hist-row">' +
+        '<span class="hist-date">' + esc(fmtDate(r.date)) + '</span>' +
+        '<span class="hist-val">' + fmtNum(r.value) + (m.unit ? ' <span class="cur-unit">' + esc(m.unit) + '</span>' : '') + '</span>' +
+        '<button class="hist-del" type="button" data-act="del-reading" data-mid="' + esc(m.id) + '" data-rid="' + esc(r.id) + '" title="Удалить показание" aria-label="Удалить показание">✕</button>' +
+      '</div>';
+    }).join("");
+    var officialLast = (typeof m.last === "number" && isFinite(m.last)) ? m.last : null;
+    var lastValue = last ? last.value : officialLast;
+    var lastLine = lastValue !== null
+      ? 'Последнее значение: <b>' + fmtNum(lastValue) + '</b>' + (m.unit ? ' ' + esc(m.unit) : '') +
+        (last ? ' <span class="m-last-date">от ' + esc(fmtDate(last.date)) + '</span>' : '')
+      : 'Показаний пока нет';
+    var pu = m.number ? "ПУ № " + esc(m.number) : "ПУ № не указан";
+    if(m.unit) pu += ' <span class="sep">·</span> ' + esc(m.unit);
+    return '<article class="card meter-card" data-mid="' + esc(m.id) + '">' +
+      '<div class="card-main">' +
+        '<div class="m-icon" aria-hidden="true">' + meterIcon(m) + '</div>' +
+        '<div class="m-info">' +
+          '<h2>' + esc(m.name) + '</h2>' +
+          '<div class="m-pu">' + pu + '</div>' +
+          '<div class="card-actions">' +
+            '<button class="btn sm" type="button" data-act="edit" data-mid="' + esc(m.id) + '">Изменить</button>' +
+            '<button class="btn sm danger" type="button" data-act="del-meter" data-mid="' + esc(m.id) + '">Удалить</button>' +
+          '</div>' +
+        '</div>' +
+        '<form class="m-read" data-form="' + esc(m.id) + '">' +
+          '<label class="m-read-label">Показания</label>' +
+          '<div class="m-last">' + lastLine + '</div>' +
+          '<div class="add-row">' +
+            '<input class="in-val" type="text" inputmode="decimal" autocomplete="off" placeholder="Введите показание" aria-label="Новое показание">' +
+            '<input class="in-date" type="date" value="' + todayISO() + '" aria-label="Дата показания">' +
+            '<button class="btn primary" type="submit">Записать</button>' +
+            '<div class="err-msg"></div>' +
+          '</div>' +
+        '</form>' +
+      '</div>' +
+      '<div class="history">' +
+        '<h3>История показаний' + (list.length ? ' (' + list.length + ')' : '') + '</h3>' +
+        (hist || '<div class="hist-none">Старые показания появятся здесь.</div>') +
+      '</div>' +
+    '</article>';
+  }
+
   function render(){
     emptyEl.style.display = meters.length ? "none" : "";
     var readTitle = $("readTitle");
     if(readTitle) readTitle.style.display = meters.length ? "" : "none";
-    metersEl.innerHTML = meters.map(function(m){
-      var list = sortedReadings(m);
-      var last = list[0] || null;
-      var hist = list.map(function(r){
-        return '<div class="hist-row">' +
-          '<span class="hist-date">' + esc(fmtDate(r.date)) + '</span>' +
-          '<span class="hist-val">' + fmtNum(r.value) + (m.unit ? ' <span class="cur-unit">' + esc(m.unit) + '</span>' : '') + '</span>' +
-          '<button class="hist-del" type="button" data-act="del-reading" data-mid="' + esc(m.id) + '" data-rid="' + esc(r.id) + '" title="Удалить показание" aria-label="Удалить показание">✕</button>' +
-        '</div>';
-      }).join("");
-      var officialLast = (typeof m.last === "number" && isFinite(m.last)) ? m.last : null;
-      var lastValue = last ? last.value : officialLast;
-      var lastLine = lastValue !== null
-        ? 'Последнее значение: <b>' + fmtNum(lastValue) + '</b>' + (m.unit ? ' ' + esc(m.unit) : '') +
-          (last ? ' <span class="m-last-date">от ' + esc(fmtDate(last.date)) + '</span>' : '')
-        : 'Показаний пока нет';
-      var pu = m.number ? "ПУ № " + esc(m.number) : "ПУ № не указан";
-      if(m.unit) pu += ' <span class="sep">·</span> ' + esc(m.unit);
-      return '<article class="card meter-card" data-mid="' + esc(m.id) + '">' +
-        '<div class="card-main">' +
-          '<div class="m-icon" aria-hidden="true">' + meterIcon(m) + '</div>' +
-          '<div class="m-info">' +
-            '<h2>' + esc(m.name) + '</h2>' +
-            '<div class="m-pu">' + pu + '</div>' +
-            '<div class="card-actions">' +
-              '<button class="btn sm" type="button" data-act="edit" data-mid="' + esc(m.id) + '">Изменить</button>' +
-              '<button class="btn sm danger" type="button" data-act="del-meter" data-mid="' + esc(m.id) + '">Удалить</button>' +
-            '</div>' +
-          '</div>' +
-          '<form class="m-read" data-form="' + esc(m.id) + '">' +
-            '<label class="m-read-label">Показания</label>' +
-            '<div class="m-last">' + lastLine + '</div>' +
-            '<div class="add-row">' +
-              '<input class="in-val" type="text" inputmode="decimal" autocomplete="off" placeholder="Введите показание" aria-label="Новое показание">' +
-              '<input class="in-date" type="date" value="' + todayISO() + '" aria-label="Дата показания">' +
-              '<button class="btn primary" type="submit">Записать</button>' +
-              '<div class="err-msg"></div>' +
-            '</div>' +
-          '</form>' +
-        '</div>' +
-        '<div class="history">' +
-          '<h3>История показаний' + (list.length ? ' (' + list.length + ')' : '') + '</h3>' +
-          (hist || '<div class="hist-none">Старые показания появятся здесь.</div>') +
-        '</div>' +
-      '</article>';
+    var rooms = ["Кухня", "Ванна", "Без раздела"];
+    var groups = {"Кухня": [], "Ванна": [], "Без раздела": []};
+    meters.forEach(function(m){
+      var r = (m.room === "Кухня" || m.room === "Ванна") ? m.room : "Без раздела";
+      groups[r].push(m);
+    });
+    metersEl.innerHTML = rooms.map(function(r){
+      if(!groups[r].length) return "";
+      return '<section class="room-group" data-room="' + esc(r) + '">' +
+        '<h2 class="room-title">' + esc(r) + '<span class="room-count">' + groups[r].length + '</span></h2>' +
+        groups[r].map(renderCard).join("") +
+      '</section>';
     }).join("");
   }
 
@@ -428,6 +471,7 @@
     nameInp.value = m ? m.name : "";
     numberInp.value = m ? (m.number || "") : "";
     unitInp.value = m ? m.unit : "";
+    roomInp.value = m ? (m.room || "") : "";
     modal.classList.add("open");
     setTimeout(function(){ nameInp.focus(); }, 20);
   }
@@ -439,13 +483,14 @@
     var name = nameInp.value.trim();
     var num = numberInp.value.trim();
     var unit = unitInp.value.trim();
+    var room = roomInp.value;
     errEl.textContent = "";
     if(!name){ errEl.textContent = "Введите название счётчика"; nameInp.focus(); return; }
     if(editingId){
       var m = findMeter(editingId);
-      if(m){ m.name = name; m.number = num; m.unit = unit; }
+      if(m){ m.name = name; m.number = num; m.unit = unit; m.room = room; }
     } else {
-      meters.push({id: uid(), name: name, number: num, unit: unit, readings: []});
+      meters.push({id: uid(), name: name, number: num, unit: unit, room: room, readings: []});
     }
     save();
     render();
