@@ -2759,6 +2759,13 @@ addP("cr","80 гемов",96,199,"gem");
   var ROBLOX_RATE = 1.25;
   var ROBLOX_MIN_ROBUX = 50;
   var ROBLOX_MAX_ROBUX = 10000;
+  /* Roblox удерживает ~44% (30% комиссия + налог): до покупателя доходит 56% цены геймпасса.
+     Поэтому цену в Game-Pass ставим выше выдаваемой суммы: 500 R$ -> 893 R$. */
+  var ROBLOX_PASS_FEE = 0.44;
+  function robloxPassPrice(robux){
+    robux = Number(robux) || 0;
+    return robux > 0 ? Math.ceil(robux / (1 - ROBLOX_PASS_FEE)) : 0;
+  }
   function robloxRate(){ return ROBLOX_RATE; }
   function robloxProductFor(rub){
     var packs = robloxPacks();
@@ -3021,12 +3028,14 @@ addP("cr","80 гемов",96,199,"gem");
   }
 
   function robloxAskPass(place, onPass){
-    var passRobux = Number(state.rbOrderRobux || Math.floor((state.rbOrderRub || 0) * robloxRate())) || 0;
-    var m = rbModalShell("Создание Game-Pass", "Выставите цену на Game-Pass равную <b>" + passRobux + " R$</b> — мы проверим её после ввода ID",
+    var giveRobux = Number(state.rbOrderRobux || Math.floor((state.rbOrderRub || 0) * robloxRate())) || 0;
+    var passRobux = robloxPassPrice(giveRobux);
+    var m = rbModalShell("Создание Game-Pass", "Выставите цену на Game-Pass равную <b>" + passRobux + " R$</b> — с учётом комиссии Roblox (~44%) вы получите <b>" + giveRobux + " R$</b>",
       '<div class="rb-price-box">'+
         '<div class="rb-price-info">'+
           '<div class="rb-price-lbl">Цена для вставки в Roblox</div>'+
           '<div class="rb-price-val" id="rbPassPrice">' + passRobux + ' R$</div>'+
+          '<div class="rb-place-owner">Комиссия Roblox ~44% уже учтена: на баланс придёт ' + giveRobux + ' R$</div>'+
         '</div>'+
         '<button type="button" class="rb-price-copy" id="rbPassCopy" aria-label="Скопировать цену">'+
           '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'+
@@ -3113,13 +3122,16 @@ addP("cr","80 гемов",96,199,"gem");
             return;
           }
           var it = j.item;
+          var priceOk = !it.price || Number(it.price) >= passRobux;
           check = {id: it.assetId, name: it.name, price: it.price, productId: it.productId, placeId: it.placeId || placeId || null};
           empty.style.display = "none";
           found.innerHTML = '<div class="rb-found-item on" style="cursor:default">'+
             '<div class="rb-found-txt">'+
               '<b>'+esc(it.name)+'</b>'+
               '<span>ID '+esc(String(it.assetId))+' · цена '+(it.price ? (it.price + " R$") : "не указана")+'</span>'+
-              '<span class="rb-pass-ok">Геймпасс создан и найден</span>'+
+              (priceOk
+                ? '<span class="rb-pass-ok">Геймпасс создан и найден</span>'
+                : '<span class="rb-pass-bad">Цена должна быть '+passRobux+' R$ (сейчас '+it.price+' R$) — с учётом комиссии Roblox вы получите меньше '+giveRobux+' R$</span>')+
             '</div>'+
             '<span class="rb-found-ok">'+icon("check")+'</span>'+
           '</div>';
