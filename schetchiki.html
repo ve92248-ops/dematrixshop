@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f4f6fb">
+<title>Мои счётчики</title>
+<script>
+  (function(){
+    try{
+      var t = localStorage.getItem("meters_theme");
+      if(!t){ t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light"; }
+      if(t === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    }catch(e){}
+  })();
+</script>
+<style>
+  :root{
+    --bg:#f2f5fb;
+    --card:#ffffff;
+    --field:#ffffff;
+    --text:#1a2035;
+    --muted:#6b7488;
+    --line:#e3e8f2;
+    --accent:#5b57d6;
+    --accent-soft:#eeecff;
+    --danger:#e5484d;
+    --ok:#12a068;
+    --overlay:rgba(18,24,40,.45);
+    --radius:16px;
+    --shadow:0 6px 22px rgba(26,32,53,.08);
+  }
+  html[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#0f1220;
+    --card:#171b2e;
+    --field:#1e2339;
+    --text:#e8eaf2;
+    --muted:#9aa2bd;
+    --line:#2a3049;
+    --accent:#7d78f0;
+    --accent-soft:rgba(125,120,240,.18);
+    --danger:#ff6b7a;
+    --ok:#2fd6a8;
+    --overlay:rgba(4,6,14,.68);
+    --shadow:0 8px 26px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.45;
+    min-height:100vh;
+  }
+  button{font-family:inherit;cursor:pointer}
+  input{font-family:inherit}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+  header.top{padding:26px 0 10px}
+  .top-in{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header.top h1{font-size:26px;font-weight:800;margin:0;letter-spacing:-.4px;flex:1;min-width:200px}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:11px;padding:10px 16px;font-size:14px;font-weight:600;transition:.15s}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#4a46c4;color:#fff}
+  .btn.ghost{background:transparent}
+  .btn.danger{color:var(--danger);border-color:rgba(229,72,77,.35);background:var(--card)}
+  .btn.danger:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+  .btn.sm{padding:6px 10px;font-size:12.5px;border-radius:9px}
+
+  main{padding:8px 0 50px}
+  .empty{
+    background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);
+    padding:34px 24px;text-align:center;color:var(--muted);font-size:14.5px;margin-top:12px;
+  }
+  .empty b{color:var(--text)}
+
+  .meters{display:flex;flex-direction:column;gap:16px;margin-top:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px}
+  .card-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:10px}
+  .card-title{flex:1;min-width:0}
+  .card-title h2{font-size:17px;font-weight:800;margin:0;overflow-wrap:anywhere}
+  .card-title .unit{font-size:12.5px;color:var(--muted)}
+  .card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-top:2px}
+  .card-meta .mnum{font-family:ui-monospace,Consolas,"Courier New",monospace;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:1px 7px;font-weight:600}
+  .card-meta .sep{opacity:.6}
+  .card-actions{display:flex;gap:6px;flex-shrink:0}
+
+  .current{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
+  .cur-val{font-size:32px;font-weight:800;letter-spacing:-.5px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .cur-unit{font-size:14px;color:var(--muted);font-weight:600}
+  .cur-date{font-size:12.5px;color:var(--muted);margin-left:auto}
+  .no-readings{color:var(--muted);font-size:14px;margin:0 0 12px}
+
+  .add-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .add-row input{
+    border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;background:var(--field);color:var(--text);outline:none;
+  }
+  .add-row input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,87,214,.12)}
+  .add-row .in-val{flex:1 1 150px;min-width:120px;font-variant-numeric:tabular-nums}
+  .add-row .in-date{flex:0 1 160px}
+  .add-row .err-msg{flex-basis:100%;color:var(--danger);font-size:12.5px;min-height:0}
+
+  .history h3{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 8px;text-transform:uppercase;letter-spacing:.3px}
+  .hist-list{display:flex;flex-direction:column}
+  .hist-row{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px}
+  .hist-row:last-child{border-bottom:none}
+  .hist-date{color:var(--muted);font-size:13px;flex:0 0 120px}
+  .hist-val{font-weight:700;font-variant-numeric:tabular-nums;flex:1}
+  .hist-diff{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .hist-del{background:none;border:none;color:var(--muted);font-size:16px;line-height:1;padding:4px 6px;border-radius:8px}
+  .hist-del:hover{color:var(--danger);background:rgba(229,72,77,.12)}
+  .hist-none{color:var(--muted);font-size:13px;padding:6px 0}
+
+  /* modal */
+  .modal{position:fixed;inset:0;background:var(--overlay);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+  .modal.open{display:flex}
+  .modal-box{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;width:100%;max-width:420px;box-shadow:0 24px 60px rgba(18,24,40,.28)}
+  .modal-x{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:none;background:var(--accent-soft);color:var(--accent);font-size:15px}
+  .modal-box h2{margin:0 0 16px;font-size:20px;font-weight:800}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--muted)}
+  .field input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:14.5px;outline:none;color:var(--text);background:var(--field)}
+  .field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,87,214,.12)}
+  .m-err{color:var(--danger);font-size:12.5px;min-height:16px;margin-bottom:8px}
+  .m-actions{display:flex;gap:8px;justify-content:flex-end}
+
+  /* вход по лицевому счёту */
+  [hidden]{display:none !important}
+  .login-box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px 24px;max-width:440px;margin:36px auto 0}
+  .login-box h2{margin:0 0 6px;font-size:22px;font-weight:800}
+  .login-hint{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .login-form .field input{font-size:16px}
+  .login-form .btn.primary{width:100%;padding:12px 16px;font-size:15px}
+  .account-box{display:flex;align-items:center;gap:8px;background:var(--accent-soft);border-radius:11px;padding:5px 6px 5px 12px;font-size:13px;min-width:0;max-width:100%}
+  .account-box .acc-label{color:var(--muted);white-space:nowrap}
+  .account-box .acc-num{font-family:ui-monospace,Consolas,"Courier New",monospace;font-weight:700;color:var(--accent);overflow-wrap:anywhere}
+
+  @media (max-width:600px){
+    header.top h1{font-size:22px}
+    .card{padding:14px 14px}
+    .cur-val{font-size:26px}
+    .cur-date{margin-left:0;flex-basis:100%}
+    .hist-date{flex-basis:96px}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <h1>Мои счётчики</h1>
+    <div class="account-box" id="accountBox" hidden>
+      <span class="acc-label">Лицевой счёт</span>
+      <span class="acc-num" id="accountNum"></span>
+      <button class="btn sm ghost" id="logoutBtn" type="button">Сменить</button>
+    </div>
+    <button class="btn" id="themeBtn" type="button" aria-label="Переключить тему">Тёмная тема</button>
+    <button class="btn primary" id="addMeterBtn" type="button">+ Добавить счётчик</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="login-box" id="loginBox">
+    <h2>Лицевой счёт</h2>
+    <p class="login-hint">Введите номер лицевого счёта, чтобы перейти к счётчикам и показаниям.</p>
+    <form class="login-form" id="loginForm" novalidate>
+      <div class="field">
+        <label for="accountInput">Номер лицевого счёта *</label>
+        <input id="accountInput" type="text" maxlength="30" inputmode="numeric" placeholder="Например, 12345678" autocomplete="off">
+      </div>
+      <div class="m-err" id="loginErr"></div>
+      <button class="btn primary" id="loginBtn" type="button">Далее</button>
+    </form>
+  </section>
+  <div id="appContent" hidden>
+    <div class="empty" id="emptyState">
+      Пока нет счётчиков.<br>
+      Нажмите <b>«Добавить счётчик»</b>, укажите название и единицу измерения — потом записывайте показания, а старые будут храниться в истории.
+    </div>
+    <div class="meters" id="meters"></div>
+  </div>
+</main>
+
+<!-- окно добавления/переименования счётчика -->
+<div class="modal" id="meterModal" role="dialog" aria-modal="true" aria-labelledby="meterModalTitle">
+  <div class="modal-box">
+    <button class="modal-x" id="meterModalClose" type="button" aria-label="Закрыть">✕</button>
+    <h2 id="meterModalTitle">Новый счётчик</h2>
+    <div class="field">
+      <label for="meterName">Название</label>
+      <input id="meterName" type="text" maxlength="60" placeholder="Например, Электроэнергия" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="meterNumber">Идентификационный номер</label>
+      <input id="meterNumber" type="text" maxlength="40" placeholder="Например, 12345678" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="meterUnit">Единица измерения</label>
+      <input id="meterUnit" type="text" maxlength="16" placeholder="кВт·ч или м³" autocomplete="off">
+    </div>
+    <div class="m-err" id="meterErr"></div>
+    <div class="m-actions">
+      <button class="btn ghost" id="meterCancel" type="button">Отмена</button>
+      <button class="btn primary" id="meterSave" type="button">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var STORAGE_KEY = "meters_v1";
+  var meters = load();
+  var editingId = null; // id счётчика, который редактируем в модалке (null — создаём новый)
+
+  var $ = function(id){ return document.getElementById(id); };
+  var metersEl = $("meters");
+  var emptyEl = $("emptyState");
+  var modal = $("meterModal");
+  var nameInp = $("meterName");
+  var numberInp = $("meterNumber");
+  var unitInp = $("meterUnit");
+  var errEl = $("meterErr");
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return [];
+      var arr = JSON.parse(raw);
+      if(!Array.isArray(arr)) return [];
+      return arr.filter(function(m){ return m && typeof m === "object" && m.id; }).map(function(m){
+        return {
+          id: String(m.id),
+          name: String(m.name || "Счётчик"),
+          number: String(m.number || ""),
+          unit: String(m.unit || ""),
+          readings: Array.isArray(m.readings) ? m.readings.filter(function(r){ return r && typeof r.value === "number" && isFinite(r.value); }).map(function(r){
+            return {id: String(r.id || r.date || ""), value: Number(r.value), date: String(r.date || ""), added: Number(r.added) || 0};
+          }) : []
+        };
+      });
+    }catch(e){ return []; }
+  }
+  function save(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(meters)); }catch(e){}
+  }
+  function uid(){
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+  function todayISO(){
+    var d = new Date();
+    var p = function(n){ return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate());
+  }
+  function fmtDate(iso){
+    if(!iso) return "—";
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    if(!m) return iso;
+    return m[3] + "." + m[2] + "." + m[1];
+  }
+  function fmtNum(v){
+    var n = Number(v);
+    if(!isFinite(n)) return "—";
+    var s = n.toLocaleString("ru-RU", {maximumFractionDigits: 4});
+    return s;
+  }
+  function parseNum(raw){
+    var s = String(raw || "").trim().replace(/\s/g, "").replace(",", ".");
+    if(!s) return NaN;
+    if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN;
+    return Number(s);
+  }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function sortedReadings(m){
+    return m.readings.slice().sort(function(a, b){
+      if(a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return (b.added || 0) - (a.added || 0);
+    });
+  }
+  function findMeter(id){
+    for(var i = 0; i < meters.length; i++){ if(meters[i].id === id) return meters[i]; }
+    return null;
+  }
+
+  function render(){
+    emptyEl.style.display = meters.length ? "none" : "";
+    metersEl.innerHTML = meters.map(function(m){
+      var list = sortedReadings(m);
+      var last = list[0] || null;
+      var prev = list[1] || null;
+      var diff = (last && prev) ? (last.value - prev.value) : null;
+      var hist = list.map(function(r){
+        return '<div class="hist-row">' +
+          '<span class="hist-date">' + esc(fmtDate(r.date)) + '</span>' +
+          '<span class="hist-val">' + fmtNum(r.value) + (m.unit ? ' <span class="cur-unit">' + esc(m.unit) + '</span>' : '') + '</span>' +
+          '<button class="hist-del" type="button" data-act="del-reading" data-mid="' + esc(m.id) + '" data-rid="' + esc(r.id) + '" title="Удалить показание" aria-label="Удалить показание">✕</button>' +
+        '</div>';
+      }).join("");
+      return '<article class="card" data-mid="' + esc(m.id) + '">' +
+        '<div class="card-head">' +
+          '<div class="card-title"><h2>' + esc(m.name) + '</h2>' +
+            ((m.number || m.unit) ? '<div class="card-meta">' +
+              (m.number ? '<span class="mnum" title="Идентификационный номер">№ ' + esc(m.number) + '</span>' : '') +
+              (m.number && m.unit ? '<span class="sep">·</span>' : '') +
+              (m.unit ? '<span class="unit">' + esc(m.unit) + '</span>' : '') +
+            '</div>' : '') +
+          '</div>' +
+          '<div class="card-actions">' +
+            '<button class="btn sm" type="button" data-act="edit" data-mid="' + esc(m.id) + '">Изменить</button>' +
+            '<button class="btn sm danger" type="button" data-act="del-meter" data-mid="' + esc(m.id) + '">Удалить</button>' +
+          '</div>' +
+        '</div>' +
+        (last
+          ? '<div class="current">' +
+              '<span class="cur-val">' + fmtNum(last.value) + '</span>' +
+              (m.unit ? '<span class="cur-unit">' + esc(m.unit) + '</span>' : '') +
+              '<span class="cur-date">последнее показание · ' + esc(fmtDate(last.date)) + '</span>' +
+            '</div>'
+          : '<p class="no-readings">Показаний пока нет — добавьте первое ниже.</p>') +
+        '<form class="add-row" data-form="' + esc(m.id) + '">' +
+          '<input class="in-val" type="text" inputmode="decimal" autocomplete="off" placeholder="Новое показание" aria-label="Новое показание">' +
+          '<input class="in-date" type="date" value="' + todayISO() + '" aria-label="Дата показания">' +
+          '<button class="btn primary" type="submit">Записать</button>' +
+          '<div class="err-msg"></div>' +
+        '</form>' +
+        '<div class="history">' +
+          '<h3>История показаний' + (list.length ? ' (' + list.length + ')' : '') + '</h3>' +
+          (hist || '<div class="hist-none">Старые показания появятся здесь.</div>') +
+        '</div>' +
+      '</article>';
+    }).join("");
+  }
+
+  function openMeterModal(meterId){
+    editingId = meterId || null;
+    errEl.textContent = "";
+    var m = meterId ? findMeter(meterId) : null;
+    $("meterModalTitle").textContent = m ? "Изменить счётчик" : "Новый счётчик";
+    nameInp.value = m ? m.name : "";
+    numberInp.value = m ? (m.number || "") : "";
+    unitInp.value = m ? m.unit : "";
+    modal.classList.add("open");
+    setTimeout(function(){ nameInp.focus(); }, 20);
+  }
+  function closeMeterModal(){
+    modal.classList.remove("open");
+    editingId = null;
+  }
+  function saveMeterModal(){
+    var name = nameInp.value.trim();
+    var num = numberInp.value.trim();
+    var unit = unitInp.value.trim();
+    errEl.textContent = "";
+    if(!name){ errEl.textContent = "Введите название счётчика"; nameInp.focus(); return; }
+    if(editingId){
+      var m = findMeter(editingId);
+      if(m){ m.name = name; m.number = num; m.unit = unit; }
+    } else {
+      meters.push({id: uid(), name: name, number: num, unit: unit, readings: []});
+    }
+    save();
+    render();
+    closeMeterModal();
+  }
+
+  function addReading(mid, form){
+    var m = findMeter(mid);
+    if(!m) return;
+    var errBox = form.querySelector(".err-msg");
+    errBox.textContent = "";
+    var valInp = form.querySelector(".in-val");
+    var dateInp = form.querySelector(".in-date");
+    var val = parseNum(valInp.value);
+    if(isNaN(val)){ errBox.textContent = "Введите число, например 12345 или 12345,6"; valInp.focus(); return; }
+    if(val < 0){ errBox.textContent = "Показание не может быть отрицательным"; valInp.focus(); return; }
+    var date = dateInp.value || todayISO();
+
+    var sameDate = null;
+    for(var i = 0; i < m.readings.length; i++){ if(m.readings[i].date === date) sameDate = m.readings[i]; }
+    if(sameDate){
+      if(!confirm("За " + fmtDate(date) + " уже есть показание " + fmtNum(sameDate.value) + ". Заменить его на " + fmtNum(val) + "?")) return;
+      sameDate.value = val;
+      sameDate.added = Date.now();
+      save();
+      render();
+      return;
+    }
+
+    var list = sortedReadings(m);
+    var lastBefore = null;
+    for(var j = 0; j < list.length; j++){ if(list[j].date < date){ lastBefore = list[j]; break; } }
+    if(lastBefore && val < lastBefore.value){
+      if(!confirm("Новое показание (" + fmtNum(val) + ") меньше предыдущего (" + fmtNum(lastBefore.value) + " от " + fmtDate(lastBefore.date) + "). Точно записать?")) return;
+    }
+    m.readings.push({id: uid(), value: val, date: date, added: Date.now()});
+    save();
+    render();
+  }
+
+  // делегирование кликов
+  metersEl.addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest("button") : null;
+    if(!btn) return;
+    var act = btn.getAttribute("data-act");
+    var mid = btn.getAttribute("data-mid");
+    if(act === "edit"){ openMeterModal(mid); return; }
+    if(act === "del-meter"){
+      var m = findMeter(mid);
+      if(!m) return;
+      if(confirm("Удалить счётчик «" + m.name + "» вместе со всей историей показаний?")){
+        meters = meters.filter(function(x){ return x.id !== mid; });
+        save();
+        render();
+      }
+      return;
+    }
+    if(act === "del-reading"){
+      var rid = btn.getAttribute("data-rid");
+      var mm = findMeter(mid);
+      if(!mm) return;
+      var r = null;
+      for(var i = 0; i < mm.readings.length; i++){ if(mm.readings[i].id === rid) r = mm.readings[i]; }
+      if(!r) return;
+      if(confirm("Удалить показание " + fmtNum(r.value) + " от " + fmtDate(r.date) + "?")){
+        mm.readings = mm.readings.filter(function(x){ return x.id !== rid; });
+        save();
+        render();
+      }
+    }
+  });
+
+  // отправка формы добавления показания
+  metersEl.addEventListener("submit", function(e){
+    var form = e.target;
+    if(!form || form.getAttribute("data-form") === null) return;
+    e.preventDefault();
+    addReading(form.getAttribute("data-form"), form);
+  });
+
+  $("addMeterBtn").addEventListener("click", function(){ openMeterModal(null); });
+  $("meterSave").addEventListener("click", saveMeterModal);
+  $("meterCancel").addEventListener("click", closeMeterModal);
+  $("meterModalClose").addEventListener("click", closeMeterModal);
+  modal.addEventListener("click", function(e){ if(e.target === modal) closeMeterModal(); });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && modal.classList.contains("open")) closeMeterModal();
+    if(e.key === "Enter" && modal.classList.contains("open") && document.activeElement && (document.activeElement === nameInp || document.activeElement === numberInp || document.activeElement === unitInp)){ e.preventDefault(); saveMeterModal(); }
+  });
+  nameInp.addEventListener("input", function(){ errEl.textContent = ""; });
+  numberInp.addEventListener("input", function(){ errEl.textContent = ""; });
+
+  /* тема: светлая / тёмная */
+  var THEME_KEY = "meters_theme";
+  var themeBtn = $("themeBtn");
+  function currentTheme(){
+    return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  }
+  function applyTheme(t){
+    if(t === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    else document.documentElement.removeAttribute("data-theme");
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if(meta) meta.setAttribute("content", t === "dark" ? "#0f1220" : "#f4f6fb");
+    if(themeBtn) themeBtn.textContent = t === "dark" ? "Светлая тема" : "Тёмная тема";
+  }
+  applyTheme(currentTheme());
+  if(themeBtn) themeBtn.addEventListener("click", function(){
+    var next = currentTheme() === "dark" ? "light" : "dark";
+    try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
+    applyTheme(next);
+  });
+
+  /* вход по лицевому счёту */
+  var ACCOUNT_KEY = "meters_account";
+  var account = "";
+  try{ account = String(localStorage.getItem(ACCOUNT_KEY) || "").trim(); }catch(e){}
+  var loginBox = $("loginBox");
+  var loginForm = $("loginForm");
+  var loginErr = $("loginErr");
+  var accountInput = $("accountInput");
+  var accountBox = $("accountBox");
+  var accountNum = $("accountNum");
+  var logoutBtn = $("logoutBtn");
+  var appContent = $("appContent");
+  var addMeterBtn = $("addMeterBtn");
+
+  function showLogin(){
+    loginBox.hidden = false;
+    appContent.hidden = true;
+    accountBox.hidden = true;
+    addMeterBtn.hidden = true;
+    loginErr.textContent = "";
+    accountInput.value = "";
+    setTimeout(function(){ accountInput.focus(); }, 20);
+  }
+  function showApp(){
+    loginBox.hidden = true;
+    appContent.hidden = false;
+    accountBox.hidden = false;
+    addMeterBtn.hidden = false;
+    accountNum.textContent = account;
+    render();
+  }
+  function doLogin(){
+    var acc = accountInput.value.trim().replace(/\s+/g, " ");
+    loginErr.textContent = "";
+    if(!acc){ loginErr.textContent = "Введите номер лицевого счёта"; accountInput.focus(); return; }
+    if(acc.length < 4 || acc.length > 30){ loginErr.textContent = "Номер лицевого счёта — от 4 до 30 символов"; accountInput.focus(); return; }
+    account = acc;
+    try{ localStorage.setItem(ACCOUNT_KEY, account); }catch(e){}
+    showApp();
+  }
+  loginForm.addEventListener("submit", function(e){ e.preventDefault(); doLogin(); });
+  $("loginBtn").addEventListener("click", function(){ doLogin(); });
+  accountInput.addEventListener("keydown", function(e){
+    if(e.key === "Enter" || e.keyCode === 13){ e.preventDefault(); doLogin(); }
+  });
+  accountInput.addEventListener("input", function(){ loginErr.textContent = ""; });
+  logoutBtn.addEventListener("click", function(){
+    account = "";
+    try{ localStorage.removeItem(ACCOUNT_KEY); }catch(e){}
+    showLogin();
+  });
+
+  if(account) showApp(); else showLogin();
+})();
+</script>
+</body>
+</html>
