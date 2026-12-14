@@ -3096,6 +3096,7 @@ addP("cr","80 гемов",96,199,"gem");
       next.disabled = false;
       next.textContent = "Проверить и продолжить";
     }
+    var retryLeft = 0;
     function verify(){
       var id = String(inp.value || "").replace(/\D/g, "");
       err.textContent = "";
@@ -3114,30 +3115,54 @@ addP("cr","80 гемов",96,199,"gem");
         .then(function(r){ return r.json(); })
         .then(function(j){
           if(my !== seq) return;
-          next.disabled = false;
           if(!j || !j.ok){
+            next.disabled = true;
             empty.style.display = "none";
             found.innerHTML = '<div class="rb-pass-bad" style="padding:6px 0">Геймпасс не найден. Проверьте ID и что пасс создан в этом плейсе.</div>';
             return;
           }
           var it = j.item;
-          var priceOk = !it.price || Number(it.price) >= passRobux;
-          check = {id: it.assetId, name: it.name, price: it.price, productId: it.productId, placeId: it.placeId || placeId || null};
+          var gotPrice = Number(it.price) || 0;
+          var saleOff = (it.isForSale === false);
+          var priceOk = (gotPrice === passRobux) && !saleOff;
+          if(!priceOk){
+            check = null;
+            next.disabled = true;
+            empty.style.display = "none";
+            var why = saleOff
+              ? "Геймпасс не выставлен на продажу — включите «Item for sale» в настройках пасса."
+              : (gotPrice
+                  ? "Цена не совпадает: в Roblox " + gotPrice + " R$, а нужно " + passRobux + " R$. Исправьте цену и сохраните — проверим автоматически."
+                  : "Цена геймпасса не указана — установите " + passRobux + " R$ в блоке Price и сохраните.");
+            found.innerHTML = '<div class="rb-found-item on" style="cursor:default;border-color:#ff6b6b">'+
+              '<div class="rb-found-txt">'+
+                '<b>'+esc(it.name)+'</b>'+
+                '<span>ID '+esc(String(it.assetId))+' · цена '+(gotPrice ? (gotPrice + " R$") : "не указана")+'</span>'+
+                '<span class="rb-pass-bad">'+esc(why)+'</span>'+
+              '</div>'+
+            '</div>';
+            if(retryLeft > 0 && !saleOff){
+              retryLeft--;
+              setTimeout(function(){ if(my === seq) verify(); }, 3500);
+            }
+            return;
+          }
+          retryLeft = 0;
+          check = {id: it.assetId, name: it.name, price: gotPrice, productId: it.productId, placeId: it.placeId || placeId || null};
+          next.disabled = false;
           empty.style.display = "none";
           found.innerHTML = '<div class="rb-found-item on" style="cursor:default">'+
             '<div class="rb-found-txt">'+
               '<b>'+esc(it.name)+'</b>'+
-              '<span>ID '+esc(String(it.assetId))+' · цена '+(it.price ? (it.price + " R$") : "не указана")+'</span>'+
-              (priceOk
-                ? '<span class="rb-pass-ok">Геймпасс создан и найден</span>'
-                : '<span class="rb-pass-bad">Цена должна быть '+passRobux+' R$ (сейчас '+it.price+' R$) — с учётом комиссии Roblox вы получите меньше '+giveRobux+' R$</span>')+
+              '<span>ID '+esc(String(it.assetId))+' · цена '+gotPrice+' R$</span>'+
+              '<span class="rb-pass-ok">Геймпасс создан, выставлен на продажу и цена совпадает</span>'+
             '</div>'+
             '<span class="rb-found-ok">'+icon("check")+'</span>'+
           '</div>';
         })
         .catch(function(){
           if(my !== seq) return;
-          next.disabled = false;
+          next.disabled = true;
           empty.style.display = "none";
           found.innerHTML = '<div class="rb-pass-bad" style="padding:6px 0">Не удалось проверить геймпасс. Попробуйте ещё раз.</div>';
         });
@@ -3148,14 +3173,14 @@ addP("cr","80 гемов",96,199,"gem");
       reset();
       if(timer) clearTimeout(timer);
       var v = String(this.value || "").replace(/\D/g, "");
-      if(v.length >= 6) timer = setTimeout(verify, 500);
+      if(v.length >= 6){ retryLeft = 3; timer = setTimeout(verify, 500); }
     });
-    inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); verify(); } });
+    inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); retryLeft = 3; verify(); } });
     m.box.querySelector("#rbPassBack").addEventListener("click", function(){
       m.shut();
     });
     next.addEventListener("click", function(){
-      if(!check){ verify(); return; }
+      if(!check){ retryLeft = 3; verify(); return; }
       var pass = check;
       m.shut();
       onPass(pass);
