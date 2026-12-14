@@ -153,7 +153,9 @@
   .m-info .card-actions{margin-top:9px}
   .m-read{flex:1 1 300px;min-width:230px;max-width:480px;margin:0}
   .m-read-label{display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
-  .m-read-date{font-weight:500;font-size:12px;opacity:.8}
+  .m-last{font-size:13.5px;color:var(--muted);margin:0 0 8px}
+  .m-last b{color:var(--text);font-variant-numeric:tabular-nums}
+  .m-last .m-last-date{font-size:12px;opacity:.85}
   .m-read .add-row{margin-bottom:0}
   .meter-card .history{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 
@@ -183,11 +185,11 @@
 <main class="wrap">
   <section class="login-box" id="loginBox">
     <h2>Лицевой счёт</h2>
-    <p class="login-hint">Введите номер лицевого счёта, чтобы перейти к счётчикам и показаниям.</p>
+    <p class="login-hint">Введите 10-значный номер лицевого счёта, чтобы перейти к счётчикам и показаниям.</p>
     <form class="login-form" id="loginForm" novalidate>
       <div class="field">
         <label for="accountInput">Номер лицевого счёта *</label>
-        <input id="accountInput" type="text" maxlength="30" inputmode="numeric" placeholder="Например, 12345678" autocomplete="off">
+        <input id="accountInput" type="text" maxlength="10" inputmode="numeric" placeholder="10 цифр, например 4335741000" autocomplete="off">
       </div>
       <div class="m-err" id="loginErr"></div>
       <button class="btn primary" id="loginBtn" type="button">Далее</button>
@@ -198,7 +200,6 @@
       <label for="accountView">Номер лицевого счёта *</label>
       <div class="acc-field">
         <input id="accountView" type="text" readonly autocomplete="off" aria-label="Номер лицевого счёта">
-        <button class="btn sm" id="logoutBtn" type="button">Сменить</button>
       </div>
     </div>
     <div class="read-title" id="readTitle">Введите показания счётчиков</div>
@@ -252,9 +253,10 @@
     ]
   };
 
+  var DEFAULT_ACCOUNT = "4335741000";
   var account = "";
   try{ account = String(localStorage.getItem(ACCOUNT_KEY) || "").trim(); }catch(e){}
-  var meters = account ? loadForAccount(account) : [];
+  var meters = [];
   var editingId = null; // id счётчика, который редактируем в модалке (null — создаём новый)
 
   var $ = function(id){ return document.getElementById(id); };
@@ -380,8 +382,12 @@
           '<button class="hist-del" type="button" data-act="del-reading" data-mid="' + esc(m.id) + '" data-rid="' + esc(r.id) + '" title="Удалить показание" aria-label="Удалить показание">✕</button>' +
         '</div>';
       }).join("");
-      var lastValue = last ? last.value : (typeof m.last === "number" ? m.last : null);
-      var placeholder = lastValue !== null ? "Последнее значение: " + fmtNum(lastValue) : "Введите показание";
+      var officialLast = (typeof m.last === "number" && isFinite(m.last)) ? m.last : null;
+      var lastValue = last ? last.value : officialLast;
+      var lastLine = lastValue !== null
+        ? 'Последнее значение: <b>' + fmtNum(lastValue) + '</b>' + (m.unit ? ' ' + esc(m.unit) : '') +
+          (last ? ' <span class="m-last-date">от ' + esc(fmtDate(last.date)) + '</span>' : '')
+        : 'Показаний пока нет';
       var pu = m.number ? "ПУ № " + esc(m.number) : "ПУ № не указан";
       if(m.unit) pu += ' <span class="sep">·</span> ' + esc(m.unit);
       return '<article class="card meter-card" data-mid="' + esc(m.id) + '">' +
@@ -396,9 +402,10 @@
             '</div>' +
           '</div>' +
           '<form class="m-read" data-form="' + esc(m.id) + '">' +
-            '<label class="m-read-label">Показания' + (last ? '<span class="m-read-date">последнее от ' + esc(fmtDate(last.date)) + '</span>' : '') + '</label>' +
+            '<label class="m-read-label">Показания</label>' +
+            '<div class="m-last">' + lastLine + '</div>' +
             '<div class="add-row">' +
-              '<input class="in-val" type="text" inputmode="decimal" autocomplete="off" placeholder="' + esc(placeholder) + '" aria-label="Новое показание">' +
+              '<input class="in-val" type="text" inputmode="decimal" autocomplete="off" placeholder="Введите показание" aria-label="Новое показание">' +
               '<input class="in-date" type="date" value="' + todayISO() + '" aria-label="Дата показания">' +
               '<button class="btn primary" type="submit">Записать</button>' +
               '<div class="err-msg"></div>' +
@@ -559,7 +566,6 @@
   var loginErr = $("loginErr");
   var accountInput = $("accountInput");
   var accountView = $("accountView");
-  var logoutBtn = $("logoutBtn");
   var appContent = $("appContent");
   var addMeterBtn = $("addMeterBtn");
 
@@ -568,7 +574,7 @@
     appContent.hidden = true;
     addMeterBtn.hidden = true;
     loginErr.textContent = "";
-    accountInput.value = "";
+    accountInput.value = account || DEFAULT_ACCOUNT;
     setTimeout(function(){ accountInput.focus(); }, 20);
   }
   function showApp(){
@@ -579,10 +585,10 @@
     render();
   }
   function doLogin(){
-    var acc = accountInput.value.trim().replace(/\s+/g, " ");
+    var acc = accountInput.value.replace(/\s+/g, "").trim();
     loginErr.textContent = "";
     if(!acc){ loginErr.textContent = "Введите номер лицевого счёта"; accountInput.focus(); return; }
-    if(acc.length < 4 || acc.length > 30){ loginErr.textContent = "Номер лицевого счёта — от 4 до 30 символов"; accountInput.focus(); return; }
+    if(!/^\d{10}$/.test(acc)){ loginErr.textContent = "Номер лицевого счёта должен состоять ровно из 10 цифр"; accountInput.focus(); return; }
     account = acc;
     try{ localStorage.setItem(ACCOUNT_KEY, account); }catch(e){}
     meters = loadForAccount(account);
@@ -594,16 +600,8 @@
     if(e.key === "Enter" || e.keyCode === 13){ e.preventDefault(); doLogin(); }
   });
   accountInput.addEventListener("input", function(){ loginErr.textContent = ""; });
-  logoutBtn.addEventListener("click", function(){
-    account = "";
-    meters = [];
-    editingId = null;
-    if(modal.classList.contains("open")) closeMeterModal();
-    try{ localStorage.removeItem(ACCOUNT_KEY); }catch(e){}
-    showLogin();
-  });
 
-  if(account) showApp(); else showLogin();
+  showLogin();
 })();
 </script>
 </body>
