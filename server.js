@@ -459,8 +459,7 @@ const server = http.createServer(async function(req, res){
             if(r.status === 429){
               busy = true;
               if(debug) dbg.push({attempt: attempt, status: r.status});
-              if(attempt < 2) await new Promise(res => setTimeout(res, 700 * (attempt + 1)));
-              continue;
+              break;
             }
             if(r.ok){
               const j = await r.json();
