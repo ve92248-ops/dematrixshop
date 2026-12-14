@@ -360,6 +360,12 @@ function rbParsePlaceQuery(raw){
   if(/^\d{5,}$/.test(s)) return {kind: "id", id: s};
   return {kind: "text", q: s};
 }
+function rbSessionId(){
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === "x" ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+}
 
 const server = http.createServer(async function(req, res){
   const url = new URL(req.url, "http://" + (req.headers.host || "localhost"));
@@ -438,9 +444,9 @@ const server = http.createServer(async function(req, res){
         }
         if(!out.length) push({placeId: Number(id), name: "Place ID " + id, playing: 0, creator: ""});
       } else {
-        /* поиск по названию: omni-search Roblox */
+        /* поиск по названию: omni-search Roblox (нужен непустой sessionId, иначе ответ пустой) */
         try{
-          const r = await fetch("https://apis.roblox.com/search-api/omni-search?searchQuery=" + encodeURIComponent(q) + "&pageToken=&sessionId=", {
+          const r = await fetch("https://apis.roblox.com/search-api/omni-search?searchQuery=" + encodeURIComponent(q) + "&sessionId=" + encodeURIComponent(rbSessionId()) + "&pageToken=", {
             headers: {"User-Agent": "Mozilla/5.0"}
           });
           if(r.ok){
@@ -448,22 +454,12 @@ const server = http.createServer(async function(req, res){
             const groups = (j && Array.isArray(j.searchResults)) ? j.searchResults : [];
             groups.forEach(g => {
               (g.contents || []).forEach(c => {
-                if(c && c.name && c.placeId > 0) push({placeId: c.placeId, name: c.name, playing: c.playerCount || 0, creator: c.creatorName || ""});
+                const placeId = c && (c.rootPlaceId || c.placeId || 0);
+                if(c && c.name && Number(placeId) > 0) push({placeId: placeId, name: c.name, playing: c.playerCount || 0, creator: c.creatorName || ""});
               });
             });
           }
         }catch(e){}
-        /* запасной вариант: games/list */
-        if(out.length < 5){
-          try{
-            const r2 = await fetch("https://games.roblox.com/v1/games/list?model.keyword=" + encodeURIComponent(q) + "&model.maxRows=10", {headers: {"User-Agent": "Mozilla/5.0"}});
-            if(r2.ok){
-              const j2 = await r2.json();
-              const arr = (j2 && Array.isArray(j2.games)) ? j2.games : [];
-              arr.slice(0, 10).forEach(g => push(gameOf(g)));
-            }
-          }catch(e){}
-        }
       }
       const places = out.slice(0, 10);
       if(places.length){
