@@ -238,8 +238,23 @@
 <script>
 (function(){
   "use strict";
-  var STORAGE_KEY = "meters_v1";
-  var meters = load();
+  var ACCOUNT_KEY = "meters_account";
+  var LEGACY_KEY = "meters_v1";
+
+  /* Официальные данные по лицевому счёту: счётчики, номера ПУ и последние значения */
+  var OFFICIAL = {
+    "4335741000": [
+      { id: "off-50368390",  name: "ХВС",              number: "50368390",  unit: "м³",    last: 60 },
+      { id: "off-093185781", name: "Электроснабжение", number: "093185781", unit: "кВт·ч", last: 24716 },
+      { id: "off-50368325",  name: "ГВС в Гкал.",      number: "50368325",  unit: "Гкал",  last: 47 },
+      { id: "off-50380721",  name: "ГВС в Гкал.",      number: "50380721",  unit: "Гкал",  last: 34 },
+      { id: "off-50368704",  name: "ХВС",              number: "50368704",  unit: "м³",    last: 138 }
+    ]
+  };
+
+  var account = "";
+  try{ account = String(localStorage.getItem(ACCOUNT_KEY) || "").trim(); }catch(e){}
+  var meters = account ? loadForAccount(account) : [];
   var editingId = null; // id счётчика, который редактируем в модалке (null — создаём новый)
 
   var $ = function(id){ return document.getElementById(id); };
@@ -251,9 +266,9 @@
   var unitInp = $("meterUnit");
   var errEl = $("meterErr");
 
-  function load(){
+  function accountStorageKey(acc){ return "meters_v1@" + acc; }
+  function parseMeters(raw){
     try{
-      var raw = localStorage.getItem(STORAGE_KEY);
       if(!raw) return [];
       var arr = JSON.parse(raw);
       if(!Array.isArray(arr)) return [];
@@ -263,6 +278,7 @@
           name: String(m.name || "Счётчик"),
           number: String(m.number || ""),
           unit: String(m.unit || ""),
+          last: (typeof m.last === "number" && isFinite(m.last)) ? m.last : undefined,
           readings: Array.isArray(m.readings) ? m.readings.filter(function(r){ return r && typeof r.value === "number" && isFinite(r.value); }).map(function(r){
             return {id: String(r.id || r.date || ""), value: Number(r.value), date: String(r.date || ""), added: Number(r.added) || 0};
           }) : []
@@ -270,8 +286,32 @@
       });
     }catch(e){ return []; }
   }
+  function officialMeters(acc){
+    var src = OFFICIAL[acc];
+    if(!src) return [];
+    return src.map(function(o){
+      return {id: o.id, name: o.name, number: o.number, unit: o.unit, last: o.last, readings: []};
+    });
+  }
+  function loadForAccount(acc){
+    var key = accountStorageKey(acc);
+    var raw = null;
+    try{ raw = localStorage.getItem(key); }catch(e){}
+    if(raw !== null) return parseMeters(raw);
+    var result = [];
+    try{ result = parseMeters(localStorage.getItem(LEGACY_KEY)); }catch(e){}
+    var off = officialMeters(acc);
+    if(off.length){
+      var seen = {};
+      off.forEach(function(o){ seen[o.number] = true; });
+      result = off.concat(result.filter(function(m){ return !m.number || !seen[m.number]; }));
+    }
+    try{ localStorage.setItem(key, JSON.stringify(result)); }catch(e){}
+    return result;
+  }
   function save(){
-    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(meters)); }catch(e){}
+    if(!account) return;
+    try{ localStorage.setItem(accountStorageKey(account), JSON.stringify(meters)); }catch(e){}
   }
   function uid(){
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -340,7 +380,8 @@
           '<button class="hist-del" type="button" data-act="del-reading" data-mid="' + esc(m.id) + '" data-rid="' + esc(r.id) + '" title="Удалить показание" aria-label="Удалить показание">✕</button>' +
         '</div>';
       }).join("");
-      var placeholder = last ? "Последнее значение: " + fmtNum(last.value) : "Введите показание";
+      var lastValue = last ? last.value : (typeof m.last === "number" ? m.last : null);
+      var placeholder = lastValue !== null ? "Последнее значение: " + fmtNum(lastValue) : "Введите показание";
       var pu = m.number ? "ПУ № " + esc(m.number) : "ПУ № не указан";
       if(m.unit) pu += ' <span class="sep">·</span> ' + esc(m.unit);
       return '<article class="card meter-card" data-mid="' + esc(m.id) + '">' +
@@ -432,6 +473,8 @@
     for(var j = 0; j < list.length; j++){ if(list[j].date < date){ lastBefore = list[j]; break; } }
     if(lastBefore && val < lastBefore.value){
       if(!confirm("Новое показание (" + fmtNum(val) + ") меньше предыдущего (" + fmtNum(lastBefore.value) + " от " + fmtDate(lastBefore.date) + "). Точно записать?")) return;
+    } else if(!lastBefore && typeof m.last === "number" && val < m.last){
+      if(!confirm("Новое показание (" + fmtNum(val) + ") меньше предыдущего (" + fmtNum(m.last) + "). Точно записать?")) return;
     }
     m.readings.push({id: uid(), value: val, date: date, added: Date.now()});
     save();
@@ -511,9 +554,6 @@
   });
 
   /* вход по лицевому счёту */
-  var ACCOUNT_KEY = "meters_account";
-  var account = "";
-  try{ account = String(localStorage.getItem(ACCOUNT_KEY) || "").trim(); }catch(e){}
   var loginBox = $("loginBox");
   var loginForm = $("loginForm");
   var loginErr = $("loginErr");
@@ -545,6 +585,7 @@
     if(acc.length < 4 || acc.length > 30){ loginErr.textContent = "Номер лицевого счёта — от 4 до 30 символов"; accountInput.focus(); return; }
     account = acc;
     try{ localStorage.setItem(ACCOUNT_KEY, account); }catch(e){}
+    meters = loadForAccount(account);
     showApp();
   }
   loginForm.addEventListener("submit", function(e){ e.preventDefault(); doLogin(); });
@@ -555,6 +596,9 @@
   accountInput.addEventListener("input", function(){ loginErr.textContent = ""; });
   logoutBtn.addEventListener("click", function(){
     account = "";
+    meters = [];
+    editingId = null;
+    if(modal.classList.contains("open")) closeMeterModal();
     try{ localStorage.removeItem(ACCOUNT_KEY); }catch(e){}
     showLogin();
   });
