@@ -3764,8 +3764,9 @@ addP("cr","80 гемов",96,199,"gem");
   /* Итог к оплате: сумма + 3% комиссии платёжной системы */
   function withPayFee(sum){ return sum + Math.round(sum * COMMISSION_PCT / 100); }
   function paySum(){
-    if(state.robloxOrder && state.robloxOrder.rub && !Object.keys(state.cart).length) return robloxPaySum();
+    if(robloxPaySum()) return robloxPaySum();
     if(steamPaySum()) return withPayFee(steamPaySum());
+    if(directSum()) return directSum() + commissionOf(directSum());
     return cartTotal();
   }
 
