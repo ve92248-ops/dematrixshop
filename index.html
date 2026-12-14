@@ -6465,12 +6465,8 @@ function renderProfOrders(purchased){
       if(!p) return "";
       var ent = entryById(p.ref);
       var img = ent ? '<img class="r-img" src="' + ent.cover + '" alt="">' : '<div class="r-img"></div>';
-      var oi = orderForItem(id);
-      var ordLine = oi
-        ? '<small style="opacity:.75">Заказ ' + (oi.num ? ("№" + oi.num) : esc(oi.id)) + ' · ' + fmtOrderTs(oi.ts) + ' · ' + statusMeta(oi.status).label + '</small>'
-        : '';
       return '<button type="button" class="prof-row prof-buy" data-buy="' + Number(id) + '">' + img +
-        '<div class="r-main"><b>' + esc(p.name) + '</b><small>' + (ent ? esc(ent.name) : "") + ' · ' + esc(cartItemName(p)) + '</small>' + ordLine + '</div>' +
+        '<div class="r-main"><b>' + esc(p.name) + '</b><small>' + (ent ? esc(ent.name) : "") + ' · ' + esc(cartItemName(p)) + '</small></div>' +
         '<span class="pb-arrow">›</span>' +
         '</button>';
     }).join("");
