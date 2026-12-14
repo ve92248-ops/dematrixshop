@@ -341,10 +341,13 @@ function sseBroadcast(key, payload){
 /* Roblox: разбор запроса и кэш поиска плейсов */
 const rbPlaceCache = new Map();
 const RB_PLACE_TTL = 5 * 60 * 1000;
-function rbCacheGet(key){
+function rbCacheGet(key, allowStale){
   const hit = rbPlaceCache.get(key);
   if(!hit) return null;
-  if(Date.now() - hit.at > RB_PLACE_TTL){ rbPlaceCache.delete(key); return null; }
+  if(Date.now() - hit.at > RB_PLACE_TTL){
+    if(!allowStale){ rbPlaceCache.delete(key); return null; }
+    return hit.val;
+  }
   return hit.val;
 }
 function rbCacheSet(key, val){
@@ -447,11 +450,18 @@ const server = http.createServer(async function(req, res){
         if(!out.length) push({placeId: Number(id), name: "Place ID " + id, playing: 0, creator: ""});
       } else {
         /* поиск по названию: omni-search Roblox (нужен непустой sessionId, иначе ответ пустой) */
-        for(let attempt = 0; attempt < 2 && !out.length; attempt++){
+        let busy = false;
+        for(let attempt = 0; attempt < 3 && !out.length; attempt++){
           try{
             const r = await fetch("https://apis.roblox.com/search-api/omni-search?searchQuery=" + encodeURIComponent(q) + "&sessionId=" + encodeURIComponent(rbSessionId()) + "&pageToken=", {
               headers: {"User-Agent": "Mozilla/5.0"}
             });
+            if(r.status === 429){
+              busy = true;
+              if(debug) dbg.push({attempt: attempt, status: r.status});
+              if(attempt < 2) await new Promise(res => setTimeout(res, 700 * (attempt + 1)));
+              continue;
+            }
             if(r.ok){
               const j = await r.json();
               const groups = (j && Array.isArray(j.searchResults)) ? j.searchResults : [];
@@ -462,8 +472,14 @@ const server = http.createServer(async function(req, res){
                   if(c && c.name && Number(placeId) > 0) push({placeId: placeId, name: c.name, playing: c.playerCount || 0, creator: c.creatorName || ""});
                 });
               });
+              if(out.length) busy = false;
             } else if(debug) dbg.push({attempt: attempt, status: r.status});
           }catch(e){ if(debug) dbg.push({attempt: attempt, err: String(e.message || e)}); }
+        }
+        if(!out.length && busy){
+          const stale = rbCacheGet(cacheKey, true);
+          if(stale && stale.length) return json(res, 200, {places: stale, cached: true, busy: true});
+          return json(res, 200, debug ? {places: [], busy: true, dbg: dbg} : {places: [], busy: true});
         }
       }
       const places = out.slice(0, 10);
