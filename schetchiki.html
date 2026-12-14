@@ -134,13 +134,37 @@
   .login-hint{color:var(--muted);font-size:14px;margin:0 0 18px}
   .login-form .field input{font-size:16px}
   .login-form .btn.primary{width:100%;padding:12px 16px;font-size:15px}
-  .account-box{display:flex;align-items:center;gap:8px;background:var(--accent-soft);border-radius:11px;padding:5px 6px 5px 12px;font-size:13px;min-width:0;max-width:100%}
-  .account-box .acc-label{color:var(--muted);white-space:nowrap}
-  .account-box .acc-num{font-family:ui-monospace,Consolas,"Courier New",monospace;font-weight:700;color:var(--accent);overflow-wrap:anywhere}
+  /* строка лицевого счёта и заголовок */
+  .acc-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 18px;margin-top:8px}
+  .acc-row label{font-size:14px;color:var(--muted);font-weight:600;white-space:nowrap}
+  .acc-field{display:flex;align-items:center;gap:8px;flex:1;min-width:220px;max-width:460px}
+  .acc-field input{flex:1;min-width:0;border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:10px;padding:11px 12px;font-size:16px;font-weight:600;letter-spacing:.3px;outline:none;font-variant-numeric:tabular-nums}
+  .acc-field input:focus{border-color:var(--accent)}
+  .read-title{text-align:center;color:var(--accent);font-size:16.5px;font-weight:700;margin:24px 0 12px}
+
+  /* карточка счётчика в стиле квитанции */
+  .meter-card{padding:16px 20px}
+  .card-main{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .m-icon{flex:0 0 54px;width:54px;height:54px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center}
+  .m-icon svg{width:28px;height:28px;display:block}
+  .m-info{flex:1 1 170px;min-width:140px}
+  .m-info h2{font-size:17px;font-weight:800;margin:0;overflow-wrap:anywhere}
+  .m-pu{font-size:13.5px;color:var(--muted);margin-top:2px;font-weight:600}
+  .m-info .card-actions{margin-top:9px}
+  .m-read{flex:1 1 300px;min-width:230px;max-width:480px;margin:0}
+  .m-read-label{display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
+  .m-read-date{font-weight:500;font-size:12px;opacity:.8}
+  .m-read .add-row{margin-bottom:0}
+  .meter-card .history{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 
   @media (max-width:600px){
     header.top h1{font-size:22px}
     .card{padding:14px 14px}
+    .meter-card{padding:14px 14px}
+    .card-main{gap:12px}
+    .m-icon{flex-basis:44px;width:44px;height:44px;border-radius:12px}
+    .m-icon svg{width:24px;height:24px}
+    .m-read{max-width:none;flex-basis:100%}
     .cur-val{font-size:26px}
     .cur-date{margin-left:0;flex-basis:100%}
     .hist-date{flex-basis:96px}
@@ -151,11 +175,6 @@
 <header class="top">
   <div class="wrap top-in">
     <h1>Мои счётчики</h1>
-    <div class="account-box" id="accountBox" hidden>
-      <span class="acc-label">Лицевой счёт</span>
-      <span class="acc-num" id="accountNum"></span>
-      <button class="btn sm ghost" id="logoutBtn" type="button">Сменить</button>
-    </div>
     <button class="btn" id="themeBtn" type="button" aria-label="Переключить тему">Тёмная тема</button>
     <button class="btn primary" id="addMeterBtn" type="button">+ Добавить счётчик</button>
   </div>
@@ -175,6 +194,14 @@
     </form>
   </section>
   <div id="appContent" hidden>
+    <div class="acc-row" id="accountRow">
+      <label for="accountView">Номер лицевого счёта *</label>
+      <div class="acc-field">
+        <input id="accountView" type="text" readonly autocomplete="off" aria-label="Номер лицевого счёта">
+        <button class="btn sm" id="logoutBtn" type="button">Сменить</button>
+      </div>
+    </div>
+    <div class="read-title" id="readTitle">Введите показания счётчиков</div>
     <div class="empty" id="emptyState">
       Пока нет счётчиков.<br>
       Нажмите <b>«Добавить счётчик»</b>, укажите название и единицу измерения — потом записывайте показания, а старые будут храниться в истории.
@@ -193,8 +220,8 @@
       <input id="meterName" type="text" maxlength="60" placeholder="Например, Электроэнергия" autocomplete="off">
     </div>
     <div class="field">
-      <label for="meterNumber">Идентификационный номер</label>
-      <input id="meterNumber" type="text" maxlength="40" placeholder="Например, 12345678" autocomplete="off">
+      <label for="meterNumber">Идентификационный номер (ПУ №)</label>
+      <input id="meterNumber" type="text" maxlength="40" placeholder="Например, 50368390" autocomplete="off">
     </div>
     <div class="field">
       <label for="meterUnit">Единица измерения</label>
@@ -288,13 +315,24 @@
     return null;
   }
 
+  function meterIcon(m){
+    var s = String((m.name || "") + " " + (m.unit || "")).toLowerCase();
+    if(/вод|хвс|гвс|м³|м3|куб/.test(s)){
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2C9.2 6.7 6.2 10 6.2 13.8a5.8 5.8 0 0 0 11.6 0c0-3.8-3-7.1-5.8-10.6Z"/><path d="M12 17.2c-1.6 0-2.9-1.1-3.1-2.7"/></svg>';
+    }
+    if(/электр|квт|свет|энерг|ватт/.test(s)){
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 18h5.6M10.2 21h3.6"/><path d="M12 3.2a6 6 0 0 0-3.9 10.6c.7.6 1.1 1.4 1.2 2.2h5.4c.1-.8.5-1.6 1.2-2.2A6 6 0 0 0 12 3.2Z"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>';
+  }
+
   function render(){
     emptyEl.style.display = meters.length ? "none" : "";
+    var readTitle = $("readTitle");
+    if(readTitle) readTitle.style.display = meters.length ? "" : "none";
     metersEl.innerHTML = meters.map(function(m){
       var list = sortedReadings(m);
       var last = list[0] || null;
-      var prev = list[1] || null;
-      var diff = (last && prev) ? (last.value - prev.value) : null;
       var hist = list.map(function(r){
         return '<div class="hist-row">' +
           '<span class="hist-date">' + esc(fmtDate(r.date)) + '</span>' +
@@ -302,33 +340,30 @@
           '<button class="hist-del" type="button" data-act="del-reading" data-mid="' + esc(m.id) + '" data-rid="' + esc(r.id) + '" title="Удалить показание" aria-label="Удалить показание">✕</button>' +
         '</div>';
       }).join("");
-      return '<article class="card" data-mid="' + esc(m.id) + '">' +
-        '<div class="card-head">' +
-          '<div class="card-title"><h2>' + esc(m.name) + '</h2>' +
-            ((m.number || m.unit) ? '<div class="card-meta">' +
-              (m.number ? '<span class="mnum" title="Идентификационный номер">№ ' + esc(m.number) + '</span>' : '') +
-              (m.number && m.unit ? '<span class="sep">·</span>' : '') +
-              (m.unit ? '<span class="unit">' + esc(m.unit) + '</span>' : '') +
-            '</div>' : '') +
+      var placeholder = last ? "Последнее значение: " + fmtNum(last.value) : "Введите показание";
+      var pu = m.number ? "ПУ № " + esc(m.number) : "ПУ № не указан";
+      if(m.unit) pu += ' <span class="sep">·</span> ' + esc(m.unit);
+      return '<article class="card meter-card" data-mid="' + esc(m.id) + '">' +
+        '<div class="card-main">' +
+          '<div class="m-icon" aria-hidden="true">' + meterIcon(m) + '</div>' +
+          '<div class="m-info">' +
+            '<h2>' + esc(m.name) + '</h2>' +
+            '<div class="m-pu">' + pu + '</div>' +
+            '<div class="card-actions">' +
+              '<button class="btn sm" type="button" data-act="edit" data-mid="' + esc(m.id) + '">Изменить</button>' +
+              '<button class="btn sm danger" type="button" data-act="del-meter" data-mid="' + esc(m.id) + '">Удалить</button>' +
+            '</div>' +
           '</div>' +
-          '<div class="card-actions">' +
-            '<button class="btn sm" type="button" data-act="edit" data-mid="' + esc(m.id) + '">Изменить</button>' +
-            '<button class="btn sm danger" type="button" data-act="del-meter" data-mid="' + esc(m.id) + '">Удалить</button>' +
-          '</div>' +
+          '<form class="m-read" data-form="' + esc(m.id) + '">' +
+            '<label class="m-read-label">Показания' + (last ? '<span class="m-read-date">последнее от ' + esc(fmtDate(last.date)) + '</span>' : '') + '</label>' +
+            '<div class="add-row">' +
+              '<input class="in-val" type="text" inputmode="decimal" autocomplete="off" placeholder="' + esc(placeholder) + '" aria-label="Новое показание">' +
+              '<input class="in-date" type="date" value="' + todayISO() + '" aria-label="Дата показания">' +
+              '<button class="btn primary" type="submit">Записать</button>' +
+              '<div class="err-msg"></div>' +
+            '</div>' +
+          '</form>' +
         '</div>' +
-        (last
-          ? '<div class="current">' +
-              '<span class="cur-val">' + fmtNum(last.value) + '</span>' +
-              (m.unit ? '<span class="cur-unit">' + esc(m.unit) + '</span>' : '') +
-              '<span class="cur-date">последнее показание · ' + esc(fmtDate(last.date)) + '</span>' +
-            '</div>'
-          : '<p class="no-readings">Показаний пока нет — добавьте первое ниже.</p>') +
-        '<form class="add-row" data-form="' + esc(m.id) + '">' +
-          '<input class="in-val" type="text" inputmode="decimal" autocomplete="off" placeholder="Новое показание" aria-label="Новое показание">' +
-          '<input class="in-date" type="date" value="' + todayISO() + '" aria-label="Дата показания">' +
-          '<button class="btn primary" type="submit">Записать</button>' +
-          '<div class="err-msg"></div>' +
-        '</form>' +
         '<div class="history">' +
           '<h3>История показаний' + (list.length ? ' (' + list.length + ')' : '') + '</h3>' +
           (hist || '<div class="hist-none">Старые показания появятся здесь.</div>') +
@@ -483,8 +518,7 @@
   var loginForm = $("loginForm");
   var loginErr = $("loginErr");
   var accountInput = $("accountInput");
-  var accountBox = $("accountBox");
-  var accountNum = $("accountNum");
+  var accountView = $("accountView");
   var logoutBtn = $("logoutBtn");
   var appContent = $("appContent");
   var addMeterBtn = $("addMeterBtn");
@@ -492,7 +526,6 @@
   function showLogin(){
     loginBox.hidden = false;
     appContent.hidden = true;
-    accountBox.hidden = true;
     addMeterBtn.hidden = true;
     loginErr.textContent = "";
     accountInput.value = "";
@@ -501,9 +534,8 @@
   function showApp(){
     loginBox.hidden = true;
     appContent.hidden = false;
-    accountBox.hidden = false;
     addMeterBtn.hidden = false;
-    accountNum.textContent = account;
+    accountView.value = account;
     render();
   }
   function doLogin(){
