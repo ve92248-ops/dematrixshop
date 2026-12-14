@@ -821,6 +821,12 @@
   .rv-stat .sm{font-size:12px;color:var(--muted);margin-top:2px}
   .rv-logo{width:34px;height:34px;object-fit:contain;flex-shrink:0;display:block}
   .rv-ask{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;color:var(--muted);font-size:14px;line-height:1.55;margin-bottom:16px}
+  .rv-dist{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:7px}
+  .rv-dist-row{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+  .rv-dist-row span{width:24px;flex-shrink:0}
+  .rv-dist-row i{flex:1;height:7px;border-radius:99px;background:var(--panel2);overflow:hidden;display:block}
+  .rv-dist-row i b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .rv-dist-row em{font-style:normal;width:22px;text-align:right;flex-shrink:0}
   .rv-item{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
   .rv-item .hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}
   .rv-item .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0b0e1a}
@@ -1246,8 +1252,10 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   .review-summary .cnt{color:var(--muted);font-size:13px;margin-top:4px}
   .review-list{display:flex;flex-direction:column;gap:12px;margin-bottom:18px;max-height:320px;overflow-y:auto}
   .review{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-  .review .rv-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
-  .review .rv-author{font-weight:700;font-size:14px}
+  .review .rv-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+  .review .rv-author{font-weight:700;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .review .rv-rating{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .review .rv-date{font-size:11px;color:var(--muted);white-space:nowrap}
   .review .rv-stars{color:var(--star);font-size:14px;letter-spacing:1px}
   .review .rv-text{font-size:13px;color:var(--muted);white-space:pre-wrap}
   .review-form{border-top:1px solid var(--line);padding-top:16px}
@@ -3253,12 +3261,18 @@ addP("cr","80 гемов",96,199,"gem");
     var a = cnt ? sum / cnt : 0;
     var st = document.getElementById("rvStats");
     if(st){
+      var dist = [5,4,3,2,1].map(function(n){
+        var c = all.filter(function(x){ return Number(x.stars) === n; }).length;
+        var pct = cnt ? Math.round(c / cnt * 100) : 0;
+        return '<div class="rv-dist-row"><span>' + n + '★</span><i><b style="width:' + pct + '%"></b></i><em>' + c + '</em></div>';
+      }).join("");
       st.innerHTML =
         '<div class="rv-stat"><img class="rv-logo" src="' + RV_LOGO + '" alt=""><div><div class="big">' +
           (cnt ? a.toFixed(1).replace(".", ",") : "—") + ' на сайте</div><div class="sm">' +
           (cnt ? cnt + " " + plural(cnt, "отзыв", "отзыва", "отзывов") : "Пока нет отзывов") + '</div></div></div>' +
         '<div class="rv-stat"><img class="rv-logo" src="' + RV_LOGO + '" alt=""><div><div class="big">' +
-          (cnt ? stars(Math.round(a)) : stars(0)) + '</div><div class="sm">Средняя оценка</div></div></div>';
+          (cnt ? stars(Math.round(a)) : stars(0)) + '</div><div class="sm">Средняя оценка</div></div></div>' +
+        (cnt ? '<div class="rv-dist">' + dist + '</div>' : '');
     }
     var box = document.getElementById("rvList");
     if(!box) return;
@@ -3303,9 +3317,10 @@ addP("cr","80 гемов",96,199,"gem");
 
     h += '<div class="review-list">';
     if(!rv.length) h += '<div class="empty">Будьте первым, кто оставит отзыв.</div>';
-    else h += rv.slice().reverse().map(function(r){
+    else h += rv.slice().sort(function(a,b){ return (Number(b.ts)||0) - (Number(a.ts)||0); }).map(function(r){
+      var dt = r.ts ? fmtDate(r.ts) : "";
       return '<div class="review"><div class="rv-head"><span class="rv-author">'+esc(r.author)+'</span>'+
-        '<span class="rv-stars">'+stars(r.stars)+'</span></div>'+
+        '<span class="rv-rating"><span class="rv-stars">'+stars(r.stars)+'</span>'+(dt ? '<span class="rv-date">'+esc(dt)+'</span>' : '')+'</span></div>'+
         '<div class="rv-text">'+esc(r.text)+'</div></div>';
     }).join("");
     h += '</div>';
@@ -3355,20 +3370,92 @@ addP("cr","80 гемов",96,199,"gem");
     return many;
   }
 
+  function pendingReviews(){
+    try{ return safeGet("dematrix-reviews-pending", []) || []; }catch(e){ return []; }
+  }
+  function savePendingReviews(q){
+    try{ safeSet("dematrix-reviews-pending", (q || []).slice(-50)); }catch(e){}
+  }
+  function sameReview(a, b){
+    if(!a || !b) return false;
+    if(a.rid && b.rid) return String(a.rid) === String(b.rid);
+    return String(a.author) === String(b.author) && String(a.text) === String(b.text) && Number(a.stars) === Number(b.stars);
+  }
+  function flushPendingReviews(){
+    var q = pendingReviews();
+    if(!q.length) return Promise.resolve();
+    var left = [];
+    return q.reduce(function(chain, item){
+      return chain.then(function(){
+        return apiFetch("/api/reviews", {method: "POST", body: item}).then(function(j){
+          if(j && j.ok && j.review){
+            var pid = String(item.productId);
+            if(state.reviews && Array.isArray(state.reviews[pid])){
+              state.reviews[pid] = state.reviews[pid].map(function(r){
+                return (String(r.text) === String(item.text) && String(r.author) === String(item.author) && Number(r.stars) === Number(item.stars) && !r.rid) ? j.review : r;
+              });
+              try{ safeSet("dematrix-reviews", state.reviews); }catch(e){}
+            }
+          } else {
+            left.push(item);
+          }
+        }).catch(function(){ left.push(item); });
+      });
+    }, Promise.resolve()).then(function(){
+      savePendingReviews(left);
+    });
+  }
+
   function submitReview(){
-    var text = document.getElementById("reviewText").value.trim();
+    var ta = document.getElementById("reviewText");
+    var text = ta ? ta.value.trim() : "";
     setErr("reviewErr","");
     if(!pickedStars){ setErr("reviewErr","Поставьте оценку от 1 до 5"); return; }
     if(text.length < 3){ setErr("reviewErr","Напишите хотя бы пару слов"); return; }
     var pid = reviewTarget;
-    var rv = {author: (state.user && state.user.name) || "Покупатель", stars: pickedStars, text: text, ts: Date.now()};
+    var author = (state.user && state.user.name) || "Покупатель";
+    var rv = {rid: "", author: author, stars: pickedStars, text: text, ts: Date.now()};
     if(!state.reviews[pid]) state.reviews[pid] = [];
-    state.reviews[pid].push(rv);
+    var exists = state.reviews[pid].some(function(r){
+      return String(r.text) === text && String(r.author) === author && Number(r.stars) === Number(rv.stars);
+    });
+    if(!exists) state.reviews[pid].push(rv);
     saveAll();
-    apiFetch("/api/reviews", {method: "POST", body: {productId: pid, author: rv.author, stars: rv.stars, text: rv.text}});
     pickedStars = 0;
-    renderReviews();
-    renderGrid();
+    var btn = document.getElementById("reviewSubmit");
+    if(btn){ btn.disabled = true; btn.textContent = "Отправка…"; }
+    var payload = {productId: pid, author: rv.author, stars: rv.stars, text: rv.text};
+    apiFetch("/api/reviews", {method: "POST", body: payload}).then(function(j){
+      if(j && j.ok && j.review){
+        var list = state.reviews[pid] || [];
+        state.reviews[pid] = list.map(function(r){ return (r === rv || (!r.rid && sameReview(r, j.review))) ? j.review : r; });
+        try{
+          var keep = {};
+          state.reviews[pid].forEach(function(r){ keep[(r.rid || (r.ts + "|" + r.author + "|" + r.text))] = 1; });
+          var seen = {};
+          state.reviews[pid] = state.reviews[pid].filter(function(r){
+            var k = r.rid || (r.ts + "|" + r.author + "|" + r.text);
+            if(seen[k]) return false;
+            seen[k] = 1;
+            return true;
+          });
+        }catch(e){}
+        saveAll();
+        toast("Отзыв отправлен");
+      } else {
+        throw new Error("bad");
+      }
+    }).catch(function(){
+      var q = pendingReviews();
+      if(!q.some(function(x){ return sameReview(x, payload); })) q.push(payload);
+      savePendingReviews(q);
+      toast("Отзыв сохранён и отправится, когда появится связь", true);
+    }).then(function(){
+      if(btn){ btn.disabled = false; btn.textContent = "Отправить отзыв"; }
+      renderReviews();
+      renderGrid();
+      try{ if(document.getElementById("reviewsView") && document.getElementById("reviewsView").classList.contains("active")) renderReviewsPage(); }catch(e){}
+    });
   }
 
   function loadReviews(){
@@ -3379,26 +3466,27 @@ addP("cr","80 гемов",96,199,"gem");
       Object.keys(j.reviews).forEach(function(pid){
         fresh[pid] = (j.reviews[pid] || []).slice();
       });
-      /* локальные отзывы, которых нет на сервере, не теряем — дописываем и отправляем */
+      /* локальные отзывы, которых нет на сервере, не теряем — дописываем */
       var local = state.reviews || {};
-      var missing = [];
       Object.keys(local).forEach(function(pid){
         (local[pid] || []).forEach(function(rv){
-          var dup = (fresh[pid] || []).some(function(s){
-            return Number(s.ts) === Number(rv.ts) && String(s.text) === String(rv.text);
-          });
+          var dup = (fresh[pid] || []).some(function(s){ return sameReview(s, rv); });
           if(!dup){
             if(!fresh[pid]) fresh[pid] = [];
             fresh[pid].push(rv);
-            missing.push({productId: pid, author: rv.author, stars: rv.stars, text: rv.text});
+            var q = pendingReviews();
+            var item = {productId: pid, author: rv.author, stars: rv.stars, text: rv.text};
+            if(!q.some(function(x){ return sameReview(x, item); })) q.push(item);
+            savePendingReviews(q);
           }
         });
       });
+      Object.keys(fresh).forEach(function(pid){
+        fresh[pid].sort(function(a, b){ return (Number(b.ts) || 0) - (Number(a.ts) || 0); });
+      });
       state.reviews = fresh;
       try{ safeSet("dematrix-reviews", state.reviews); }catch(e){}
-      missing.forEach(function(m){
-        apiFetch("/api/reviews", {method: "POST", body: m}).catch(function(){});
-      });
+      flushPendingReviews();
       try{ if(document.getElementById("reviewsView") && document.getElementById("reviewsView").classList.contains("active")) renderReviewsPage(); }catch(e){}
     });
   }
