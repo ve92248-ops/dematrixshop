@@ -344,6 +344,7 @@
 .rb-place-cover{width:64px;height:40px;min-width:64px;border-radius:8px;object-fit:cover;background:#2a2a33;flex-shrink:0;display:block}
 .rb-place-cover:not([src]),.rb-place-cover[src=""]{background:#2a2a33}
 .rb-place-owner{color:#8b8b96;font-size:12px;margin-top:1px}
+.rb-place-status{font-size:12px;color:#8b8b96;margin-top:8px;min-height:16px}
 .rb-hint-list{margin:0 0 16px;padding-left:20px;color:#a7a7b4;font-size:13px;line-height:1.55}
 .rb-hint-list b{color:#fff}
 .rb-pass-ok{color:#3ddc97}
@@ -2845,9 +2846,10 @@ addP("cr","80 гемов",96,199,"gem");
     var m = rbModalShell("Выберите ваш Place", "Мы перенесём настройки выбранного плейса после создания оплаты",
       '<div class="rb-search">'+
         '<span class="rb-search-ico">'+icon("search")+'</span>'+
-        '<input id="rbPlaceInput" type="text" autocomplete="off" spellcheck="false" placeholder="Поиск плейса или ID...">'+
+        '<input id="rbPlaceInput" type="text" autocomplete="off" spellcheck="false" placeholder="Название, ID или ссылка на плейс…">'+
       '</div>'+
       '<div class="err" id="rbPlaceErr"></div>'+
+      '<div id="rbPlaceStatus" class="rb-place-status"></div>'+
       '<div id="rbPlaceList" class="rb-found"></div>'+
       '<div class="rb-empty" id="rbPlaceEmpty">Введите название плейса или его ID...</div>'+
       '<div class="rb-step2-act">'+
@@ -2858,17 +2860,40 @@ addP("cr","80 гемов",96,199,"gem");
     var err = m.box.querySelector("#rbPlaceErr");
     var list = m.box.querySelector("#rbPlaceList");
     var empty = m.box.querySelector("#rbPlaceEmpty");
+    var statusEl = m.box.querySelector("#rbPlaceStatus");
     var next = m.box.querySelector("#rbPlaceNext");
-    var picked = null, timer = null, seq = 0;
+    var picked = null, timer = null, seq = 0, items = [], active = -1;
 
+    function setStatus(t){ if(statusEl) statusEl.textContent = t || ""; }
+    function recentPlaces(){
+      try{ return safeGet("dematrix-rb-recent", []) || []; }catch(e){ return []; }
+    }
+    function rememberPlace(pl){
+      try{
+        var arr = recentPlaces().filter(function(x){ return x && String(x.placeId) !== String(pl.placeId); });
+        arr.unshift({placeId: pl.placeId, name: pl.name, playing: pl.playing || 0, creator: pl.creator || "", icon: pl.icon || ""});
+        safeSet("dematrix-rb-recent", arr.slice(0, 5));
+      }catch(e){}
+    }
     function clear(msg){
-      picked = null;
+      picked = null; items = []; active = -1;
       list.innerHTML = "";
+      setStatus("");
       empty.style.display = "";
       empty.textContent = msg || "Введите название плейса или его ID...";
     }
-    function render(items){
-      picked = null;
+    function highlight(i){
+      var btns = list.querySelectorAll(".rb-found-item");
+      if(!btns.length) return;
+      active = Math.max(0, Math.min(btns.length - 1, i));
+      btns.forEach(function(b, n){
+        b.classList.toggle("on", n === active);
+        var ok = b.querySelector(".rb-found-ok"); if(ok) ok.hidden = (n !== active);
+      });
+    }
+    function render(arr){
+      picked = null; active = -1;
+      items = arr || [];
       if(!items.length){ clear("Плейсы не найдены. Проверьте название или ID."); return; }
       empty.style.display = "none";
       list.innerHTML = items.map(function(g, idx){
@@ -2876,13 +2901,13 @@ addP("cr","80 гемов",96,199,"gem");
           '<img class="rb-place-cover" src="'+esc(g.icon || "")+'" alt="" loading="lazy">'+
           '<div class="rb-found-txt">'+
             '<b>'+esc(g.name)+'</b>'+
-            '<span>ID '+g.placeId+' · игроков '+g.playing+'</span>'+
+            '<span>ID '+g.placeId+' · игроков '+Number(g.playing || 0)+'</span>'+
             '<span class="rb-place-owner">by '+esc(g.creator || "—")+'</span>'+
           '</div>'+
           '<span class="rb-found-ok" hidden>'+icon("check")+'</span>'+
         '</button>';
       }).join("");
-      list.querySelectorAll(".rb-found-item").forEach(function(btn){
+      list.querySelectorAll(".rb-found-item").forEach(function(btn, idx){
         btn.addEventListener("click", function(){
           list.querySelectorAll(".rb-found-item").forEach(function(b){
             b.classList.remove("on");
@@ -2890,28 +2915,55 @@ addP("cr","80 гемов",96,199,"gem");
           });
           this.classList.add("on");
           var ok = this.querySelector(".rb-found-ok"); if(ok) ok.hidden = false;
-          picked = items[Number(this.getAttribute("data-idx"))] || null;
+          picked = items[idx] || null;
+          active = idx;
           err.textContent = "";
         });
       });
     }
     function search(v){
       var my = ++seq;
+      var qv = String(v || "").trim();
+      if(!qv) return;
       clear("Ищем плейсы...");
-      fetch(API_BASE + "/api/roblox/places?q=" + encodeURIComponent(v), {cache: "no-store"})
+      setStatus("Поиск…");
+      fetch(API_BASE + "/api/roblox/places?q=" + encodeURIComponent(qv), {cache: "no-store"})
         .then(function(r){ return r.json(); })
-        .then(function(j){ if(my === seq) render((j && Array.isArray(j.places)) ? j.places : []); })
+        .then(function(j){
+          if(my !== seq) return;
+          render((j && Array.isArray(j.places)) ? j.places : []);
+        })
         .catch(function(){ if(my === seq) clear("Не удалось найти плейсы. Попробуйте ещё раз."); });
     }
     inp.addEventListener("input", function(){
       var v = String(this.value || "").trim();
       err.textContent = "";
       if(timer) clearTimeout(timer);
-      if(!v){ clear(); return; }
-      timer = setTimeout(function(){ search(v); }, 450);
+      if(!v){
+        var rc = recentPlaces();
+        if(rc.length){ render(rc); setStatus("Недавние плейсы"); }
+        else clear();
+        return;
+      }
+      if(v.length < 2){ clear("Введите хотя бы 2 символа..."); return; }
+      timer = setTimeout(function(){ search(v); }, 350);
     });
     inp.addEventListener("keydown", function(e){
-      if(e.key === "Enter"){ e.preventDefault(); search(String(inp.value || "").trim()); }
+      if(e.key === "Enter"){
+        e.preventDefault();
+        var btns = list.querySelectorAll(".rb-found-item");
+        if(active >= 0 && btns[active]){ btns[active].click(); return; }
+        if(timer){ clearTimeout(timer); timer = null; }
+        search(String(inp.value || "").trim());
+      } else if(e.key === "ArrowDown"){
+        e.preventDefault();
+        highlight(active + 1);
+      } else if(e.key === "ArrowUp"){
+        e.preventDefault();
+        highlight(active - 1);
+      } else if(e.key === "Escape"){
+        m.shut();
+      }
     });
     m.box.querySelector("#rbPlaceBack").addEventListener("click", function(){
       m.shut();
@@ -2919,6 +2971,7 @@ addP("cr","80 гемов",96,199,"gem");
     next.addEventListener("click", function(){
       if(!picked){ err.textContent = "Выберите плейс из списка или введите его ID"; return; }
       var place = picked;
+      rememberPlace(place);
       m.shut();
       robloxAskPass(place, function(pass){
         onPlace(place, pass);
