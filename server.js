@@ -445,28 +445,30 @@ const server = http.createServer(async function(req, res){
         if(!out.length) push({placeId: Number(id), name: "Place ID " + id, playing: 0, creator: ""});
       } else {
         /* поиск по названию: omni-search Roblox (нужен непустой sessionId, иначе ответ пустой) */
-        try{
-          const r = await fetch("https://apis.roblox.com/search-api/omni-search?searchQuery=" + encodeURIComponent(q) + "&sessionId=" + encodeURIComponent(rbSessionId()) + "&pageToken=", {
-            headers: {"User-Agent": "Mozilla/5.0"}
-          });
-          if(r.ok){
-            const j = await r.json();
-            const groups = (j && Array.isArray(j.searchResults)) ? j.searchResults : [];
-            groups.forEach(g => {
-              (g.contents || []).forEach(c => {
-                const placeId = c && (c.rootPlaceId || c.placeId || 0);
-                if(c && c.name && Number(placeId) > 0) push({placeId: placeId, name: c.name, playing: c.playerCount || 0, creator: c.creatorName || ""});
-              });
+        for(let attempt = 0; attempt < 2 && !out.length; attempt++){
+          try{
+            const r = await fetch("https://apis.roblox.com/search-api/omni-search?searchQuery=" + encodeURIComponent(q) + "&sessionId=" + encodeURIComponent(rbSessionId()) + "&pageToken=", {
+              headers: {"User-Agent": "Mozilla/5.0"}
             });
-          }
-        }catch(e){}
+            if(r.ok){
+              const j = await r.json();
+              const groups = (j && Array.isArray(j.searchResults)) ? j.searchResults : [];
+              groups.forEach(g => {
+                (g.contents || []).forEach(c => {
+                  const placeId = c && (c.rootPlaceId || c.placeId || 0);
+                  if(c && c.name && Number(placeId) > 0) push({placeId: placeId, name: c.name, playing: c.playerCount || 0, creator: c.creatorName || ""});
+                });
+              });
+            }
+          }catch(e){}
+        }
       }
       const places = out.slice(0, 10);
       if(places.length){
         places.forEach(x => { x.icon = ""; });
         try{
           const ids = places.map(x => x.placeId).join(",");
-          const th = await fetch("https://thumbnails.roblox.com/v1/places/gameicons?placeIds=" + ids + "&size=256x144&format=Png&isCircular=false");
+          const th = await fetch("https://thumbnails.roblox.com/v1/places/gameicons?placeIds=" + ids + "&size=256x256&format=Png&isCircular=false");
           if(th.ok){
             const tj = await th.json();
             const icons = {};
@@ -475,7 +477,7 @@ const server = http.createServer(async function(req, res){
           }
         }catch(e){}
       }
-      rbCacheSet(cacheKey, places);
+      if(places.length) rbCacheSet(cacheKey, places);
       return json(res, 200, {places: places});
     }catch(e){ return json(res, 200, {places: [], error: String(e.message || e)}); }
   }
