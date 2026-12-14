@@ -403,6 +403,8 @@ const server = http.createServer(async function(req, res){
     const qRaw = String(url.searchParams.get("q") || "").trim().slice(0, 120);
     const q = qRaw.replace(/\s+/g, " ");
     if(q.length < 2) return json(res, 200, {places: []});
+    const debug = url.searchParams.get("debug") === "1";
+    const dbg = [];
     const cacheKey = "q:" + q.toLowerCase();
     const cached = rbCacheGet(cacheKey);
     if(cached) return json(res, 200, {places: cached, cached: true});
@@ -453,14 +455,15 @@ const server = http.createServer(async function(req, res){
             if(r.ok){
               const j = await r.json();
               const groups = (j && Array.isArray(j.searchResults)) ? j.searchResults : [];
+              if(debug) dbg.push({attempt: attempt, status: r.status, groups: groups.length});
               groups.forEach(g => {
                 (g.contents || []).forEach(c => {
                   const placeId = c && (c.rootPlaceId || c.placeId || 0);
                   if(c && c.name && Number(placeId) > 0) push({placeId: placeId, name: c.name, playing: c.playerCount || 0, creator: c.creatorName || ""});
                 });
               });
-            }
-          }catch(e){}
+            } else if(debug) dbg.push({attempt: attempt, status: r.status});
+          }catch(e){ if(debug) dbg.push({attempt: attempt, err: String(e.message || e)}); }
         }
       }
       const places = out.slice(0, 10);
@@ -478,7 +481,7 @@ const server = http.createServer(async function(req, res){
         }catch(e){}
       }
       if(places.length) rbCacheSet(cacheKey, places);
-      return json(res, 200, {places: places});
+      return json(res, 200, debug ? {places: places, dbg: dbg} : {places: places});
     }catch(e){ return json(res, 200, {places: [], error: String(e.message || e)}); }
   }
 
