@@ -2855,7 +2855,7 @@ addP("cr","80 гемов",96,199,"gem");
     return {wrap: wrap, box: box, shut: shut};
   }
 
-  function robloxAskPlace(onPlace){
+  function robloxAskPlace(user, onPlace){
     var m = rbModalShell("Выберите ваш Place", "Мы перенесём настройки выбранного плейса после создания оплаты",
       '<div class="rb-search">'+
         '<span class="rb-search-ico">'+icon("search")+'</span>'+
@@ -2876,6 +2876,7 @@ addP("cr","80 гемов",96,199,"gem");
     var statusEl = m.box.querySelector("#rbPlaceStatus");
     var next = m.box.querySelector("#rbPlaceNext");
     var picked = null, timer = null, seq = 0, items = [], active = -1;
+    var userPlaces = null;
 
     function setStatus(t){ if(statusEl) statusEl.textContent = t || ""; }
     function recentPlaces(){
@@ -2914,7 +2915,7 @@ addP("cr","80 гемов",96,199,"gem");
           '<img class="rb-place-cover" src="'+esc(g.icon || "")+'" alt="" loading="lazy">'+
           '<div class="rb-found-txt">'+
             '<b>'+esc(g.name)+'</b>'+
-            '<span>ID '+g.placeId+' · игроков '+Number(g.playing || 0)+'</span>'+
+            '<span>ID '+g.placeId+(g.visits ? ' · посещений '+Number(g.visits) : ' · игроков '+Number(g.playing || 0))+'</span>'+
             '<span class="rb-place-owner">by '+esc(g.creator || "—")+'</span>'+
           '</div>'+
           '<span class="rb-found-ok" hidden>'+icon("check")+'</span>'+
@@ -2959,6 +2960,7 @@ addP("cr","80 гемов",96,199,"gem");
       err.textContent = "";
       if(timer) clearTimeout(timer);
       if(!v){
+        if(userPlaces && userPlaces.length){ render(userPlaces); setStatus("Плейсы вашего профиля"); return; }
         var rc = recentPlaces();
         if(rc.length){ render(rc); setStatus("Недавние плейсы"); }
         else clear();
@@ -2996,6 +2998,25 @@ addP("cr","80 гемов",96,199,"gem");
         onPlace(place, pass);
       });
     });
+    if(user && user.id){
+      clear("Загружаем плейсы вашего профиля...");
+      setStatus("Загрузка…");
+      fetch(API_BASE + "/api/roblox/userplaces?id=" + encodeURIComponent(user.id), {cache: "no-store"})
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          userPlaces = (j && Array.isArray(j.places)) ? j.places : [];
+          if(String(inp.value || "").trim()) return;
+          if(userPlaces.length){
+            render(userPlaces);
+            setStatus("Плейсы вашего профиля — выберите нужный");
+          } else {
+            clear("У вас нет публичных плейсов. Создайте плейс в Roblox или найдите его по названию / ID.");
+          }
+        })
+        .catch(function(){
+          if(!String(inp.value || "").trim()) clear("Не удалось загрузить ваши плейсы. Введите название или ID.");
+        });
+    }
     try{ inp.focus(); }catch(e){}
   }
 
@@ -3224,7 +3245,7 @@ addP("cr","80 гемов",96,199,"gem");
         return;
       }
       close();
-      robloxAskPlace(function(place, pass){
+      robloxAskPlace(checked, function(place, pass){
         onOk(checked.name, place, pass);
       });
     }
