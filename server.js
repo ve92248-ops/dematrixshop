@@ -379,26 +379,68 @@ const server = http.createServer(async function(req, res){
 
   // ---------- API ----------
   if(p === "/api/roblox/search" && req.method === "GET"){
-    const q = String(url.searchParams.get("q") || "").trim();
-    if(q.length < 2) return json(res, 200, {users: []});
+    const qRaw = String(url.searchParams.get("q") || "").trim().replace(/^@+/, "").slice(0, 60);
+    if(qRaw.length < 2) return json(res, 200, {users: []});
+    const cacheKey = "nick:" + qRaw.toLowerCase();
+    const cached = rbCacheGet(cacheKey);
+    if(cached) return json(res, 200, {users: cached, cached: true});
     try{
-      const r = await fetch("https://users.roblox.com/v1/users/search?keyword=" + encodeURIComponent(q) + "&limit=10");
-      const j = await r.json();
-      const list = (j && Array.isArray(j.data)) ? j.data.slice(0, 10) : [];
-      if(!list.length) return json(res, 200, {users: []});
+      let list = [];
+      let exact = null;
+      let busy = false;
+      /* 1) точный ник через usernames/users */
+      if(/^[A-Za-z0-9_]{3,20}$/.test(qRaw)){
+        try{
+          const er = await fetch("https://users.roblox.com/v1/usernames/users", {
+            method: "POST",
+            headers: {"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"},
+            body: JSON.stringify({usernames: [qRaw], excludeBannedUsers: false})
+          });
+          if(er.ok){
+            const ej = await er.json();
+            if(ej && Array.isArray(ej.data) && ej.data[0]) exact = ej.data[0];
+          } else if(er.status === 429) busy = true;
+        }catch(e){}
+      }
+      /* 2) поиск похожих ников (с повтором при лимите) */
+      for(let attempt = 0; attempt < 3 && !list.length; attempt++){
+        try{
+          const r = await fetch("https://users.roblox.com/v1/users/search?keyword=" + encodeURIComponent(qRaw) + "&limit=10", {
+            headers: {"User-Agent": "Mozilla/5.0"}
+          });
+          if(r.status === 429){
+            busy = true;
+            if(attempt < 2) await new Promise(res => setTimeout(res, 500 * (attempt + 1)));
+            continue;
+          }
+          if(r.ok){
+            const j = await r.json();
+            list = (j && Array.isArray(j.data)) ? j.data.slice(0, 10) : [];
+          }
+        }catch(e){}
+      }
+      if(exact) list = [exact].concat(list.filter(u => u.id !== exact.id));
+      if(!list.length){
+        if(busy) return json(res, 200, {users: [], busy: true});
+        return json(res, 200, {users: []});
+      }
       let avatars = {};
       try{
         const ids = list.map(u => u.id).join(",");
         const th = await fetch("https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=" + ids + "&size=150x150&format=Png&isCircular=true");
-        const tj = await th.json();
-        if(tj && Array.isArray(tj.data)){
-          tj.data.forEach(d => { if(d && d.imageUrl) avatars[d.targetId] = d.imageUrl; });
+        if(th.ok){
+          const tj = await th.json();
+          if(tj && Array.isArray(tj.data)){
+            tj.data.forEach(d => { if(d && d.imageUrl) avatars[d.targetId] = d.imageUrl; });
+          }
         }
       }catch(e){}
-      return json(res, 200, {users: list.map(u => ({
+      const users = list.map(u => ({
         id: u.id, name: u.name, displayName: u.displayName || u.name,
         avatar: avatars[u.id] || ""
-      }))});
+      }));
+      rbCacheSet(cacheKey, users);
+      return json(res, 200, {users: users});
     }catch(e){ return json(res, 200, {users: [], error: String(e.message || e)}); }
   }
 
