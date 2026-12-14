@@ -500,6 +500,44 @@ const server = http.createServer(async function(req, res){
     }catch(e){ return json(res, 200, {places: [], error: String(e.message || e)}); }
   }
 
+  if(p === "/api/roblox/userplaces" && req.method === "GET"){
+    const uid = String(url.searchParams.get("id") || "").replace(/\D/g, "");
+    if(!/^\d{2,}$/.test(uid)) return json(res, 200, {places: []});
+    const cacheKey = "u:" + uid;
+    const cached = rbCacheGet(cacheKey);
+    if(cached) return json(res, 200, {places: cached, cached: true});
+    try{
+      const r = await fetch("https://games.roblox.com/v2/users/" + encodeURIComponent(uid) + "/games?accessFilter=Public&limit=50", {
+        headers: {"User-Agent": "Mozilla/5.0"}
+      });
+      if(!r.ok) return json(res, 200, {places: [], error: "roblox_" + r.status});
+      const j = await r.json();
+      const arr = (j && Array.isArray(j.data)) ? j.data : [];
+      const places = arr.map(g => ({
+        placeId: Number((g.rootPlace && g.rootPlace.id) || g.id || 0),
+        name: g.name || "Без названия",
+        playing: 0,
+        creator: (g.creator && g.creator.name) || "",
+        visits: Number(g.placeVisits) || 0
+      })).filter(x => x.placeId > 0);
+      if(places.length){
+        try{
+          const ids = places.map(x => x.placeId).join(",");
+          const th = await fetch("https://thumbnails.roblox.com/v1/places/gameicons?placeIds=" + ids + "&size=256x256&format=Png&isCircular=false");
+          if(th.ok){
+            const tj = await th.json();
+            const icons = {};
+            if(tj && Array.isArray(tj.data)) tj.data.forEach(d => { if(d && d.imageUrl) icons[d.targetId] = d.imageUrl; });
+            places.forEach(x => { x.icon = icons[x.placeId] || ""; });
+          }
+        }catch(e){}
+      }
+      places.forEach(x => { if(x.icon === undefined) x.icon = ""; });
+      rbCacheSet(cacheKey, places);
+      return json(res, 200, {places: places});
+    }catch(e){ return json(res, 200, {places: [], error: String(e.message || e)}); }
+  }
+
   if(p === "/api/roblox/pass" && req.method === "GET"){
     const id = String(url.searchParams.get("id") || "").replace(/\D/g, "");
     const place = String(url.searchParams.get("place") || "").replace(/\D/g, "");
