@@ -3748,6 +3748,11 @@ addP("cr","80 гемов",96,199,"gem");
               if(j.review && !state.reviews[pid].some(function(r){ return sameReview(r, j.review); })) state.reviews[pid].push(j.review);
               try{ safeSet("dematrix-reviews", state.reviews); }catch(e){}
             }
+          } else if(j && j.error === "stale_review"){
+            if(state.reviews && Array.isArray(state.reviews[pid])){
+              state.reviews[pid] = state.reviews[pid].filter(function(r){ return r && r.rid; });
+              try{ safeSet("dematrix-reviews", state.reviews); }catch(e){}
+            }
           } else {
             left.push(item);
           }
@@ -3787,6 +3792,13 @@ addP("cr","80 гемов",96,199,"gem");
         if(j.review && !state.reviews[pid].some(function(r){ return sameReview(r, j.review); })) state.reviews[pid].push(j.review);
         saveAll();
         toast("Вы уже оставили отзыв на этот товар");
+        return;
+      }
+      if(j && j.error === "stale_review"){
+        var listOld = state.reviews[pid] || [];
+        state.reviews[pid] = listOld.filter(function(r){ return r !== rv; });
+        saveAll();
+        toast("Отзыв не отправлен: отзывы были очищены. Обновите страницу");
         return;
       }
       if(j && j.ok && j.review){
