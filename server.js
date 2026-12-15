@@ -872,7 +872,7 @@ const server = http.createServer(async function(req, res){
       const list = Array.isArray(db.reviews[k]) ? db.reviews[k] : [];
       out[k] = list.slice().sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
     });
-    return json(res, 200, {reviews: out});
+    return json(res, 200, {reviews: out, clearedAt: Number(db.reviewsClearedAt) || 0});
   }
 
   if(p === "/api/reviews" && req.method === "POST"){
@@ -881,18 +881,27 @@ const server = http.createServer(async function(req, res){
     const stars = Math.max(1, Math.min(5, Math.round(Number(body.stars) || 5)));
     const text = String(body.text || "").trim().replace(/\s+/g, " ").slice(0, 1000);
     const author = String(body.author || "Покупатель").trim().slice(0, 60) || "Покупатель";
+    const uid = String(body.uid || "").replace(/\D/g, "").slice(0, 20);
     if(!pid || text.length < 3) return json(res, 400, {error: "bad_review"});
     if(!db.reviews || typeof db.reviews !== "object") db.reviews = {};
     if(!Array.isArray(db.reviews[pid])) db.reviews[pid] = [];
     const now = Date.now();
-    /* защита от повторной отправки одного и того же отзыва */
+    /* один отзыв от пользователя на товар */
+    const already = db.reviews[pid].find(r => {
+      const ruid = String(r.uid || "").replace(/\D/g, "");
+      if(uid) return ruid === uid;
+      if(ruid) return false;
+      return String(r.author || "").trim().toLowerCase() === author.toLowerCase();
+    });
+    if(already) return json(res, 409, {ok: false, error: "already_reviewed", review: already});
+    /* защита от повторной отправки одного и того же отзыва (без uid, старые клиенты) */
     const dup = db.reviews[pid].find(r =>
       String(r.author) === author && String(r.text) === text && (now - (Number(r.ts) || 0)) < 120000
     );
     if(dup) return json(res, 200, {ok: true, duplicate: true, review: dup});
     const rv = {
       rid: "r" + now.toString(36) + Math.floor(Math.random() * 1296).toString(36),
-      author: author, stars: stars, text: text, ts: now
+      uid: uid, author: author, stars: stars, text: text, ts: now
     };
     db.reviews[pid].push(rv);
     if(db.reviews[pid].length > 300) db.reviews[pid] = db.reviews[pid].slice(-300);
@@ -919,7 +928,13 @@ const server = http.createServer(async function(req, res){
       try{ await ghSaveNow(); }catch(e){}
       return json(res, 200, {ok: true, cleared: pid});
     }
-    if(body.all === true){ db.reviews = {}; saveDb(); try{ await ghSaveNow(); }catch(e){} return json(res, 200, {ok: true, cleared: "all"}); }
+    if(body.all === true){
+      db.reviews = {};
+      db.reviewsClearedAt = Date.now();
+      saveDb();
+      try{ await ghSaveNow(); }catch(e){}
+      return json(res, 200, {ok: true, cleared: "all", clearedAt: db.reviewsClearedAt});
+    }
     return json(res, 400, {error: "bad_request"});
   }
 
