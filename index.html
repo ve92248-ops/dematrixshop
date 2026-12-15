@@ -1565,6 +1565,11 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   .adm-color-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-height:430px;overflow-y:auto;padding-right:2px}
   .adm-color-grid-sm{max-height:none;overflow:visible;margin-bottom:4px}
   .adm-color-subhead{margin:14px 0 8px;font-size:10.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+  .adm-color-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+  .adm-color-tab{border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);border-radius:9px;padding:7px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:5px;transition:.15s}
+  .adm-color-tab b{font-size:10px;font-weight:800;opacity:.75}
+  .adm-color-tab:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.1);color:var(--text)}
+  .adm-color-tab.on{border-color:var(--accent2);background:rgba(0,210,168,.14);color:var(--text)}
   .adm-color-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 5px 6px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.03);cursor:pointer;font-family:inherit;color:var(--muted);text-align:center;transition:.15s}
   .adm-color-item:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.1)}
   .adm-color-item.on{border-color:var(--accent2);box-shadow:0 0 0 1px rgba(0,210,168,.25);background:rgba(0,210,168,.10);color:var(--text)}
@@ -2065,6 +2070,8 @@ addP("cr","80 гемов",96,199,"gem");
     gameMaint: {},
     adminBadge: "original",
     helperBadge: "original",
+    badgeTabAdmin: "",
+    badgeTabHelper: "",
     activeCat: "",
     openGame: null,
     gameIds: {},
@@ -2803,7 +2810,57 @@ addP("cr","80 гемов",96,199,"gem");
     {id:"season-harvest", label:"Урожай"},
     {id:"season-rain", label:"Дождливая осень"},
     {id:"season-snowfall", label:"Снегопад"},
-    {id:"season-family", label:"День семьи"}
+    {id:"season-family", label:"День семьи"},
+    {id:"season-newyear-eve", label:"Новогодняя ночь"},
+    {id:"season-newyear-gold", label:"Новый год Золото"},
+    {id:"season-newyear-ice", label:"Новый год Лёд"},
+    {id:"season-newyear-fire", label:"Новый год Огонь"},
+    {id:"season-christmas-night", label:"Рождественская ночь"},
+    {id:"season-christmas-gold", label:"Рождество Золото"},
+    {id:"season-christmas-snow", label:"Рождество Снег"},
+    {id:"season-halloween-pumpkin", label:"Хэллоуин Тыква"},
+    {id:"season-halloween-purple", label:"Хэллоуин Фиолет"},
+    {id:"season-halloween-neon", label:"Хэллоуин Неон"},
+    {id:"season-valentine-pink", label:"Валентин Розовый"},
+    {id:"season-valentine-red", label:"Валентин Красный"},
+    {id:"season-valentine-love", label:"Валентин Любовь"},
+    {id:"season-march8-floral", label:"8 Марта Цветы"},
+    {id:"season-march8-pink", label:"8 Марта Розовый"},
+    {id:"season-march8-gold", label:"8 Марта Золото"},
+    {id:"season-feb23-army", label:"23 Февраля Защитник"},
+    {id:"season-feb23-gold", label:"23 Февраля Золото"},
+    {id:"season-feb23-camo", label:"23 Февраля Камуфляж"},
+    {id:"season-maslenitsa-sun", label:"Масленица Солнце"},
+    {id:"season-maslenitsa-fire", label:"Масленица Огонь"},
+    {id:"season-maslenitsa-gold", label:"Масленица Золото"},
+    {id:"season-easter-spring", label:"Пасха Весна"},
+    {id:"season-easter-gold", label:"Пасха Золото"},
+    {id:"season-easter-green", label:"Пасха Зелень"},
+    {id:"season-sept1-school", label:"День знаний"},
+    {id:"season-sept1-bell", label:"Первый звонок"},
+    {id:"season-sept1-blue", label:"1 Сентября Синий"},
+    {id:"season-birthday-confetti", label:"День рождения Конфетти"},
+    {id:"season-birthday-neon", label:"День рождения Неон"},
+    {id:"season-birthday-gold", label:"День рождения Золото"},
+    {id:"season-party-disco", label:"Дискотека"},
+    {id:"season-party-neon", label:"Вечеринка Неон"},
+    {id:"season-party-purple", label:"Вечеринка Фиолет"},
+    {id:"season-seaside-sunset", label:"Море Закат"},
+    {id:"season-seaside-lagoon", label:"Морская лагуна"},
+    {id:"season-seaside-tropic", label:"Тропики"},
+    {id:"season-harvest-gold", label:"Урожай Золото"},
+    {id:"season-harvest-autumn", label:"Урожай Осень"},
+    {id:"season-rain-mist", label:"Дождливая осень"},
+    {id:"season-rain-city", label:"Дождь в городе"},
+    {id:"season-snowfall-lux", label:"Снегопад Люкс"},
+    {id:"season-snowfall-blizzard", label:"Метель"},
+    {id:"season-family-warm", label:"Семья Тепло"},
+    {id:"season-family-love", label:"Семья Любовь"},
+    {id:"season-spring-blossom", label:"Весеннее цветение"},
+    {id:"season-summer-beach", label:"Летний пляж"},
+    {id:"season-autumn-forest", label:"Осенний лес"},
+    {id:"season-winter-frost", label:"Зимний мороз"},
+    {id:"season-holiday-rainbow", label:"Праздничная радуга"}
   ];
   var BADGE_GRADIENTS = [
     {id:"grad-rainbow", label:"Радужный"},
@@ -2825,7 +2882,83 @@ addP("cr","80 гемов",96,199,"gem");
     {id:"grad-silver", label:"Серебро"},
     {id:"grad-electric", label:"Электрик"},
     {id:"grad-desert", label:"Пустыня"},
-    {id:"grad-rose", label:"Розовый закат"}
+    {id:"grad-rose", label:"Розовый закат"},
+    {id:"grad-crimson", label:"Алый"},
+    {id:"grad-scarlet", label:"Алый закат"},
+    {id:"grad-ember", label:"Тлеющие угли"},
+    {id:"grad-magma", label:"Магма"},
+    {id:"grad-coral", label:"Коралловый"},
+    {id:"grad-peach", label:"Персик"},
+    {id:"grad-apricot", label:"Абрикос"},
+    {id:"grad-honey", label:"Медовый"},
+    {id:"grad-lemon", label:"Лимонный"},
+    {id:"grad-lime", label:"Лаймовый"},
+    {id:"grad-mint", label:"Мятный"},
+    {id:"grad-jade", label:"Нефрит"},
+    {id:"grad-emerald", label:"Изумруд"},
+    {id:"grad-pine", label:"Хвойный"},
+    {id:"grad-turquoise", label:"Бирюзовый"},
+    {id:"grad-cyan", label:"Циан"},
+    {id:"grad-azure", label:"Лазурный"},
+    {id:"grad-sapphire", label:"Сапфир"},
+    {id:"grad-cobalt", label:"Кобальт"},
+    {id:"grad-midnight", label:"Полночь"},
+    {id:"grad-indigo", label:"Индиго"},
+    {id:"grad-violet", label:"Фиалка"},
+    {id:"grad-orchid", label:"Орхидея"},
+    {id:"grad-amethyst", label:"Аметист"},
+    {id:"grad-lilac", label:"Сирень"},
+    {id:"grad-magenta", label:"Маджента"},
+    {id:"grad-fuchsia", label:"Фуксия"},
+    {id:"grad-raspberry", label:"Малиновый"},
+    {id:"grad-burgundy", label:"Бордовый"},
+    {id:"grad-wine", label:"Винный"},
+    {id:"grad-mocha", label:"Мокко"},
+    {id:"grad-chocolate", label:"Шоколад"},
+    {id:"grad-caramel", label:"Топлёная карамель"},
+    {id:"grad-copper", label:"Медь"},
+    {id:"grad-bronze", label:"Бронза"},
+    {id:"grad-champagne", label:"Шампань"},
+    {id:"grad-ivory", label:"Слоновая кость"},
+    {id:"grad-pearl", label:"Жемчужный"},
+    {id:"grad-smoke", label:"Дым"},
+    {id:"grad-graphite", label:"Графит"},
+    {id:"grad-obsidian", label:"Обсидиан"},
+    {id:"grad-steel", label:"Сталь"},
+    {id:"grad-denim", label:"Деним"},
+    {id:"grad-slate", label:"Аспидный"},
+    {id:"grad-forestnight", label:"Ночной лес"},
+    {id:"grad-moss", label:"Мох"},
+    {id:"grad-olive", label:"Олива"},
+    {id:"grad-sand", label:"Песок"},
+    {id:"grad-terracotta", label:"Терракота"},
+    {id:"grad-brick", label:"Кирпич"}
+  ];
+  var BADGE_ANIMATED = [
+    {id:"anim-aurora-flow", label:"Аврора Поток"},
+    {id:"anim-galaxy-spin", label:"Галактика Вращение"},
+    {id:"anim-neon-pulse", label:"Неон Пульс"},
+    {id:"anim-lava-flow", label:"Лава Поток"},
+    {id:"anim-ocean-wave", label:"Океан Волна"},
+    {id:"anim-fire-dance", label:"Пламя Танец"},
+    {id:"anim-ice-shine", label:"Лёд Сияние"},
+    {id:"anim-rainbow-flow", label:"Радужный Поток"},
+    {id:"anim-gold-shine", label:"Золото Сияние"},
+    {id:"anim-silver-shine", label:"Серебро Сияние"},
+    {id:"anim-electric-spark", label:"Электрик Искры"},
+    {id:"anim-sunset-glow", label:"Закат Свечение"},
+    {id:"anim-newyear-snow", label:"Новогодний Снегопад"},
+    {id:"anim-christmas-shine", label:"Рождественское Сияние"},
+    {id:"anim-halloween-fire", label:"Хэллоуин Огонь"},
+    {id:"anim-valentine-hearts", label:"Валентин Сердца"},
+    {id:"anim-party-confetti", label:"Вечеринка Конфетти"},
+    {id:"anim-spring-petals", label:"Весенние Лепестки"},
+    {id:"anim-summer-sun", label:"Летнее Солнце"},
+    {id:"anim-autumn-leaves", label:"Осенние Листья"},
+    {id:"anim-winter-snow", label:"Зимний Снег"},
+    {id:"anim-space-stars", label:"Космические Звёзды"},
+    {id:"anim-cyberpunk-scan", label:"Киберпанк Скан"},
+    {id:"anim-northern-lights", label:"Северное Сияние"}
   ];
 
   function adminBadgeFile(id){
@@ -2835,7 +2968,7 @@ addP("cr","80 гемов",96,199,"gem");
   }
   function adminBadgeLabel(id){
     id = String(id || "original");
-    var all = ADMIN_BADGE_PALETTE.concat(BADGE_SEASONAL, BADGE_GRADIENTS);
+    var all = ADMIN_BADGE_PALETTE.concat(BADGE_SEASONAL, BADGE_GRADIENTS, BADGE_ANIMATED);
     for(var i=0;i<all.length;i++){ if(all[i].id === id) return all[i].label; }
     return id;
   }
@@ -2848,6 +2981,45 @@ addP("cr","80 гемов",96,199,"gem");
         '<span class="adm-color-prev"><img src="' + esc(fileFn(c.id)) + '" alt=""></span>' +
         '<span class="adm-color-name">' + esc(c.label) + '</span>' +
       '</button>';
+    }).join('');
+  }
+  function badgePalette(role){
+    return role === "admin" ? ADMIN_BADGE_PALETTE : HELPER_BADGE_PALETTE;
+  }
+  function badgeTotal(role){
+    var palette = badgePalette(role);
+    return palette.length + BADGE_SEASONAL.length + BADGE_GRADIENTS.length + BADGE_ANIMATED.length;
+  }
+  function badgeCategoryFor(role, id){
+    var groups = [["colors", badgePalette(role)], ["seasonal", BADGE_SEASONAL], ["gradients", BADGE_GRADIENTS], ["animated", BADGE_ANIMATED]];
+    for(var g=0; g<groups.length; g++){
+      for(var i=0;i<groups[g][1].length;i++){ if(groups[g][1][i].id === id) return groups[g][0]; }
+    }
+    return "colors";
+  }
+  function badgeActiveTab(role){
+    var current = role === "admin" ? state.adminBadge : state.helperBadge;
+    var stored = role === "admin" ? state.badgeTabAdmin : state.badgeTabHelper;
+    return stored || badgeCategoryFor(role, current);
+  }
+  function badgeTabList(role, palette){
+    var active = badgeActiveTab(role);
+    if(active === "seasonal") return BADGE_SEASONAL;
+    if(active === "gradients") return BADGE_GRADIENTS;
+    if(active === "animated") return BADGE_ANIMATED;
+    return palette || badgePalette(role);
+  }
+  function badgeTabsMarkup(role, palette){
+    var active = badgeActiveTab(role);
+    var groups = [
+      ["colors", "Цветные", palette || badgePalette(role)],
+      ["seasonal", "Сезонные", BADGE_SEASONAL],
+      ["gradients", "Градиентовые", BADGE_GRADIENTS],
+      ["animated", "Анимированные", BADGE_ANIMATED]
+    ];
+    var attr = role === "admin" ? "data-admin-badge-tab" : "data-helper-badge-tab";
+    return groups.map(function(g){
+      return '<button type="button" class="adm-color-tab' + (active === g[0] ? ' on' : '') + '" ' + attr + '="' + g[0] + '">' + esc(g[1]) + ' <b>' + g[2].length + '</b></button>';
     }).join('');
   }
   function loadRemoteAdminBadge(){
@@ -2872,7 +3044,7 @@ addP("cr","80 гемов",96,199,"gem");
   }
   function helperBadgeLabel(id){
     id = String(id || "original");
-    var all = HELPER_BADGE_PALETTE.concat(BADGE_SEASONAL, BADGE_GRADIENTS);
+    var all = HELPER_BADGE_PALETTE.concat(BADGE_SEASONAL, BADGE_GRADIENTS, BADGE_ANIMATED);
     for(var i=0;i<all.length;i++){ if(all[i].id === id) return all[i].label; }
     return id;
   }
@@ -5918,14 +6090,11 @@ var ADMIN_PASSWORD = "Dematrix2026";
           '<div class="adm-maint-ico" aria-hidden="true"><img src="' + esc(adminBadgeFile(state.adminBadge)) + '" alt="" style="width:34px;height:34px;object-fit:contain"></div>' +
           '<div class="adm-maint-headmain">' +
             '<div class="adm-maint-headrow"><b>Цвет плашки Admin</b><span class="adm-maint-pill on"><i></i>' + esc(adminBadgeLabel(state.adminBadge)) + '</span></div>' +
-            '<small>Все 106 вариантов: 64 цвета и фона, 22 сезонных, 20 градиентов. Выбранный стиль применяется к плашке Admin на сайте.</small>' +
+            '<small>Все ' + badgeTotal("admin") + ' вариантов: 64 цвета и фона, ' + BADGE_SEASONAL.length + ' сезонных, ' + BADGE_GRADIENTS.length + ' градиентов, ' + BADGE_ANIMATED.length + ' анимированных. Выбранный стиль применяется к плашке Admin на сайте.</small>' +
           '</div>' +
         '</div>' +
-        '<div class="adm-color-grid">' + badgeSwatches("admin", ADMIN_BADGE_PALETTE) + '</div>' +
-        '<div class="adm-color-subhead">Сезонные плашки</div>' +
-        '<div class="adm-color-grid adm-color-grid-sm">' + badgeSwatches("admin", BADGE_SEASONAL) + '</div>' +
-        '<div class="adm-color-subhead">Градиентовые плашки</div>' +
-        '<div class="adm-color-grid adm-color-grid-sm">' + badgeSwatches("admin", BADGE_GRADIENTS) + '</div>' +
+        '<div class="adm-color-tabs">' + badgeTabsMarkup("admin", ADMIN_BADGE_PALETTE) + '</div>' +
+        '<div class="adm-color-grid">' + badgeSwatches("admin", badgeTabList("admin", ADMIN_BADGE_PALETTE)) + '</div>' +
       '</div>' +
       '<div class="adm-sep"></div>' +
       '<div class="adm-maint-card">' +
@@ -5933,14 +6102,11 @@ var ADMIN_PASSWORD = "Dematrix2026";
           '<div class="adm-maint-ico" aria-hidden="true"><img src="' + esc(helperBadgeFile(state.helperBadge)) + '" alt="" style="width:34px;height:34px;object-fit:contain"></div>' +
           '<div class="adm-maint-headmain">' +
             '<div class="adm-maint-headrow"><b>Цвет плашки Helper</b><span class="adm-maint-pill on"><i></i>' + esc(helperBadgeLabel(state.helperBadge)) + '</span></div>' +
-            '<small>Все 106 вариантов: 64 цвета и фона, 22 сезонных, 20 градиентов. Выбранный стиль применяется к плашке Helper на сайте.</small>' +
+            '<small>Все ' + badgeTotal("helper") + ' вариантов: 64 цвета и фона, ' + BADGE_SEASONAL.length + ' сезонных, ' + BADGE_GRADIENTS.length + ' градиентов, ' + BADGE_ANIMATED.length + ' анимированных. Выбранный стиль применяется к плашке Helper на сайте.</small>' +
           '</div>' +
         '</div>' +
-        '<div class="adm-color-grid">' + badgeSwatches("helper", HELPER_BADGE_PALETTE) + '</div>' +
-        '<div class="adm-color-subhead">Сезонные плашки</div>' +
-        '<div class="adm-color-grid adm-color-grid-sm">' + badgeSwatches("helper", BADGE_SEASONAL) + '</div>' +
-        '<div class="adm-color-subhead">Градиентовые плашки</div>' +
-        '<div class="adm-color-grid adm-color-grid-sm">' + badgeSwatches("helper", BADGE_GRADIENTS) + '</div>' +
+        '<div class="adm-color-tabs">' + badgeTabsMarkup("helper", HELPER_BADGE_PALETTE) + '</div>' +
+        '<div class="adm-color-grid">' + badgeSwatches("helper", badgeTabList("helper", HELPER_BADGE_PALETTE)) + '</div>' +
       '</div>' +
       '<div class="adm-sep"></div>' +
       '<div class="adm-tools" style="padding:0;border:none;background:none">' +
@@ -6400,6 +6566,19 @@ var ADMIN_PASSWORD = "Dematrix2026";
         });
       });
     });
+    // вкладки категорий плашек
+    body.querySelectorAll("[data-admin-badge-tab]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        state.badgeTabAdmin = btn.dataset.adminBadgeTab || "colors";
+        renderAdmin();
+      });
+    });
+    body.querySelectorAll("[data-helper-badge-tab]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        state.badgeTabHelper = btn.dataset.helperBadgeTab || "colors";
+        renderAdmin();
+      });
+    });
     // цвет плашки Admin
     body.querySelectorAll("[data-admin-badge]").forEach(function(btn){
       btn.addEventListener("click", function(){
@@ -6410,6 +6589,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
           if(j && j.ok){
             state.adminBadge = j.color || color;
             safeSet("dematrix-admin-badge", state.adminBadge);
+            state.badgeTabAdmin = badgeCategoryFor("admin", state.adminBadge);
             renderAdmin();
             try{ renderProfile(); renderUserArea(); }catch(e){}
             toast("Цвет плашки Admin: " + adminBadgeLabel(state.adminBadge));
@@ -6433,6 +6613,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
           if(j && j.ok){
             state.helperBadge = j.color || color;
             safeSet("dematrix-helper-badge", state.helperBadge);
+            state.badgeTabHelper = badgeCategoryFor("helper", state.helperBadge);
             renderAdmin();
             try{ renderProfile(); renderUserArea(); refreshAdminRolePanels(); }catch(e){}
             toast("Цвет плашки Helper: " + helperBadgeLabel(state.helperBadge));
