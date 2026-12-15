@@ -24,6 +24,7 @@ function loadDb(){
   if(!db.reviews || typeof db.reviews !== "object" || Array.isArray(db.reviews)) db.reviews = {};
   if(!db.chats || typeof db.chats !== "object") db.chats = {};
   if(!db.roles || typeof db.roles !== "object" || Array.isArray(db.roles)) db.roles = {};
+  if(!db.profiles || typeof db.profiles !== "object" || Array.isArray(db.profiles)) db.profiles = {};
   if(!db.rolesSeeded){
     if(!db.roles["981427"]) db.roles["981427"] = {role: "helper", since: Date.now(), email: "drugp928@gmail.com", name: "Dertosert"};
     db.rolesSeeded = true;
@@ -52,6 +53,7 @@ async function loadDbRemote(){
     if(r.data.reviews && typeof r.data.reviews === "object" && !Array.isArray(r.data.reviews)) db.reviews = r.data.reviews;
     if(r.data.reviewsClearedAt) db.reviewsClearedAt = Number(r.data.reviewsClearedAt) || 0;
     if(r.data.roles && typeof r.data.roles === "object" && !Array.isArray(r.data.roles)) db.roles = r.data.roles;
+    if(r.data.profiles && typeof r.data.profiles === "object" && !Array.isArray(r.data.profiles)) db.profiles = r.data.profiles;
     if(r.data.rolesSeeded) db.rolesSeeded = true;
     if(r.data.maint && typeof r.data.maint === "object") db.maint = r.data.maint;
     if(r.data.gameMaint && typeof r.data.gameMaint === "object" && !Array.isArray(r.data.gameMaint)) db.gameMaint = r.data.gameMaint;
@@ -973,6 +975,91 @@ const server = http.createServer(async function(req, res){
     return json(res, 200, {ok: true, uid: uid, role: role, roles: db.roles});
   }
 
+  /* ---------- профили покупателей: сохранение косметики и публичный просмотр ---------- */
+  function publicProfile(uid){
+    if(!db.profiles || typeof db.profiles !== "object" || Array.isArray(db.profiles)) db.profiles = {};
+    const key = String(uid || "").replace(/\D/g, "");
+    const p = db.profiles[key];
+    if(!p) return null;
+    const roles = (db.roles && typeof db.roles === "object" && !Array.isArray(db.roles)) ? db.roles : {};
+    let role = (roles[key] && roles[key].role) || null;
+    if(!role){
+      if(key === "970123" || key === "955724") role = "admin";
+      else if(key === "981427") role = "helper";
+    }
+    let reviewCount = 0, ratingSum = 0;
+    Object.keys(db.reviews || {}).forEach(function(pid){
+      (Array.isArray(db.reviews[pid]) ? db.reviews[pid] : []).forEach(function(r){
+        if(String((r && r.uid) || "") === key){ reviewCount++; ratingSum += Number(r && r.stars) || 0; }
+      });
+    });
+    return {
+      uid: key,
+      name: String(p.name || ("ID " + key)).slice(0, 60),
+      avatar: String(p.avatar || "").slice(0, 80),
+      avatarColor: String(p.avatarColor || "").slice(0, 24),
+      banner: String(p.banner || "").slice(0, 80),
+      frame: String(p.frame || "").slice(0, 80),
+      nameColor: String(p.nameColor || "").slice(0, 80),
+      bg: String(p.bg || "").slice(0, 80),
+      role: role,
+      created: Number(p.created) || 0,
+      updated: Number(p.updated) || 0,
+      reviewCount: reviewCount,
+      ratingAvg: reviewCount ? Math.round((ratingSum / reviewCount) * 10) / 10 : 0
+    };
+  }
+  if(p === "/api/profile" && req.method === "GET"){
+    const uid = String(url.searchParams.get("uid") || "").replace(/\D/g, "").slice(0, 12);
+    if(!uid) return json(res, 400, {ok: false, error: "bad_uid"});
+    const prof = publicProfile(uid);
+    if(!prof) return json(res, 404, {ok: false, error: "not_found"});
+    return json(res, 200, {ok: true, profile: prof});
+  }
+  if(p === "/api/profiles" && req.method === "GET"){
+    if(!db.profiles || typeof db.profiles !== "object" || Array.isArray(db.profiles)) db.profiles = {};
+    const out = {};
+    Object.keys(db.profiles).slice(0, 2000).forEach(function(uid){
+      const prof = publicProfile(uid);
+      if(prof) out[String(uid)] = prof;
+    });
+    return json(res, 200, {ok: true, profiles: out});
+  }
+  if(p === "/api/profile" && req.method === "POST"){
+    const body = await readBody(req);
+    const uid = String(body.uid || "").replace(/\D/g, "").slice(0, 12);
+    if(!/^\d{5,12}$/.test(uid)) return json(res, 400, {ok: false, error: "bad_uid"});
+    if(!db.profiles || typeof db.profiles !== "object" || Array.isArray(db.profiles)) db.profiles = {};
+    const cleanId = function(v){ return String(v == null ? "" : v).trim().replace(/[^A-Za-z0-9_~-]/g, "").slice(0, 80); };
+    const rawColor = String(body.avatarColor || "").trim();
+    const avatarColor = /^#[0-9a-fA-F]{3,8}$/.test(rawColor) ? rawColor : "";
+    const prev = db.profiles[uid] || {};
+    const name = String(body.name || prev.name || "").trim().slice(0, 60) || ("ID " + uid);
+    const prof = {
+      uid: uid,
+      name: name,
+      avatar: cleanId(body.avatar) || "a1",
+      avatarColor: avatarColor,
+      banner: cleanId(body.banner),
+      frame: cleanId(body.frame),
+      nameColor: cleanId(body.nameColor),
+      bg: cleanId(body.bg),
+      created: Number(prev.created) || Date.now(),
+      updated: Date.now()
+    };
+    db.profiles[uid] = prof;
+    if(prev.name !== prof.name){
+      Object.keys(db.reviews || {}).forEach(function(pid){
+        (Array.isArray(db.reviews[pid]) ? db.reviews[pid] : []).forEach(function(r){
+          if(r && String(r.uid || "") === uid) r.author = prof.name;
+        });
+      });
+    }
+    saveDb();
+    try{ await ghSaveNow(); }catch(e){}
+    return json(res, 200, {ok: true, profile: publicProfile(uid)});
+  }
+
   /* ---------- отзывы: общие для всех ---------- */
   if(p === "/api/reviews" && req.method === "GET"){
     if(!db.reviews || typeof db.reviews !== "object") db.reviews = {};
@@ -1081,6 +1168,7 @@ const server = http.createServer(async function(req, res){
       items: Array.isArray(body.items) ? body.items : [],
       names: Array.isArray(body.names) ? body.names : [],
       user: String(body.user || "").slice(0,120),
+      uid: String(body.uid || "").replace(/\D/g, "").slice(0,12),
       email: String(body.email || "").slice(0,160),
       gameId: String(body.gameId || "").slice(0,40),
       details: Array.isArray(body.details)
