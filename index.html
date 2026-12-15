@@ -1364,14 +1364,44 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   .gp-badge img{width:14px;height:14px}
   .tile-icon img{width:22px;height:22px;margin:0 auto}
   .tile-cur .dot img{width:13px;height:13px}
-  .tg-set{display:flex;flex-direction:column;gap:8px}
-  .tg-set label{font-size:12.5px;color:var(--muted);font-weight:600}
-  .tg-set input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px 12px;font-size:14px;outline:none;font-family:inherit}
-  .tg-set input:focus{border-color:var(--accent)}
-  .tg-set-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
-  .tg-set-hint{font-size:11.5px;color:var(--muted);line-height:1.5}
-.tg-last{font-size:12px;color:var(--muted);line-height:1.5;min-height:0}
-.tg-last:empty{display:none}
+  .tg-panel{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:18px;padding:18px 16px 16px;margin-bottom:2px;box-shadow:0 14px 34px rgba(0,0,0,.18)}
+  .tg-panel::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));opacity:.9}
+  .tg-panel-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+  .tg-panel-ico{width:42px;height:42px;flex:0 0 auto;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#2aabee,#229ed9 55%,#1d8bc4);box-shadow:0 8px 20px rgba(42,171,238,.28);border:1px solid rgba(255,255,255,.18)}
+  .tg-panel-ico svg{display:block}
+  .tg-panel-headmain{flex:1;min-width:0}
+  .tg-panel-title{font-size:15px;font-weight:800;letter-spacing:-.2px;margin:1px 0 4px}
+  .tg-panel-sub{font-size:11.5px;line-height:1.55;color:var(--muted)}
+  .tg-status-card{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:rgba(0,210,168,.06);border:1px solid rgba(0,210,168,.16);margin-bottom:16px}
+  .tg-status-main{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tg-status-note{font-size:11.5px;color:var(--muted)}
+  .tg-meta-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap}
+  .tg-set{display:flex;flex-direction:column;gap:13px}
+  .tg-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .tg-field label{font-size:12px;color:var(--text);font-weight:700;letter-spacing:.1px;display:flex;align-items:center;gap:6px}
+  .tg-field label .tg-opt{font-size:10px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:1px 6px;text-transform:uppercase;letter-spacing:.4px}
+  .tg-set input{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:11px 12px;font-size:13.5px;outline:none;font-family:inherit;transition:border-color .15s,box-shadow .15s,background .15s}
+  .tg-set input::placeholder{color:var(--muted);opacity:.7}
+  .tg-set input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.16);background:var(--panel2)}
+  .tg-field-hint{font-size:11px;line-height:1.45;color:var(--muted)}
+  .tg-field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tg-set-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+  .tg-btn-primary{width:auto!important;background:linear-gradient(135deg,var(--accent),#8b7bf0)!important;color:#fff!important;border:none!important;border-radius:10px!important;padding:10px 18px!important;font-size:13px!important;font-weight:700!important;cursor:pointer;box-shadow:0 6px 16px rgba(var(--accent-rgb),.28);transition:transform .15s,box-shadow .15s,opacity .15s}
+  .tg-btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(var(--accent-rgb),.38)}
+  .tg-btn-primary:disabled{opacity:.6;cursor:default;transform:none}
+  .tg-btn{padding:10px 14px!important;border-radius:10px!important;font-size:12.5px!important;font-weight:700!important;background:var(--panel)!important}
+  .tg-set .tg-last{display:flex;align-items:center;gap:7px;font-size:11.5px;line-height:1.45;color:var(--muted);background:rgba(var(--accent-rgb),.07);border:1px solid rgba(var(--accent-rgb),.16);border-radius:10px;padding:8px 10px}
+  .tg-set .tg-last::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent2);flex:0 0 auto;box-shadow:0 0 6px rgba(0,210,168,.45)}
+  .tg-set .tg-last:empty{display:none}
+  .tg-last{font-size:12px;color:var(--muted);line-height:1.5;min-height:0}
+  .tg-last:empty{display:none}
+  @media(max-width:560px){.tg-field-grid{grid-template-columns:1fr}.tg-panel{padding:16px 13px 14px}.tg-set-row .tg-btn-primary,.tg-set-row .tg-btn{flex:1 1 auto}.tg-panel-ico{width:38px;height:38px}}
+  body.theme-light .tg-panel{background:linear-gradient(180deg,#f7f9fd,#eef2fa);border-color:#dfe4f0;box-shadow:0 10px 26px rgba(20,30,60,.08)}
+  body.theme-light .tg-status-card{background:rgba(0,170,140,.07);border-color:rgba(0,170,140,.22)}
+  body.theme-light .tg-set input{background:#fff;border-color:#dfe4f0;color:#141830}
+  body.theme-light .tg-meta-pill,body.theme-light .tg-field label .tg-opt{background:rgba(20,30,60,.04);border-color:#dfe4f0}
+  body.theme-light .tg-btn{background:#eef1f8!important;border-color:#dfe4f0!important;color:#141830!important}
+  body.theme-light .tg-set .tg-last{background:rgba(108,92,231,.05);border-color:rgba(108,92,231,.16)}
   /* ---- техработы ---- */
   html.maint-on body{overflow:hidden}
   .maint-screen{position:fixed;inset:0;z-index:4000;display:none;place-items:center;padding:24px;overflow-y:auto;background:radial-gradient(120% 100% at 50% 0%,rgba(var(--accent-rgb),.25),transparent 60%),radial-gradient(90% 90% at 100% 100%,rgba(0,210,168,.16),transparent 60%),rgba(8,10,20,.92);backdrop-filter:blur(10px)}
@@ -1476,7 +1506,8 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   .av-lvl{font-size:10px;font-weight:800;color:var(--accent2);background:rgba(0,210,168,.14);padding:1px 6px;border-radius:5px}
   .av-name{font-size:11px;line-height:1.25;text-align:center;color:var(--muted);min-height:26px}
   .av-lock{position:absolute;top:6px;right:8px;font-size:11px}
-  .tg-state{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;padding:5px 9px;border-radius:99px;white-space:nowrap}
+  .tg-state{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;padding:6px 10px;border-radius:99px;white-space:nowrap}
+  .tg-state::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor;flex:0 0 auto}
   .tg-state.on{color:var(--accent2);background:rgba(0,210,168,.12);border:1px solid rgba(0,210,168,.32)}
   .tg-state.off{color:#ff8fa0;background:rgba(255,77,109,.12);border:1px solid rgba(255,77,109,.32)}
   .tg-link-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
@@ -5439,26 +5470,52 @@ var ADMIN_PASSWORD = "Dematrix2026";
   function admViewSettings(){
     var mtNow = loadMaint();
     var mtOn = !!mtNow.on;
-    return       '<div class="adm-faq-title">Telegram: заказы и поддержка</div>' +
-      '<div class="adm-hint">Данные хранятся на сервере и подставляются автоматически. Покупатели их не видят.</div>' +
-      '<div class="tg-link-row">' +
-        '<span class="tg-state ' + (tgOnline === false ? 'off' : 'on') + '" id="tgState">' + (tgOnline === false ? 'нет связи' : 'связь есть') + '</span>' +
-        '<span class="tg-last">В очереди: ' + tgPending() + '</span>' +
+    var tgConfigured = !!((TG_CFG.token && TG_CFG.chat) || tgSrvCfg.configured);
+    var tgOff = tgOnline === false;
+    var tgStateCls = tgOff ? "off" : (tgConfigured ? "on" : "off");
+    var tgStateTxt = tgOff ? "нет связи" : (tgConfigured ? "связь есть" : "не настроен");
+    var tgStatusNote = tgOff ? "Проверьте соединение с Telegram" : (tgConfigured ? "Уведомления о заказах и поддержке активны" : "Заполните токен и Chat ID, чтобы подключить уведомления");
+    return '<div class="tg-panel">' +
+      '<div class="tg-panel-head">' +
+        '<div class="tg-panel-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M21.9 4.1 2.6 11.6c-1.2.5-1.2 1.2-.2 1.5l4.9 1.5 1.9 5.8c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.5-2.4 4.9 3.6c.9.5 1.5.2 1.7-.8l3.2-15.1c.3-1.3-.5-1.9-1.4-1.9zM11 15.1l-.4 3.1-1.5-4.7 9.4-5.9-7.5 7.5z" fill="currentColor"/></svg></div>' +
+        '<div class="tg-panel-headmain">' +
+          '<div class="tg-panel-title">Telegram: заказы и поддержка</div>' +
+          '<div class="tg-panel-sub">Уведомления о новых заказах и сообщениях покупателей приходят в Telegram. Данные хранятся на сервере и подставляются автоматически.</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tg-status-card">' +
+        '<div class="tg-status-main">' +
+          '<span class="tg-state ' + tgStateCls + '" id="tgState">' + tgStateTxt + '</span>' +
+          '<span class="tg-status-note">' + tgStatusNote + '</span>' +
+        '</div>' +
+        '<span class="tg-meta-pill">В очереди: ' + tgPending() + '</span>' +
       '</div>' +
       '<div class="tg-set">' +
-        '<label for="admTgToken">Токен бота</label>' +
-        '<input class="adm-inp" id="admTgToken" type="text" autocomplete="off" spellcheck="false" placeholder="123456789:AAH..." value="' + esc(TG_CFG.token || '') + '">' +
-        '<label for="admTgChat">Chat ID для заказов</label>' +
-        '<input class="adm-inp" id="admTgChat" type="text" autocomplete="off" spellcheck="false" placeholder="числовой ID" value="' + esc(TG_CFG.chat || '') + '">' +
-        '<label for="admTgSup">Chat ID поддержки</label>' +
-        '<input class="adm-inp" id="admTgSup" type="text" autocomplete="off" spellcheck="false" placeholder="если отдельный" value="' + esc(TG_CFG.supChat || '') + '">' +
+        '<div class="tg-field">' +
+          '<label for="admTgToken">Токен бота</label>' +
+          '<input id="admTgToken" type="text" autocomplete="off" spellcheck="false" placeholder="123456789:AAH..." value="' + esc(TG_CFG.token || '') + '">' +
+          '<div class="tg-field-hint">Получите в @BotFather. Оставьте ***, чтобы не менять сохранённый токен.</div>' +
+        '</div>' +
+        '<div class="tg-field-grid">' +
+          '<div class="tg-field">' +
+            '<label for="admTgChat">Chat ID заказов</label>' +
+            '<input id="admTgChat" type="text" autocomplete="off" spellcheck="false" placeholder="числовой ID" value="' + esc(TG_CFG.chat || '') + '">' +
+            '<div class="tg-field-hint">Куда приходят новые заказы.</div>' +
+          '</div>' +
+          '<div class="tg-field">' +
+            '<label for="admTgSup">Chat ID поддержки <span class="tg-opt">необязательно</span></label>' +
+            '<input id="admTgSup" type="text" autocomplete="off" spellcheck="false" placeholder="если отдельный" value="' + esc(TG_CFG.supChat || '') + '">' +
+            '<div class="tg-field-hint">Если пусто — сообщения идут в чат заказов.</div>' +
+          '</div>' +
+        '</div>' +
         '<div class="tg-set-row">' +
-          '<button class="prof-mini-btn" id="admTgSave">Сохранить</button>' +
-          '<button class="prof-mini-btn" id="admTgTest">Проверить связь</button>' +
-          '<button class="prof-mini-btn" id="admTgDiag">Диагностика</button>' +
+          '<button class="primary-btn tg-btn-primary" id="admTgSave" type="button">Сохранить</button>' +
+          '<button class="prof-mini-btn tg-btn" id="admTgTest" type="button">Проверить связь</button>' +
+          '<button class="prof-mini-btn tg-btn" id="admTgDiag" type="button">Диагностика</button>' +
         '</div>' +
         '<div class="tg-last">' + esc(tgLastText()) + '</div>' +
       '</div>' +
+    '</div>' +
       '<div class="adm-sep"></div>' +
       '<div class="adm-maint-card">' +
         '<div class="adm-maint-head">' +
