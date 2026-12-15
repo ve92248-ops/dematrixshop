@@ -117,6 +117,31 @@ function tgApi(method, payload){
     method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload || {})
   }).then(r => r.json()).catch(e => ({ok: false, description: String(e.message || e)}));
 }
+function tgSendToChat(chatId, text, replyMarkup){
+  const payload = {chat_id: String(chatId), text: text, parse_mode: "HTML", disable_web_page_preview: true};
+  if(replyMarkup) payload.reply_markup = replyMarkup;
+  return fetch("https://api.telegram.org/bot" + db.tg.token + "/sendMessage", {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)
+  }).then(r => r.json()).then(j => ({
+    ok: !!(j && j.ok),
+    message_id: j && j.result && j.result.message_id,
+    description: (j && j.description) || ""
+  })).catch(e => ({ok: false, description: String(e.message || e)}));
+}
+function helperTgChatIds(){
+  const out = [];
+  const seen = new Set();
+  const roles = db.roles && typeof db.roles === "object" ? db.roles : {};
+  Object.keys(roles).forEach(uid => {
+    const r = roles[uid] || {};
+    if(r.role !== "helper") return;
+    const cid = String(r.tgChatId || "").trim();
+    if(!/^-?\d{5,20}$/.test(cid) || seen.has(cid)) return;
+    seen.add(cid);
+    out.push(cid);
+  });
+  return out;
+}
 let tgLastUpdate = db.tgLastUpdate || 0;
 let tgNotifyKey = "";
 let tgActiveKey = "";
@@ -856,10 +881,18 @@ const server = http.createServer(async function(req, res){
     }
     const email = String(body.email || prev.email || "").trim().slice(0, 120);
     const name = String(body.name || prev.name || "").trim().slice(0, 80);
+    let tgChatId = prev.tgChatId || "";
+    if(typeof body.tgChatId !== "undefined" && body.tgChatId !== null){
+      tgChatId = String(body.tgChatId).replace(/\s+/g, "").trim();
+      if(tgChatId && !/^-?\d{5,20}$/.test(tgChatId)){
+        return json(res, 400, {ok: false, error: "bad_tg_chat_id"});
+      }
+    }
+    const base = {since: Number(prev.since) || Date.now(), updated: Date.now(), email: email, name: name, tgChatId: role === "helper" ? tgChatId : ""};
     if(role){
-      db.roles[uid] = {role: role, since: Number(prev.since) || Date.now(), updated: Date.now(), email: email, name: name};
+      db.roles[uid] = Object.assign({role: role}, base);
     } else {
-      db.roles[uid] = {role: null, since: Number(prev.since) || Date.now(), updated: Date.now(), email: email, name: name};
+      db.roles[uid] = Object.assign({role: null}, base);
     }
     saveDb();
     try{ await ghSaveNow(); }catch(e){}
@@ -1188,14 +1221,20 @@ tgNotifyKey = key; tgActiveKey = key;
     const text = String(body.text || "").slice(0, 4000);
     if(!text) return json(res, 400, {error: "empty"});
     if(body.chatKey) tgNotifyKey = String(body.chatKey);
-    const payload = {chat_id: body.sup ? (db.tg.supChat || db.tg.chat) : db.tg.chat, text: text, parse_mode: "HTML", disable_web_page_preview: true};
-    if(body.reply_markup) payload.reply_markup = body.reply_markup;
+    const primaryChat = body.sup ? (db.tg.supChat || db.tg.chat) : db.tg.chat;
     try{
-      const r = await fetch("https://api.telegram.org/bot" + db.tg.token + "/sendMessage", {
-        method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)
-      });
-      const j = await r.json();
-      return json(res, 200, {ok: !!(j && j.ok), message_id: j && j.result && j.result.message_id, description: (j && j.description) || ""});
+      const main = await tgSendToChat(primaryChat, text, body.reply_markup);
+      const copies = [];
+      if(body.helpers === true || body.kind === "support"){
+        const seen = new Set([String(primaryChat), String(db.tg.chat)]);
+        for(const cid of helperTgChatIds()){
+          if(seen.has(cid)) continue;
+          seen.add(cid);
+          const hr = await tgSendToChat(cid, text, null);
+          copies.push({chatId: cid, ok: hr.ok, description: hr.description || ""});
+        }
+      }
+      return json(res, 200, {ok: main.ok, message_id: main.message_id, description: main.description || "", helpers: copies});
     }catch(e){ return json(res, 500, {ok: false, error: String(e.message || e)}); }
   }
 
