@@ -1712,6 +1712,9 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   .prof-set-txt small{display:block;font-size:11.5px;color:var(--muted);line-height:1.35;margin-top:2px}
   .prof-set-arrow{color:var(--muted);font-size:18px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;line-height:0}
   .prof-set-arrow svg{width:16px;height:16px;display:block}
+  .prof-set-tile.prof-set-studio{border-color:rgba(var(--accent-rgb),.45);background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),rgba(0,210,168,.08))}
+  .prof-set-tile.prof-set-studio .prof-set-ico{background:linear-gradient(135deg,rgba(var(--accent-rgb),.42),rgba(0,210,168,.28))}
+  body.theme-light .prof-set-tile.prof-set-studio{background:linear-gradient(145deg,rgba(var(--accent-rgb),.12),rgba(0,210,168,.08))}
   .prof-set-tile.danger .prof-set-ico{background:rgba(255,92,108,.16);color:#ff8f9a;border-color:rgba(255,92,108,.3)}
   .prof-set-tile.danger:hover{border-color:rgba(255,92,108,.55)}
   body.theme-light .prof-set-tile{background:var(--panel2)}
@@ -8248,14 +8251,6 @@ function renderProfOrders(purchased){
 
   function renderProfSettings(){
     var s = state.settings || {};
-    var name = state.user ? state.user.name : "";
-    var email = state.user ? state.user.email : "";
-    var avA = avatarById(avatarId());
-    var frNow = loveById(PROFILE_FRAMES, profileFrameId());
-    var bnNow = loveById(PROFILE_BANNERS, profileBannerId());
-    var avInner = avA.img ? '<img src="' + esc(avA.img) + '" alt="">' : esc((name || "U").charAt(0).toUpperCase());
-    var heroStyle = bnNow ? ' style="background-image:linear-gradient(180deg,rgba(7,11,24,.35),rgba(7,11,24,.92)),url(\'' + bnNow.img + '\');background-size:cover;background-position:center"' : ' style="background:linear-gradient(135deg,rgba(var(--accent-rgb),.35),rgba(0,210,168,.16))"';
-    var styleLine = PROFILE_BANNERS.length + ' баннеров · ' + PROFILE_FRAMES.length + ' рамок · ' + AVATAR_LIST.length + ' аватарок · ' + NAME_COLOR_LIST.length + ' цветов · ' + PROFILE_BG_LIST.length + ' фонов';
     var setIco = {
       edit: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
       status: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M7 12h3l2-4 3 8 2-4h2"/></svg>',
@@ -8266,22 +8261,13 @@ function renderProfOrders(purchased){
       logout: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5"/><path d="M15 8l4 4-4 4M19 12H9"/></svg>',
       arrow: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'
     };
-    return '<div class="prof-acc-hero"' + heroStyle + '>' +
-      '<div class="prof-acc-top">' +
-        '<div class="prof-acc-ava">' + avInner + (frNow ? '<img class="prof-acc-frame' + (frNow.anim ? ' frame-anim-' + frNow.anim : '') + '" src="' + esc(frNow.img) + '" alt="">' : '') + '</div>' +
-        '<div class="prof-acc-info"><b>' + esc(name) + '</b><small>' + esc(email) + '</small>' +
-          '<div class="prof-acc-pills"><span class="prof-acc-pill">LVL ' + userLevel() + '</span><span class="prof-acc-pill">' + esc(statusLabel(userStatus())) + '</span><span class="prof-acc-pill">' + esc(myUid() || "ID —") + '</span></div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="prof-acc-style"><div><b>Стиль профиля</b><small>' + styleLine + '</small></div><button type="button" class="prof-mini-btn prof-acc-open" data-prof="avatar">Открыть студию</button></div>' +
-    '</div>' +
-    '<div class="prof-set-grid">' +
+    return '<div class="prof-set-grid">' +
+      '<button type="button" class="prof-set-tile prof-set-studio" data-prof="avatar"><span class="prof-set-ico">' + setIco.sparkles + '</span><span class="prof-set-txt"><b>Открыть студию</b><small>Стиль профиля: баннеры, рамки, аватар, цвет, фон</small></span><span class="prof-set-arrow">' + setIco.arrow + '</span></button>' +
       '<button type="button" class="prof-set-tile" data-prof="editname"><span class="prof-set-ico">' + setIco.edit + '</span><span class="prof-set-txt"><b>Изменить никнейм</b><small>Сменить имя профиля</small></span><span class="prof-set-arrow">' + setIco.arrow + '</span></button>' +
       '<button type="button" class="prof-set-tile" data-prof="status"><span class="prof-set-ico">' + setIco.status + '</span><span class="prof-set-txt"><b>Статус</b><small>' + esc(statusLabel(userStatus())) + '</small></span><span class="prof-set-arrow">' + setIco.arrow + '</span></button>' +
       '<button type="button" class="prof-set-tile" data-prof="switchpass"><span class="prof-set-ico">' + setIco.lock + '</span><span class="prof-set-txt"><b>Пароль</b><small>Защищён шифрованием</small></span><span class="prof-set-arrow">' + setIco.arrow + '</span></button>' +
       '<button type="button" class="prof-set-tile" data-prof="appearance"><span class="prof-set-ico">' + setIco.sliders + '</span><span class="prof-set-txt"><b>Оформление</b><small>Тема, акцент, анимации</small></span><span class="prof-set-arrow">' + setIco.arrow + '</span></button>' +
       '<button type="button" class="prof-set-tile" data-prof="notif"><span class="prof-set-ico">' + setIco.bell + '</span><span class="prof-set-txt"><b>Уведомления</b><small>' + (s.notif ? "Включены" : "Выключены") + '</small></span><span class="prof-set-arrow">' + setIco.arrow + '</span></button>' +
-      '<button type="button" class="prof-set-tile" data-prof="avatar"><span class="prof-set-ico">' + setIco.sparkles + '</span><span class="prof-set-txt"><b>Стиль профиля</b><small>Баннеры, рамки, аватар, цвет, фон</small></span><span class="prof-set-arrow">' + setIco.arrow + '</span></button>' +
       '<button type="button" class="prof-set-tile danger" data-prof="logout"><span class="prof-set-ico">' + setIco.logout + '</span><span class="prof-set-txt"><b>Выйти из аккаунта</b><small>Понадобится снова войти</small></span><span class="prof-set-arrow">' + setIco.arrow + '</span></button>' +
     '</div>';
   }
