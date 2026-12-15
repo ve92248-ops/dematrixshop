@@ -860,12 +860,6 @@
   .rv-stat .sm{font-size:12px;color:var(--muted);margin-top:2px}
   .rv-logo{width:34px;height:34px;object-fit:contain;flex-shrink:0;display:block}
   .rv-ask{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;color:var(--muted);font-size:14px;line-height:1.55;margin-bottom:16px}
-  .rv-dist{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:7px}
-  .rv-dist-row{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
-  .rv-dist-row span{width:24px;flex-shrink:0}
-  .rv-dist-row i{flex:1;height:7px;border-radius:99px;background:var(--panel2);overflow:hidden;display:block}
-  .rv-dist-row i b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
-  .rv-dist-row em{font-style:normal;width:22px;text-align:right;flex-shrink:0}
   .rv-item{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
   .rv-item .hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}
   .rv-item .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0b0e1a}
@@ -2560,7 +2554,19 @@ addP("cr","80 гемов",96,199,"gem");
   }
 
   function reviewsOf(id){ return state.reviews[id] || []; }
-  function canReview(id){ return !!state.user && !!state.purchased[id]; }
+  function userReviewFor(id){
+    if(!state.user) return null;
+    var uid = String(state.user.uid || "");
+    var email = String(state.user.email || "").toLowerCase();
+    var list = state.reviews[id] || [];
+    for(var i=0;i<list.length;i++){
+      var r = list[i] || {};
+      if(uid && r.uid && String(r.uid) === uid) return r;
+      if(email && r.email && String(r.email).toLowerCase() === email) return r;
+    }
+    return null;
+  }
+  function canReview(id){ return !!state.user && !!state.purchased[id] && !userReviewFor(id); }
 
   function renderGrid(){
     var grid = document.getElementById("grid");
@@ -3603,18 +3609,12 @@ addP("cr","80 гемов",96,199,"gem");
     var a = cnt ? sum / cnt : 0;
     var st = document.getElementById("rvStats");
     if(st){
-      var dist = [5,4,3,2,1].map(function(n){
-        var c = all.filter(function(x){ return Number(x.stars) === n; }).length;
-        var pct = cnt ? Math.round(c / cnt * 100) : 0;
-        return '<div class="rv-dist-row"><span>' + n + '★</span><i><b style="width:' + pct + '%"></b></i><em>' + c + '</em></div>';
-      }).join("");
       st.innerHTML =
         '<div class="rv-stat"><img class="rv-logo" src="' + RV_LOGO + '" alt=""><div><div class="big">' +
           (cnt ? a.toFixed(1).replace(".", ",") : "—") + ' на сайте</div><div class="sm">' +
           (cnt ? cnt + " " + plural(cnt, "отзыв", "отзыва", "отзывов") : "Пока нет отзывов") + '</div></div></div>' +
         '<div class="rv-stat"><img class="rv-logo" src="' + RV_LOGO + '" alt=""><div><div class="big">' +
-          (cnt ? stars(Math.round(a)) : stars(0)) + '</div><div class="sm">Средняя оценка</div></div></div>' +
-        (cnt ? '<div class="rv-dist">' + dist + '</div>' : '');
+          (cnt ? stars(Math.round(a)) : stars(0)) + '</div><div class="sm">Средняя оценка</div></div></div>';
     }
     var box = document.getElementById("rvList");
     if(!box) return;
@@ -3677,6 +3677,8 @@ addP("cr","80 гемов",96,199,"gem");
         '<div class="field"><textarea id="reviewText" rows="3" placeholder="Расскажите о товаре…" style="width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 14px;font-size:14px;outline:none;resize:vertical;font-family:inherit"></textarea><div class="err" id="reviewErr"></div></div>'+
         '<button class="primary-btn" id="reviewSubmit">Отправить отзыв</button>'+
       '</div>';
+    } else if(userReviewFor(reviewTarget)){
+      h += '<div class="login-note">Вы уже оставили отзыв на этот товар. Повторно оставить отзыв нельзя.</div>';
     } else if(state.user){
       h += '<div class="login-note">Оставить отзыв можно после оплаты этого товара.</div>';
     } else {
@@ -3730,12 +3732,20 @@ addP("cr","80 гемов",96,199,"gem");
     return q.reduce(function(chain, item){
       return chain.then(function(){
         return apiFetch("/api/reviews", {method: "POST", body: item}).then(function(j){
+          var pid = String(item.productId);
           if(j && j.ok && j.review){
-            var pid = String(item.productId);
             if(state.reviews && Array.isArray(state.reviews[pid])){
               state.reviews[pid] = state.reviews[pid].map(function(r){
                 return (String(r.text) === String(item.text) && String(r.author) === String(item.author) && Number(r.stars) === Number(item.stars) && !r.rid) ? j.review : r;
               });
+              try{ safeSet("dematrix-reviews", state.reviews); }catch(e){}
+            }
+          } else if(j && j.error === "already_reviewed"){
+            if(state.reviews && Array.isArray(state.reviews[pid])){
+              state.reviews[pid] = state.reviews[pid].filter(function(r){
+                return r && r.rid;
+              });
+              if(j.review && !state.reviews[pid].some(function(r){ return sameReview(r, j.review); })) state.reviews[pid].push(j.review);
               try{ safeSet("dematrix-reviews", state.reviews); }catch(e){}
             }
           } else {
@@ -3755,25 +3765,34 @@ addP("cr","80 гемов",96,199,"gem");
     if(!pickedStars){ setErr("reviewErr","Поставьте оценку от 1 до 5"); return; }
     if(text.length < 3){ setErr("reviewErr","Напишите хотя бы пару слов"); return; }
     var pid = reviewTarget;
-    var author = (state.user && state.user.name) || "Покупатель";
-    var rv = {rid: "", author: author, stars: pickedStars, text: text, ts: Date.now()};
+    if(!state.user || userReviewFor(pid)){
+      toast("Вы уже оставили отзыв на этот товар");
+      renderReviews();
+      return;
+    }
+    var author = state.user.name || "Покупатель";
+    var uid = String(state.user.uid || "");
+    var rv = {rid: "", uid: uid, author: author, stars: pickedStars, text: text, ts: Date.now()};
     if(!state.reviews[pid]) state.reviews[pid] = [];
-    var exists = state.reviews[pid].some(function(r){
-      return String(r.text) === text && String(r.author) === author && Number(r.stars) === Number(rv.stars);
-    });
-    if(!exists) state.reviews[pid].push(rv);
+    state.reviews[pid].push(rv);
     saveAll();
     pickedStars = 0;
     var btn = document.getElementById("reviewSubmit");
     if(btn){ btn.disabled = true; btn.textContent = "Отправка…"; }
-    var payload = {productId: pid, author: rv.author, stars: rv.stars, text: rv.text};
+    var payload = {productId: pid, author: rv.author, stars: rv.stars, text: rv.text, uid: rv.uid, ts: rv.ts};
     apiFetch("/api/reviews", {method: "POST", body: payload}).then(function(j){
-      if(j && j.ok && j.review){
+      if(j && j.error === "already_reviewed"){
         var list = state.reviews[pid] || [];
-        state.reviews[pid] = list.map(function(r){ return (r === rv || (!r.rid && sameReview(r, j.review))) ? j.review : r; });
+        state.reviews[pid] = list.filter(function(r){ return r !== rv; });
+        if(j.review && !state.reviews[pid].some(function(r){ return sameReview(r, j.review); })) state.reviews[pid].push(j.review);
+        saveAll();
+        toast("Вы уже оставили отзыв на этот товар");
+        return;
+      }
+      if(j && j.ok && j.review){
+        var list2 = state.reviews[pid] || [];
+        state.reviews[pid] = list2.map(function(r){ return (r === rv || (!r.rid && sameReview(r, j.review))) ? j.review : r; });
         try{
-          var keep = {};
-          state.reviews[pid].forEach(function(r){ keep[(r.rid || (r.ts + "|" + r.author + "|" + r.text))] = 1; });
           var seen = {};
           state.reviews[pid] = state.reviews[pid].filter(function(r){
             var k = r.rid || (r.ts + "|" + r.author + "|" + r.text);
@@ -3808,27 +3827,19 @@ addP("cr","80 гемов",96,199,"gem");
       Object.keys(j.reviews).forEach(function(pid){
         fresh[pid] = (j.reviews[pid] || []).slice();
       });
-      /* локальные отзывы, которых нет на сервере, не теряем — дописываем */
-      var local = state.reviews || {};
-      Object.keys(local).forEach(function(pid){
-        (local[pid] || []).forEach(function(rv){
-          var dup = (fresh[pid] || []).some(function(s){ return sameReview(s, rv); });
-          if(!dup){
-            if(!fresh[pid]) fresh[pid] = [];
-            fresh[pid].push(rv);
-            var q = pendingReviews();
-            var item = {productId: pid, author: rv.author, stars: rv.stars, text: rv.text};
-            if(!q.some(function(x){ return sameReview(x, item); })) q.push(item);
-            savePendingReviews(q);
-          }
-        });
-      });
       Object.keys(fresh).forEach(function(pid){
         fresh[pid].sort(function(a, b){ return (Number(b.ts) || 0) - (Number(a.ts) || 0); });
       });
+      var clearedAt = Number(j.clearedAt) || 0;
+      var q = pendingReviews().filter(function(item){
+        return !clearedAt || (Number(item && item.ts) || 0) >= clearedAt;
+      });
+      savePendingReviews(q);
+      /* сервер — единственный источник правды: старые локальные отзывы не возвращаем */
       state.reviews = fresh;
       try{ safeSet("dematrix-reviews", state.reviews); }catch(e){}
       flushPendingReviews();
+      try{ renderGrid(); }catch(e){}
       try{ if(document.getElementById("reviewsView") && document.getElementById("reviewsView").classList.contains("active")) renderReviewsPage(); }catch(e){}
     });
   }
