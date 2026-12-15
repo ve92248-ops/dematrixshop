@@ -4350,6 +4350,7 @@ addP("cr","80 гемов",96,199,"gem");
   var TG_OUTBOX = "dematrix-tg-outbox";
   var tgOnline = null;
   var tgBusy = false;
+  var tgBooted = false;
 
   function tgAbort(){
     try{ if(window.AbortController) return new AbortController(); }catch(e){}
@@ -4372,7 +4373,9 @@ addP("cr","80 гемов",96,199,"gem");
         configured: !!j.configured
       };
       try{ localStorage.setItem("dematrix-tg", JSON.stringify(TG_CFG)); }catch(e){}
+      tgOnline = !!j.configured;
       try{ if(state.adminOk && state.admTab === "settings") renderAdmin(); }catch(e){}
+      try{ tgBootstrap(); }catch(e){}
       return j;
     });
   }
@@ -7327,6 +7330,7 @@ function renderProfOrders(purchased){
     if(!v) return "";
     if(v === "ok") return "Последняя отправка: доставлено";
     if(v === "сеть недоступна") return "Последняя отправка: нет связи с Telegram";
+    if(v.indexOf("уведомление отправлено сервером") > -1) return "Последняя отправка: сервер обработал уведомление";
     return "Последняя отправка: ошибка — " + v;
   }
 
@@ -7803,7 +7807,10 @@ function renderProfOrders(purchased){
   /* фоновая связь: проверка канала, догрузка очереди, ответы поддержки */
   function tgBootstrap(){
     if(!TG_CFG.token || !TG_CFG.chat) return;
-    tgApi("getMe", {}).then(function(j){ tgOnline = !!(j && j.ok); });
+    if(tgSrvCfg.ready) tgOnline = !!tgSrvCfg.configured;
+    else tgApi("getMe", {}).then(function(j){ tgOnline = !!(j && j.ok); });
+    if(tgBooted) return;
+    tgBooted = true;
     tgApi("setMyCommands", {commands: [
       {command: "start", description: "Меню и помощь"},
       {command: "stats", description: "Статистика магазина"},
