@@ -253,6 +253,8 @@
   /* Страница пополнения Steam */
   .st-top{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
   .st-logo{width:120px;height:120px;border-radius:20px;object-fit:cover;flex-shrink:0;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+  .st-logo-wrap{position:relative;width:120px;height:120px;flex-shrink:0;border-radius:20px;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+  .st-logo-wrap .st-logo{width:100%;height:100%;border-radius:0;box-shadow:none;display:block;filter:saturate(.45) brightness(.78)}
   .st-head{flex:1 1 300px;min-width:0}
   .st-kicker{font-size:11px;letter-spacing:1.4px;color:var(--muted);font-weight:700;margin-bottom:4px}
   .st-note{
@@ -323,6 +325,7 @@
     padding:15px;font-size:16px;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;
   }
   .st-submit:hover{filter:brightness(1.08)}
+  .st-submit:disabled,.rb-buy:disabled{opacity:.6;cursor:not-allowed;filter:grayscale(.2)}
 
   /* Roblox — вёрстка как на rbxsel, фиолетовый цвет */
   .rb-wrap{max-width:760px;margin:0 auto}
@@ -430,6 +433,7 @@
 
   @media (max-width:600px){
     .st-logo{width:88px;height:88px;border-radius:16px}
+    .st-logo-wrap{width:88px;height:88px;border-radius:16px}
     .st-form{padding:16px}
     .st-tab{min-width:0;flex:1 1 140px}
   }
@@ -2906,10 +2910,15 @@ addP("cr","80 гемов",96,199,"gem");
 
   function renderSteamHeader(ent){
     var S = state.settings;
+    var gm = activeGameMaint(ent.id);
+    var maintBlock = gm ? '<div class="gm-notice" role="status"><div class="gm-notice-ico" aria-hidden="true">'+MAINT_ICO+'</div><div><b>'+esc(gm.title || "Технические работы")+'</b><span>'+esc(gm.text || "Товары этого сервиса временно недоступны. Мы уже работаем над восстановлением.")+'</span></div></div>' : "";
+    var steamCover = gm
+      ? '<div class="st-logo-wrap"><img class="st-logo" src="'+ent.cover+'" alt="Steam"><div class="gp-cover-maint">'+MAINT_ICO+'<span>Технические работы</span></div></div>'
+      : '<img class="st-logo" src="'+ent.cover+'" alt="Steam">';
     return '<div class="gp">'+
       '<button class="gp-back" id="gpBack">← Назад</button>'+
       '<div class="st-top">'+
-        '<img class="st-logo" src="'+ent.cover+'" alt="Steam">'+
+        steamCover+
         '<div class="st-head">'+
           '<div class="st-kicker">БАЛАНС</div>'+
           '<h1 class="gp-title">Пополнить Стим</h1>'+
@@ -2917,6 +2926,7 @@ addP("cr","80 гемов",96,199,"gem");
           '<p class="gp-desc">Внесите деньги на баланс по логину и покупайте игры и дополнения в магазине Стим. Комиссия — 8%.</p>'+
         '</div>'+
       '</div>'+
+      maintBlock+
 
       '<div class="st-note">'+
         '<span class="gp-ico">'+icon('card')+'</span>'+
@@ -2952,7 +2962,7 @@ addP("cr","80 гемов",96,199,"gem");
         '</div>'+
 
         '<div class="st-total">К оплате: <b id="stTotal">'+money(Math.round(steamAmount*1.08))+'</b></div>'+
-        '<button class="st-submit" id="stPay">Пополнить</button>'+
+        '<button class="st-submit'+(gm?' disabled':'')+'" id="stPay"'+(gm?' disabled':'')+'>'+(gm?'Недоступно':'Пополнить')+'</button>'+
       '</div>'+
     '</div>';
   }
@@ -2982,6 +2992,7 @@ addP("cr","80 гемов",96,199,"gem");
     });
     var pay = document.getElementById("stPay");
     if(pay) pay.addEventListener("click", function(){
+      if(activeGameMaint("steam")){ toast("Технические работы: Steam временно недоступен", true); return; }
       var v = parseInt(String(sum.value).replace(/\D/g,""),10) || 0;
       var login = (document.getElementById("stLogin").value||"").trim();
       setErr("stSumErr",""); setErr("stLoginErr","");
@@ -2996,6 +3007,7 @@ addP("cr","80 гемов",96,199,"gem");
 
   /* Оплата Steam: сразу окно способа оплаты, минуя корзину */
   function steamPayNow(pid, amount, login){
+    if(activeGameMaint("steam")){ toast("Технические работы: Steam временно недоступен", true); return; }
     state.steamOrder = {amount: amount, pay: Math.round(amount*1.08), login: login};
     saveAll();
     openPayment();
@@ -3051,10 +3063,15 @@ addP("cr","80 гемов",96,199,"gem");
   function renderRobloxHeader(ent){
     if(!robloxAmount || robloxAmount < ROBLOX_MIN_ROBUX) robloxAmount = 400;
     var rate = robloxRate();
+    var gm = activeGameMaint(ent.id);
+    var maintBlock = gm ? '<div class="gm-notice" role="status"><div class="gm-notice-ico" aria-hidden="true">'+MAINT_ICO+'</div><div><b>'+esc(gm.title || "Технические работы")+'</b><span>'+esc(gm.text || "Товары этого сервиса временно недоступны. Мы уже работаем над восстановлением.")+'</span></div></div>' : "";
+    var rbCover = gm
+      ? '<div class="gp-cover-wrap"><img class="gp-cover" src="'+ent.cover+'" alt="Roblox"><div class="gp-cover-maint">'+MAINT_ICO+'<span>Технические работы</span></div></div>'
+      : '<img class="gp-cover" src="'+ent.cover+'" alt="Roblox">';
     return '<div class="gp">'+
       '<button class="gp-back" id="gpBack">← Назад</button>'+
       '<div class="gp-top">'+
-        '<img class="gp-cover" src="'+ent.cover+'" alt="Roblox">'+
+        rbCover+
         '<div class="gp-info">'+
           '<h1 class="gp-title">'+esc(ent.cur)+' и донат для '+esc(ent.name)+'</h1>'+
           '<div class="gp-badges"><span class="gp-badge">'+icon("check")+'Официально</span><span class="gp-badge alt">'+icon("partner")+'Партнёр</span></div>'+
@@ -3065,6 +3082,7 @@ addP("cr","80 гемов",96,199,"gem");
           '</div>'+
         '</div>'+
       '</div>'+
+      maintBlock+
       '<div class="rb-wrap">'+
         '<h1 class="rb-hero">Покупайте робуксы выгодно</h1>'+
         '<div class="rb-card">'+
@@ -3089,7 +3107,7 @@ addP("cr","80 гемов",96,199,"gem");
           '<div class="rb-scale"><span>от '+ROBLOX_MIN_ROBUX+' R$</span><span>'+ROBLOX_MAX_ROBUX+' R$</span></div>'+
           '<div class="rb-avail"><span>Курс:</span><b>'+String(rate).replace(".", ",")+' R$ за 1 ₽</b></div>'+
         '</div>'+
-        '<button class="rb-buy" id="rbPay">Купить робуксы</button>'+
+        '<button class="rb-buy'+(gm?' disabled':'')+'" id="rbPay"'+(gm?' disabled':'')+'>'+(gm?'Недоступно':'Купить робуксы')+'</button>'+
       '</div>'+
     '</div>';
   }
@@ -3640,6 +3658,7 @@ addP("cr","80 гемов",96,199,"gem");
 
   /* Оплата Roblox: сразу заказ, минуя корзину */
   function robloxPayNow(pid, rubV, robux, nick){
+    if(activeGameMaint("roblox")){ toast("Технические работы: Roblox временно недоступен", true); return; }
     state.robloxOrder = {amount: robux, rub: rubV, login: nick, productId: pid};
     saveAll();
     openPayment();
@@ -3700,6 +3719,7 @@ addP("cr","80 гемов",96,199,"gem");
     });
     var pay = document.getElementById("rbPay");
     if(pay) pay.addEventListener("click", function(){
+      if(activeGameMaint("roblox")){ toast("Технические работы: Roblox временно недоступен", true); return; }
       var rubV = parseInt(String(rub.value).replace(/\D/g, ""), 10) || 0;
       var robux = parseInt(String(rob.value).replace(/\D/g, ""), 10) || 0;
       setErr("rbSumErr", "");
@@ -4209,6 +4229,8 @@ addP("cr","80 гемов",96,199,"gem");
       return cp && activeGameMaint(cp.ref);
     });
     if(blockedCart){ toast("В корзине есть товары игры на техработах — уберите их для оплаты", true); return; }
+    if(steamPaySum() && activeGameMaint("steam")){ toast("Технические работы: Steam временно недоступен", true); return; }
+    if(robloxPaySum() && activeGameMaint("roblox")){ toast("Технические работы: Roblox временно недоступен", true); return; }
 
     renderPayment();
     openModal("payModal");
@@ -5638,7 +5660,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
     var tgStateTxt = tgOff ? "нет связи" : (tgConfigured ? "связь есть" : "не настроен");
     var tgStatusNote = tgOff ? "Проверьте соединение с Telegram" : (tgConfigured ? "Уведомления о заказах и поддержке активны" : "Заполните токен и Chat ID, чтобы подключить уведомления");
     var gmActiveCount = 0;
-    var gmRows = GAMES.map(function(g){
+    var gmRows = GAMES.concat(SERVICES).map(function(g){
       var gm = activeGameMaint(g.id);
       if(gm) gmActiveCount++;
       var untilTxt = gm && gm.until ? ' · до ' + fmtDate(gm.until) : '';
@@ -5730,8 +5752,8 @@ var ADMIN_PASSWORD = "Dematrix2026";
         '<div class="adm-maint-head">' +
           '<div class="adm-maint-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5 2.5-2.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
           '<div class="adm-maint-headmain">' +
-            '<div class="adm-maint-headrow"><b>Технические работы по играм</b><span class="adm-maint-pill ' + (gmActiveCount ? 'on' : 'off') + '"><i></i>' + (gmActiveCount ? 'Включены: ' + gmActiveCount : 'Выключены') + '</span></div>' +
-            '<small>Включите техработы для нужной игры — на её плитке и товарах появится оверлей, а покупка станет недоступна. Настройки сохраняются на сервере.</small>' +
+            '<div class="adm-maint-headrow"><b>Технические работы по играм и сервисам</b><span class="adm-maint-pill ' + (gmActiveCount ? 'on' : 'off') + '"><i></i>' + (gmActiveCount ? 'Включены: ' + gmActiveCount : 'Выключены') + '</span></div>' +
+            '<small>Включите техработы для нужной игры или сервиса — на плитке и товарах появится оверлей, а покупка станет недоступна. Настройки применяются сразу.</small>' +
           '</div>' +
         '</div>' +
         '<div class="adm-gm-list">' + gmRows + '</div>' +
