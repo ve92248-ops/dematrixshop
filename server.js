@@ -29,6 +29,9 @@ function loadDb(){
     db.rolesSeeded = true;
     try{ fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2), "utf8"); }catch(e){}
   }
+  if(!db.maint || typeof db.maint !== "object"){
+    db.maint = {on: false, title: "Идут технические работы", text: "Мы обновляем магазин. Загляните чуть позже — всё вернётся в ближайшее время.", until: null, updated: 0};
+  }
   if(!db.seq) db.seq = db.orders.length + 1;
   if(!db.tg || typeof db.tg !== "object") db.tg = { token: "", chat: "", supChat: "" };
   // переменные окружения Render приоритетнее файла
@@ -45,6 +48,7 @@ async function loadDbRemote(){
     if(r.data.chats && typeof r.data.chats === "object") db.chats = r.data.chats;
     if(r.data.roles && typeof r.data.roles === "object" && !Array.isArray(r.data.roles)) db.roles = r.data.roles;
     if(r.data.rolesSeeded) db.rolesSeeded = true;
+    if(r.data.maint && typeof r.data.maint === "object") db.maint = r.data.maint;
     if(r.data.seq) db.seq = r.data.seq;
     if(Array.isArray(r.data.orders)) db.seq = Math.max(db.seq, r.data.orders.length + 1);
     if(process.env.TG_TOKEN) db.tg.token = process.env.TG_TOKEN;
@@ -797,6 +801,37 @@ const server = http.createServer(async function(req, res){
 
   if(p === "/api/gh/status" && req.method === "GET"){
     return json(res, 200, {enabled: !!GH_TOKEN, repo: GH_REPO, orders: db.orders.length, sha: ghSha ? ghSha.slice(0,7) : ""});
+  }
+
+  /* ---------- техработы: общие для всех посетителей ---------- */
+  function getMaint(){
+    if(!db.maint || typeof db.maint !== "object"){
+      db.maint = {on: false, title: "Идут технические работы", text: "Мы обновляем магазин. Загляните чуть позже — всё вернётся в ближайшее время.", until: null, updated: 0};
+    }
+    if(db.maint.until && Date.now() > Number(db.maint.until)){
+      db.maint.on = false; db.maint.until = null; db.maint.updated = Date.now();
+      saveDb();
+    }
+    return db.maint;
+  }
+  if(p === "/maint.json" && req.method === "GET"){
+    return json(res, 200, getMaint());
+  }
+  if(p === "/api/maint" && req.method === "GET"){
+    return json(res, 200, {ok: true, maint: getMaint()});
+  }
+  if(p === "/api/maint" && req.method === "POST"){
+    if(!isAdmin(req)) return json(res, 401, {ok: false, error: "unauthorized"});
+    const body = await readBody(req);
+    const prev = getMaint();
+    const title = String(body.title !== undefined ? body.title : prev.title || "").trim().slice(0, 120) || "Идут технические работы";
+    const text = String(body.text !== undefined ? body.text : prev.text || "").trim().slice(0, 700) || "Мы обновляем магазин. Загляните чуть позже — всё вернётся в ближайшее время.";
+    let until = (body.until === null || body.until === "" || typeof body.until === "undefined") ? null : Number(body.until);
+    if(!until || !isFinite(until) || until <= Date.now()) until = null;
+    db.maint = {on: !!body.on, title: title, text: text, until: until, updated: Date.now()};
+    saveDb();
+    try{ await ghSaveNow(); }catch(e){}
+    return json(res, 200, {ok: true, maint: db.maint});
   }
 
   /* ---------- роли: общие для всех браузеров ---------- */
