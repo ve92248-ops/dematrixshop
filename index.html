@@ -1639,6 +1639,13 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   .cos-bg{width:100%;height:78px;display:grid;place-items:end center;padding:6px;font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 4px #000}
   .cos-none{width:100%;height:58px;border-radius:8px;display:grid;place-items:center;background:var(--panel);border:1px dashed var(--line);color:var(--muted);font-size:11px}
   .nc-swatch{width:100%;height:44px;border-radius:8px;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.65)}
+  .cos-note{font-size:11px;line-height:1.4;color:var(--muted);margin:-4px 0 9px}
+  .cos-price{display:inline-block;font-size:10px;font-weight:800;padding:2px 6px;border-radius:99px;background:rgba(255,200,60,.15);color:#ffd166;border:1px solid rgba(255,200,60,.35);white-space:nowrap}
+  .cos-price.owned{background:rgba(0,210,168,.14);color:#00d2a8;border-color:rgba(0,210,168,.35)}
+  .cos-item.paid-locked{opacity:.82}
+  .cos-item.paid-locked:hover{border-color:#ffd166}
+  .av-item.paid-locked{opacity:.82}
+  .av-item.paid-locked:hover{border-color:#ffd166}
   @keyframes nameColorFlow{0%{background-position:0% 50%}100%{background-position:220% 50%}}
   @keyframes bannerPan{0%{background-position:0% 50%;transform:scale(1.06)}100%{background-position:100% 50%;transform:scale(1.06)}}
   @keyframes bannerZoom{0%,100%{transform:scale(1.03)}50%{transform:scale(1.14)}}
@@ -4757,7 +4764,9 @@ addP("cr","80 гемов",96,199,"gem");
   function TBANK_URL(){ return TBANK_PAY_URL; }
   var payMethod = (function(){ try{ var v = localStorage.getItem("dematrix-paymethod"); return (v === "sbp") ? "sbp" : "sbp"; }catch(e){ return "sbp"; } })();
 
+  function styleOrderSum(){ return (state.styleOrder && Number(state.styleOrder.price)) ? Number(state.styleOrder.price) : 0; }
   function openPayment(){
+    if(styleOrderSum()){ renderPayment(); openModal("payModal"); return; }
     if(!Object.keys(state.cart).length && !robloxPaySum() && !steamPaySum() && !directSum()){ toast("Выберите товар", true); return; }
     if(state.directOrder && state.directOrder.itemId){
       var dp = productById(state.directOrder.itemId);
@@ -4777,24 +4786,26 @@ addP("cr","80 гемов",96,199,"gem");
 
   function renderPayment(){
     var body = document.getElementById("payBody");
-    var isRb = !!robloxPaySum();
-    var isSt = !isRb && !!steamPaySum();
-    var isDir = !isRb && !isSt && !!directSum();
+    var isStyle = !!styleOrderSum();
+    var isRb = !isStyle && !!robloxPaySum();
+    var isSt = !isStyle && !isRb && !!steamPaySum();
+    var isDir = !isStyle && !isRb && !isSt && !!directSum();
     var dirTotal = isDir ? (directSum() + commissionOf(directSum())) : 0;
-    var sub = isRb ? robloxPaySum() : (isSt ? steamPaySum() : (isDir ? directSum() : cartSubtotal()));
-    var total = isRb ? withPayFee(robloxPaySum()) : (isSt ? withPayFee(steamPaySum()) : (isDir ? dirTotal : cartTotal()));
+    var sub = isStyle ? styleOrderSum() : (isRb ? robloxPaySum() : (isSt ? steamPaySum() : (isDir ? directSum() : cartSubtotal())));
+    var total = isStyle ? styleOrderSum() : (isRb ? withPayFee(robloxPaySum()) : (isSt ? withPayFee(steamPaySum()) : (isDir ? dirTotal : cartTotal())));
     var why = {"sbp":"Перевод по QR или номеру","tbank":"Оплата банковской картой","ozon":"Перевод на карту Озон Банка"};
     var bonus = {"sbp":0, "tbank":0, "ozon":0};
     var h = '<div class="pay-summary">'+
+      (isStyle ? '<div class="line"><span>Стиль</span><span style="text-align:right;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc((state.styleOrder && state.styleOrder.label) || "") + '</span></div>' : '')+
       (isDir ? '<div class="line"><span>Товар</span><span style="text-align:right;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(cartItemName(productById(state.directOrder.itemId))) + '</span></div>' : '')+
-      '<div class="line"><span>' + (isRb ? 'Robux' : (isSt ? 'Пополнение Steam' : (isDir ? 'Цена' : 'Товаров'))) + '</span><span>' + (isRb ? state.robloxOrder.amount + ' R$' : (isSt ? money(steamPaySum()) : (isDir ? money(directSum()) : cartQty()))) + '</span></div>'+
+      '<div class="line"><span>' + (isRb ? 'Robux' : (isSt ? 'Пополнение Steam' : (isDir ? 'Цена' : (isStyle ? 'Цена стиля' : 'Товаров')))) + '</span><span>' + (isRb ? state.robloxOrder.amount + ' R$' : (isSt ? money(steamPaySum()) : (isDir ? money(directSum()) : (isStyle ? money(styleOrderSum()) : cartQty())))) + '</span></div>'+
       ((isSt || isDir || isRb) ? '<div class="line"><span>Комиссия платёжной системы</span><span>+'+money(commissionOf(sub))+'</span></div>' : '<div class="line"><span>Сумма</span><span>'+money(sub)+'</span></div>')+
       (bonus[payMethod] ? '<div class="line"><span>Бонус способа оплаты</span><span>−'+money(-bonus[payMethod])+'</span></div>' : '')+
       '<div class="line total"><span>' + ((isSt || isDir || isRb) ? 'Итог с комиссией' : 'К оплате') + '</span><span id="payTotal">'+money(total + (bonus[payMethod]||0))+'</span></div>'+
     '</div>';
 
     h += '<div class="pay-options" role="radiogroup" aria-label="Способ оплаты">'+
-      payOpt("tbank","<img class='pi-img' src='tbank-img.png' alt=''>","Т-Банк","Временно недоступно", true)+
+      payOpt("tbank","<img class='pi-img' src='tbank-img.png' alt=''>","Т-Банк","Оплата банковской картой")+
       payOpt("sbp","<img class='pi-img' src='sbp-img.png' alt=''>","СБП / перевод",why.sbp)+
       payOpt("ozon","<img class='pi-img' src='ozon-img.jpg' alt='Озон Банк'>","Озон Банк","Скоро", true)+
     '</div>';
@@ -4866,6 +4877,7 @@ addP("cr","80 гемов",96,199,"gem");
   /* Итог к оплате: сумма + 3% комиссии платёжной системы */
   function withPayFee(sum){ return sum + Math.round(sum * COMMISSION_PCT / 100); }
   function paySum(){
+    if(styleOrderSum()) return styleOrderSum();
     if(robloxPaySum()) return withPayFee(robloxPaySum());
     if(steamPaySum()) return withPayFee(steamPaySum());
     if(directSum()) return directSum() + commissionOf(directSum());
@@ -4906,13 +4918,14 @@ addP("cr","80 гемов",96,199,"gem");
   }
 
   function doPay(){
-    var isRb = !!robloxPaySum();
-    var isSt = !isRb && !!steamPaySum();
-    var isDir = !isRb && !isSt && !!directSum();
-    var base = isRb ? withPayFee(robloxPaySum()) : (isSt ? withPayFee(steamPaySum()) : (isDir ? directSum() + commissionOf(directSum()) : cartTotal()));
+    var isStyle = !!styleOrderSum();
+    var isRb = !isStyle && !!robloxPaySum();
+    var isSt = !isStyle && !isRb && !!steamPaySum();
+    var isDir = !isStyle && !isRb && !isSt && !!directSum();
+    var base = isStyle ? styleOrderSum() : (isRb ? withPayFee(robloxPaySum()) : (isSt ? withPayFee(steamPaySum()) : (isDir ? directSum() + commissionOf(directSum()) : cartTotal())));
     var btn = document.getElementById("payNow");
     btn.disabled = true; btn.textContent = "Обработка…";
-    var boughtIds = isRb ? [state.robloxOrder.productId] : (isSt ? [steamProductId()] : (isDir ? [state.directOrder.itemId] : Object.keys(state.cart).map(Number)));
+    var boughtIds = isStyle ? ["style:" + state.styleOrder.key] : (isRb ? [state.robloxOrder.productId] : (isSt ? [steamProductId()] : (isDir ? [state.directOrder.itemId] : Object.keys(state.cart).map(Number))));
     var finalSum = base;
     var rbName = isRb ? ("Roblox — перевод " + state.robloxOrder.amount + " Robux на " + state.robloxOrder.login) : "";
     var stName = isSt ? ("Steam — пополнение " + money(state.steamOrder.amount) + " на логин " + state.steamOrder.login + " (к оплате " + money(finalSum) + ")") : "";
@@ -4972,6 +4985,7 @@ addP("cr","80 гемов",96,199,"gem");
   }
   function itemNames(ids){
     return ids.map(function(id){
+      if(isStyleItem(id)) return "Стиль: " + styleItemLabel(id);
       var p = PRODUCTS.find(function(x){ return x.id === Number(id); });
       if(!p) return "Товар #" + id;
       var e = entryById(p.ref);
@@ -5415,7 +5429,7 @@ addP("cr","80 гемов",96,199,"gem");
       ownerUid: 970123,
       roblox: (extra && extra.roblox) ? extra.roblox : null,
       steam: (extra && extra.steam) ? extra.steam : null,
-      method: (payMethod === "ozon" ? "ozon" : "sbp"),
+      method: (payMethod === "ozon" ? "ozon" : (payMethod === "tbank" ? "tbank" : "sbp")),
       details: orderDetails(items, extra)
     };
     var boxNow = document.getElementById("payModal"); if(boxNow) boxNow.classList.add("locked");
@@ -5705,6 +5719,7 @@ addP("cr","80 гемов",96,199,"gem");
       }
       if(status === "cancelled"){
         if(qrWatchTimer){ clearInterval(qrWatchTimer); qrWatchTimer = null; }
+        if((items || []).some(isStyleItem)) state.styleOrder = null;
         var cancelledOrder = order || {id: orderId};
         cancelledOrder.lastStep = lastStep;
         var box = document.getElementById("payBody");
@@ -5730,14 +5745,20 @@ addP("cr","80 гемов",96,199,"gem");
     var ids = (items || []).filter(function(x){ return x !== null && x !== undefined && x !== ""; });
     if(!ids.length) return;
     state.purchased = state.purchased || {};
-    var changed = false;
+    var changed = false, styleChanged = false;
     ids.forEach(function(id){
+      if(isStyleItem(id)){
+        var p = styleItemParts(id);
+        if(unlockStyleKey(p.kind, p.id)) styleChanged = true;
+        return;
+      }
       var k = String(id);
       if(!state.purchased[k]){ state.purchased[k] = true; changed = true; }
     });
-    if(!changed) return;
-    saveAll();
-    try{ if(document.getElementById("profileView") && document.getElementById("profileView").classList.contains("active")) renderProfile(); }catch(e){}
+    if(changed) saveAll();
+    if(styleChanged || changed){
+      try{ if(document.getElementById("profileView") && document.getElementById("profileView").classList.contains("active")) renderProfile(); }catch(e){}
+    }
   }
 
   function syncPurchasesFromServer(){
@@ -5752,11 +5773,13 @@ addP("cr","80 гемов",96,199,"gem");
 
     try{
       var local = safeGet("dematrix-qr-orders", []) || [];
+      if(syncStyleUnlocksFromOrders(local)) changed = true;
       var latest = {};
       local.forEach(function(o){
         var ts = Number(o.ts) || 0;
         var st = String(o.status || "created");
         (o.items || []).forEach(function(id){
+          if(isStyleItem(id)) return;
           var k = String(id);
           if(!latest[k] || ts >= latest[k].ts) latest[k] = {ts: ts, status: st};
         });
@@ -5774,10 +5797,12 @@ addP("cr","80 гемов",96,199,"gem");
     return apiFetch("/api/orders/mine?email=" + encodeURIComponent(state.user.email)).then(function(j){
       if(j && Array.isArray(j.orders)){
         state.myOrders = j.orders.slice();
+        if(syncStyleUnlocksFromOrders(j.orders)) changed = true;
         var active = {}, cancelled = {};
         j.orders.forEach(function(o){
           var st = String(o.status || "created");
           (o.items || []).forEach(function(id){
+            if(isStyleItem(id)) return;
             var k = String(id);
             if(st === "paid" || st === "approved" || st === "processing" || st === "done") active[k] = true;
             else if(st === "cancelled") cancelled[k] = true;
@@ -5795,7 +5820,7 @@ addP("cr","80 гемов",96,199,"gem");
         Object.keys(cancelled).forEach(function(k){ keep[k] = 1; });
         try{
           (safeGet("dematrix-qr-orders", []) || []).forEach(function(o){
-            (o.items || []).forEach(function(id){ keep[String(id)] = 1; });
+            (o.items || []).forEach(function(id){ if(!isStyleItem(id)) keep[String(id)] = 1; });
           });
         }catch(e){}
         Object.keys(state.purchased).forEach(function(k){
@@ -5807,6 +5832,33 @@ addP("cr","80 гемов",96,199,"gem");
   }
 
   function approveQrOrder(order, items){
+    var styleItems = (items || []).filter(isStyleItem);
+    if(styleItems.length){
+      allowPayClose();
+      try{ clearPendingOrder(); }catch(e){}
+      order.status = "approved";
+      grantPurchase(order, styleItems);
+      state.styleOrder = null;
+      saveAll();
+      try{ renderProfile(); renderUserArea(); }catch(e){}
+      var finishStyleOrder = function(){
+        closeModal("payModal");
+        try{
+          if(document.getElementById("profileView") && document.getElementById("profileView").classList.contains("active")){ renderProfile(); openAvatarPicker(cosTab); }
+          else { openProfile(); }
+        }catch(e){}
+      };
+      var payBodyEl = document.getElementById("payBody");
+      if(payBodyEl){
+        payBodyEl.innerHTML = '<div class="pay-summary"><div class="line total"><span>Стиль разблокирован</span><span>' + money(order.sum) + '</span></div></div>' +
+          '<div class="hint-box">Оплата подтверждена. Стиль уже доступен в студии профиля.</div>' +
+          '<button class="primary-btn" id="styleOrderDone">Вернуться в студию</button>';
+        var sbtn = document.getElementById("styleOrderDone");
+        if(sbtn) sbtn.addEventListener("click", finishStyleOrder);
+      }
+      toast("Стиль разблокирован");
+      return;
+    }
     allowPayClose();
     try{ clearPendingOrder(); }catch(e){}
     order.status = "approved";
@@ -5860,7 +5912,9 @@ var ADMIN_PASSWORD = "Dematrix2026";
   function orderDetails(items, extra){
     var out = [];
     var seen = {};
+    (items || []).forEach(function(id){ if(isStyleItem(id)) out.push({label:"Стиль профиля", value:styleItemLabel(id)}); });
     (items || []).forEach(function(id){
+      if(isStyleItem(id)) return;
       var p = PRODUCTS.find(function(x){ return x.id === Number(id); });
       if(!p || !GAME_FIELDS[p.ref] || seen[p.ref]) return;
       seen[p.ref] = 1;
@@ -7848,8 +7902,8 @@ var ADMIN_PASSWORD = "Dematrix2026";
     ensureProfileBgStyles();
     try{
       var wrapEl = document.querySelector("#profileView .prof-wrap");
-      if(wrapEl){ var bgIdNow = profileBgId(); wrapEl.className = "prof-wrap" + (loveById(PROFILE_BG_LIST, bgIdNow) ? " prof-bg-theme prof-bg-" + bgIdNow : ""); }
-      var bnEl = document.getElementById("profBanner"); var bnNow = loveById(PROFILE_BANNERS, profileBannerId());
+      if(wrapEl){ var bgIdNow = profileBgId(); var bgObjNow = loveById(PROFILE_BG_LIST, bgIdNow); if(bgObjNow && stylePrice("bg", bgObjNow) && !isStyleUnlocked("bg", bgObjNow.id)) bgObjNow = null; wrapEl.className = "prof-wrap" + (bgObjNow ? " prof-bg-theme prof-bg-" + bgObjNow.id : ""); }
+      var bnEl = document.getElementById("profBanner"); var bnNow = loveById(PROFILE_BANNERS, profileBannerId()); if(bnNow && stylePrice("banner", bnNow) && !isStyleUnlocked("banner", bnNow.id)) bnNow = null;
       if(bnEl){ bnEl.className = "prof-banner" + (bnNow && bnNow.anim ? " banner-anim-" + bnNow.anim : ""); bnEl.style.backgroundImage = bnNow ? 'url("' + bnNow.img + '")' : ""; bnEl.style.display = bnNow ? "block" : "none"; }
     }catch(e){}
     var name = state.user ? state.user.name : "Гость";
@@ -7857,9 +7911,11 @@ var ADMIN_PASSWORD = "Dematrix2026";
     var avId = avatarId(), avCol = avatarColor();
     var avBg = avCol ? ("linear-gradient(135deg," + avCol + ",#b9a6a0)") : "";
     var avA = avatarById(avId);
+    if(avA && stylePrice("avatar", avA) && !isStyleUnlocked("avatar", avA.id)) avA = avatarById("a2");
     var avAnimCls = avA.anim ? " avatar-anim-" + avA.anim : "";
     var avFace = avA.img ? '<img class="av-face' + avAnimCls + '" src="' + esc(avA.img) + '" alt="">' : esc(avA.name.charAt(0));
     var frNow = loveById(PROFILE_FRAMES, profileFrameId());
+    if(frNow && stylePrice("frame", frNow) && !isStyleUnlocked("frame", frNow.id)) frNow = null;
     document.getElementById("profAvatar").innerHTML = avFace + '<span class="dev ' + userStatus() + '" id="profDev" title="Статус"></span>' + (frNow ? '<img class="prof-frame-img' + (frNow.anim ? ' frame-anim-' + frNow.anim : '') + '" src="' + esc(frNow.img) + '" alt="">' : '');
     document.getElementById("profAvatar").style.background = avBg || "";
     var uidNow = myUid();
@@ -7867,7 +7923,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
     var hb = "";
     if(roleNow === "admin"){ hb = '<img src="' + esc(adminBadgeFile(state.adminBadge)) + '" alt="Admin" title="Admin" style="height:40px;vertical-align:middle;margin-left:10px;position:relative;top:-1px">'; }
     else if(roleNow === "helper"){ hb = '<img src="' + esc(helperBadgeFile(state.helperBadge)) + '" alt="Helper" title="Helper" style="height:40px;vertical-align:middle;margin-left:10px;position:relative;top:-1px">'; }
-    var ncNow = nameColorById(nameColorId()); var ncStyle = "";
+    var ncNow = nameColorById(nameColorId()); if(ncNow && stylePrice("namecolor", ncNow) && !isStyleUnlocked("namecolor", ncNow.id)) ncNow = null; var ncStyle = "";
     if(ncNow){ if(ncNow.anim){ ncStyle = ' style="background:' + ncNow.css + ';background-size:260% 260%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:nameColorFlow ' + (ncNow.dur || "3.6s") + ' linear infinite"'; } else if(ncNow.css.indexOf("linear-gradient") === 0){ ncStyle = ' style="background:' + ncNow.css + ';-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent"'; } else { ncStyle = ' style="color:' + ncNow.css + '"'; } }
     document.getElementById("profName").innerHTML = '<span id="profNameText"' + ncStyle + '>' + esc(name) + '</span>' + hb;
     try{
@@ -8368,6 +8424,54 @@ function renderProfOrders(purchased){
   function profileBgId(){ try{ return safeGet(cosmeticKey("profilebg"), "") || ""; }catch(e){ return ""; } }
   function loveById(list, id){ for(var i=0;i<list.length;i++){ if(list[i].id === id) return list[i]; } return null; }
   function nameColorById(id){ return loveById(NAME_COLOR_LIST, id); }
+  var STYLE_RARE = {
+    banner:["gold","royal","cyber","galaxy","neon","metal"],
+    frame:["gold","royal","cyber","galaxy","neon","metal"],
+    avatar:["avp-gold","avp-platinum","avp-royal","avp-galaxy","avp-aurora","avp-neon"]
+  };
+  function stylePrice(kind, item){
+    if(!item) return 0;
+    var id = String(item.id || "");
+    if(kind === "bg") return 99;
+    if(kind === "namecolor") return item.anim ? 49 : 0;
+    if(kind === "avatar"){
+      if(item.anim) return 59;
+      return STYLE_RARE.avatar.indexOf(id) >= 0 ? 99 : 0;
+    }
+    if(kind === "banner" || kind === "frame"){
+      if(item.anim) return 89;
+      return STYLE_RARE[kind].indexOf(id) >= 0 ? 149 : 0;
+    }
+    return 0;
+  }
+  function styleUnlockStorageKey(){ return "dematrix-style-unlocks-" + (userKey ? userKey() : "guest"); }
+  function styleUnlocks(){ try{ var a = safeGet(styleUnlockStorageKey(), []); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+  function styleUnlockKey(kind, id){ return String(kind) + ":" + String(id); }
+  function isStyleUnlocked(kind, id){ return styleUnlocks().indexOf(styleUnlockKey(kind, id)) >= 0; }
+  function unlockStyleKey(kind, id){
+    var k = styleUnlockKey(kind, id); var arr = styleUnlocks();
+    if(arr.indexOf(k) >= 0) return false;
+    arr.push(k); try{ safeSet(styleUnlockStorageKey(), arr); }catch(e){}
+    return true;
+  }
+  function isStyleItem(id){ return typeof id === "string" && id.indexOf("style:") === 0; }
+  function styleItemParts(item){ var s = String(item).slice(6), i = s.indexOf(":"); return i < 0 ? {kind:"", id:s} : {kind:s.slice(0, i), id:s.slice(i + 1)}; }
+  function profileListByKind(kind){ return kind === "banner" ? PROFILE_BANNERS : (kind === "frame" ? PROFILE_FRAMES : (kind === "avatar" ? AVATAR_LIST : (kind === "namecolor" ? NAME_COLOR_LIST : (kind === "bg" ? PROFILE_BG_LIST : [])))); }
+  function styleItemLabel(item){ var p = styleItemParts(item), it = loveById(profileListByKind(p.kind), p.id); return it ? (it.label || it.name || p.id) : p.id; }
+  function stylePriceMarkup(kind, item){
+    var price = stylePrice(kind, item); if(!price) return "";
+    var unlocked = isStyleUnlocked(kind, item.id);
+    return '<span class="cos-price' + (unlocked ? " owned" : "") + '">' + (unlocked ? "Куплено" : ("Купить · " + price + " ₽")) + '</span>';
+  }
+  function syncStyleUnlocksFromOrders(orders){
+    var changed = false;
+    (orders || []).forEach(function(o){
+      var st = String((o && o.status) || "created");
+      if(st !== "paid" && st !== "approved" && st !== "processing" && st !== "done") return;
+      (o.items || []).forEach(function(it){ if(isStyleItem(it)){ var p = styleItemParts(it); if(unlockStyleKey(p.kind, p.id)) changed = true; } });
+    });
+    return changed;
+  }
   function ensureProfileBgStyles(){
     if(document.getElementById("profBgStyles")) return;
     var css = "@keyframes profBgFlow{0%,100%{background-position:0% 40%,100% 60%,20% 50%,50% 50%}50%{background-position:100% 60%,0% 40%,80% 50%,50% 50%}}@keyframes profBgAurora{0%,100%{background-position:10% 20%,90% 70%,40% 60%,50% 50%}33%{background-position:70% 60%,20% 20%,80% 30%,50% 50%}66%{background-position:40% 80%,60% 30%,10% 70%,50% 50%}}@keyframes profBgVortex{0%{background-position:0% 50%,100% 50%,50% 50%,50% 50%}50%{background-position:100% 50%,0% 50%,50% 50%,50% 50%}100%{background-position:0% 50%,100% 50%,50% 50%,50% 50%}}";
@@ -8442,6 +8546,17 @@ function renderProfOrders(purchased){
   }
   var COS_TABS = [["avatar","Аватар"],["banner","Баннер"],["frame","Рамка"],["namecolor","Цвет имени"],["bg","Анимированный фон"]];
   var cosTab = "avatar";
+  function openStyleCheckout(kind, id){
+    var it = loveById(profileListByKind(kind), id);
+    var price = stylePrice(kind, it);
+    if(!it || !price) return;
+    if(!state.user){ closeModal("authModal"); openAuth("login"); toast("Войдите, чтобы купить стиль", true); return; }
+    state.styleOrder = {kind:kind, id:id, key:styleUnlockKey(kind, id), label:(it.label || it.name || id), price:price};
+    cosTab = kind;
+    closeModal("authModal");
+    renderPayment();
+    openModal("payModal");
+  }
   function openAvatarPicker(tab){
     cosTab = tab || cosTab || "avatar";
     var body = document.getElementById("authBody"), title = document.getElementById("authTitle");
@@ -8450,6 +8565,7 @@ function renderProfOrders(purchased){
     title.textContent = "Стиль профиля";
     var tabCounts = {avatar:AVATAR_LIST.length, banner:PROFILE_BANNERS.length, frame:PROFILE_FRAMES.length, namecolor:NAME_COLOR_LIST.length, bg:PROFILE_BG_LIST.length};
     var h = '<div class="cos-tabs">' + COS_TABS.map(function(t){ return '<button type="button" class="cos-tab' + (cosTab === t[0] ? ' on' : '') + '" data-costab="' + t[0] + '">' + t[1] + ' <b style="opacity:.65;font-weight:700">' + tabCounts[t[0]] + '</b></button>'; }).join('') + '</div>';
+    h += '<div class="cos-note">Обычные стили бесплатны. Анимированные и редкие — платные: оплата СБП или картой, после подтверждения стиль закрепляется за аккаунтом.</div>';
     if(cosTab === "avatar"){
       var cur = avatarId(), curCol = avatarColor(), lvl = userLevel();
       h += '<div class="av-sect-title">Цвет</div><div class="av-colors">';
@@ -8457,34 +8573,35 @@ function renderProfOrders(purchased){
       h += '<button class="av-color av-color-auto' + (!curCol ? " on" : "") + '" data-ac="">Авто</button></div><div class="av-sect-title">Аватар (' + AVATAR_LIST.length + ')</div><div class="av-grid">';
       AVATAR_LIST.forEach(function(a){
         var locked = a.lvl > lvl;
-        h += '<button type="button" class="av-item' + (a.id === cur ? " on" : "") + (locked ? " locked" : "") + '" data-av="' + a.id + '">' +
-          '<span class="av-circle" style="background:' + (curCol || "#b9a6a0") + '">' + (avatarImg(a) ? '<img src="' + esc(a.img) + '" alt="">' : '<b>' + esc(a.name.charAt(0)) + '</b>') + '</span>' +
-          (a.lvl ? '<span class="av-lvl">' + a.lvl + ' LVL</span>' : '') + '<span class="av-name">' + esc(a.name) + '</span>' + (locked ? '<span class="av-lock">🔒</span>' : '') + '</button>';
+        var aPrice = stylePrice("avatar", a), aPaidLocked = aPrice > 0 && !isStyleUnlocked("avatar", a.id);
+        h += '<button type="button" class="av-item' + (a.id === cur ? " on" : "") + (locked ? " locked" : "") + (aPaidLocked ? " paid-locked" : "") + '" data-av="' + a.id + '">' +
+          '<span class="av-circle' + (a.anim ? ' avatar-anim-' + a.anim : '') + '" style="background:' + (curCol || "#b9a6a0") + '">' + (avatarImg(a) ? '<img src="' + esc(a.img) + '" alt="">' : '<b>' + esc(a.name.charAt(0)) + '</b>') + '</span>' +
+          (a.lvl ? '<span class="av-lvl">' + a.lvl + ' LVL</span>' : '') + '<span class="av-name">' + esc(a.name) + '</span>' + (locked ? '<span class="av-lock">🔒</span>' : '') + stylePriceMarkup("avatar", a) + '</button>';
       });
       h += '</div>';
     } else if(cosTab === "banner"){
       var cb = profileBannerId();
-      h += '<div class="cos-grid"><button type="button" class="cos-item' + (!cb ? ' on' : '') + '" data-cos-banner=""><span class="cos-none">Без баннера</span></button>' + PROFILE_BANNERS.map(function(b){ return '<button type="button" class="cos-item' + (cb === b.id ? ' on' : '') + '" data-cos-banner="' + b.id + '"><img src="' + b.img + '" alt="" loading="lazy"><span>' + esc(b.label) + '</span></button>'; }).join('') + '</div>';
+      h += '<div class="cos-grid"><button type="button" class="cos-item' + (!cb ? ' on' : '') + '" data-cos-banner=""><span class="cos-none">Без баннера</span></button>' + PROFILE_BANNERS.map(function(b){ var bPrice = stylePrice("banner", b), bLocked = bPrice > 0 && !isStyleUnlocked("banner", b.id); return '<button type="button" class="cos-item' + (cb === b.id ? ' on' : '') + (bLocked ? ' paid-locked' : '') + '" data-cos-banner="' + b.id + '"><img src="' + b.img + '" alt="" loading="lazy"><span>' + esc(b.label) + '</span>' + stylePriceMarkup("banner", b) + '</button>'; }).join('') + '</div>';
     } else if(cosTab === "frame"){
       var cf = profileFrameId();
-      h += '<div class="cos-grid"><button type="button" class="cos-item frame' + (!cf ? ' on' : '') + '" data-cos-frame=""><span class="cos-none">Без рамки</span></button>' + PROFILE_FRAMES.map(function(f){ return '<button type="button" class="cos-item frame' + (cf === f.id ? ' on' : '') + '" data-cos-frame="' + f.id + '"><img src="' + f.img + '" alt="" loading="lazy"><span>' + esc(f.label) + '</span></button>'; }).join('') + '</div>';
+      h += '<div class="cos-grid"><button type="button" class="cos-item frame' + (!cf ? ' on' : '') + '" data-cos-frame=""><span class="cos-none">Без рамки</span></button>' + PROFILE_FRAMES.map(function(f){ var fPrice = stylePrice("frame", f), fLocked = fPrice > 0 && !isStyleUnlocked("frame", f.id); return '<button type="button" class="cos-item frame' + (cf === f.id ? ' on' : '') + (fLocked ? ' paid-locked' : '') + '" data-cos-frame="' + f.id + '"><img src="' + f.img + '" alt="" loading="lazy"><span>' + esc(f.label) + '</span>' + stylePriceMarkup("frame", f) + '</button>'; }).join('') + '</div>';
     } else if(cosTab === "namecolor"){
       var cn = nameColorId();
-      h += '<div class="cos-grid"><button type="button" class="cos-item' + (!cn ? ' on' : '') + '" data-cos-nc=""><span class="cos-none" style="color:var(--text)">Обычный</span></button>' + NAME_COLOR_LIST.map(function(c){ return '<button type="button" class="cos-item' + (cn === c.id ? ' on' : '') + '" data-cos-nc="' + c.id + '"><span class="nc-swatch" style="background:' + c.css + (c.anim ? ';background-size:260% 260%;animation:nameColorFlow ' + c.dur + ' linear infinite' : '') + '">Aa</span><span>' + esc(c.label) + '</span></button>'; }).join('') + '</div>';
+      h += '<div class="cos-grid"><button type="button" class="cos-item' + (!cn ? ' on' : '') + '" data-cos-nc=""><span class="cos-none" style="color:var(--text)">Обычный</span></button>' + NAME_COLOR_LIST.map(function(c){ var cPrice = stylePrice("namecolor", c), cLocked = cPrice > 0 && !isStyleUnlocked("namecolor", c.id); return '<button type="button" class="cos-item' + (cn === c.id ? ' on' : '') + (cLocked ? ' paid-locked' : '') + '" data-cos-nc="' + c.id + '"><span class="nc-swatch" style="background:' + c.css + (c.anim ? ';background-size:260% 260%;animation:nameColorFlow ' + c.dur + ' linear infinite' : '') + '">Aa</span><span>' + esc(c.label) + '</span>' + stylePriceMarkup("namecolor", c) + '</button>'; }).join('') + '</div>';
     } else {
       var cg = profileBgId();
-      h += '<div class="cos-grid"><button type="button" class="cos-item' + (!cg ? ' on' : '') + '" data-cos-bg=""><span class="cos-none">Без фона</span></button>' + PROFILE_BG_LIST.map(function(b){ return '<button type="button" class="cos-item bg' + (cg === b.id ? ' on' : '') + '" data-cos-bg="' + b.id + '"><span class="cos-bg prof-bg-theme prof-bg-' + b.id + '">' + esc(b.label) + '</span></button>'; }).join('') + '</div>';
+      h += '<div class="cos-grid"><button type="button" class="cos-item' + (!cg ? ' on' : '') + '" data-cos-bg=""><span class="cos-none">Без фона</span></button>' + PROFILE_BG_LIST.map(function(b){ var gPrice = stylePrice("bg", b), gLocked = gPrice > 0 && !isStyleUnlocked("bg", b.id); return '<button type="button" class="cos-item bg' + (cg === b.id ? ' on' : '') + (gLocked ? ' paid-locked' : '') + '" data-cos-bg="' + b.id + '"><span class="cos-bg prof-bg-theme prof-bg-' + b.id + '">' + esc(b.label) + '</span>' + stylePriceMarkup("bg", b) + '</button>'; }).join('') + '</div>';
     }
     h += '<button class="ghost-btn" id="avClose" style="width:100%;margin-top:12px">Готово</button>';
     body.innerHTML = h;
     body.querySelectorAll("[data-costab]").forEach(function(b){ b.addEventListener("click", function(){ openAvatarPicker(this.dataset.costab); }); });
     body.querySelectorAll("[data-ac]").forEach(function(b){ b.addEventListener("click", function(){ safeSet("dematrix-avatar-color-" + (userNameNow() || "guest"), this.dataset.ac); openAvatarPicker("avatar"); renderProfile(); }); });
-    body.querySelectorAll("[data-av]").forEach(function(b){ b.addEventListener("click", function(){ if(this.classList.contains("locked")){ toast("Аватар откроется на " + avatarById(this.dataset.av).lvl + " уровне", true); return; } safeSet("dematrix-avatar-" + (userNameNow() || "guest"), this.dataset.av); openAvatarPicker("avatar"); renderProfile(); renderUserArea(); toast("Аватар выбран"); }); });
-    function bindCos(attr, kind, msg){ body.querySelectorAll("[" + attr + "]").forEach(function(b){ b.addEventListener("click", function(){ safeSet(cosmeticKey(kind), b.getAttribute(attr) || ""); openAvatarPicker(cosTab); renderProfile(); renderUserArea(); toast(msg); }); }); }
+    body.querySelectorAll("[data-av]").forEach(function(b){ b.addEventListener("click", function(){ if(this.classList.contains("paid-locked")){ openStyleCheckout("avatar", this.dataset.av); return; } if(this.classList.contains("locked")){ toast("Аватар откроется на " + avatarById(this.dataset.av).lvl + " уровне", true); return; } safeSet("dematrix-avatar-" + (userNameNow() || "guest"), this.dataset.av); openAvatarPicker("avatar"); renderProfile(); renderUserArea(); toast("Аватар выбран"); }); });
+    function bindCos(attr, kind, msg){ body.querySelectorAll("[" + attr + "]").forEach(function(b){ b.addEventListener("click", function(){ var id = b.getAttribute(attr) || ""; var storeKind = kind === "bg" ? "profilebg" : kind; if(!id){ safeSet(cosmeticKey(storeKind), ""); openAvatarPicker(cosTab); renderProfile(); renderUserArea(); return; } var it = loveById(profileListByKind(kind), id); var price = stylePrice(kind, it); if(price && !isStyleUnlocked(kind, id)){ openStyleCheckout(kind, id); return; } safeSet(cosmeticKey(storeKind), id); openAvatarPicker(cosTab); renderProfile(); renderUserArea(); toast(msg); }); }); }
     bindCos("data-cos-banner", "banner", "Баннер выбран");
     bindCos("data-cos-frame", "frame", "Рамка выбрана");
     bindCos("data-cos-nc", "namecolor", "Цвет имени выбран");
-    bindCos("data-cos-bg", "profilebg", "Фон профиля выбран");
+    bindCos("data-cos-bg", "bg", "Фон профиля выбран");
     var ac = document.getElementById("avClose");
     if(ac) ac.addEventListener("click", function(){ closeModal("authModal"); });
     openModal("authModal");
