@@ -46,6 +46,8 @@ async function loadDbRemote(){
     ghSha = r.sha;
     if(Array.isArray(r.data.orders)) db.orders = r.data.orders;
     if(r.data.chats && typeof r.data.chats === "object") db.chats = r.data.chats;
+    if(r.data.reviews && typeof r.data.reviews === "object" && !Array.isArray(r.data.reviews)) db.reviews = r.data.reviews;
+    if(r.data.reviewsClearedAt) db.reviewsClearedAt = Number(r.data.reviewsClearedAt) || 0;
     if(r.data.roles && typeof r.data.roles === "object" && !Array.isArray(r.data.roles)) db.roles = r.data.roles;
     if(r.data.rolesSeeded) db.rolesSeeded = true;
     if(r.data.maint && typeof r.data.maint === "object") db.maint = r.data.maint;
@@ -882,7 +884,12 @@ const server = http.createServer(async function(req, res){
     const text = String(body.text || "").trim().replace(/\s+/g, " ").slice(0, 1000);
     const author = String(body.author || "Покупатель").trim().slice(0, 60) || "Покупатель";
     const uid = String(body.uid || "").replace(/\D/g, "").slice(0, 20);
+    const clientTs = Number(body.ts) || 0;
     if(!pid || text.length < 3) return json(res, 400, {error: "bad_review"});
+    /* после общей очистки не принимаем старые отзывы из кэша/очереди старых клиентов */
+    if(db.reviewsClearedAt && (!clientTs || clientTs < Number(db.reviewsClearedAt))){
+      return json(res, 409, {ok: false, error: "stale_review"});
+    }
     if(!db.reviews || typeof db.reviews !== "object") db.reviews = {};
     if(!Array.isArray(db.reviews[pid])) db.reviews[pid] = [];
     const now = Date.now();
