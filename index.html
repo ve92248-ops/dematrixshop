@@ -4381,8 +4381,11 @@ addP("cr","80 гемов",96,199,"gem");
   }
 
   function tgCall(method, payload, attempt){
-    if(method === "getMe" || method === "getWebhookInfo"){
-      return Promise.resolve({ok: tgSrvCfg.configured, description: tgSrvCfg.configured ? "сервер подключён" : "не настроен"});
+    if(method === "getMe"){
+      return Promise.resolve({ok: tgSrvCfg.configured, result: {username: ""}, description: tgSrvCfg.configured ? "сервер подключён" : "не настроен"});
+    }
+    if(method === "getWebhookInfo"){
+      return Promise.resolve({ok: tgSrvCfg.configured, result: {url: ""}, description: tgSrvCfg.configured ? "сервер подключён" : "не настроен"});
     }
     if(method === "getUpdates"){
       /* слушатель Telegram — только сервер, страница получает ответы через SSE */
@@ -5556,11 +5559,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
         '</div>' +
       '</div>' +
       '<div class="adm-sep"></div>' +
-      '<div class="adm-faq-title">Роли</div>' +
       '<div class="adm-tools" style="padding:0;border:none;background:none">' +
-        '<button class="adm-tool" id="admHelperBtn"><span class="ti">&#11088;</span><span class="tt"><b>Префикс Helper</b><small>Выдать или снять по ID аккаунта</small></span><span>&rsaquo;</span></button>' +
-        '<button class="adm-tool" id="admChatsBtn"><span class="ti">&#128172;</span><span class="tt"><b>Обращения покупателей</b><small>' + admStats().chatsCount + ' диалогов</small></span><span>&rsaquo;</span></button>' +
-        '<button class="adm-tool" id="admAppMode"><span class="ti">&#128241;</span><span class="tt"><b>Режим приложения</b><small>Только панель, на весь экран</small></span><span>&rsaquo;</span></button>' +
         '<button class="adm-tool danger" id="admLogout"><span class="ti">&#128682;</span><span class="tt"><b>Выйти из панели</b><small>Быстрый выход администратора</small></span><span>&rsaquo;</span></button>' +
       '</div>';
   }
@@ -6009,15 +6008,16 @@ var ADMIN_PASSWORD = "Dematrix2026";
       if(!TG_CFG.token){ toast("Токен не задан", true); return; }
       tgApi("getMe", {}).then(function(j){
         if(!j || !j.ok){ toast("Токен неверный: " + ((j && j.description) || "ошибка"), true); return; }
-        var bot = j.result.username;
+        var bot = (j.result && j.result.username) || "";
         return tgApi("getWebhookInfo", {}).then(function(w){
           var hook = (w && w.result && w.result.url) ? w.result.url : "";
-          return tgApi("sendMessage", {chat_id: TG_CFG.chat, text: "<b>Диагностика бота</b>\n———————————————\nБот: @" + bot + "\nChat ID: " + TG_CFG.chat + "\nВебхук: " + (hook || "нет (это хорошо)"), parse_mode: "HTML"}).then(function(s){
-            if(s && s.ok) toast("Бот @" + bot + " работает, сообщение отправлено");
-            else toast("Бот @" + bot + ", но доставка не прошла: " + ((s && s.description) || "ошибка"), true);
+          var botLabel = bot ? "Бот @" + bot : "Бот";
+          return tgApi("sendMessage", {chat_id: TG_CFG.chat, text: "<b>Диагностика бота</b>\n———————————————\nБот: " + (bot ? "@" + bot : "подключён") + "\nChat ID: " + TG_CFG.chat + "\nВебхук: " + (hook || "нет (это хорошо)"), parse_mode: "HTML"}).then(function(s){
+            if(s && s.ok) toast(botLabel + " работает, сообщение отправлено");
+            else toast(botLabel + ", но доставка не прошла: " + ((s && s.description) || "ошибка"), true);
           });
         });
-      }).catch(function(){ toast("Нет связи с Telegram", true); });
+      }).catch(function(e){ toast("Нет связи с Telegram: " + (e && e.message ? e.message : "ошибка"), true); });
     });
     var admTgTestBtn = document.getElementById("admTgTest");
     if (admTgTestBtn) admTgTestBtn.addEventListener("click", function(){
@@ -6035,7 +6035,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
         btn.disabled = false;
         btn.textContent = "Проверить связь";
         if(!j || !j.ok){ toast("Бот отвечает, но доставка не прошла: " + ((j && j.description) || "ошибка"), true); return; }
-        toast("Связь установлена: @" + bot + " · " + (Date.now() - started) + " мс");
+        toast("Связь установлена" + (bot ? ": @" + bot : "") + " · " + (Date.now() - started) + " мс");
       }).catch(function(e){
         btn.disabled = false;
         btn.textContent = "Проверить связь";
