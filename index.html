@@ -163,8 +163,10 @@
   .gm-notice-ico{width:38px;height:38px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;background:rgba(255,176,32,.18);color:var(--star);font-size:18px}
   .gm-notice b{display:block;font-size:15px;margin-bottom:3px}
   .gm-notice span{display:block;color:var(--muted);font-size:13px;line-height:1.5}
-  .add.disabled,.add:disabled{opacity:.62;cursor:not-allowed;background:rgba(255,176,32,.12);border-color:rgba(255,176,32,.35);color:var(--star)}
+  .add.disabled,.add:disabled{opacity:.72;cursor:not-allowed;background:rgba(255,176,32,.12);border-color:rgba(255,176,32,.35);color:var(--star)}
   .add.disabled:hover,.add:disabled:hover{background:rgba(255,176,32,.12);border-color:rgba(255,176,32,.35)}
+  .maint-card .row{flex-wrap:wrap;gap:8px}
+  .maint-card .add.disabled{white-space:normal;line-height:1.2;padding:8px 10px;flex:1 1 auto;min-width:0}
   .maint-chip{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:11.5px;font-weight:800;letter-spacing:.2px;color:var(--star);background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.35);border-radius:999px;padding:5px 10px}
   .tile:hover .tile-cover{transform:translateY(-5px);box-shadow:0 18px 42px rgba(0,0,0,.5)}
   .tile-cover>svg,.tile-cover>img.tile-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -2776,7 +2778,7 @@ addP("cr","80 гемов",96,199,"gem");
           '<div class="bulk-name">'+esc(p.name)+owned+'</div>'+
           '<div class="bulk-right"><span class="price">'+money(p.price)+'</span>'+
           (showOld && p.oldPrice ? '<span class="old-price">'+money(p.oldPrice)+'</span>' : '')+'</div>'+
-          (gmP ? '<button class="add bulk-add disabled" disabled aria-label="Технические работы">Технические работы</button>' :
+          (gmP ? '<button class="add bulk-add disabled" disabled aria-label="Технические работы — товар недоступен">Недоступно</button>' :
             '<button class="add bulk-add" data-add="'+p.id+'" aria-label="Купить '+esc(p.name)+'">Купить</button>')+
         '</article>';
       }
@@ -2786,7 +2788,7 @@ addP("cr","80 гемов",96,199,"gem");
         '<h3>'+esc(p.name)+'</h3>'+
         '<div class="row"><div class="price-box"><span class="price">'+money(p.price)+'</span>'+
           (showOld && p.oldPrice ? '<span class="old-price">'+money(p.oldPrice)+'</span>' : '')+'</div>'+
-        (gmP ? '<button class="add disabled" disabled aria-label="Технические работы">Технические работы</button>' :
+        (gmP ? '<button class="add disabled" disabled aria-label="Технические работы — товар недоступен">Недоступно</button>' :
           '<button class="add" data-add="'+p.id+'" aria-label="Добавить '+esc(p.name)+' в корзину">Купить</button>')+'</div>'+
         '<div class="card-rating" data-reviews="'+p.id+'" role="button" tabindex="0" aria-label="Отзывы о '+esc(p.name)+'">'+
           '<span class="stars">'+(rv.length?stars(Math.round(a)):stars(0))+'</span><span>'+(rv.length? a.toFixed(1).replace(".", ",")+" · "+rv.length+" отз." : "нет отзывов")+'</span></div>'+
