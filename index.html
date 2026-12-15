@@ -3037,6 +3037,7 @@ addP("cr","80 гемов",96,199,"gem");
   function robloxAskPass(place, onPass){
     var giveRobux = Number(state.rbOrderRobux || Math.floor((state.rbOrderRub || 0) * robloxRate())) || 0;
     var passRobux = robloxPassPrice(giveRobux);
+    var placeId = place ? String(place.placeId || "") : "";
     var m = rbModalShell("Создание Game-Pass", "Выставите цену на Game-Pass равную <b>" + passRobux + " R$</b> — с учётом комиссии Roblox 30% вы получите <b>" + giveRobux + " R$</b>",
       '<div class="rb-price-box">'+
         '<div class="rb-price-info">'+
@@ -3052,26 +3053,23 @@ addP("cr","80 гемов",96,199,"gem");
         '<li>Откройте Creator Dashboard → <b>Monetization → Passes</b> своего плейса.</li>'+
         '<li>Нажмите «Create a pass», название латиницей (например, <b>Test</b>), нажмите «Create pass».</li>'+
         '<li>В блоке <b>Price</b> укажите цену <b>' + passRobux + ' R$</b> и сохраните.</li>'+
-        '<li>Скопируйте ID геймпасса и вставьте сюда.</li>'+
+        '<li>Вернитесь сюда — мы сами найдём Game-Pass в этом плейсе и проверим цену.</li>'+
       '</ol>'+
-      '<div class="rb-search">'+
-        '<span class="rb-search-ico">'+icon("search")+'</span>'+
-        '<input id="rbPassInput" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Например, 1234567890">'+
-      '</div>'+
       '<div class="err" id="rbPassErr"></div>'+
       '<div id="rbPassFound" class="rb-found"></div>'+
-      '<div class="rb-empty" id="rbPassEmpty">Укажите ID геймпасса после создания</div>'+
+      '<div class="rb-empty" id="rbPassEmpty">Проверяем Game-Pass…</div>'+
       '<div class="rb-step2-act">'+
         '<button type="button" class="rb-ghost" id="rbPassBack">Назад</button>'+
-        '<button type="button" class="rb-next" id="rbPassNext">Проверить и продолжить</button>'+
+        '<button type="button" class="rb-next" id="rbPassNext" disabled>Продолжить</button>'+
       '</div>', "Шаг 3 из 3");
-    var inp = m.box.querySelector("#rbPassInput");
     var err = m.box.querySelector("#rbPassErr");
     var found = m.box.querySelector("#rbPassFound");
     var empty = m.box.querySelector("#rbPassEmpty");
     var next = m.box.querySelector("#rbPassNext");
     var copyBtn = m.box.querySelector("#rbPassCopy");
-    var check = null, timer = null, seq = 0;
+    var check = null, pollTimer = null, seq = 0, stopped = false;
+    var baseIds = null, watchId = "";
+
     function copyPassPrice(btn){
       if(!btn) return;
       var val = String(passRobux);
@@ -3097,115 +3095,128 @@ addP("cr","80 гемов",96,199,"gem");
     }
     if(copyBtn) copyBtn.addEventListener("click", function(){ copyPassPrice(copyBtn); });
 
-    function reset(msg){
-      check = null;
+    function alive(){ return !stopped && m && m.box && m.box.isConnected; }
+    function schedule(ms){
+      if(pollTimer) clearTimeout(pollTimer);
+      pollTimer = setTimeout(poll, ms);
+    }
+    function setWait(msg){
+      if(check) return;
       found.innerHTML = "";
       empty.style.display = "";
-      empty.textContent = msg || "Укажите ID геймпасса после создания";
-      next.disabled = false;
-      next.textContent = "Проверить и продолжить";
+      empty.textContent = msg;
+      next.disabled = true;
+      next.textContent = "Продолжить";
     }
-    var retryLeft = 0;
-    function verify(){
-      var id = String(inp.value || "").replace(/\D/g, "");
-      err.textContent = "";
-      if(!/^\d{6,}$/.test(id)){
-        err.textContent = "ID геймпасса — это число из 6 и более цифр";
+    function renderMiss(np){
+      var gotPrice = Number(np.price) || 0;
+      var saleOff = (np.isForSale === false);
+      var why = saleOff
+        ? "Геймпасс не выставлен на продажу — включите «Item for sale» в настройках пасса."
+        : (gotPrice
+            ? "Сейчас в пассе " + gotPrice + " R$. Исправьте цену и сохраните пасс — проверим автоматически."
+            : "Цена геймпасса не указана. Установите " + passRobux + " R$ в блоке Price и сохраните.");
+      empty.style.display = "none";
+      found.innerHTML = '<div class="rb-pass-miss">'+
+        '<div class="pm-head"><b>'+esc(np.name)+'</b><span>ID '+esc(String(np.id))+'</span></div>'+
+        (saleOff ? '' :
+          '<div class="rb-price-box">'+
+            '<div class="rb-price-info">'+
+              '<div class="rb-price-lbl">Нужная цена в Game-Pass</div>'+
+              '<div class="rb-price-val" style="font-size:22px">' + passRobux + ' R$</div>'+
+              '<div class="rb-place-owner">Сейчас в Roblox: ' + (gotPrice ? (gotPrice + ' R$') : 'не указана') + '</div>'+
+            '</div>'+
+            '<button type="button" class="rb-price-copy" id="rbPassCopyFix" aria-label="Скопировать нужную цену">'+
+              '<span>Скопировать</span>'+
+            '</button>'+
+          '</div>')+
+        '<span class="rb-pass-bad">'+esc(why)+'</span>'+
+        '<span class="pm-wait">Проверяем автоматически…</span>'+
+      '</div>';
+      var fixBtn = found.querySelector("#rbPassCopyFix");
+      if(fixBtn) fixBtn.addEventListener("click", function(){ copyPassPrice(fixBtn); });
+    }
+    function poll(){
+      if(!alive()) return;
+      if(!placeId){
+        setWait("Не удалось определить плейс. Вернитесь назад и выберите плейс.");
         return;
       }
       var my = ++seq;
-      check = null;
-      found.innerHTML = "";
-      empty.style.display = "";
-      empty.textContent = "Проверяем геймпасс...";
-      next.disabled = true;
-      var placeId = place ? place.placeId : "";
-      fetch(API_BASE + "/api/roblox/pass?id=" + id + (placeId ? "&place=" + placeId : ""), {cache: "no-store"})
+      var url = API_BASE + "/api/roblox/placepasses?place=" + encodeURIComponent(placeId) +
+        (watchId ? "&refresh=" + encodeURIComponent(watchId) : "");
+      fetch(url, {cache: "no-store"})
         .then(function(r){ return r.json(); })
         .then(function(j){
-          if(my !== seq) return;
+          if(my !== seq || !alive()) return;
           if(!j || !j.ok){
-            next.disabled = true;
-            empty.style.display = "none";
-            found.innerHTML = '<div class="rb-pass-bad" style="padding:6px 0">Геймпасс не найден. Проверьте ID и что пасс создан в этом плейсе.</div>';
+            if(j && j.error === "busy") setWait("Roblox временно ограничил запросы — проверяем ещё раз…");
+            else setWait("Не удалось проверить геймпасс. Проверяем ещё раз…");
+            schedule(4000);
             return;
           }
-          var it = j.item;
-          var gotPrice = Number(it.price) || 0;
-          var saleOff = (it.isForSale === false);
-          var priceOk = (gotPrice === passRobux) && !saleOff;
-          if(!priceOk){
-            check = null;
-            next.disabled = true;
+          var passes = (j && Array.isArray(j.passes)) ? j.passes : [];
+          if(baseIds === null){
+            baseIds = {};
+            passes.forEach(function(p){ baseIds[String(p.id)] = true; });
+          }
+          var matches = passes.filter(function(p){
+            return Number(p.price) === passRobux && p.isForSale !== false;
+          });
+          if(matches.length){
+            var it = matches[0];
+            check = {id: it.id, name: it.name, price: passRobux, productId: it.productId || null, placeId: placeId ? Number(placeId) : null};
+            watchId = "";
+            err.textContent = "";
+            next.disabled = false;
+            next.textContent = "Продолжить";
             empty.style.display = "none";
-            var why = saleOff
-              ? "Геймпасс не выставлен на продажу — включите «Item for sale» в настройках пасса."
-              : (gotPrice
-                  ? "Сейчас в пассе " + gotPrice + " R$. Исправьте цену и сохраните пасс — проверим автоматически."
-                  : "Цена геймпасса не указана. Установите " + passRobux + " R$ в блоке Price и сохраните.");
-            found.innerHTML = '<div class="rb-pass-miss">'+
-              '<div class="pm-head"><b>'+esc(it.name)+'</b><span>ID '+esc(String(it.assetId))+'</span></div>'+
-              (saleOff ? '' :
-                '<div class="rb-price-box">'+
-                  '<div class="rb-price-info">'+
-                    '<div class="rb-price-lbl">Нужная цена в Game-Pass</div>'+
-                    '<div class="rb-price-val" style="font-size:22px">' + passRobux + ' R$</div>'+
-                    '<div class="rb-place-owner">Сейчас в Roblox: ' + (gotPrice ? (gotPrice + ' R$') : 'не указана') + '</div>'+
-                  '</div>'+
-                  '<button type="button" class="rb-price-copy" id="rbPassCopyFix" aria-label="Скопировать нужную цену">'+
-                    '<span>Скопировать</span>'+
-                  '</button>'+
-                '</div>')+
-              '<span class="rb-pass-bad">'+esc(why)+'</span>'+
-              (retryLeft > 0 && !saleOff ? '<span class="pm-wait">Проверим автоматически через пару секунд…</span>' : '')+
+            found.innerHTML = '<div class="rb-found-item on" style="cursor:default">'+
+              '<div class="rb-found-txt">'+
+                '<b>'+esc(it.name)+'</b>'+
+                '<span>ID '+esc(String(it.id))+' · цена '+passRobux+' R$</span>'+
+                '<span class="rb-pass-ok">Геймпасс найден, выставлен на продажу и цена совпадает</span>'+
+              '</div>'+
+              '<span class="rb-found-ok">'+icon("check")+'</span>'+
             '</div>';
-            var fixBtn = found.querySelector("#rbPassCopyFix");
-            if(fixBtn) fixBtn.addEventListener("click", function(){ copyPassPrice(fixBtn); });
-            if(retryLeft > 0 && !saleOff){
-              retryLeft--;
-              setTimeout(function(){ if(my === seq) verify(); }, 3500);
-            }
+            schedule(3000);
             return;
           }
-          retryLeft = 0;
-          check = {id: it.assetId, name: it.name, price: gotPrice, productId: it.productId, placeId: it.placeId || placeId || null};
-          next.disabled = false;
-          empty.style.display = "none";
-          found.innerHTML = '<div class="rb-found-item on" style="cursor:default">'+
-            '<div class="rb-found-txt">'+
-              '<b>'+esc(it.name)+'</b>'+
-              '<span>ID '+esc(String(it.assetId))+' · цена '+gotPrice+' R$</span>'+
-              '<span class="rb-pass-ok">Геймпасс создан, выставлен на продажу и цена совпадает</span>'+
-            '</div>'+
-            '<span class="rb-found-ok">'+icon("check")+'</span>'+
-          '</div>';
+          check = null;
+          next.disabled = true;
+          next.textContent = "Продолжить";
+          var newOnes = passes.filter(function(p){ return !baseIds[String(p.id)]; });
+          if(newOnes.length){
+            var np = newOnes[0];
+            watchId = String(np.id);
+            renderMiss(np);
+            schedule(2500);
+            return;
+          }
+          watchId = "";
+          setWait("Проверяем Game-Pass… Создайте его в плейсе — найдём автоматически.");
+          schedule(2500);
         })
         .catch(function(){
-          if(my !== seq) return;
-          next.disabled = true;
-          empty.style.display = "none";
-          found.innerHTML = '<div class="rb-pass-bad" style="padding:6px 0">Не удалось проверить геймпасс. Попробуйте ещё раз.</div>';
+          if(my !== seq || !alive()) return;
+          setWait("Не удалось проверить геймпасс. Проверяем ещё раз…");
+          schedule(4000);
         });
     }
-    inp.addEventListener("input", function(){
-      err.textContent = "";
-      this.classList.remove("inp-bad");
-      reset();
-      if(timer) clearTimeout(timer);
-      var v = String(this.value || "").replace(/\D/g, "");
-      if(v.length >= 6){ retryLeft = 3; timer = setTimeout(verify, 500); }
-    });
-    inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); retryLeft = 3; verify(); } });
     m.box.querySelector("#rbPassBack").addEventListener("click", function(){
+      stopped = true;
+      if(pollTimer) clearTimeout(pollTimer);
       m.shut();
     });
     next.addEventListener("click", function(){
-      if(!check){ retryLeft = 3; verify(); return; }
+      if(!check) return;
       var pass = check;
+      stopped = true;
+      if(pollTimer) clearTimeout(pollTimer);
       m.shut();
       onPass(pass);
     });
-    try{ inp.focus(); }catch(e){}
+    poll();
   }
 
   function robloxAskNick(onOk){
