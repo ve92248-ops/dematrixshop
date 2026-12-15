@@ -1622,6 +1622,23 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   .prof-av img.av-face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .prof-av{overflow:visible}
   .prof-av > .av-face{border-radius:50%}
+  .prof-head{position:relative;overflow:hidden;padding:22px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
+  .prof-banner{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.62;display:none;pointer-events:none}
+  .prof-head > *:not(.prof-banner){position:relative;z-index:1}
+  .prof-frame-img{position:absolute;left:-10px;top:-10px;width:calc(100% + 20px);height:calc(100% + 20px);object-fit:contain;pointer-events:none;z-index:4}
+  .prof-av .dev{z-index:6}
+  .cos-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .cos-tab{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:9px;padding:8px 11px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+  .cos-tab.on{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.16)}
+  .cos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px;max-height:360px;overflow-y:auto;padding-right:3px}
+  .cos-item{display:flex;flex-direction:column;gap:5px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:7px;cursor:pointer;color:var(--text);font-family:inherit;font-size:11px}
+  .cos-item.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.14)}
+  .cos-item img{width:100%;height:58px;object-fit:cover;border-radius:8px;display:block;background:#0b1020}
+  .cos-item.frame img{object-fit:contain;background:#141828;padding:3px;height:72px}
+  .cos-item.bg{padding:0;overflow:hidden;gap:0;min-height:78px}
+  .cos-bg{width:100%;height:78px;display:grid;place-items:end center;padding:6px;font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 4px #000}
+  .cos-none{width:100%;height:58px;border-radius:8px;display:grid;place-items:center;background:var(--panel);border:1px dashed var(--line);color:var(--muted);font-size:11px}
+  .nc-swatch{width:100%;height:44px;border-radius:8px;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.65)}
   .av-lvl{font-size:10px;font-weight:800;color:var(--accent2);background:rgba(0,210,168,.14);padding:1px 6px;border-radius:5px}
   .av-name{font-size:11px;line-height:1.25;text-align:center;color:var(--muted);min-height:26px}
   .av-lock{position:absolute;top:6px;right:8px;font-size:11px}
@@ -1680,7 +1697,8 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   <div class="page-view" id="profileView">
     <div class="prof-wrap">
       <button class="prof-back" id="profBack">&#8592; В каталог</button>
-      <div class="prof-head">
+      <div class="prof-head" id="profHead">
+        <div class="prof-banner" id="profBanner" aria-hidden="true"></div>
         <div class="prof-av" id="profAvatar">D<span class="dev" id="profDev">&#128421;</span></div>
         <div>
           <div class="prof-name" id="profName">—</div>
@@ -2788,6 +2806,42 @@ addP("cr","80 гемов",96,199,"gem");
     return list;
   })();
 
+  var BADGE_COLOR_EXTRA = [
+    {id:"color-ruby", label:"Рубиновый"},
+    {id:"color-rosequartz", label:"Розовый кварц"},
+    {id:"color-peach", label:"Персиковый"},
+    {id:"color-coral", label:"Коралловый"},
+    {id:"color-amber", label:"Янтарный"},
+    {id:"color-champagne", label:"Шампань"},
+    {id:"color-lemon", label:"Лимонный"},
+    {id:"color-lime", label:"Лаймовый"},
+    {id:"color-jade", label:"Жадеитовый"},
+    {id:"color-emerald", label:"Изумрудный"},
+    {id:"color-teal", label:"Глубокий тил"},
+    {id:"color-aqua", label:"Аквамариновый"},
+    {id:"color-sky", label:"Небесный"},
+    {id:"color-cobalt", label:"Кобальтовый"},
+    {id:"color-indigo", label:"Индиго"},
+    {id:"color-violet", label:"Аметистовый"},
+    {id:"color-orchid", label:"Орхидейный"},
+    {id:"color-magenta", label:"Маджента"},
+    {id:"color-fuchsia", label:"Фуксия"},
+    {id:"color-raspberry", label:"Малиновый"},
+    {id:"color-wine", label:"Бордо"},
+    {id:"color-bronze", label:"Бронзовый"},
+    {id:"color-copper", label:"Медный"},
+    {id:"color-slate", label:"Аспидный"},
+    {id:"color-steel", label:"Стальной"},
+    {id:"color-graphite", label:"Графитовый"},
+    {id:"color-obsidian", label:"Обсидиановый"},
+    {id:"color-snow", label:"Снежный"},
+    {id:"color-mint", label:"Мятный"},
+    {id:"color-olive", label:"Оливковый"},
+    {id:"color-sand", label:"Песочный"},
+    {id:"color-rosegold", label:"Розовое золото"}
+  ];
+  ADMIN_BADGE_PALETTE = ADMIN_BADGE_PALETTE.concat(BADGE_COLOR_EXTRA);
+
   var BADGE_SEASONAL = [
     {id:"season-newyear", label:"Новый год"},
     {id:"season-christmas", label:"Рождество"},
@@ -2860,7 +2914,39 @@ addP("cr","80 гемов",96,199,"gem");
     {id:"season-summer-beach", label:"Летний пляж"},
     {id:"season-autumn-forest", label:"Осенний лес"},
     {id:"season-winter-frost", label:"Зимний мороз"},
-    {id:"season-holiday-rainbow", label:"Праздничная радуга"}
+    {id:"season-holiday-rainbow", label:"Праздничная радуга"},
+    {id:"season-ny-royal", label:"Новый год Королевский"},
+    {id:"season-ny-frost", label:"Новый год Мороз"},
+    {id:"season-ny-magic", label:"Новый год Магия"},
+    {id:"season-ny-berry", label:"Новый год Ягодный"},
+    {id:"season-xmas-cozy", label:"Рождество Уют"},
+    {id:"season-xmas-evergreen", label:"Рождество Вечнозелёный"},
+    {id:"season-xmas-royal", label:"Рождество Королевский"},
+    {id:"season-xmas-berry", label:"Рождество Ягодный"},
+    {id:"season-hw-witch", label:"Хэллоуин Ведьма"},
+    {id:"season-hw-blood", label:"Хэллоуин Кровь"},
+    {id:"season-hw-phantom", label:"Хэллоуин Призрак"},
+    {id:"season-hw-gold", label:"Хэллоуин Золото"},
+    {id:"season-love-rose", label:"Валентин Роза"},
+    {id:"season-love-cherry", label:"Валентин Вишня"},
+    {id:"season-love-dream", label:"Валентин Мечта"},
+    {id:"season-spring-garden", label:"Весенний сад"},
+    {id:"season-spring-mint", label:"Весенняя мята"},
+    {id:"season-summer-sunset", label:"Летний закат"},
+    {id:"season-summer-ocean", label:"Летний океан"},
+    {id:"season-autumn-maple", label:"Осенний клён"},
+    {id:"season-autumn-wine", label:"Осеннее вино"},
+    {id:"season-winter-ice", label:"Зимний лёд"},
+    {id:"season-winter-night", label:"Зимняя ночь"},
+    {id:"season-bday-candy", label:"День рождения Конфета"},
+    {id:"season-bday-gold", label:"День рождения Блеск"},
+    {id:"season-party-laser", label:"Вечеринка Лазер"},
+    {id:"season-party-aurora", label:"Вечеринка Аврора"},
+    {id:"season-seaside-coral", label:"Морской коралл"},
+    {id:"season-seaside-palm", label:"Пальмы"},
+    {id:"season-school-gold", label:"Школьное золото"},
+    {id:"season-family-heart", label:"Семейное сердце"},
+    {id:"season-holiday-stars", label:"Праздничные звёзды"}
   ];
   var BADGE_GRADIENTS = [
     {id:"grad-rainbow", label:"Радужный"},
@@ -2932,7 +3018,39 @@ addP("cr","80 гемов",96,199,"gem");
     {id:"grad-olive", label:"Олива"},
     {id:"grad-sand", label:"Песок"},
     {id:"grad-terracotta", label:"Терракота"},
-    {id:"grad-brick", label:"Кирпич"}
+    {id:"grad-brick", label:"Кирпич"},
+    {id:"gradx-ruby", label:"Рубиновый градиент"},
+    {id:"gradx-rosegold", label:"Розовое золото"},
+    {id:"gradx-amber", label:"Янтарный градиент"},
+    {id:"gradx-lemon", label:"Лимонный градиент"},
+    {id:"gradx-lime", label:"Лаймовый градиент"},
+    {id:"gradx-jade", label:"Жадеитовый градиент"},
+    {id:"gradx-teal", label:"Тиловый градиент"},
+    {id:"gradx-aqua", label:"Аквамариновый градиент"},
+    {id:"gradx-sky", label:"Небесный градиент"},
+    {id:"gradx-cobalt", label:"Кобальтовый градиент"},
+    {id:"gradx-indigo", label:"Индиго градиент"},
+    {id:"gradx-violet", label:"Фиолетовый градиент"},
+    {id:"gradx-orchid", label:"Орхидейный градиент"},
+    {id:"gradx-fuchsia", label:"Фуксия градиент"},
+    {id:"gradx-raspberry", label:"Малиновый градиент"},
+    {id:"gradx-wine", label:"Винный градиент"},
+    {id:"gradx-bronze", label:"Бронзовый градиент"},
+    {id:"gradx-copper", label:"Медный градиент"},
+    {id:"gradx-steel", label:"Стальной градиент"},
+    {id:"gradx-graphite", label:"Графитовый градиент"},
+    {id:"gradx-obsidian", label:"Обсидиановый градиент"},
+    {id:"gradx-pearl", label:"Жемчужный градиент"},
+    {id:"gradx-champagne", label:"Шампанский градиент"},
+    {id:"gradx-mint", label:"Мятный градиент"},
+    {id:"gradx-emerald", label:"Изумрудный градиент"},
+    {id:"gradx-pine", label:"Хвойный градиент"},
+    {id:"gradx-moss", label:"Моховой градиент"},
+    {id:"gradx-olive", label:"Оливковый градиент"},
+    {id:"gradx-sand", label:"Песочный градиент"},
+    {id:"gradx-terracotta", label:"Терракотовый градиент"},
+    {id:"gradx-brick", label:"Кирпичный градиент"},
+    {id:"gradx-royal", label:"Королевский градиент"}
   ];
   var BADGE_ANIMATED = [
     {id:"anim-aurora-flow", label:"Аврора Поток"},
@@ -2958,7 +3076,23 @@ addP("cr","80 гемов",96,199,"gem");
     {id:"anim-winter-snow", label:"Зимний Снег"},
     {id:"anim-space-stars", label:"Космические Звёзды"},
     {id:"anim-cyberpunk-scan", label:"Киберпанк Скан"},
-    {id:"anim-northern-lights", label:"Северное Сияние"}
+    {id:"anim-northern-lights", label:"Северное Сияние"},
+    {id:"animx-aurora-wave", label:"Сияние Авроры"},
+    {id:"animx-neon-rain", label:"Неоновый дождь"},
+    {id:"animx-gold-rush", label:"Золотая волна"},
+    {id:"animx-ocean-deep", label:"Глубина океана"},
+    {id:"animx-fire-storm", label:"Огненный шторм"},
+    {id:"animx-galaxy-aurora", label:"Галактическая Аврора"},
+    {id:"animx-ice-crystal", label:"Ледяной кристалл"},
+    {id:"animx-sunset-wave", label:"Закатная волна"},
+    {id:"animx-cyber-pulse", label:"Киберпульс"},
+    {id:"animx-valentine-glow", label:"Сияние любви"},
+    {id:"animx-holiday-gold", label:"Праздничное золото"},
+    {id:"animx-frost-wisp", label:"Морозная дымка"},
+    {id:"animx-berry-neon", label:"Ягодный неон"},
+    {id:"animx-forest-mist", label:"Лесной туман"},
+    {id:"animx-candy-twist", label:"Конфетный вихрь"},
+    {id:"animx-space-pulse", label:"Космический пульс"}
   ];
 
   function adminBadgeFile(id){
@@ -7632,20 +7766,30 @@ var ADMIN_PASSWORD = "Dematrix2026";
   }
 
   function renderProfile(){
+    ensureProfileBgStyles();
+    try{
+      var wrapEl = document.querySelector("#profileView .prof-wrap");
+      if(wrapEl){ var bgIdNow = profileBgId(); wrapEl.className = "prof-wrap" + (loveById(PROFILE_BG_LIST, bgIdNow) ? " prof-bg-theme prof-bg-" + bgIdNow : ""); }
+      var bnEl = document.getElementById("profBanner"); var bnNow = loveById(PROFILE_BANNERS, profileBannerId());
+      if(bnEl){ bnEl.style.backgroundImage = bnNow ? 'url("' + bnNow.img + '")' : ""; bnEl.style.display = bnNow ? "block" : "none"; }
+    }catch(e){}
     var name = state.user ? state.user.name : "Гость";
     var initial = (name || "U").trim().charAt(0).toUpperCase();
     var avId = avatarId(), avCol = avatarColor();
     var avBg = avCol ? ("linear-gradient(135deg," + avCol + ",#b9a6a0)") : "";
     var avA = avatarById(avId);
     var avFace = avA.img ? '<img class="av-face" src="' + esc(avA.img) + '" alt="">' : esc(avA.name.charAt(0));
-    document.getElementById("profAvatar").innerHTML = avFace + '<span class="dev ' + userStatus() + '" id="profDev" title="Статус"></span>';
+    var frNow = loveById(PROFILE_FRAMES, profileFrameId());
+    document.getElementById("profAvatar").innerHTML = avFace + '<span class="dev ' + userStatus() + '" id="profDev" title="Статус"></span>' + (frNow ? '<img class="prof-frame-img" src="' + esc(frNow.img) + '" alt="">' : '');
     document.getElementById("profAvatar").style.background = avBg || "";
     var uidNow = myUid();
     var roleNow = roleOf(uidNow);
     var hb = "";
     if(roleNow === "admin"){ hb = '<img src="' + esc(adminBadgeFile(state.adminBadge)) + '" alt="Admin" title="Admin" style="height:40px;vertical-align:middle;margin-left:10px;position:relative;top:-1px">'; }
     else if(roleNow === "helper"){ hb = '<img src="' + esc(helperBadgeFile(state.helperBadge)) + '" alt="Helper" title="Helper" style="height:40px;vertical-align:middle;margin-left:10px;position:relative;top:-1px">'; }
-    document.getElementById("profName").innerHTML = esc(name) + hb;
+    var ncNow = nameColorById(nameColorId()); var ncStyle = "";
+    if(ncNow){ if(ncNow.css.indexOf("linear-gradient") === 0){ ncStyle = ' style="background:' + ncNow.css + ';-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent"'; } else { ncStyle = ' style="color:' + ncNow.css + '"'; } }
+    document.getElementById("profName").innerHTML = '<span id="profNameText"' + ncStyle + '>' + esc(name) + '</span>' + hb;
     try{
       var pidBox = document.getElementById("profDmi");
       if(!pidBox){
@@ -8088,7 +8232,47 @@ function renderProfOrders(purchased){
     openModal("authModal");
   }
 
-  /* ---------- аватары профиля ---------- */
+  /* ---------- аватары и косметика профиля ---------- */
+  var PROFILE_BANNERS = [
+    {id:"aurora", label:"Аврора"}, {id:"neon", label:"Неон"}, {id:"sunset", label:"Закат"}, {id:"ocean", label:"Океан"},
+    {id:"galaxy", label:"Галактика"}, {id:"fire", label:"Пламя"}, {id:"ice", label:"Лёд"}, {id:"gold", label:"Золото"},
+    {id:"rose", label:"Розовый закат"}, {id:"emerald", label:"Изумруд"}, {id:"purple", label:"Фиолет"}, {id:"crimson", label:"Алый"},
+    {id:"midnight", label:"Полночь"}, {id:"sakura", label:"Сакура"}, {id:"cyber", label:"Киберпанк"}, {id:"forest", label:"Лес"},
+    {id:"desert", label:"Пустыня"}, {id:"arctic", label:"Арктика"}, {id:"halloween", label:"Хэллоуин"}, {id:"newyear", label:"Новый год"},
+    {id:"christmas", label:"Рождество"}, {id:"valentine", label:"Валентин"}, {id:"royal", label:"Королевский"}, {id:"metal", label:"Металл"}
+  ].map(function(b){ return {id:b.id, label:b.label, img:"banner-" + b.id + ".png"}; });
+  var PROFILE_FRAMES = PROFILE_BANNERS.map(function(b){ return {id:b.id, label:b.label, img:"frame-" + b.id + ".png"}; });
+  var PROFILE_AVATAR_PACK = [
+    {id:"avp-ruby", label:"Рубин"}, {id:"avp-topaz", label:"Топаз"}, {id:"avp-amber", label:"Янтарь"}, {id:"avp-lemon", label:"Лимон"},
+    {id:"avp-lime", label:"Лайм"}, {id:"avp-emerald", label:"Изумруд"}, {id:"avp-jade", label:"Нефрит"}, {id:"avp-aqua", label:"Аквамарин"},
+    {id:"avp-sapphire", label:"Сапфир"}, {id:"avp-cobalt", label:"Кобальт"}, {id:"avp-indigo", label:"Индиго"}, {id:"avp-violet", label:"Фиолет"},
+    {id:"avp-amethyst", label:"Аметист"}, {id:"avp-magenta", label:"Маджента"}, {id:"avp-rose", label:"Роза"}, {id:"avp-coral", label:"Коралл"},
+    {id:"avp-peach", label:"Персик"}, {id:"avp-gold", label:"Золото"}, {id:"avp-silver", label:"Серебро"}, {id:"avp-platinum", label:"Платина"},
+    {id:"avp-bronze", label:"Бронза"}, {id:"avp-copper", label:"Медь"}, {id:"avp-steel", label:"Сталь"}, {id:"avp-graphite", label:"Графит"},
+    {id:"avp-obsidian", label:"Обсидиан"}, {id:"avp-aurora", label:"Аврора"}, {id:"avp-neon", label:"Неон"}, {id:"avp-cyber", label:"Кибер"},
+    {id:"avp-galaxy", label:"Галактика"}, {id:"avp-sunset", label:"Закат"}, {id:"avp-ocean", label:"Океан"}, {id:"avp-fire", label:"Огонь"},
+    {id:"avp-ice", label:"Лёд"}, {id:"avp-sakura", label:"Сакура"}, {id:"avp-forest", label:"Лес"}, {id:"avp-royal", label:"Корона"}
+  ].map(function(a){ return {id:a.id, name:a.label, lvl:0, img:"avatar-pack-" + a.id + ".png"}; });
+  var NC_SOLIDS = ["#ff3b5c","#ff2e93","#ff6b9d","#ff8a65","#ffb300","#ffd54f","#c6e64a","#58d86a","#2ed3a0","#22d3ee","#38bdf8","#3b82f6","#6366f1","#8b5cf6","#a855f7","#d946ef","#ec4899","#f43f5e","#e11d48","#fb7185","#f97316","#f59e0b","#eab308","#84cc16","#10b981","#14b8a6","#06b6d4","#0ea5e9","#2563eb","#7c3aed","#c084fc","#e5e7eb"];
+  var NC_GRADS = [["#ff5f6d","#ffc371"],["#ff2e93","#ff8a65"],["#f857a6","#ff5858"],["#ff9a9e","#fad0c4"],["#ffd200","#f7971e"],["#f6d365","#fda085"],["#a8e063","#56ab2f"],["#43e97b","#38f9d7"],["#2af598","#009efd"],["#30cfd0","#330867"],["#4facfe","#00f2fe"],["#667eea","#764ba2"],["#6a11cb","#2575fc"],["#8e2de2","#4a00e0"],["#c471f5","#fa71cd"],["#f093fb","#f5576c"],["#e8198b","#c2185b"],["#ff512f","#dd2476"],["#f43f5e","#fb923c"],["#fa709a","#fee140"],["#f6d365","#fda085"],["#f7971e","#ffd200"],["#d4fc79","#96e6a1"],["#84fab0","#8fd3f4"],["#43cea2","#185a9d"],["#1a2980","#26d0ce"],["#2193b0","#6dd5ed"],["#2b5876","#4e4376"],["#4776e6","#8e54e9"],["#9d50bb","#6e48aa"],["#ee9ca7","#ffdde1"],["#bdc3c7","#2c3e50"]];
+  var NAME_COLOR_LIST = NC_SOLIDS.map(function(c,i){ return {id:"nc" + (i+1), label:"Цвет " + (i+1), css:c}; }).concat(NC_GRADS.map(function(g,i){ return {id:"ncg" + (i+1), label:"Градиент " + (i+1), css:"linear-gradient(90deg," + g[0] + "," + g[1] + ")"}; }));
+  var PROFILE_BG_NAMES = ["Аврора","Неон","Закат","Океан","Галактика","Пламя","Лёд","Золото","Розовый закат","Изумруд","Фиолет","Алый","Полночь","Сакура","Киберпанк","Лес","Пустыня","Арктика","Хэллоуин","Новый год","Рождество","Валентин","Королевский","Металл","Янтарь","Лазурь","Изумрудная ночь","Малина","Лаванда","Олива","Бирюза","Корона"];
+  var PROFILE_BG_COLORS = [["#062b2a","#0b6e5a","#3b82f6","#8b5cf6"],["#180033","#7a00b8","#ff2bd6","#00f0ff"],["#280f50","#96286e","#e6643c","#f5b432"],["#062a4a","#0b5e8a","#0ea5c6","#14b8a6"],["#05051e","#280f5a","#8c32a0","#3c96c8"],["#320a0a","#a51a0f","#ea580c","#f59e0b"],["#083344","#0e7490","#38bdf8","#22d3ee"],["#4b2d05","#b97a14","#f5c84a"],["#370f37","#96286e","#f07aa0","#f5b432"],["#052d19","#0c693c","#2db469","#9be6be"],["#1e083c","#731e9b","#eb50c8"],["#370a14","#961923","#eb462d"],["#04081e","#0f1941","#233273","#5a50b4"],["#4b1941","#c84678","#fab4a0"],["#0a0f2c","#122b6b","#7800a0","#00a0b4"],["#0a2819","#14502d","#3c874b","#aad25a"],["#4b3723","#96784b","#dcb982"],["#0b2a5b","#1b5fa8","#5bb8e8","#d4f0ff"],["#2a0b4a","#6b1d8a","#d95400","#f28c00"],["#061b4f","#0b6e8a","#12b8d8"],["#073024","#0e6b3c","#8a1220","#c81e2b"],["#5a0a24","#b0124a","#ff4d8d"],["#190a3c","#5a2d9b","#d9a441"],["#19191e","#414148","#787880","#c8c8d0"],["#3c2305","#b48219","#f5dc6e"],["#050f2d","#0e3a78","#1e8bc8","#8be1f2"],["#041f1a","#0b4a2e","#167a55","#56c596"],["#3c0823","#871446","#d22d6e","#ff7da5"],["#2b1d4a","#54358a","#8e6ac8","#c4a9ec"],["#25280a","#4b5518","#7d8c32","#c1c766"],["#052b32","#0a5863","#0e9aa7","#6be3e0"],["#241243","#5a2a8a","#b8892d","#f5dc6e"]];
+  var PROFILE_BG_LIST = PROFILE_BG_NAMES.map(function(n,i){ return {id:"abg" + (i+1), label:n, c:PROFILE_BG_COLORS[i], dur:(9 + (i % 7) * 2) + "s"}; });
+  function cosmeticKey(type){ return "dematrix-" + type + "-" + (userNameNow() || "guest"); }
+  function profileBannerId(){ try{ return safeGet(cosmeticKey("banner"), "") || ""; }catch(e){ return ""; } }
+  function profileFrameId(){ try{ return safeGet(cosmeticKey("frame"), "") || ""; }catch(e){ return ""; } }
+  function nameColorId(){ try{ return safeGet(cosmeticKey("namecolor"), "") || ""; }catch(e){ return ""; } }
+  function profileBgId(){ try{ return safeGet(cosmeticKey("profilebg"), "") || ""; }catch(e){ return ""; } }
+  function loveById(list, id){ for(var i=0;i<list.length;i++){ if(list[i].id === id) return list[i]; } return null; }
+  function nameColorById(id){ return loveById(NAME_COLOR_LIST, id); }
+  function ensureProfileBgStyles(){
+    if(document.getElementById("profBgStyles")) return;
+    var css = "@keyframes profBgMove{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}@keyframes profBgPulse{0%,100%{filter:brightness(.9);background-position:15% 35%}50%{filter:brightness(1.25);background-position:85% 65%}}@keyframes profBgSweep{0%{background-position:0% 0%}50%{background-position:100% 100%}100%{background-position:0% 0%}}";
+    PROFILE_BG_LIST.forEach(function(b,i){ var an = ["profBgMove","profBgPulse","profBgSweep"][i % 3]; css += ".prof-bg-" + b.id + "{background:linear-gradient(135deg," + b.c.join(",") + ");background-size:330% 330%;animation:" + an + " " + b.dur + " ease infinite;}"; });
+    css += ".prof-wrap.prof-bg-theme{padding-left:14px;padding-right:14px;border-radius:26px}";
+    var st = document.createElement("style"); st.id = "profBgStyles"; st.textContent = css; document.head.appendChild(st);
+  }
   var AVATAR_LIST = [
     {id:"a2",  name:"Сияющий Dematrix",  lvl:0, img:"getVideoPreview.webp"},
     {id:"a3",  name:"Тыква Dematrix",    lvl:0, img:"5f92df9368d754e6e298124bb08fd6d3.png"},
@@ -8120,6 +8304,7 @@ function renderProfOrders(purchased){
     {id:"a29", name:"Выживший Dematrix", lvl:70},
     {id:"a30", name:"Рич Dematrix",      lvl:80}
   ];
+  AVATAR_LIST = AVATAR_LIST.concat(PROFILE_AVATAR_PACK);
   var AVATAR_COLORS = ["#f87171","#fbbf24","#475569","#f472b6","#2dd4bf","#4ade80","#6d28d9","#1f1f26","#64748b","#fb923c","#8b95a5"];
   function userNameNow(){ return (state.user && state.user.name) ? state.user.name : ""; }
   function avatarId(){
@@ -8146,42 +8331,50 @@ function renderProfOrders(purchased){
     var inner = avatarImg(a) ? '<img src="' + esc(a.img) + '" alt="">' : '<b>' + esc(a.name.charAt(0)) + '</b>';
     return '<span class="' + (cls || "prof-av-inner") + '" style="background:' + grad + '">' + inner + '</span>';
   }
-  function openAvatarPicker(){
-    var body = document.getElementById("authBody");
-    var title = document.getElementById("authTitle");
+  var COS_TABS = [["avatar","Аватар"],["banner","Баннер"],["frame","Рамка"],["namecolor","Цвет имени"],["bg","Анимированный фон"]];
+  var cosTab = "avatar";
+  function openAvatarPicker(tab){
+    cosTab = tab || cosTab || "avatar";
+    var body = document.getElementById("authBody"), title = document.getElementById("authTitle");
     if(!body || !title) return;
-    title.textContent = "Цвет и аватар";
-    var cur = avatarId(), curCol = avatarColor(), lvl = userLevel();
-    var h = '<div class="av-sect-title">Цвет</div><div class="av-colors">';
-    AVATAR_COLORS.forEach(function(c){
-      h += '<button class="av-color' + (c === curCol ? " on" : "") + '" data-ac="' + c + '" style="background:' + c + '"></button>';
-    });
-    h += '<button class="av-color av-color-auto' + (!curCol ? " on" : "") + '" data-ac="">Авто</button>';
-    h += '</div><div class="av-sect-title">Аватар</div><div class="av-grid">';
-    AVATAR_LIST.forEach(function(a){
-      var locked = a.lvl > lvl;
-      h += '<button class="av-item' + (a.id === cur ? " on" : "") + (locked ? " locked" : "") + '" data-av="' + a.id + '">' +
-        '<span class="av-circle" style="background:' + (curCol || "#b9a6a0") + '">' + (avatarImg(a) ? '<img src="' + esc(a.img) + '" alt="">' : '<b>' + esc(a.name.charAt(0)) + '</b>') + '</span>' +
-        (a.lvl ? '<span class="av-lvl">' + a.lvl + ' LVL</span>' : '') +
-        '<span class="av-name">' + esc(a.name) + '</span>' +
-        (locked ? '<span class="av-lock">🔒</span>' : '') +
-        '</button>';
-    });
-    h += '</div><button class="ghost-btn" id="avClose" style="width:100%;margin-top:12px">Готово</button>';
+    ensureProfileBgStyles();
+    title.textContent = "Стиль профиля";
+    var h = '<div class="cos-tabs">' + COS_TABS.map(function(t){ return '<button type="button" class="cos-tab' + (cosTab === t[0] ? ' on' : '') + '" data-costab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    if(cosTab === "avatar"){
+      var cur = avatarId(), curCol = avatarColor(), lvl = userLevel();
+      h += '<div class="av-sect-title">Цвет</div><div class="av-colors">';
+      AVATAR_COLORS.forEach(function(c){ h += '<button class="av-color' + (c === curCol ? " on" : "") + '" data-ac="' + c + '" style="background:' + c + '"></button>'; });
+      h += '<button class="av-color av-color-auto' + (!curCol ? " on" : "") + '" data-ac="">Авто</button></div><div class="av-sect-title">Аватар (' + AVATAR_LIST.length + ')</div><div class="av-grid">';
+      AVATAR_LIST.forEach(function(a){
+        var locked = a.lvl > lvl;
+        h += '<button type="button" class="av-item' + (a.id === cur ? " on" : "") + (locked ? " locked" : "") + '" data-av="' + a.id + '">' +
+          '<span class="av-circle" style="background:' + (curCol || "#b9a6a0") + '">' + (avatarImg(a) ? '<img src="' + esc(a.img) + '" alt="">' : '<b>' + esc(a.name.charAt(0)) + '</b>') + '</span>' +
+          (a.lvl ? '<span class="av-lvl">' + a.lvl + ' LVL</span>' : '') + '<span class="av-name">' + esc(a.name) + '</span>' + (locked ? '<span class="av-lock">🔒</span>' : '') + '</button>';
+      });
+      h += '</div>';
+    } else if(cosTab === "banner"){
+      var cb = profileBannerId();
+      h += '<div class="cos-grid"><button type="button" class="cos-item' + (!cb ? ' on' : '') + '" data-cos-banner=""><span class="cos-none">Без баннера</span></button>' + PROFILE_BANNERS.map(function(b){ return '<button type="button" class="cos-item' + (cb === b.id ? ' on' : '') + '" data-cos-banner="' + b.id + '"><img src="' + b.img + '" alt="" loading="lazy"><span>' + esc(b.label) + '</span></button>'; }).join('') + '</div>';
+    } else if(cosTab === "frame"){
+      var cf = profileFrameId();
+      h += '<div class="cos-grid"><button type="button" class="cos-item frame' + (!cf ? ' on' : '') + '" data-cos-frame=""><span class="cos-none">Без рамки</span></button>' + PROFILE_FRAMES.map(function(f){ return '<button type="button" class="cos-item frame' + (cf === f.id ? ' on' : '') + '" data-cos-frame="' + f.id + '"><img src="' + f.img + '" alt="" loading="lazy"><span>' + esc(f.label) + '</span></button>'; }).join('') + '</div>';
+    } else if(cosTab === "namecolor"){
+      var cn = nameColorId();
+      h += '<div class="cos-grid"><button type="button" class="cos-item' + (!cn ? ' on' : '') + '" data-cos-nc=""><span class="cos-none" style="color:var(--text)">Обычный</span></button>' + NAME_COLOR_LIST.map(function(c){ return '<button type="button" class="cos-item' + (cn === c.id ? ' on' : '') + '" data-cos-nc="' + c.id + '"><span class="nc-swatch" style="background:' + c.css + '">Aa</span><span>' + esc(c.label) + '</span></button>'; }).join('') + '</div>';
+    } else {
+      var cg = profileBgId();
+      h += '<div class="cos-grid"><button type="button" class="cos-item' + (!cg ? ' on' : '') + '" data-cos-bg=""><span class="cos-none">Без фона</span></button>' + PROFILE_BG_LIST.map(function(b){ return '<button type="button" class="cos-item bg' + (cg === b.id ? ' on' : '') + '" data-cos-bg="' + b.id + '"><span class="cos-bg prof-bg-theme prof-bg-' + b.id + '">' + esc(b.label) + '</span></button>'; }).join('') + '</div>';
+    }
+    h += '<button class="ghost-btn" id="avClose" style="width:100%;margin-top:12px">Готово</button>';
     body.innerHTML = h;
-    body.querySelectorAll("[data-ac]").forEach(function(b){
-      b.addEventListener("click", function(){
-        try{ safeSet("dematrix-avatar-color-" + (userNameNow() || "guest"), this.dataset.ac); }catch(e){}
-        openAvatarPicker(); renderProfile();
-      });
-    });
-    body.querySelectorAll("[data-av]").forEach(function(b){
-      b.addEventListener("click", function(){
-        if(this.classList.contains("locked")){ toast("Аватар откроется на " + avatarById(this.dataset.av).lvl + " уровне", true); return; }
-        try{ safeSet("dematrix-avatar-" + (userNameNow() || "guest"), this.dataset.av); }catch(e){}
-        openAvatarPicker(); renderProfile(); toast("Аватар выбран");
-      });
-    });
+    body.querySelectorAll("[data-costab]").forEach(function(b){ b.addEventListener("click", function(){ openAvatarPicker(this.dataset.costab); }); });
+    body.querySelectorAll("[data-ac]").forEach(function(b){ b.addEventListener("click", function(){ safeSet("dematrix-avatar-color-" + (userNameNow() || "guest"), this.dataset.ac); openAvatarPicker("avatar"); renderProfile(); }); });
+    body.querySelectorAll("[data-av]").forEach(function(b){ b.addEventListener("click", function(){ if(this.classList.contains("locked")){ toast("Аватар откроется на " + avatarById(this.dataset.av).lvl + " уровне", true); return; } safeSet("dematrix-avatar-" + (userNameNow() || "guest"), this.dataset.av); openAvatarPicker("avatar"); renderProfile(); renderUserArea(); toast("Аватар выбран"); }); });
+    function bindCos(attr, kind, msg){ body.querySelectorAll("[" + attr + "]").forEach(function(b){ b.addEventListener("click", function(){ safeSet(cosmeticKey(kind), b.getAttribute(attr) || ""); openAvatarPicker(cosTab); renderProfile(); renderUserArea(); toast(msg); }); }); }
+    bindCos("data-cos-banner", "banner", "Баннер выбран");
+    bindCos("data-cos-frame", "frame", "Рамка выбрана");
+    bindCos("data-cos-nc", "namecolor", "Цвет имени выбран");
+    bindCos("data-cos-bg", "profilebg", "Фон профиля выбран");
     var ac = document.getElementById("avClose");
     if(ac) ac.addEventListener("click", function(){ closeModal("authModal"); });
     openModal("authModal");
