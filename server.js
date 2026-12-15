@@ -33,6 +33,7 @@ function loadDb(){
     db.maint = {on: false, title: "Идут технические работы", text: "Мы обновляем магазин. Загляните чуть позже — всё вернётся в ближайшее время.", until: null, updated: 0};
   }
   if(!db.gameMaint || typeof db.gameMaint !== "object" || Array.isArray(db.gameMaint)) db.gameMaint = {};
+  if(!db.adminBadge || typeof db.adminBadge !== "string") db.adminBadge = "original";
   if(!db.seq) db.seq = db.orders.length + 1;
   if(!db.tg || typeof db.tg !== "object") db.tg = { token: "", chat: "", supChat: "" };
   // переменные окружения Render приоритетнее файла
@@ -53,6 +54,7 @@ async function loadDbRemote(){
     if(r.data.rolesSeeded) db.rolesSeeded = true;
     if(r.data.maint && typeof r.data.maint === "object") db.maint = r.data.maint;
     if(r.data.gameMaint && typeof r.data.gameMaint === "object" && !Array.isArray(r.data.gameMaint)) db.gameMaint = r.data.gameMaint;
+    if(r.data.adminBadge && typeof r.data.adminBadge === "string") db.adminBadge = r.data.adminBadge;
     if(r.data.seq) db.seq = r.data.seq;
     if(Array.isArray(r.data.orders)) db.seq = Math.max(db.seq, r.data.orders.length + 1);
     if(process.env.TG_TOKEN) db.tg.token = process.env.TG_TOKEN;
@@ -899,6 +901,21 @@ const server = http.createServer(async function(req, res){
     saveDb();
     try{ await ghSaveNow(); }catch(e){}
     return json(res, 200, {ok: true, games: db.gameMaint});
+  }
+
+  /* ---------- цвет плашки Admin ---------- */
+  if(p === "/api/admin-badge" && req.method === "GET"){
+    return json(res, 200, {ok: true, color: db.adminBadge || "original"});
+  }
+  if(p === "/api/admin-badge" && req.method === "POST"){
+    if(!isAdmin(req)) return json(res, 401, {ok: false, error: "unauthorized"});
+    const body = await readBody(req);
+    const color = String(body.color || "").trim().toLowerCase();
+    if(!/^[a-z0-9-]{1,40}$/.test(color)) return json(res, 400, {ok: false, error: "bad_color"});
+    db.adminBadge = color;
+    saveDb();
+    try{ await ghSaveNow(); }catch(e){}
+    return json(res, 200, {ok: true, color: db.adminBadge});
   }
 
   /* ---------- роли: общие для всех браузеров ---------- */
