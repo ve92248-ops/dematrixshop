@@ -5625,7 +5625,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
     var body = document.getElementById("adminBody");
     botApplyRemoteStatuses();
     var st = admStats();
-    var ADM_OK = {overview:1, orders:1, accounts:1, stats:1, chats:1, settings:1};
+    var ADM_OK = {overview:1, orders:1, accounts:1, roles:1, stats:1, chats:1, settings:1};
     if(!ADM_OK[state.admTab]){ state.admTab = "overview"; }
     var tab = state.admTab;
 
@@ -5655,6 +5655,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
       admTabBtn("overview", "Обзор", 0) +
       admTabBtn("orders", "Заказы", st.by.created.length, true) +
       admTabBtn("accounts", "Аккаунты", st.accounts, false) +
+      admTabBtn("roles", "Роли", 0, false) +
       admTabBtn("stats", "Статистика", 0, false) +
       admTabBtn("chats", "Поддержка", st.unread, true) +
       admTabBtn("settings", "Настройки", 0, false) +
@@ -5662,6 +5663,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
 
     if (tab === "orders") h += admViewOrders();
     else if (tab === "accounts") h += renderAccountsBlock().replace(/^<div class="adm-sep"><\/div>/, "");
+    else if (tab === "roles") h += '<div id="admRolesPanel"></div>';
     else if (tab === "stats") h += admViewStats();
     else if (tab === "chats") h += admViewChats();
 
@@ -5670,6 +5672,14 @@ var ADMIN_PASSWORD = "Dematrix2026";
 
     h += '</div>';
     body.innerHTML = h;
+
+    if(tab === "roles"){
+      var rp0 = document.getElementById("admRolesPanel");
+      if(rp0){
+        renderRoleManager(rp0);
+        syncRolesFromServer();
+      }
+    }
 
     if(!body.dataset.admDelegated){
       body.dataset.admDelegated = "1";
@@ -5813,7 +5823,11 @@ var ADMIN_PASSWORD = "Dematrix2026";
       state.admSeenCreated = createdCount;
     }
     var admRefresh = document.getElementById("admRefresh");
-    if (admRefresh) admRefresh.addEventListener("click", function(){ renderAdmin(); toast("Данные обновлены"); });
+    if (admRefresh) admRefresh.addEventListener("click", function(){
+      renderAdmin();
+      if(state.admTab === "roles") syncRolesFromServer();
+      toast("Данные обновлены");
+    });
     var cb = document.getElementById("admChatsBtn");
     if (cb) cb.addEventListener("click", openAdminChats);
     var hb = document.getElementById("admHelperBtn");
@@ -5984,21 +5998,46 @@ var ADMIN_PASSWORD = "Dematrix2026";
 
   function accountsWithIds(){
     var reg = safeGet("dematrix-id-registry", {}) || {};
+    var rm = safeGet("dematrix-roles", {}) || {};
     var list = [];
+    function find(uid){ return list.filter(function(x){ return String(x.uid) === String(uid); })[0]; }
     (accounts || []).forEach(function(a){
-      if(a && a.uid) list.push({uid:a.uid, email:a.email, name:a.name, created:a.created});
+      if(a && a.uid) list.push({uid:a.uid, email:a.email || "", name:a.name || "", created:a.created || 0});
     });
     Object.keys(reg).forEach(function(k){
-      if(!list.some(function(x){ return String(x.uid) === String(k); })){
-        list.push({uid:Number(k), email:(reg[k]||{}).email || "вЂ”", name:"", created:(reg[k]||{}).ts});
+      var hit = find(k);
+      var rv = reg[k] || {};
+      if(!hit){
+        list.push({uid:Number(k), email:rv.email || "—", name:"", created:rv.ts || 0});
+      } else if((!hit.email || hit.email === "—") && rv.email){
+        hit.email = rv.email;
       }
     });
-    return list.sort(function(a,b){ return (b.created||0)-(a.created||0); });
+    Object.keys(rm).forEach(function(k){
+      var rr = rm[k] || {};
+      var hit = find(k);
+      if(!hit){
+        list.push({uid:Number(k), email:rr.email || "—", name:rr.name || "", created:rr.since || rr.updated || 0});
+      } else {
+        if((!hit.email || hit.email === "—") && rr.email) hit.email = rr.email;
+        if(!hit.name && rr.name) hit.name = rr.name;
+      }
+    });
+    function rank(x){
+      var r = roleOf(x.uid);
+      return r === "admin" ? 0 : (r === "helper" ? 1 : 2);
+    }
+    return list.sort(function(a,b){
+      var ra = rank(a), rb = rank(b);
+      if(ra !== rb) return ra - rb;
+      return String(a.name || a.email || a.uid).localeCompare(String(b.name || b.email || b.uid), "ru");
+    });
   }
 
   function openAdminHelper(){
     renderAdminHelper();
     openModal("adminHelperModal");
+    syncRolesFromServer();
   }
 
   var OWNER_ADMIN_IDS = {'970123': true, '955724': true};
@@ -6021,20 +6060,42 @@ var ADMIN_PASSWORD = "Dematrix2026";
     safeSet("dematrix-roles", r);
   }
   function isAdminUid(uid){ return roleOf(uid) === "admin"; }
+  function roleServerSet(uid, role, email, name){
+    return apiFetch("/api/roles/set", {method: "POST", admin: true, body: {
+      uid: String(uid), role: role || null, email: email || "", name: name || ""
+    }});
+  }
+  function refreshAdminRolePanels(){
+    var rp = document.getElementById("admRolesPanel");
+    if(rp) renderRoleManager(rp);
+    var hm = document.getElementById("adminHelperModal");
+    var hp = document.getElementById("adminHelperBody");
+    if(hp && hm && hm.classList.contains("open")) renderRoleManager(hp);
+  }
+  function syncRolesFromServer(cb){
+    apiFetch("/api/roles").then(function(j){
+      if(j && j.roles && typeof j.roles === "object"){
+        safeSet("dematrix-roles", j.roles);
+        try{ renderUserArea(); }catch(e){}
+        try{ renderProfile(); }catch(e){}
+        try{ refreshAdminRolePanels(); }catch(e){}
+      }
+      if(cb) cb(j);
+    });
+  }
 
-  function renderAdminHelper(){
-    var body = document.getElementById("adminHelperBody");
+  function renderRoleManager(body){
     if(!body) return;
     var all = accountsWithIds();
-    var total = Object.keys(safeGet("dematrix-id-registry", {}) || {}).length;
-    if(all.length > total) total = all.length;
+    var total = all.length;
     var admins = 0, helpers = 0;
     all.forEach(function(a){ var r = roleOf(a.uid); if(r === "admin") admins++; else if(r === "helper") helpers++; });
+    var rmNow = safeGet("dematrix-roles", {}) || {};
 
     var h = '<div class="adm-hero" style="margin-bottom:14px">' +
       '<div class="adm-hero-ico"><img src="admin-badge.png" alt="" style="width:30px;height:30px;object-fit:contain"></div>' +
-      '<div><b>Роли и префиксы</b><small>' + admins + ' админ В· ' + helpers + ' хелпер В· ' + total + ' ID</small></div>' +
-      '<span class="adm-live"><i></i>доступ</span>' +
+      '<div><b>Роли и префиксы</b><small>' + admins + ' админ · ' + helpers + ' хелпер · ' + total + ' ID</small></div>' +
+      '<button class="adm-refresh" id="hRefreshBtn" type="button" title="Обновить роли с сервера" aria-label="Обновить роли с сервера">&#8635;</button>' +
     '</div>';
 
     h += '<div class="adm-stats" style="margin-bottom:12px">' +
@@ -6042,22 +6103,31 @@ var ADMIN_PASSWORD = "Dematrix2026";
       '<div class="adm-stat"><b>' + helpers + '</b><small>Хелперов</small></div>' +
     '</div>';
 
-    h += '<div class="adm-faq-title">Выдать по ID</div>' +
+    h += '<div class="adm-faq-title">Выдать роль по ID</div>' +
       '<div class="adm-faq-add">' +
-        '<input class="adm-inp" id="hUidInput" inputmode="numeric" placeholder="ID аккаунта, например 325639">' +
-        '<div class="adm-hint">ID показывается в профиле пользователя.</div>' +
-        '<div class="adm-faq-actions" style="flex-wrap:wrap">' +
-          '<button class="adm-save" id="hGiveBtn">&#11088; Выдать Helper</button>' +
-          '<button class="adm-save" id="aGiveBtn" style="background:rgba(255,92,108,.16);border-color:rgba(255,92,108,.45);color:#ff8f9a">&#128081; Выдать Admin</button>' +
-          '<button class="adm-del" id="hTakeBtn">Снять роль</button>' +
+        '<input class="adm-inp" id="hUidInput" inputmode="numeric" autocomplete="off" placeholder="DematrixID, например 981427">' +
+        '<div class="adm-hint">Роль сохраняется на сервере и начинает действовать во всех браузерах. Аккаунту не обязательно быть в списке ниже.</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' +
+          '<input class="adm-inp" id="hEmailInput" type="email" autocomplete="off" placeholder="Почта (необязательно)" style="flex:1 1 180px;margin:0">' +
+          '<input class="adm-inp" id="hNameInput" type="text" autocomplete="off" placeholder="Имя (необязательно)" style="flex:1 1 150px;margin:0">' +
         '</div>' +
+        '<div class="adm-faq-actions" style="flex-wrap:wrap;margin-top:10px">' +
+          '<button class="adm-save" id="hGiveBtn" type="button">&#11088; Выдать Helper</button>' +
+          '<button class="adm-save" id="aGiveBtn" type="button" style="background:rgba(255,92,108,.16);border-color:rgba(255,92,108,.45);color:#ff8f9a">&#128081; Выдать Admin</button>' +
+          '<button class="adm-del" id="hTakeBtn" type="button">Снять роль</button>' +
+        '</div>' +
+        '<div class="adm-hint" id="hStatusMsg" style="margin-top:10px"></div>' +
       '</div>';
 
-    h += '<div class="adm-sep"></div><div class="adm-faq-title">Список ID аккаунтов</div>';
+    h += '<div class="adm-sep"></div>' +
+      '<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap">' +
+        '<div class="adm-faq-title" style="margin:0">Список аккаунтов и ролей</div>' +
+        '<input class="adm-inp" id="hSearch" autocomplete="off" placeholder="Поиск по ID, имени или почте…" style="max-width:240px;margin:0">' +
+      '</div>';
     if(!all.length){
-      h += '<div class="empty">ID ещё не выданы вЂ” они появятся после регистрации.</div>';
+      h += '<div class="empty">Аккаунтов пока нет. Введите ID выше, чтобы выдать роль вручную.</div>';
     } else {
-      h += '<div class="adm-chat-list">' + all.map(function(a){
+      h += '<div class="adm-chat-list" id="hRoleList">' + all.map(function(a){
         var r = roleOf(a.uid);
         var badge = r === "admin"
           ? '<span class="badge-status" style="background:rgba(255,92,108,.16);color:#ff8f9a">Admin</span>'
@@ -6066,77 +6136,133 @@ var ADMIN_PASSWORD = "Dematrix2026";
             : '<span class="badge-status st-wait">нет</span>');
         var img = r === "admin" ? "admin-badge.png" : "helper-badge.png";
         var op = r ? 1 : 0.25;
-        return '<div class="adm-chat-row" data-hpick="' + a.uid + '">' +
+        var sinceTxt = (r && rmNow[String(a.uid)] && rmNow[String(a.uid)].since) ? (' <small>с ' + fmtAccDate(rmNow[String(a.uid)].since) + '</small>') : '';
+        return '<div class="adm-chat-row" data-hpick="' + a.uid + '" data-hsearch="' + esc((String(a.uid) + ' ' + (a.name || '') + ' ' + (a.email || '')).toLowerCase()) + '">' +
           '<img src="' + img + '" alt="" style="width:26px;height:26px;object-fit:contain;opacity:' + op + '">' +
-          '<div class="r-main"><b>ID ' + a.uid + (a.name ? ' В· ' + esc(a.name) : '') + '</b>' +
-          '<small>' + esc(a.email || "вЂ”") + '</small></div>' +
+          '<div class="r-main"><b>ID ' + a.uid + (a.name ? ' · ' + esc(a.name) : '') + '</b>' +
+          '<small>' + esc(a.email || "—") + '</small>' + sinceTxt + '</div>' +
           badge +
         '</div>';
       }).join("") + '</div>';
     }
     body.innerHTML = h;
 
-    var inp = document.getElementById("hUidInput");
+    var inp = body.querySelector("#hUidInput");
+    var inpEmail = body.querySelector("#hEmailInput");
+    var inpName = body.querySelector("#hNameInput");
+    var statusEl = body.querySelector("#hStatusMsg");
+    var searchInp = body.querySelector("#hSearch");
+    function setRoleStatus(msg, err){
+      if(!statusEl) return;
+      statusEl.textContent = msg || "";
+      statusEl.style.color = err ? "#ff8f9a" : "";
+    }
+    function findAcc(uid){
+      return accountsWithIds().filter(function(a){ return String(a.uid) === String(uid); })[0] || null;
+    }
     body.querySelectorAll("[data-hpick]").forEach(function(row){
-      row.addEventListener("click", function(){ if(inp) inp.value = this.dataset.hpick; });
+      row.addEventListener("click", function(){
+        var uid = this.dataset.hpick;
+        if(inp) inp.value = uid;
+        var acc = findAcc(uid);
+        if(acc){
+          if(inpEmail) inpEmail.value = (acc.email && acc.email !== "—") ? acc.email : "";
+          if(inpName) inpName.value = acc.name || "";
+        }
+        setRoleStatus("Выбран ID " + uid + " — выберите действие", false);
+      });
     });
+    if(searchInp){
+      searchInp.addEventListener("input", function(){
+        var q = String(this.value || "").trim().toLowerCase();
+        body.querySelectorAll("#hRoleList .adm-chat-row").forEach(function(row){
+          row.style.display = (!q || String(row.dataset.hsearch || "").indexOf(q) > -1) ? "" : "none";
+        });
+      });
+    }
     function uidVal(){
       var v = String((inp && inp.value) || "").replace(/\D/g, "");
       if(!v){ toast("Введите ID аккаунта", true); return null; }
-      var exists = accountsWithIds().some(function(a){ return String(a.uid) === v; });
-      if(!exists){ toast("ID " + v + " не найден", true); return null; }
+      if(!/^\d{5,12}$/.test(v)){ toast("DematrixID — от 5 до 12 цифр", true); return null; }
       return v;
     }
-    var give = document.getElementById("hGiveBtn");
+    function applyRole(v, role, okMsg){
+      var acc = findAcc(v);
+      var email = String((inpEmail && inpEmail.value) || (acc && acc.email && acc.email !== "—" ? acc.email : "") || "").trim();
+      var name = String((inpName && inpName.value) || (acc && acc.name) || "").trim();
+      setRoleStatus("Сохраняем роль на сервере…", false);
+      roleServerSet(v, role, email, name).then(function(j){
+        if(!j || !j.ok){
+          var errMsg = j && j.error === "owner_protected"
+            ? "Владельцу сайта нельзя сменить роль"
+            : "Не удалось сохранить роль на сервере" + (j && j.error ? " (" + j.error + ")" : "");
+          setRoleStatus(errMsg, true);
+          toast(errMsg, true);
+          return;
+        }
+        if(j.roles && typeof j.roles === "object"){
+          safeSet("dematrix-roles", j.roles);
+        } else {
+          var r = safeGet("dematrix-roles", {}) || {};
+          r[String(v)] = {role: role, since: Date.now(), email: email, name: name};
+          safeSet("dematrix-roles", r);
+        }
+        if(email){
+          var reg = safeGet("dematrix-id-registry", {}) || {};
+          var cur = reg[String(v)] || {};
+          reg[String(v)] = {email: email, ts: cur.ts || Date.now()};
+          safeSet("dematrix-id-registry", reg);
+        }
+        try{ renderUserArea(); }catch(e){}
+        try{ renderProfile(); }catch(e){}
+        renderRoleManager(body);
+        toast(okMsg + " ID " + v);
+      });
+    }
+    var give = body.querySelector("#hGiveBtn");
     if(give) give.addEventListener("click", function(){
       var v = uidVal(); if(!v) return;
-      setRole(v, "helper");
-      toast("Префикс Helper выдан ID " + v);
-      renderAdminHelper();
+      if(OWNER_ADMIN_IDS[String(v)]){ toast("Это владелец сайта — у него уже Admin", true); return; }
+      applyRole(v, "helper", "Префикс Helper выдан");
     });
-    var agive = document.getElementById("aGiveBtn");
+    var agive = body.querySelector("#aGiveBtn");
     if(agive) agive.addEventListener("click", function(){
       var v = uidVal(); if(!v) return;
-      setRole(v, "admin");
-      toast("Роль Admin выдана ID " + v);
-      renderAdminHelper();
+      applyRole(v, "admin", "Роль Admin выдана");
     });
-    var take = document.getElementById("hTakeBtn");
+    var take = body.querySelector("#hTakeBtn");
     if(take) take.addEventListener("click", function(){
       var v = String((inp && inp.value) || "").replace(/\D/g, "");
       if(!v){ toast("Введите ID аккаунта", true); return; }
+      if(!/^\d{5,12}$/.test(v)){ toast("DematrixID — от 5 до 12 цифр", true); return; }
+      if(OWNER_ADMIN_IDS[String(v)]){ toast("Это владелец сайта — роль изменить нельзя", true); return; }
       var cur = roleOf(v);
       if(!cur){ toast("У этого ID нет роли", true); return; }
-
-      // нельзя снять роль у самого себя
       var selfUid = null;
       try{ selfUid = myUid(); }catch(e){}
-      if(selfUid && String(selfUid) === v){
-        toast("Нельзя снять роль с самого себя", true);
-        return;
-      }
-
-      // нельзя снять роли у владельца из кода
-      if(typeof OWNER_ADMIN_IDS !== "undefined" && OWNER_ADMIN_IDS[String(v)]){
-        toast("Это владелец сайта вЂ” роль изменить нельзя", true);
-        return;
-      }
-
-      // нельзя оставить панель без админов
+      if(selfUid && String(selfUid) === v){ toast("Нельзя снять роль с самого себя", true); return; }
       if(cur === "admin"){
-        var adminsLeft = accountsWithIds().filter(function(a){
-          return String(a.uid) !== v && roleOf(a.uid) === "admin";
-        }).length;
-        if(adminsLeft === 0){
-          toast("Нельзя снять последнего админа", true);
-          return;
-        }
+        var adminsLeft = accountsWithIds().filter(function(a){ return String(a.uid) !== v && roleOf(a.uid) === "admin"; }).length;
+        if(adminsLeft === 0){ toast("Нельзя снять последнего админа", true); return; }
       }
-
-      setRole(v, null);
-      toast("Роль снята с ID " + v);
-      renderAdminHelper();
+      applyRole(v, null, "Роль снята");
     });
+    var refreshBtn = body.querySelector("#hRefreshBtn");
+    if(refreshBtn) refreshBtn.addEventListener("click", function(){
+      setRoleStatus("Обновляем роли с сервера…", false);
+      syncRolesFromServer(function(j){
+        if(j && j.roles){
+          try{ if(document.getElementById("admRolesPanel") === body) renderRoleManager(body); }catch(e){}
+          toast("Роли обновлены с сервера");
+        } else {
+          setRoleStatus("Нет связи с сервером — показаны сохранённые роли", true);
+          toast("Нет связи с сервером", true);
+        }
+      });
+    });
+  }
+  function renderAdminHelper(){
+    renderRoleManager(document.getElementById("adminHelperBody"));
   }
   function openAdminChats(){
     closeModal("adminModal");
@@ -7468,6 +7594,7 @@ function renderProfOrders(purchased){
     reloadPurchased();
     applySettings();
     renderUserArea();
+    try{ syncRolesFromServer(); }catch(e){}
     renderFilters();
     renderGrid();
     renderPromo();
