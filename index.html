@@ -2062,6 +2062,7 @@ addP("cr","80 гемов",96,199,"gem");
     reviews: {},
     gameMaint: {},
     adminBadge: "original",
+    helperBadge: "original",
     activeCat: "",
     openGame: null,
     gameIds: {},
@@ -2110,6 +2111,7 @@ addP("cr","80 гемов",96,199,"gem");
     state.reviews = stored || JSON.parse(JSON.stringify(SEED_REVIEWS));
     state.gameMaint = safeGet("dematrix-game-maint", {}) || {};
     state.adminBadge = safeGet("dematrix-admin-badge", "original") || "original";
+    state.helperBadge = safeGet("dematrix-helper-badge", "original") || "original";
     state.purchased = safeGet("dematrix-purchased-" + userKey(), {}) || {};
     var bal = safeGet("dematrix-balance-" + userKey(), null);
     state.balance = (typeof bal === "number") ? bal : 10000;
@@ -2793,6 +2795,31 @@ addP("cr","80 гемов",96,199,"gem");
         state.adminBadge = j.color;
         safeSet("dematrix-admin-badge", state.adminBadge);
         try{ renderProfile(); renderUserArea(); }catch(e){}
+      }
+      return j;
+    }).catch(function(){ return null; });
+  }
+
+  var HELPER_BADGE_PALETTE = ADMIN_BADGE_PALETTE.map(function(c){
+    if(c.id === "original") return {id:"original", label:"Чёрный (оригинал)"};
+    return c;
+  });
+  function helperBadgeFile(id){
+    id = String(id || "original");
+    if(id === "original") return "helper-badge.png?v=black1";
+    return "helper-badge-" + id + ".png";
+  }
+  function helperBadgeLabel(id){
+    id = String(id || "original");
+    for(var i=0;i<HELPER_BADGE_PALETTE.length;i++){ if(HELPER_BADGE_PALETTE[i].id === id) return HELPER_BADGE_PALETTE[i].label; }
+    return id;
+  }
+  function loadRemoteHelperBadge(){
+    return apiFetch("/api/helper-badge").then(function(j){
+      if(j && j.ok && j.color){
+        state.helperBadge = j.color;
+        safeSet("dematrix-helper-badge", state.helperBadge);
+        try{ renderProfile(); renderUserArea(); refreshAdminRolePanels(); }catch(e){}
       }
       return j;
     }).catch(function(){ return null; });
@@ -5840,6 +5867,22 @@ var ADMIN_PASSWORD = "Dematrix2026";
         }).join('') + '</div>' +
       '</div>' +
       '<div class="adm-sep"></div>' +
+      '<div class="adm-maint-card">' +
+        '<div class="adm-maint-head">' +
+          '<div class="adm-maint-ico" aria-hidden="true"><img src="' + esc(helperBadgeFile(state.helperBadge)) + '" alt="" style="width:34px;height:34px;object-fit:contain"></div>' +
+          '<div class="adm-maint-headmain">' +
+            '<div class="adm-maint-headrow"><b>Цвет плашки Helper</b><span class="adm-maint-pill on"><i></i>' + esc(helperBadgeLabel(state.helperBadge)) + '</span></div>' +
+            '<small>Все 64 варианта: 14 готовых цветов, 48 оттенков, оригинальный чёрный и прозрачный фон. Выбранный цвет применяется к плашке Helper на сайте.</small>' +
+          '</div>' +
+        '</div>' +
+        '<div class="adm-color-grid">' + HELPER_BADGE_PALETTE.map(function(c){
+          return '<button type="button" class="adm-color-item' + (state.helperBadge === c.id ? ' on' : '') + '" data-helper-badge="' + esc(c.id) + '" title="' + esc(c.label) + '">' +
+            '<span class="adm-color-prev"><img src="' + esc(helperBadgeFile(c.id)) + '" alt=""></span>' +
+            '<span class="adm-color-name">' + esc(c.label) + '</span>' +
+          '</button>';
+        }).join('') + '</div>' +
+      '</div>' +
+      '<div class="adm-sep"></div>' +
       '<div class="adm-tools" style="padding:0;border:none;background:none">' +
         '<button class="adm-tool danger" id="admLogout"><span class="ti">&#128682;</span><span class="tt"><b>Выйти из панели</b><small>Быстрый выход администратора</small></span><span>&rsaquo;</span></button>' +
       '</div>';
@@ -6320,6 +6363,29 @@ var ADMIN_PASSWORD = "Dematrix2026";
         });
       });
     });
+    // цвет плашки Helper
+    body.querySelectorAll("[data-helper-badge]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var color = btn.dataset.helperBadge;
+        if(state.helperBadge === color) return;
+        btn.disabled = true;
+        apiFetch("/api/helper-badge", {method: "POST", admin: true, body: {color: color}}).then(function(j){
+          if(j && j.ok){
+            state.helperBadge = j.color || color;
+            safeSet("dematrix-helper-badge", state.helperBadge);
+            renderAdmin();
+            try{ renderProfile(); renderUserArea(); refreshAdminRolePanels(); }catch(e){}
+            toast("Цвет плашки Helper: " + helperBadgeLabel(state.helperBadge));
+          } else {
+            btn.disabled = false;
+            toast("Не удалось сохранить цвет плашки Helper", true);
+          }
+        }).catch(function(){
+          btn.disabled = false;
+          toast("Не удалось сохранить цвет плашки Helper", true);
+        });
+      });
+    });
 
     // Telegram
     var admTgSaveBtn = document.getElementById("admTgSave");
@@ -6751,7 +6817,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
           : (r === "helper"
             ? '<span class="badge-status st-ok">Helper</span>'
             : '<span class="badge-status st-wait">нет</span>');
-        var img = r === "admin" ? adminBadgeFile(state.adminBadge) : "helper-badge.png?v=black1";
+        var img = r === "admin" ? adminBadgeFile(state.adminBadge) : helperBadgeFile(state.helperBadge);
         var op = r ? 1 : 0.25;
         var tgTxt = r === "helper" ? (' · TG: ' + (rec.tgChatId ? esc(rec.tgChatId) : 'не привязан')) : '';
         var sinceTxt = (r && rec.since) ? (' <small>с ' + fmtAccDate(rec.since) + '</small>') : '';
@@ -7337,7 +7403,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
     var roleNow = roleOf(uidNow);
     var hb = "";
     if(roleNow === "admin"){ hb = '<img src="' + esc(adminBadgeFile(state.adminBadge)) + '" alt="Admin" title="Admin" style="height:40px;vertical-align:middle;margin-left:10px;position:relative;top:-1px">'; }
-    else if(roleNow === "helper"){ hb = '<img src="helper-badge.png?v=black1" alt="Helper" title="Helper" style="height:40px;vertical-align:middle;margin-left:10px;position:relative;top:-1px">'; }
+    else if(roleNow === "helper"){ hb = '<img src="' + esc(helperBadgeFile(state.helperBadge)) + '" alt="Helper" title="Helper" style="height:40px;vertical-align:middle;margin-left:10px;position:relative;top:-1px">'; }
     document.getElementById("profName").innerHTML = esc(name) + hb;
     try{
       var pidBox = document.getElementById("profDmi");
@@ -8230,6 +8296,7 @@ function renderProfOrders(purchased){
     renderUserArea();
     try{ syncRolesFromServer(); }catch(e){}
     try{ loadRemoteAdminBadge(); }catch(e){}
+    try{ loadRemoteHelperBadge(); }catch(e){}
     renderFilters();
     renderGrid();
     renderPromo();
