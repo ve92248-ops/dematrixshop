@@ -23,6 +23,12 @@ function loadDb(){
   if(!Array.isArray(db.orders)) db.orders = [];
   if(!db.reviews || typeof db.reviews !== "object" || Array.isArray(db.reviews)) db.reviews = {};
   if(!db.chats || typeof db.chats !== "object") db.chats = {};
+  if(!db.roles || typeof db.roles !== "object" || Array.isArray(db.roles)) db.roles = {};
+  if(!db.rolesSeeded){
+    if(!db.roles["981427"]) db.roles["981427"] = {role: "helper", since: Date.now(), email: "drugp928@gmail.com", name: "Dertosert"};
+    db.rolesSeeded = true;
+    try{ fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2), "utf8"); }catch(e){}
+  }
   if(!db.seq) db.seq = db.orders.length + 1;
   if(!db.tg || typeof db.tg !== "object") db.tg = { token: "", chat: "", supChat: "" };
   // переменные окружения Render приоритетнее файла
@@ -37,6 +43,8 @@ async function loadDbRemote(){
     ghSha = r.sha;
     if(Array.isArray(r.data.orders)) db.orders = r.data.orders;
     if(r.data.chats && typeof r.data.chats === "object") db.chats = r.data.chats;
+    if(r.data.roles && typeof r.data.roles === "object" && !Array.isArray(r.data.roles)) db.roles = r.data.roles;
+    if(r.data.rolesSeeded) db.rolesSeeded = true;
     if(r.data.seq) db.seq = r.data.seq;
     if(Array.isArray(r.data.orders)) db.seq = Math.max(db.seq, r.data.orders.length + 1);
     if(process.env.TG_TOKEN) db.tg.token = process.env.TG_TOKEN;
@@ -789,6 +797,36 @@ const server = http.createServer(async function(req, res){
 
   if(p === "/api/gh/status" && req.method === "GET"){
     return json(res, 200, {enabled: !!GH_TOKEN, repo: GH_REPO, orders: db.orders.length, sha: ghSha ? ghSha.slice(0,7) : ""});
+  }
+
+  /* ---------- роли: общие для всех браузеров ---------- */
+  if(p === "/api/roles" && req.method === "GET"){
+    if(!db.roles || typeof db.roles !== "object" || Array.isArray(db.roles)) db.roles = {};
+    return json(res, 200, {ok: true, roles: db.roles});
+  }
+  if(p === "/api/roles/set" && req.method === "POST"){
+    if(!isAdmin(req)) return json(res, 401, {ok: false, error: "unauthorized"});
+    const body = await readBody(req);
+    const uid = String(body.uid || "").replace(/\D/g, "");
+    if(!/^\d{5,12}$/.test(uid)) return json(res, 400, {ok: false, error: "bad_uid"});
+    const rawRole = body.role;
+    const role = (rawRole === "helper" || rawRole === "admin") ? rawRole : null;
+    if(!db.roles || typeof db.roles !== "object" || Array.isArray(db.roles)) db.roles = {};
+    const PROTECTED = {"970123": true, "955724": true};
+    const prev = db.roles[uid] || {};
+    if(PROTECTED[uid] && role !== "admin"){
+      return json(res, 400, {ok: false, error: "owner_protected", roles: db.roles});
+    }
+    const email = String(body.email || prev.email || "").trim().slice(0, 120);
+    const name = String(body.name || prev.name || "").trim().slice(0, 80);
+    if(role){
+      db.roles[uid] = {role: role, since: Number(prev.since) || Date.now(), updated: Date.now(), email: email, name: name};
+    } else {
+      db.roles[uid] = {role: null, since: Number(prev.since) || Date.now(), updated: Date.now(), email: email, name: name};
+    }
+    saveDb();
+    try{ await ghSaveNow(); }catch(e){}
+    return json(res, 200, {ok: true, uid: uid, role: role, roles: db.roles});
   }
 
   /* ---------- отзывы: общие для всех ---------- */
