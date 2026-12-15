@@ -444,6 +444,35 @@
     '</article>';
   }
 
+  function captureDrafts(){
+    var drafts = {};
+    var forms = metersEl.querySelectorAll("form.m-read");
+    for(var i = 0; i < forms.length; i++){
+      var f = forms[i];
+      var mid = f.getAttribute("data-form");
+      if(!mid) continue;
+      var vInp = f.querySelector(".in-val");
+      var dInp = f.querySelector(".in-date");
+      drafts[mid] = {
+        val: vInp ? vInp.value : "",
+        date: dInp ? dInp.value : ""
+      };
+    }
+    return drafts;
+  }
+  function restoreDrafts(drafts){
+    var forms = metersEl.querySelectorAll("form.m-read");
+    for(var i = 0; i < forms.length; i++){
+      var f = forms[i];
+      var d = drafts[f.getAttribute("data-form")];
+      if(!d) continue;
+      var vInp = f.querySelector(".in-val");
+      var dInp = f.querySelector(".in-date");
+      if(vInp && d.val) vInp.value = d.val;
+      if(dInp && d.date) dInp.value = d.date;
+    }
+  }
+
   function render(){
     emptyEl.style.display = meters.length ? "none" : "";
     var readTitle = $("readTitle");
@@ -454,6 +483,7 @@
       var r = (m.room === "Кухня" || m.room === "Ванна") ? m.room : "Без раздела";
       groups[r].push(m);
     });
+    var drafts = captureDrafts();
     metersEl.innerHTML = rooms.map(function(r){
       if(!groups[r].length) return "";
       return '<section class="room-group" data-room="' + esc(r) + '">' +
@@ -461,6 +491,7 @@
         groups[r].map(renderCard).join("") +
       '</section>';
     }).join("");
+    restoreDrafts(drafts);
   }
 
   function openMeterModal(meterId){
@@ -515,6 +546,7 @@
       if(!confirm("За " + fmtDate(date) + " уже есть показание " + fmtNum(sameDate.value) + ". Заменить его на " + fmtNum(val) + "?")) return;
       sameDate.value = val;
       sameDate.added = Date.now();
+      valInp.value = "";
       save();
       render();
       return;
@@ -529,6 +561,7 @@
       if(!confirm("Новое показание (" + fmtNum(val) + ") меньше предыдущего (" + fmtNum(m.last) + "). Точно записать?")) return;
     }
     m.readings.push({id: uid(), value: val, date: date, added: Date.now()});
+    valInp.value = "";
     save();
     render();
   }
