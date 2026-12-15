@@ -687,6 +687,57 @@
   .adm-empty b{display:block;color:var(--text);font-size:14px;margin-bottom:5px}
   .adm-search{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 13px;font-size:13.5px;font-family:inherit;outline:none;margin-bottom:10px}
   .adm-search:focus{border-color:var(--accent)}
+  .sup-wrap{display:flex;flex-direction:column;gap:12px}
+  .sup-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,rgba(var(--accent-rgb),.22),rgba(0,210,168,.10));border:1px solid rgba(var(--accent-rgb),.3);border-radius:16px;padding:16px}
+  .sup-hero::after{content:"";position:absolute;width:140px;height:140px;border-radius:50%;right:-60px;top:-75px;background:radial-gradient(circle,rgba(var(--accent-rgb),.28),transparent 68%);pointer-events:none}
+  .sup-hero-ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;background:linear-gradient(135deg,var(--accent),#8b7bf0);color:#fff;box-shadow:0 8px 20px rgba(var(--accent-rgb),.28)}
+  .sup-hero-main{flex:1;min-width:0;position:relative;z-index:1}
+  .sup-hero-title{font-size:15px;font-weight:800;letter-spacing:-.2px;margin-bottom:3px}
+  .sup-hero-sub{font-size:11.5px;line-height:1.5;color:var(--muted)}
+  .sup-tg{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.12);white-space:nowrap;position:relative;z-index:1}
+  .sup-tg::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 7px currentColor}
+  .sup-tg.on{color:var(--accent2);border-color:rgba(0,210,168,.3);background:rgba(0,210,168,.1)}
+  .sup-tg.off{color:var(--muted)}
+  .sup-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .sup-stat{display:flex;align-items:flex-start;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+  .sup-stat-ico{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;background:rgba(var(--accent-rgb),.14);color:var(--accent2)}
+  .sup-stat-ico.chats{background:rgba(var(--accent-rgb),.16);color:#b8adff}
+  .sup-stat-ico.unread{background:rgba(255,200,87,.14);color:var(--star)}
+  .sup-stat-ico.tg{background:rgba(42,171,238,.14);color:#55c6ff}
+  .sup-stat-lbl{font-size:10.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+  .sup-stat-val{font-size:22px;font-weight:800;line-height:1.1;margin-top:3px}
+  .sup-stat-val.sm{font-size:14px;margin-top:6px}
+  .sup-stat-sub{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.35}
+  .sup-stat.warn .sup-stat-val{color:var(--star)}
+  .sup-stat.ok .sup-stat-val{color:var(--accent2)}
+  .sup-recent-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 2px 0;font-size:12.5px}
+  .sup-recent-head span{font-size:11.5px;color:var(--muted)}
+  .sup-recent{display:flex;flex-direction:column;gap:8px}
+  .sup-chat{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--text);cursor:pointer;font-family:inherit;transition:.15s}
+  .sup-chat:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .sup-chat-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0b0e1a;font-size:13px;font-weight:800;flex:0 0 auto}
+  .sup-chat-main{flex:1;min-width:0}
+  .sup-chat-main b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sup-chat-main small{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .sup-chat-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}
+  .sup-chat-side small{font-size:10px;color:var(--muted)}
+  .sup-chat-un{min-width:18px;height:18px;padding:0 5px;border-radius:99px;display:grid;place-items:center;background:var(--star);color:#1a1a1a;font-size:10px;font-weight:800}
+  .sup-more-note{font-size:11px;color:var(--muted);text-align:center}
+  .sup-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:24px 16px;background:var(--panel2);border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:12.5px}
+  .sup-empty-ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.12);color:var(--accent2);margin-bottom:4px}
+  .sup-empty b{color:var(--text);font-size:13.5px}
+  .sup-open-btn{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:none;border-radius:14px;padding:13px 15px;cursor:pointer;font-family:inherit;background:linear-gradient(135deg,var(--accent),#8b7bf0 55%,var(--accent2));color:#fff;box-shadow:0 10px 24px rgba(var(--accent-rgb),.28);transition:.15s}
+  .sup-open-btn:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(var(--accent-rgb),.36)}
+  .sup-open-ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.18);flex:0 0 auto}
+  .sup-open-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+  .sup-open-btn b{font-size:13.5px}
+  .sup-open-btn small{font-size:11px;opacity:.86;margin-top:2px}
+  .sup-open-arrow{font-size:20px;line-height:1;opacity:.85}
+  @media(max-width:520px){.sup-stats{grid-template-columns:1fr}.sup-hero{padding:14px}}
+  body.theme-light .sup-hero{background:linear-gradient(135deg,rgba(108,92,231,.10),rgba(0,170,140,.08));border-color:rgba(108,92,231,.22)}
+  body.theme-light .sup-tg{background:rgba(255,255,255,.6)}
+  body.theme-light .sup-stat,body.theme-light .sup-chat,body.theme-light .sup-empty{background:#f2f5fb;border-color:#dfe4f0}
+  body.theme-light .sup-chat:hover{border-color:var(--accent)}
 
   /* admin chats */
   .adm-chat-list{display:flex;flex-direction:column;gap:8px}
@@ -5567,17 +5618,44 @@ var ADMIN_PASSWORD = "Dematrix2026";
   /* ================= ADMIN: поддержка ================= */
   function admViewChats(){
     var st = admStats();
-    var h = '<div class="adm-kpis">' +
-      '<div class="adm-kpi"><div class="lbl">Диалогов</div><div class="val">' + st.chatsCount + '</div></div>' +
-      '<div class="adm-kpi ok"><div class="lbl">Непрочитано</div><div class="val">' + st.unread + '</div></div>' +
-      '<div class="adm-kpi"><div class="lbl">Поддержка TG</div><div class="val" style="font-size:16px">' + (TG_CFG.token ? "подключена" : "нет") + '</div></div>' +
+    var chats = adminChats() || {};
+    var keys = Object.keys(chats).sort(function(a,b){ return (Number(chats[b] && chats[b].updated) || 0) - (Number(chats[a] && chats[a].updated) || 0); });
+    var totalMsgs = 0;
+    keys.forEach(function(k){ totalMsgs += Array.isArray(chats[k] && chats[k].msgs) ? chats[k].msgs.length : 0; });
+    var tgOn = !!(TG_CFG.token && TG_CFG.chat);
+    var h = '<div class="sup-wrap">';
+    h += '<div class="sup-hero">' +
+      '<div class="sup-hero-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 8.5h10M7 12h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>' +
+      '<div class="sup-hero-main"><div class="sup-hero-title">Поддержка покупателей</div>' +
+      '<div class="sup-hero-sub">' + (st.chatsCount ? 'Диалоги с сайта и уведомления в Telegram — отвечайте покупателям в пару кликов.' : 'Когда покупатель напишет в чат, обращение появится здесь.') + '</div></div>' +
+      '<span class="sup-tg ' + (tgOn ? 'on' : 'off') + '">Telegram ' + (tgOn ? 'подключён' : 'не настроен') + '</span>' +
     '</div>';
-    if (!st.chatsCount) {
-      h += '<div class="adm-empty"><b>Обращений пока нет</b>Когда покупатель напишет в чат на сайте, диалог появится здесь.</div>';
+    h += '<div class="sup-stats">' +
+      '<div class="sup-stat"><span class="sup-stat-ico chats" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><div><div class="sup-stat-lbl">Диалогов</div><div class="sup-stat-val">' + st.chatsCount + '</div><div class="sup-stat-sub">в поддержке</div></div></div>' +
+      '<div class="sup-stat ' + (st.unread ? 'warn' : 'ok') + '"><span class="sup-stat-ico unread" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 3a6 6 0 0 0-6 6c0 4.5-2 5.5-2 7h16c0-1.5-2-2.5-2-7a6 6 0 0 0-6-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 20h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><div><div class="sup-stat-lbl">Непрочитано</div><div class="sup-stat-val">' + st.unread + '</div><div class="sup-stat-sub">' + (st.unread ? 'ждут ответа' : 'всё прочитано') + '</div></div></div>' +
+      '<div class="sup-stat ' + (tgOn ? 'ok' : '') + '"><span class="sup-stat-ico tg" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M21.9 4.1 2.6 11.6c-1.2.5-1.2 1.2-.2 1.5l4.9 1.5 1.9 5.8c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.5-2.4 4.9 3.6c.9.5 1.5.2 1.7-.8l3.2-15.1c.3-1.3-.5-1.9-1.4-1.9z" fill="currentColor"/></svg></span><div><div class="sup-stat-lbl">Telegram</div><div class="sup-stat-val sm">' + (tgOn ? 'Подключён' : 'Не настроен') + '</div><div class="sup-stat-sub">' + (tgOn ? 'уведомления приходят в чат' : 'чат на сайте работает') + '</div></div></div>' +
+    '</div>';
+    if (!keys.length) {
+      h += '<div class="sup-empty"><div class="sup-empty-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div><b>Обращений пока нет</b><span>Когда покупатель напишет в чат на сайте, диалог появится здесь.</span></div>';
     } else {
-      h += '<div class="adm-empty" style="border-style:solid"><b>' + st.chatsCount + ' диалогов' + (st.unread ? ', ' + st.unread + ' новых' : ', все прочитаны') + '</b>Откройте список, чтобы ответить покупателям.</div>';
+      h += '<div class="sup-recent-head"><b>Последние обращения</b><span>' + st.chatsCount + ' ' + plural(st.chatsCount, 'диалог', 'диалога', 'диалогов') + ' · ' + totalMsgs + ' ' + plural(totalMsgs, 'сообщение', 'сообщения', 'сообщений') + '</span></div>';
+      h += '<div class="sup-recent">' + keys.slice(0, 3).map(function(k){
+        var c = chats[k] || {};
+        var msgs = Array.isArray(c.msgs) ? c.msgs : [];
+        var un = msgs.filter(function(m){ return m.from === 'user' && !m.read; }).length;
+        var last = msgs.length ? msgs[msgs.length - 1] : null;
+        var name = c.name || k;
+        var initial = String(name || '?').trim().charAt(0).toUpperCase() || '?';
+        return '<button type="button" class="sup-chat" data-sup-chat="' + esc(k) + '">' +
+          '<span class="sup-chat-av" aria-hidden="true">' + esc(initial) + '</span>' +
+          '<span class="sup-chat-main"><b>' + esc(name) + '</b><small>' + esc(last ? (String(last.text || '').length > 48 ? String(last.text || '').slice(0, 48) + '…' : String(last.text || '')) : 'Сообщений пока нет') + '</small></span>' +
+          '<span class="sup-chat-side">' + (un ? '<span class="sup-chat-un">' + un + '</span>' : '') + (c.updated ? '<small>' + esc(fmtDate(c.updated)) + '</small>' : '') + '</span>' +
+        '</button>';
+      }).join('') + '</div>';
+      if (keys.length > 3) h += '<div class="sup-more-note">Ещё диалогов: ' + (keys.length - 3) + '</div>';
     }
-    h += '<button class="primary-btn" id="admChatsBtn" style="width:100%;margin-top:12px">Открыть обращения</button>';
+    h += '<button class="sup-open-btn" id="admChatsBtn" type="button"><span class="sup-open-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span class="sup-open-txt"><b>Открыть обращения</b><small>' + (st.unread ? 'Есть новые сообщения — ' + st.unread : 'Все диалоги и ответы покупателям') + '</small></span><span class="sup-open-arrow" aria-hidden="true">›</span></button>';
+    h += '</div>';
     return h;
   }
 
@@ -6063,6 +6141,12 @@ var ADMIN_PASSWORD = "Dematrix2026";
     });
     var cb = document.getElementById("admChatsBtn");
     if (cb) cb.addEventListener("click", openAdminChats);
+    body.querySelectorAll("[data-sup-chat]").forEach(function(row){
+      row.addEventListener("click", function(){
+        state.admChatKey = this.dataset.supChat;
+        openAdminChats();
+      });
+    });
     var hb = document.getElementById("admHelperBtn");
     if (hb) hb.addEventListener("click", openAdminHelper);
     var appM = document.getElementById("admAppMode");
