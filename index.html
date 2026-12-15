@@ -1381,21 +1381,16 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   .maint-card::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-90px;top:-110px;background:radial-gradient(circle,rgba(var(--accent-rgb),.20),transparent 70%);pointer-events:none}
   .maint-badge{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--accent2);background:rgba(0,210,168,.10);border:1px solid rgba(0,210,168,.32);border-radius:999px;padding:6px 12px;margin-bottom:16px}
   .maint-badge i{width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2);animation:maintPulse 1.7s ease-in-out infinite}
-  @keyframes maintPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+  @keyframes maintPulse{0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 6px var(--accent2)}50%{opacity:.45;transform:scale(.75);box-shadow:0 0 14px var(--accent2)}}
   .maint-ico{width:68px;height:68px;margin:0 auto 16px;border-radius:20px;display:grid;place-items:center;font-size:28px;color:#fff;background:linear-gradient(135deg,#6c5ce7 0%,#5b7cfa 48%,#00d2a8 100%);border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 28px rgba(124,92,255,.35);position:relative;z-index:1}
   .maint-card h2{font-size:22px;line-height:1.25;margin:0 0 10px;letter-spacing:-.4px;position:relative;z-index:1}
   .maint-card p{color:var(--muted);font-size:14px;line-height:1.7;margin:0;white-space:pre-line;position:relative;z-index:1}
   .maint-timer{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;font-size:12.5px;font-weight:700;color:var(--accent2);background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3);border-radius:999px;padding:8px 14px;position:relative;z-index:1}
   .maint-timer:empty{display:none}
-  .maint-timer::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2)}
-  .maint-progress{height:4px;width:100%;max-width:240px;margin:18px auto 0;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;position:relative;z-index:1}
-  .maint-progress span{display:block;height:100%;width:40%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent2));animation:maintSlide 1.8s ease-in-out infinite}
-  @keyframes maintSlide{0%{transform:translateX(-110%)}50%{transform:translateX(150%)}100%{transform:translateX(150%)}}
+  .maint-timer::before{content:"";display:block;width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2);animation:maintPulse 1.7s ease-in-out infinite}
   .maint-actions{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:22px;position:relative;z-index:1}
   .maint-support{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 15px;border-radius:11px;background:rgba(var(--accent-rgb),.16);border:1px solid rgba(var(--accent-rgb),.38);color:var(--text);text-decoration:none;font-size:12.5px;font-weight:700;transition:.15s}
   .maint-support:hover{background:rgba(var(--accent-rgb),.24);border-color:var(--accent)}
-  .maint-admin{background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:3px;padding:8px}
-  .maint-admin:hover{color:var(--text)}
   .maint-bar{position:fixed;left:0;right:0;top:0;z-index:3999;display:none;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:10px 14px;font-size:12.5px;font-weight:700;background:linear-gradient(90deg,rgba(190,40,60,.96),rgba(230,110,20,.96));color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:0 6px 24px rgba(0,0,0,.3)}
   .maint-bar.show{display:flex}
   .maint-bar button{background:rgba(0,0,0,.30);border:1px solid rgba(255,255,255,.38);color:#fff;border-radius:8px;padding:5px 12px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit}
@@ -1439,8 +1434,8 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   body.theme-light .adm-maint-card{background:var(--panel2)}
   body.theme-light .adm-maint-swt{background:rgba(0,0,0,.12)}
   body.theme-light .adm-maint-preset{background:rgba(0,0,0,.03)}
-  @media (prefers-reduced-motion: reduce){ .maint-badge i,.maint-progress span{animation:none} }
-  body.no-motion .maint-badge i,body.no-motion .maint-progress span{animation:none}
+  @media (prefers-reduced-motion: reduce){ .maint-badge i,.maint-timer::before{animation:none} }
+  body.no-motion .maint-badge i,body.no-motion .maint-timer::before{animation:none}
   .task-xp{display:inline-block;font-size:10.5px;font-weight:800;color:var(--accent2);background:rgba(0,210,168,.14);border:1px solid rgba(0,210,168,.3);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
   .task-sum{background:none;border:none;border-radius:0;padding:0 0 14px;margin:0 0 6px;display:flex;flex-direction:column;gap:7px;border-bottom:1px solid var(--line)}
   .task-sum-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);width:100%}
@@ -5679,11 +5674,6 @@ var ADMIN_PASSWORD = "Dematrix2026";
   }
 
   function bindMaintUI(){
-    var adminBtn = document.getElementById("maintAdminBtn");
-    if (adminBtn && !adminBtn.dataset.bound){
-      adminBtn.dataset.bound = "1";
-      adminBtn.addEventListener("click", function(){ openAdmin(); });
-    }
     var barOff = document.getElementById("maintBarOff");
     if (barOff && !barOff.dataset.bound){
       barOff.dataset.bound = "1";
@@ -7833,10 +7823,8 @@ function renderProfOrders(purchased){
     <h2 id="maintTitle">Идут технические работы</h2>
     <p id="maintText">Мы обновляем магазин. Загляните чуть позже.</p>
     <div class="maint-timer" id="maintTimer"></div>
-    <div class="maint-progress" aria-hidden="true"><span></span></div>
     <div class="maint-actions">
       <a class="maint-support" href="https://t.me/zakaznikDematrixShopbot" target="_blank" rel="noopener">Написать в поддержку</a>
-      <button class="maint-admin" id="maintAdminBtn" type="button">Вход для администратора</button>
     </div>
   </div>
 </div>
