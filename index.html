@@ -1118,13 +1118,14 @@
   #userArea .user-chip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text);font:inherit;font-weight:600;font-size:13px;cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
   #userArea .user-chip:hover{box-shadow:0 4px 16px rgba(0,0,0,.28);transform:translateY(-1px)}
   #userArea .user-ava{width:28px;height:28px;flex:0 0 28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2,#4a9cff))}
+  #userArea .user-role-badge{height:28px;width:auto;max-width:none;object-fit:contain;display:block;flex:0 0 auto;margin:0 2px 0 -2px}
   #userArea .user-name{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.1;min-width:0;flex:0 1 auto;padding-right:8px;border-right:1px solid var(--line)}
   #userArea .user-id{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.04em;margin-left:8px;flex:0 0 auto;line-height:1.1;opacity:.9;font-variant-numeric:tabular-nums}
   #userArea .gear-btn{background:var(--panel);border:1px solid var(--line);transition:border-color .18s,box-shadow .18s,transform .18s}
   #userArea .gear-btn:hover{border-color:var(--accent);box-shadow:0 4px 16px rgba(0,0,0,.28);transform:translateY(-1px)}
   #userArea .gear-btn svg,#userArea .gear-btn img{transition:transform .35s ease}
   #userArea .gear-btn:hover svg,#userArea .gear-btn:hover img{transform:rotate(60deg)}
-  @media (max-width:520px){ #userArea .user-id{display:none} #userArea .user-name{max-width:74px} }
+  @media (max-width:520px){ #userArea .user-id{display:none} #userArea .user-name{max-width:74px} #userArea .user-role-badge{height:24px} }
   @media (max-width:640px){
   .prof-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;margin-bottom:14px;box-shadow:0 6px 22px rgba(0,0,0,.22)}
     .prof-tab{padding:12px 4px;font-size:12.5px;gap:6px}
@@ -2197,10 +2198,14 @@ addP("cr","80 гемов",96,199,"gem");
     var adminBtn = (myRoleNow === "admin" || myRoleNow === "helper")
       ? '<button class="icon-btn" id="adminBtn" data-admin-trigger="1" title="' + (myRoleNow === "admin" ? "Панель администратора" : "Обращения покупателей") + '" aria-label="' + (myRoleNow === "admin" ? "Панель администратора" : "Обращения покупателей") + '" style="position:relative">'+icon("shield")+'<span class="adm-badge" id="adminBadge" style="display:none">0</span></button>'
       : '';
+    var roleBadge = "";
+    if(myRoleNow === "admin") roleBadge = '<img class="user-role-badge" src="admin-badge.png" alt="Admin" title="Admin">';
+    else if(myRoleNow === "helper") roleBadge = '<img class="user-role-badge" src="helper-badge.png?v=black1" alt="Helper" title="Helper">';
     if(state.user){
       var initial = (state.user.name || "U").trim().charAt(0).toUpperCase();
       el.innerHTML = '<button class="user-chip" id="userChip" title="Профиль и настройки">'+
         '<span class="user-ava" aria-hidden="true">' + esc(initial) + '</span>'+
+        roleBadge+
         '<span class="user-name">' + esc(state.user.name) + '</span>'+
         '<span class="user-id">ID ' + esc(state.user.uid || "—") + '</span></button>'+
         adminBtn+
