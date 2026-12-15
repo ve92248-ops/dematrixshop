@@ -6652,7 +6652,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
         var tgTxt = r === "helper" ? (' · TG: ' + (rec.tgChatId ? esc(rec.tgChatId) : 'не привязан')) : '';
         var sinceTxt = (r && rec.since) ? (' <small>с ' + fmtAccDate(rec.since) + '</small>') : '';
         return '<div class="adm-chat-row" data-hpick="' + a.uid + '" data-hsearch="' + esc((String(a.uid) + ' ' + (a.name || '') + ' ' + (a.email || '') + ' ' + (rec.tgChatId || '')).toLowerCase()) + '">' +
-          '<img src="' + img + '" alt="" style="width:26px;height:26px;object-fit:contain;opacity:' + op + '">' +
+          '<img src="' + img + '" alt="" style="width:34px;height:34px;object-fit:contain;opacity:' + op + '">' +
           '<div class="r-main"><b>ID ' + a.uid + (a.name ? ' · ' + esc(a.name) : '') + '</b>' +
           '<small>' + esc(a.email || "—") + tgTxt + '</small>' + sinceTxt + '</div>' +
           badge +
@@ -7233,7 +7233,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
     var roleNow = roleOf(uidNow);
     var hb = "";
     if(roleNow === "admin"){ hb = '<img src="admin-badge.png" alt="Admin" title="Admin" style="height:40px;vertical-align:middle;margin-left:10px;position:relative;top:-1px">'; }
-    else if(roleNow === "helper"){ hb = '<img src="helper-badge.png" alt="Helper" title="Helper" style="height:28px;vertical-align:middle;margin-left:8px">'; }
+    else if(roleNow === "helper"){ hb = '<img src="helper-badge.png" alt="Helper" title="Helper" style="height:40px;vertical-align:middle;margin-left:10px;position:relative;top:-1px">'; }
     document.getElementById("profName").innerHTML = esc(name) + hb;
     try{
       var pidBox = document.getElementById("profDmi");
