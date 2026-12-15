@@ -4523,7 +4523,7 @@ addP("cr","80 гемов",96,199,"gem");
     L2.push("");
     L2.push("<i>Ответьте на это сообщение — текст уйдёт покупателю в чат на сайте.</i>");
     var chatKey = (state.user && state.user.email) ? state.user.email : from;
-    apiFetch("/api/tg/send", {method: "POST", body: {text: L2.join("\n"), chatKey: chatKey}}).then(function(j){
+    apiFetch("/api/tg/send", {method: "POST", body: {text: L2.join("\n"), chatKey: chatKey, sup: true, kind: "support", helpers: true}}).then(function(j){
       if(j && j.ok){ safeSet("dematrix-sup-last", String(j.message_id || "")); return; }
       pushMsg("auto", "Сообщение сохранено на сайте. Telegram-поддержка не подключена: сообщите администратору, что нужно задать токен и Chat ID.");
       if(chatOpen) renderProfile();
@@ -6391,9 +6391,9 @@ var ADMIN_PASSWORD = "Dematrix2026";
     safeSet("dematrix-roles", r);
   }
   function isAdminUid(uid){ return roleOf(uid) === "admin"; }
-  function roleServerSet(uid, role, email, name){
+  function roleServerSet(uid, role, email, name, tgChatId){
     return apiFetch("/api/roles/set", {method: "POST", admin: true, body: {
-      uid: String(uid), role: role || null, email: email || "", name: name || ""
+      uid: String(uid), role: role || null, email: email || "", name: name || "", tgChatId: String(tgChatId || "")
     }});
   }
   function refreshAdminRolePanels(){
@@ -6453,6 +6453,10 @@ var ADMIN_PASSWORD = "Dematrix2026";
           '<input class="adm-inp" id="hEmailInput" type="email" autocomplete="off" placeholder="Почта (необязательно)" style="flex:1 1 180px;margin:0">' +
           '<input class="adm-inp" id="hNameInput" type="text" autocomplete="off" placeholder="Имя (необязательно)" style="flex:1 1 150px;margin:0">' +
         '</div>' +
+        '<div style="margin-top:8px">' +
+          '<input class="adm-inp" id="hTgChatInput" type="text" inputmode="numeric" autocomplete="off" placeholder="Telegram Chat ID хелпера (необязательно)" style="margin:0">' +
+          '<div class="adm-hint" style="margin-top:6px">Чтобы хелпер получал копии обращений в Telegram, укажите Chat ID его личного чата с ботом. Узнать ID можно через @userinfobot; для групп ID начинается с «-».</div>' +
+        '</div>' +
         '<div class="adm-faq-actions" style="flex-wrap:wrap;margin-top:10px">' +
           '<button class="adm-save" id="hGiveBtn" type="button">&#11088; Выдать Helper</button>' +
           '<button class="adm-save" id="aGiveBtn" type="button" style="background:rgba(255,92,108,.16);border-color:rgba(255,92,108,.45);color:#ff8f9a">&#128081; Выдать Admin</button>' +
@@ -6471,6 +6475,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
     } else {
       h += '<div class="adm-chat-list" id="hRoleList">' + all.map(function(a){
         var r = roleOf(a.uid);
+        var rec = rmNow[String(a.uid)] || {};
         var badge = r === "admin"
           ? '<span class="badge-status" style="background:rgba(255,92,108,.16);color:#ff8f9a">Admin</span>'
           : (r === "helper"
@@ -6478,11 +6483,12 @@ var ADMIN_PASSWORD = "Dematrix2026";
             : '<span class="badge-status st-wait">нет</span>');
         var img = r === "admin" ? "admin-badge.png" : "helper-badge.png";
         var op = r ? 1 : 0.25;
-        var sinceTxt = (r && rmNow[String(a.uid)] && rmNow[String(a.uid)].since) ? (' <small>с ' + fmtAccDate(rmNow[String(a.uid)].since) + '</small>') : '';
-        return '<div class="adm-chat-row" data-hpick="' + a.uid + '" data-hsearch="' + esc((String(a.uid) + ' ' + (a.name || '') + ' ' + (a.email || '')).toLowerCase()) + '">' +
+        var tgTxt = r === "helper" ? (' · TG: ' + (rec.tgChatId ? esc(rec.tgChatId) : 'не привязан')) : '';
+        var sinceTxt = (r && rec.since) ? (' <small>с ' + fmtAccDate(rec.since) + '</small>') : '';
+        return '<div class="adm-chat-row" data-hpick="' + a.uid + '" data-hsearch="' + esc((String(a.uid) + ' ' + (a.name || '') + ' ' + (a.email || '') + ' ' + (rec.tgChatId || '')).toLowerCase()) + '">' +
           '<img src="' + img + '" alt="" style="width:26px;height:26px;object-fit:contain;opacity:' + op + '">' +
           '<div class="r-main"><b>ID ' + a.uid + (a.name ? ' · ' + esc(a.name) : '') + '</b>' +
-          '<small>' + esc(a.email || "—") + '</small>' + sinceTxt + '</div>' +
+          '<small>' + esc(a.email || "—") + tgTxt + '</small>' + sinceTxt + '</div>' +
           badge +
         '</div>';
       }).join("") + '</div>';
@@ -6492,6 +6498,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
     var inp = body.querySelector("#hUidInput");
     var inpEmail = body.querySelector("#hEmailInput");
     var inpName = body.querySelector("#hNameInput");
+    var inpTg = body.querySelector("#hTgChatInput");
     var statusEl = body.querySelector("#hStatusMsg");
     var searchInp = body.querySelector("#hSearch");
     function setRoleStatus(msg, err){
@@ -6511,6 +6518,8 @@ var ADMIN_PASSWORD = "Dematrix2026";
           if(inpEmail) inpEmail.value = (acc.email && acc.email !== "—") ? acc.email : "";
           if(inpName) inpName.value = acc.name || "";
         }
+        var rec = rmNow[String(uid)] || {};
+        if(inpTg) inpTg.value = rec.tgChatId || "";
         setRoleStatus("Выбран ID " + uid + " — выберите действие", false);
       });
     });
@@ -6532,12 +6541,21 @@ var ADMIN_PASSWORD = "Dematrix2026";
       var acc = findAcc(v);
       var email = String((inpEmail && inpEmail.value) || (acc && acc.email && acc.email !== "—" ? acc.email : "") || "").trim();
       var name = String((inpName && inpName.value) || (acc && acc.name) || "").trim();
+      var tgChatId = String((inpTg && inpTg.value) || "").replace(/\s+/g, "").trim();
+      if(tgChatId && !/^-?\d{5,20}$/.test(tgChatId)){
+        var tgErr = "Telegram Chat ID должен быть числом (например, 123456789)";
+        setRoleStatus(tgErr, true);
+        toast(tgErr, true);
+        return;
+      }
       setRoleStatus("Сохраняем роль на сервере…", false);
-      roleServerSet(v, role, email, name).then(function(j){
+      roleServerSet(v, role, email, name, role === "helper" ? tgChatId : "").then(function(j){
         if(!j || !j.ok){
           var errMsg = j && j.error === "owner_protected"
             ? "Владельцу сайта нельзя сменить роль"
-            : "Не удалось сохранить роль на сервере" + (j && j.error ? " (" + j.error + ")" : "");
+            : (j && j.error === "bad_tg_chat_id"
+              ? "Неверный Telegram Chat ID"
+              : "Не удалось сохранить роль на сервере" + (j && j.error ? " (" + j.error + ")" : ""));
           setRoleStatus(errMsg, true);
           toast(errMsg, true);
           return;
@@ -6546,7 +6564,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
           safeSet("dematrix-roles", j.roles);
         } else {
           var r = safeGet("dematrix-roles", {}) || {};
-          r[String(v)] = {role: role, since: Date.now(), email: email, name: name};
+          r[String(v)] = {role: role, since: Date.now(), email: email, name: name, tgChatId: role === "helper" ? tgChatId : ""};
           safeSet("dematrix-roles", r);
         }
         if(email){
