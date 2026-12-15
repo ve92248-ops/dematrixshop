@@ -1278,10 +1278,607 @@ tgNotifyKey = key; tgActiveKey = key;
   });
 });
 
+/* ================= TELEGRAM BOT: рабочая панель с кнопками ================= */
+function tgMaintState(){
+  if(!db.maint || typeof db.maint !== "object"){
+    db.maint = {on:false, title:"Идут технические работы", text:"Мы обновляем магазин. Загляните чуть позже — всё вернётся в ближайшее время.", until:null, updated:0};
+  }
+  if(db.maint.until && Date.now() > Number(db.maint.until)){
+    db.maint.on = false;
+    db.maint.until = null;
+    db.maint.updated = Date.now();
+  }
+  return db.maint;
+}
+function tgAccessRole(chatId){
+  const id = String(chatId == null ? "" : chatId);
+  if(!id) return null;
+  if(db.tg && db.tg.chat && id === String(db.tg.chat)) return "admin";
+  if(db.tg && db.tg.supChat && id === String(db.tg.supChat)) return "admin";
+  if(helperTgChatIds().indexOf(id) !== -1) return "helper";
+  return null;
+}
+function tgMenuKeyboard(role){
+  const rows = role === "helper"
+    ? [[{text:"💬 Поддержка"}, {text:"⚙️ Статус"}], [{text:"❓ Помощь"}]]
+    : [[{text:"📊 Статистика"}, {text:"🛒 Заказы"}], [{text:"💬 Поддержка"}, {text:"🛠 Техработы"}], [{text:"⚙️ Статус"}, {text:"❓ Помощь"}]];
+  return {keyboard: rows, resize_keyboard: true, is_persistent: true};
+}
+function tgInlineMenu(role){
+  const kb = role === "helper"
+    ? [[{text:"💬 Поддержка", callback_data:"nav:chats"}, {text:"⚙️ Статус", callback_data:"nav:status"}], [{text:"❓ Помощь", callback_data:"nav:help"}]]
+    : [[{text:"📊 Статистика", callback_data:"nav:stats"}, {text:"🛒 Заказы", callback_data:"nav:orders"}], [{text:"💬 Поддержка", callback_data:"nav:chats"}, {text:"🛠 Техработы", callback_data:"nav:maint"}], [{text:"⚙️ Статус", callback_data:"nav:status"}, {text:"❓ Помощь", callback_data:"nav:help"}]];
+  return {inline_keyboard: kb};
+}
+function tgFmtDate(ts){
+  if(!ts) return "—";
+  try{ return new Date(Number(ts)).toLocaleString("ru-RU", {timeZone:"Europe/Moscow", day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}); }
+  catch(e){ try{ return new Date(Number(ts)).toLocaleString("ru-RU"); }catch(e2){ return "—"; } }
+}
+function tgMoney(n){ return (Number(n) || 0).toLocaleString("ru-RU") + " ₽"; }
+function tgEscHtml(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function tgStatsData(){
+  const orders = Array.isArray(db.orders) ? db.orders : [];
+  const counts = {created:0, paid:0, processing:0, done:0, cancelled:0};
+  let sumPaid=0, sumPending=0, todaySum=0, todayPaid=0;
+  const mskNow = new Date(Date.now() + 3*3600000);
+  const dayStart = Date.UTC(mskNow.getUTCFullYear(), mskNow.getUTCMonth(), mskNow.getUTCDate()) - 3*3600000;
+  orders.forEach(o => {
+    const st = o.status || "created";
+    if(counts[st] === undefined) counts[st] = 0;
+    counts[st]++;
+    const sum = Number(o.sum) || 0;
+    if(st === "paid" || st === "done"){
+      sumPaid += sum;
+      if((Number(o.ts) || 0) >= dayStart){ todaySum += sum; todayPaid++; }
+    } else if(st === "created" || st === "processing"){
+      sumPending += sum;
+    }
+  });
+  let chatCount=0, msgs=0, unread=0;
+  Object.keys(db.chats || {}).forEach(k => {
+    const th = db.chats[k] || {};
+    const list = Array.isArray(th.msgs) ? th.msgs : [];
+    if(!list.length && !th.name) return;
+    chatCount++;
+    msgs += list.length;
+    list.forEach(m => { if(m.from === "user" && !m.read) unread++; });
+  });
+  let reviews=0, reviewSum=0;
+  Object.keys(db.reviews || {}).forEach(pid => {
+    (Array.isArray(db.reviews[pid]) ? db.reviews[pid] : []).forEach(r => {
+      reviews++;
+      reviewSum += Number(r.stars) || 0;
+    });
+  });
+  let helpers=0;
+  Object.keys(db.roles || {}).forEach(uid => { if((db.roles[uid] || {}).role === "helper") helpers++; });
+  const paidCount = counts.paid + counts.done;
+  return {orderCount: orders.length, counts, sumPaid, sumPending, todaySum, todayPaid, avg: paidCount ? Math.round(sumPaid / paidCount) : 0, chatCount, msgs, unread, reviews, reviewAvg: reviews ? reviewSum / reviews : 0, helpers};
+}
+function tgStatusMeta(st){
+  const map = {
+    created: {icon:"⌛", label:"Ждёт проверки"},
+    paid: {icon:"✅", label:"Оплачен"},
+    processing: {icon:"⏳", label:"В работе"},
+    done: {icon:"📦", label:"Выдан"},
+    cancelled: {icon:"❌", label:"Отменён"}
+  };
+  return map[st] || map.created;
+}
+function tgStatsMessage(role){
+  const s = tgStatsData();
+  const m = tgMaintState();
+  if(role === "helper"){
+    return ["📊 <b>Статистика поддержки</b>", "———————————————", "💬 Диалогов: <b>" + s.chatCount + "</b>", "🔴 Непрочитано: <b>" + s.unread + "</b>", "✉️ Сообщений: <b>" + s.msgs + "</b>", "🛠 Техработы: <b>" + (m.on ? "включены" : "выключены") + "</b>", "", "Обновлено: " + tgFmtDate(Date.now())].join("\n");
+  }
+  return [
+    "📊 <b>Статистика магазина</b>",
+    "<i>" + tgFmtDate(Date.now()) + "</i>",
+    "———————————————",
+    "🧾 Заказов: <b>" + s.orderCount + "</b>",
+    "⏳ Ждут проверки: <b>" + s.counts.created + "</b> · в работе: <b>" + s.counts.processing + "</b>",
+    "✅ Оплачено: <b>" + s.counts.paid + "</b> · выдано: <b>" + s.counts.done + "</b> · отменено: <b>" + s.counts.cancelled + "</b>",
+    "💰 Сегодня: <b>" + tgMoney(s.todaySum) + "</b> (" + s.todayPaid + " оплат)",
+    "💰 Всего: <b>" + tgMoney(s.sumPaid) + "</b> · средний чек: <b>" + tgMoney(s.avg) + "</b>",
+    "⏳ В ожидании: <b>" + tgMoney(s.sumPending) + "</b>",
+    "💬 Обращений: <b>" + s.chatCount + "</b>" + (s.unread ? " · новых <b>" + s.unread + "</b>" : ""),
+    "⭐ Отзывов: <b>" + s.reviews + "</b>" + (s.reviews ? " · средняя <b>" + s.reviewAvg.toFixed(1).replace(".", ",") + "</b>" : ""),
+    "👥 Хелперов: <b>" + s.helpers + "</b>",
+    "🛠 Техработы: <b>" + (m.on ? "включены" : "выключены") + "</b>"
+  ].join("\n");
+}
+function tgOrdersMessage(filter){
+  filter = filter || "all";
+  const labels = {all:"Все заявки", created:"Ждут проверки", paid:"Оплачены", processing:"В работе", done:"Выдано", cancelled:"Отменены"};
+  let list = (db.orders || []).slice().sort((a,b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+  if(filter !== "all") list = list.filter(o => (o.status || "created") === filter);
+  const total = list.length;
+  list = list.slice(0, 8);
+  const lines = ["🛒 <b>" + (labels[filter] || "Заказы") + "</b>", "———————————————"];
+  if(!list.length){
+    lines.push("Заявок нет.");
+    return lines.join("\n");
+  }
+  list.forEach(o => {
+    const meta = tgStatusMeta(o.status || "created");
+    const num = "#" + String(o.num || o.n || "?");
+    const items = Array.isArray(o.names) && o.names.length ? (" · " + tgEscHtml(String(o.names[0]).slice(0, 45))) : "";
+    lines.push(meta.icon + " <b>" + num + "</b> · " + meta.label + " · <b>" + tgMoney(o.sum) + "</b>");
+    lines.push("   <code>" + tgEscHtml(o.id) + "</code> · " + tgEscHtml(o.user || "—") + items);
+  });
+  if(total > list.length) lines.push("", "Показаны последние " + list.length + " из " + total + ".");
+  lines.push("", "Нажмите кнопку под сообщением, чтобы изменить статус.");
+  return lines.join("\n");
+}
+function tgOrdersKeyboard(filter){
+  filter = filter || "all";
+  const rows = [];
+  const filters = [
+    {id:"all", text:"Все"}, {id:"created", text:"Ждут"},
+    {id:"paid", text:"Оплачены"}, {id:"cancelled", text:"Отменены"}
+  ];
+  rows.push(filters.slice(0, 2).map(f => ({text:(filter === f.id ? "• " : "") + f.text, callback_data:"nav:orders:" + f.id})));
+  rows.push(filters.slice(2, 4).map(f => ({text:(filter === f.id ? "• " : "") + f.text, callback_data:"nav:orders:" + f.id})));
+  let list = (db.orders || []).slice().sort((a,b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+  if(filter !== "all") list = list.filter(o => (o.status || "created") === filter);
+  list.slice(0, 5).forEach(o => {
+    const st = o.status || "created";
+    const num = "#" + String(o.num || o.n || "?");
+    if(st === "created"){
+      rows.push([{text:"✅ Оплачен " + num, callback_data:"ordp:ok:" + o.id + ":" + filter}, {text:"❌ Отмена " + num, callback_data:"ordp:no:" + o.id + ":" + filter}]);
+    } else if(st === "paid" || st === "processing"){
+      rows.push([{text:"📦 Выдан " + num, callback_data:"ordp:done:" + o.id + ":" + filter}, {text:"❌ Отмена " + num, callback_data:"ordp:no:" + o.id + ":" + filter}]);
+    }
+  });
+  rows.push([{text:"🔄 Обновить", callback_data:"nav:orders:" + filter}, {text:"🏠 Меню", callback_data:"nav:menu"}]);
+  return {inline_keyboard: rows};
+}
+function tgChatKeys(){
+  const chats = db.chats || {};
+  return Object.keys(chats).sort((a,b) => (Number(chats[b] && chats[b].updated) || 0) - (Number(chats[a] && chats[a].updated) || 0));
+}
+function tgChatsMessage(){
+  const chats = db.chats || {};
+  const keys = tgChatKeys();
+  const s = tgStatsData();
+  const lines = ["💬 <b>Поддержка покупателей</b>", "———————————————", "Диалогов: <b>" + s.chatCount + "</b> · непрочитано: <b>" + s.unread + "</b>", ""];
+  if(!keys.length){
+    lines.push("Обращений пока нет.");
+    return lines.join("\n");
+  }
+  keys.slice(0, 6).forEach(k => {
+    const th = chats[k] || {};
+    const msgs = Array.isArray(th.msgs) ? th.msgs : [];
+    const last = msgs.length ? msgs[msgs.length - 1] : null;
+    const un = msgs.filter(m => m.from === "user" && !m.read).length;
+    lines.push((un ? "🔴" : "⚪") + " <b>" + tgEscHtml(th.name || k) + "</b>" + (un ? " · новых: <b>" + un + "</b>" : ""));
+    if(last) lines.push("   <i>" + tgEscHtml(String(last.text || "").slice(0, 80)) + "</i> · " + tgFmtDate(last.ts || th.updated));
+  });
+  if(keys.length > 6) lines.push("", "Ещё диалогов: " + (keys.length - 6));
+  lines.push("", "Выберите диалог кнопкой ниже и напишите ответ следующим сообщением.");
+  return lines.join("\n");
+}
+function tgChatsKeyboard(){
+  const chats = db.chats || {};
+  const keys = tgChatKeys();
+  const rows = [];
+  keys.slice(0, 8).forEach((k, i) => {
+    const th = chats[k] || {};
+    const msgs = Array.isArray(th.msgs) ? th.msgs : [];
+    const un = msgs.filter(m => m.from === "user" && !m.read).length;
+    let label = "💬 " + String(th.name || k).slice(0, 30) + (un ? " (" + un + ")" : "");
+    if(label.length > 60) label = label.slice(0, 59) + "…";
+    rows.push([{text:label, callback_data:"chatpick:" + i}]);
+  });
+  rows.push([{text:"🔄 Обновить", callback_data:"nav:chats"}, {text:"🏠 Меню", callback_data:"nav:menu"}]);
+  return {inline_keyboard: rows};
+}
+function tgMaintMessage(){
+  const m = tgMaintState();
+  const lines = ["🛠 <b>Технические работы</b>", "———————————————", "Сейчас: <b>" + (m.on ? "включены" : "выключены") + "</b>", "Заголовок: " + tgEscHtml(m.title || ""), "Сообщение: " + tgEscHtml(m.text || "")];
+  if(m.on && m.until) lines.push("Автовыключение: " + tgFmtDate(m.until));
+  if(m.on) lines.push("Покупатели видят заглушку на сайте.");
+  return lines.join("\n");
+}
+function tgMaintKeyboard(){
+  const m = tgMaintState();
+  return {inline_keyboard: [
+    [m.on ? {text:"✅ Выключить заглушку", callback_data:"nav:maint:off"} : {text:"🛠 Включить заглушку", callback_data:"nav:maint:on"}],
+    [{text:"🔄 Обновить", callback_data:"nav:maint"}, {text:"🏠 Меню", callback_data:"nav:menu"}]
+  ]};
+}
+function tgStatusMessage(role){
+  const s = tgStatsData();
+  const m = tgMaintState();
+  const lines = [
+    "⚙️ <b>Статус системы</b>",
+    "———————————————",
+    "🤖 Бот: <b>работает</b>",
+    "🔄 Опрос Telegram: " + (db.tgBeat && Date.now() - db.tgBeat < 60000 ? "активен" : "нет данных") + " · " + tgFmtDate(db.tgBeat || Date.now()),
+    "🛠 Техработы: <b>" + (m.on ? "включены" : "выключены") + "</b>",
+    "💬 Поддержка: <b>" + s.chatCount + "</b> диалогов · непрочитано <b>" + s.unread + "</b>"
+  ];
+  if(role === "admin"){
+    lines.push("🧾 Заказов: <b>" + s.orderCount + "</b> · ждут: <b>" + s.counts.created + "</b>");
+    lines.push("💰 Выручка: сегодня <b>" + tgMoney(s.todaySum) + "</b> · всего <b>" + tgMoney(s.sumPaid) + "</b>");
+    lines.push("⭐ Отзывов: <b>" + s.reviews + "</b>" + (s.reviews ? " · средняя <b>" + s.reviewAvg.toFixed(1).replace(".", ",") + "</b>" : ""));
+    lines.push("👥 Хелперов: <b>" + s.helpers + "</b>");
+  }
+  lines.push("", "Chat ID: <code>" + tgEscHtml(String((db.tg && db.tg.chat) || "—")) + "</code>");
+  return lines.join("\n");
+}
+function tgHelpMessage(role){
+  const lines = ["🤖 <b>DematrixShop — панель управления</b>", "———————————————"];
+  if(role === "admin"){
+    lines.push("📊 <b>Статистика</b> — заказы, выручка, отзывы, поддержка", "🛒 <b>Заказы</b> — список заявок с кнопками статусов", "💬 <b>Поддержка</b> — диалоги покупателей и ответы", "🛠 <b>Техработы</b> — включение и выключение заглушки", "⚙️ <b>Статус</b> — состояние бота и канала", "❓ <b>Помощь</b> — эта справка");
+  } else {
+    lines.push("💬 <b>Поддержка</b> — диалоги покупателей и ответы", "⚙️ <b>Статус</b> — состояние поддержки", "❓ <b>Помощь</b> — эта справка");
+  }
+  lines.push("", "<b>Команды:</b>", "/start /menu — открыть панель", "/stats — статистика", "/orders [all|created|paid|processing|done|cancelled] — заказы", "/find <номер или код> — найти заказ", "/chats — обращения покупателей", "/maint — техработы", "/status — статус", "/ping — проверка связи", "/id — Chat ID");
+  lines.push("", "Ответ покупателю: выберите диалог в «Поддержке» и напишите текст следующим сообщением.");
+  return lines.join("\n");
+}
+function tgMainPanelText(role){
+  return "🤖 <b>Панель управления DematrixShop</b>\n———————————————\nВыберите раздел кнопками внизу.\n\nДоступ: " + (role === "admin" ? "администратор — заказы, статистика, поддержка, техработы." : "хелпер — обращения покупателей и статус.");
+}
+function tgOrderCard(o){
+  const meta = tgStatusMeta(o.status || "created");
+  const method = o.method === "ozon" ? "Озон Банк" : (o.method === "sbp" ? "СБП" : "Т-Банк");
+  const lines = [
+    meta.icon + " <b>Заказ #" + String(o.num || o.n || "?") + "</b>",
+    "———————————————",
+    "Статус: <b>" + meta.label + "</b>",
+    "Сумма: <b>" + tgMoney(o.sum) + "</b>",
+    "Код: <code>" + tgEscHtml(o.id) + "</code>",
+    "Создан: " + tgFmtDate(o.ts),
+    "Покупатель: " + tgEscHtml(o.user || "—"),
+    "Почта: " + tgEscHtml(o.email || "—"),
+    "Способ: " + method
+  ];
+  if(Array.isArray(o.names) && o.names.length) lines.push("Товары: " + tgEscHtml(o.names.join(", ").slice(0, 300)));
+  if(o.gameId) lines.push("Game ID: <code>" + tgEscHtml(o.gameId) + "</code>");
+  if(Array.isArray(o.details) && o.details.length){
+    o.details.slice(0, 6).forEach(d => lines.push("• " + tgEscHtml(d.label || "") + ": " + tgEscHtml(d.value || "")));
+  }
+  return lines.join("\n");
+}
+function tgOrderCardKeyboard(o){
+  const id = o.id;
+  const st = o.status || "created";
+  const rows = [];
+  if(st === "created"){
+    rows.push([{text:"✅ Оплата получена", callback_data:"ordp:ok:" + id + ":single"}, {text:"❌ Отменить", callback_data:"ordp:no:" + id + ":single"}]);
+  } else if(st === "paid" || st === "processing"){
+    rows.push([{text:"⏳ В работе", callback_data:"ordp:work:" + id + ":single"}, {text:"📦 Выдано", callback_data:"ordp:done:" + id + ":single"}]);
+    rows.push([{text:"❌ Отменить заказ", callback_data:"ordp:no:" + id + ":single"}]);
+  } else {
+    rows.push([{text:"🔄 Обновить", callback_data:"nav:find:" + id}]);
+  }
+  rows.push([{text:"🛒 Все заказы", callback_data:"nav:orders:all"}, {text:"🏠 Меню", callback_data:"nav:menu"}]);
+  return {inline_keyboard: rows};
+}
+function tgFindOrders(query){
+  const q = String(query || "").trim().replace(/^#/, "");
+  if(!q) return [];
+  const ql = q.toLowerCase();
+  const orders = (db.orders || []).slice().sort((a,b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+  let list = orders.filter(o => String(o.id || "").toLowerCase() === ql || String(o.num || o.n || "") === q);
+  if(!list.length){
+    list = orders.filter(o => String(o.id || "").toLowerCase().indexOf(ql) !== -1 || String(o.user || "").toLowerCase().indexOf(ql) !== -1 || String(o.email || "").toLowerCase().indexOf(ql) !== -1);
+  }
+  return list;
+}
+function tgApplyOrderAction(o, act){
+  if(!o) return {changed:false, answer:"Заказ не найден"};
+  if(act === "ok"){ o.status = "paid"; o.updated = Date.now(); return {changed:true, answer:"Оплата подтверждена — " + o.id}; }
+  if(act === "work"){ o.status = "processing"; o.updated = Date.now(); return {changed:true, answer:"В работе — " + o.id}; }
+  if(act === "done"){ o.status = "done"; o.updated = Date.now(); return {changed:true, answer:"Выдано — " + o.id}; }
+  if(act === "no"){ o.cancelledFrom = o.status || "created"; o.status = "cancelled"; o.updated = Date.now(); return {changed:true, answer:"Заказ отменён — " + o.id}; }
+  return {changed:false, answer:"Неизвестное действие"};
+}
+async function tgBotHandleCommand(msg){
+  const text = String(msg.text || "").trim();
+  const chatId = msg.chat && msg.chat.id;
+  if(!chatId || !text) return false;
+  const cmd = text.charAt(0) === "/" ? text.split(/\s+/)[0].toLowerCase().replace(/@.*$/, "") : "";
+  const low = text.toLowerCase();
+  const plain = low.replace(/[📊🛒💬🛠⚙️❓]/g, "").trim();
+  const menuWord = ["статистика","заказы","поддержка","техработы","статус","помощь"].indexOf(plain) !== -1;
+  const isMenuText = /^(📊|🛒|💬|🛠|⚙|❓)/.test(text) || menuWord;
+  if(!cmd && !isMenuText) return false;
+  const access = tgAccessRole(chatId);
+  const send = (t, kb) => tgApi("sendMessage", {chat_id: chatId, text: t, parse_mode: "HTML", disable_web_page_preview: true, reply_markup: kb || undefined});
+  if(cmd === "/id"){
+    await send("Chat ID: <code>" + chatId + "</code>");
+    return true;
+  }
+  if(!access){
+    await send("⛔ <b>Доступ ограничен</b>\nЭто закрытый бот магазина. Ваш Chat ID: <code>" + chatId + "</code>\nПередайте его администратору, чтобы подключить уведомления.");
+    return true;
+  }
+  const admin = access === "admin";
+  const needAdmin = async () => {
+    if(!admin){ await send("⛔ Раздел доступен только администратору."); return false; }
+    return true;
+  };
+  if(cmd === "/start" || cmd === "/menu" || cmd === "/panel"){
+    await send(tgMainPanelText(access), tgMenuKeyboard(access));
+    return true;
+  }
+  if(cmd === "/help" || /^(❓|помощ)/.test(low)){
+    await send(tgHelpMessage(access), tgMenuKeyboard(access));
+    return true;
+  }
+  if(cmd === "/stats" || /^(📊|статистик)/.test(low)){
+    if(!(await needAdmin())) return true;
+    await send(tgStatsMessage("admin"), tgInlineMenu("admin"));
+    return true;
+  }
+  if(cmd === "/orders" || /^(🛒|заказ)/.test(low)){
+    if(!(await needAdmin())) return true;
+    let filter = "all";
+    if(cmd === "/orders"){
+      const arg = (text.split(/\s+/)[1] || "").toLowerCase();
+      const map = {all:"all", new:"created", created:"created", waiting:"created", paid:"paid", processing:"processing", work:"processing", done:"done", cancelled:"cancelled", cancel:"cancelled"};
+      filter = map[arg] || "all";
+    }
+    await send(tgOrdersMessage(filter), tgOrdersKeyboard(filter));
+    return true;
+  }
+  if(cmd === "/find" || cmd === "/order"){
+    if(!(await needAdmin())) return true;
+    const q = text.replace(/^\/\w+(?:@\S+)?\s*/, "").trim();
+    if(!q){ await send("Укажите номер или код заказа: <code>/find 12</code> или <code>/find QR123456</code>"); return true; }
+    const list = tgFindOrders(q);
+    if(!list.length){
+      await send("Заказ не найден: <code>" + tgEscHtml(q) + "</code>", {inline_keyboard:[[{text:"🛒 Все заказы", callback_data:"nav:orders:all"}, {text:"🏠 Меню", callback_data:"nav:menu"}]]});
+      return true;
+    }
+    if(list.length === 1){ await send(tgOrderCard(list[0]), tgOrderCardKeyboard(list[0])); return true; }
+    const rows = list.slice(0, 8).map(o => [{text: ("#" + String(o.num || o.n || "?") + " · " + String(o.user || o.id)).slice(0, 60), callback_data:"nav:find:" + o.id}]);
+    rows.push([{text:"🏠 Меню", callback_data:"nav:menu"}]);
+    await send("🔎 <b>Найдено заказов: " + list.length + "</b>\nВыберите нужный:", {inline_keyboard: rows});
+    return true;
+  }
+  if(cmd === "/chats" || /^(💬|поддержк)/.test(low)){
+    await send(tgChatsMessage(), tgChatsKeyboard());
+    return true;
+  }
+  if(cmd === "/maint" || /^(🛠|техработ)/.test(low)){
+    if(!(await needAdmin())) return true;
+    await send(tgMaintMessage(), tgMaintKeyboard());
+    return true;
+  }
+  if(cmd === "/status" || /^(⚙|статус)/.test(low)){
+    await send(tgStatusMessage(access), tgInlineMenu(access));
+    return true;
+  }
+  if(cmd === "/ping"){
+    await send("✅ <b>Бот на связи</b>\n" + tgFmtDate(Date.now()), tgMenuKeyboard(access));
+    return true;
+  }
+  if(cmd){
+    await send("Неизвестная команда. Откройте /start — там кнопки и список команд.", tgMenuKeyboard(access));
+    return true;
+  }
+  return false;
+}
+async function tgBotPoll(){
+  if(!db.tg.token) return;
+  db.tgBeat = Date.now();
+  let r;
+  try{
+    const controller = new AbortController();
+    const t = setTimeout(() => controller.abort(), 8000);
+    r = await fetch("https://api.telegram.org/bot" + db.tg.token + "/getUpdates?offset=" + (tgLastUpdate + 1) + "&timeout=0&limit=20&allowed_updates=%5B%22callback_query%22%2C%22message%22%5D", {signal: controller.signal}).finally(() => clearTimeout(t));
+  }catch(e){ return; }
+  let j;
+  try{ j = await r.json(); }catch(e){ return; }
+  if(!j || !j.ok || !Array.isArray(j.result)){
+    db.tgDiag = {callErr: String((j && (j.description || j.error_code)) || "нет ответа").slice(0, 120), at: Date.now()};
+    return;
+  }
+  let changed = false;
+  for(const up of j.result){
+    if(up.update_id > tgLastUpdate) tgLastUpdate = up.update_id;
+    const msg = up.message;
+    if(msg){
+      db.tgDiag = {text: String(msg.text || "").slice(0, 60), reply: !!(msg.reply_to_message && msg.reply_to_message.text), chatId: msg.chat && msg.chat.id, at: Date.now()};
+      if(msg.text){
+        let isCmd = false;
+        try{ isCmd = (await tgBotHandleCommand(msg)) || false; }catch(e){ console.error("telegram command:", e.message); }
+        if(isCmd) continue;
+        const access = tgAccessRole(msg.chat && msg.chat.id);
+        if(!access) continue;
+        let who = "";
+        if(msg.reply_to_message && msg.reply_to_message.text){
+          const src = String(msg.reply_to_message.text).replace(/<[^>]*>/g, "");
+          const mm = src.match(/От:\s*([^\n]+)/);
+          if(mm) who = mm[1].trim();
+        }
+        let key = null;
+        if(tgNotifyKey && db.chats[tgNotifyKey]) key = tgNotifyKey;
+        if(!key && tgActiveKey && db.chats[tgActiveKey]) key = tgActiveKey;
+        if(!key && who){
+          const wl = who.toLowerCase();
+          Object.keys(db.chats || {}).forEach(k => {
+            if(key) return;
+            const th = db.chats[k] || {};
+            if(th.name === who) key = k;
+            else if(String(k).toLowerCase() === wl) key = k;
+          });
+        }
+        if(!key){
+          let best = null, bestTs = 0;
+          Object.keys(db.chats || {}).forEach(k => {
+            const th = db.chats[k] || {};
+            const msgs = Array.isArray(th.msgs) ? th.msgs : [];
+            if(!msgs.length) return;
+            const last = msgs[msgs.length - 1];
+            const ts = (last && last.ts) || th.updated || 0;
+            if(last && last.from === "user" && ts > bestTs){ bestTs = ts; best = k; }
+          });
+          key = best;
+        }
+        db.tgDiag = {text: String(msg.text || "").slice(0, 60), who: who, key: key || "", at: Date.now()};
+        if(key && db.chats[key]){
+          if(!Array.isArray(db.chats[key].msgs)) db.chats[key].msgs = [];
+          db.chats[key].msgs.push({from:"admin", text:String(msg.text), ts:Date.now(), read:true});
+          db.chats[key].updated = Date.now();
+          changed = true;
+          sseBroadcast(key, {type:"chat", key:key, chat:db.chats[key]});
+          await ghSaveNow();
+        }
+        continue;
+      }
+      continue;
+    }
+    const cq = up.callback_query;
+    if(!cq || !cq.data) continue;
+    const cqChatId = cq.message && cq.message.chat && cq.message.chat.id;
+    const access = tgAccessRole(cqChatId);
+    if(!access){
+      await tgApi("answerCallbackQuery", {callback_query_id: cq.id, text:"Нет доступа", show_alert:true});
+      continue;
+    }
+    const parts = String(cq.data).split(":");
+    if(parts[0] === "ord" || parts[0] === "ordp"){
+      if(access !== "admin"){
+        await tgApi("answerCallbackQuery", {callback_query_id: cq.id, text:"Только администратор", show_alert:true});
+        continue;
+      }
+      const panelMode = parts[0] === "ordp";
+      const act = parts[1], id = parts[2], filter = parts[3] || "";
+      const o = db.orders.find(x => x.id === id);
+      const res = tgApplyOrderAction(o, act);
+      if(o && res.changed) changed = true;
+      await tgApi("answerCallbackQuery", {callback_query_id: cq.id, text: res.answer});
+      if(cq.message && o){
+        if(panelMode){
+          const isSingle = filter === "single";
+          const text = isSingle ? tgOrderCard(o) : tgOrdersMessage(filter || "all");
+          const kb = isSingle ? tgOrderCardKeyboard(o) : tgOrdersKeyboard(filter || "all");
+          await tgApi("editMessageText", {chat_id: cqChatId, message_id: cq.message.message_id, text: text, parse_mode:"HTML", disable_web_page_preview:true, reply_markup: kb});
+        } else {
+          const stamp = {paid:"\n\n✅ ОПЛАЧЕН", processing:"\n\n⏳ В РАБОТЕ", done:"\n\n📦 ВЫДАНО", cancelled:"\n\n❌ ОТМЕНЁН"}[o.status] || "\n\n⌛ ОЖИДАЕТ";
+          const base = String(cq.message.text || "").split("\n\n✅")[0].split("\n\n❌")[0].split("\n\n⏳")[0].split("\n\n📦")[0];
+          const kb = (o.status === "cancelled" || o.status === "done") ? {inline_keyboard: []} : {inline_keyboard: [
+            [{text:"✅ Оплата получена", callback_data:"ord:ok:" + id}, {text:"⏳ В работе", callback_data:"ord:work:" + id}],
+            [{text:"📦 Выдано", callback_data:"ord:done:" + id}, {text:"❌ Отменить", callback_data:"ord:no:" + id}]
+          ]};
+          await tgApi("editMessageText", {chat_id: cqChatId, message_id: cq.message.message_id, text: base + stamp, parse_mode:"HTML", disable_web_page_preview:true, reply_markup: kb});
+        }
+      }
+      continue;
+    }
+    if(parts[0] === "chatpick"){
+      const idx = parseInt(parts[1], 10);
+      const keys = tgChatKeys();
+      const key = keys[idx];
+      if(!key || !db.chats[key]){
+        await tgApi("answerCallbackQuery", {callback_query_id: cq.id, text:"Чат не найден", show_alert:true});
+        continue;
+      }
+      tgNotifyKey = key;
+      tgActiveKey = key;
+      const th = db.chats[key] || {};
+      const msgs = Array.isArray(th.msgs) ? th.msgs : [];
+      const last = msgs[msgs.length - 1] || null;
+      await tgApi("answerCallbackQuery", {callback_query_id: cq.id, text:"Чат выбран"});
+      await tgApi("sendMessage", {chat_id: cqChatId, text:"💬 <b>Диалог выбран: " + tgEscHtml(th.name || key) + "</b>\n" + (last ? "Последнее сообщение: <i>" + tgEscHtml(String(last.text || "").slice(0, 300)) + "</i>\n" : "Сообщений пока нет.\n") + "\nНапишите ответ следующим сообщением — он уйдёт покупателю в чат на сайте.", parse_mode:"HTML", disable_web_page_preview:true, reply_markup:{inline_keyboard:[[{text:"← Все обращения", callback_data:"nav:chats"}]]}});
+      continue;
+    }
+    if(parts[0] === "nav"){
+      const action = parts[1] || "menu";
+      const arg = parts[2] || "";
+      const adminOnly = ["stats", "orders", "maint", "find"];
+      if(adminOnly.indexOf(action) !== -1 && access !== "admin"){
+        await tgApi("answerCallbackQuery", {callback_query_id: cq.id, text:"Раздел доступен только администратору", show_alert:true});
+        continue;
+      }
+      let text = "", kb = null, toast = "Обновлено";
+      if(action === "menu" || action === "start"){
+        text = tgMainPanelText(access); kb = tgInlineMenu(access);
+      } else if(action === "stats"){
+        text = tgStatsMessage(access); kb = tgInlineMenu(access);
+      } else if(action === "orders"){
+        const filter = ["all","created","paid","processing","done","cancelled"].indexOf(arg) !== -1 ? arg : "all";
+        text = tgOrdersMessage(filter); kb = tgOrdersKeyboard(filter);
+      } else if(action === "find"){
+        const o = db.orders.find(x => x.id === arg);
+        if(o){ text = tgOrderCard(o); kb = tgOrderCardKeyboard(o); }
+        else { text = "Заказ не найден."; kb = {inline_keyboard:[[{text:"🛒 Все заказы", callback_data:"nav:orders:all"}, {text:"🏠 Меню", callback_data:"nav:menu"}]]}; }
+      } else if(action === "chats"){
+        text = tgChatsMessage(); kb = tgChatsKeyboard();
+      } else if(action === "maint"){
+        if(arg === "on" || arg === "off"){
+          const m = tgMaintState();
+          m.on = arg === "on";
+          if(!m.title) m.title = "Идут технические работы";
+          if(!m.text) m.text = "Мы обновляем магазин. Загляните чуть позже — всё вернётся в ближайшее время.";
+          if(!m.on) m.until = null;
+          m.updated = Date.now();
+          saveDb();
+          try{ await ghSaveNow(); }catch(e){}
+          changed = true;
+          toast = m.on ? "Заглушка включена для посетителей" : "Заглушка выключена";
+        }
+        text = tgMaintMessage(); kb = tgMaintKeyboard();
+      } else if(action === "status"){
+        text = tgStatusMessage(access); kb = tgInlineMenu(access);
+      } else if(action === "help"){
+        text = tgHelpMessage(access); kb = tgInlineMenu(access);
+      } else {
+        text = tgHelpMessage(access); kb = tgInlineMenu(access); toast = "Меню";
+      }
+      await tgApi("answerCallbackQuery", {callback_query_id: cq.id, text: toast});
+      if(cq.message && text){
+        try{ await tgApi("editMessageText", {chat_id: cqChatId, message_id: cq.message.message_id, text: text, parse_mode:"HTML", disable_web_page_preview:true, reply_markup: kb}); }catch(e){}
+      } else if(text){
+        await tgApi("sendMessage", {chat_id: cqChatId, text: text, parse_mode:"HTML", disable_web_page_preview:true, reply_markup: kb});
+      }
+      continue;
+    }
+  }
+  if(j.result.length){ tgSaveOffset(); }
+  if(changed){ await ghSaveNow(); }
+}
+async function tgBotInit(){
+  if(!db.tg.token) return;
+  try{
+    await tgApi("setMyCommands", {commands:[
+      {command:"start", description:"Открыть панель управления"},
+      {command:"menu", description:"Меню разделов"},
+      {command:"stats", description:"Статистика магазина"},
+      {command:"orders", description:"Последние заказы"},
+      {command:"find", description:"Найти заказ по номеру или коду"},
+      {command:"chats", description:"Обращения покупателей"},
+      {command:"maint", description:"Технические работы"},
+      {command:"status", description:"Статус системы"},
+      {command:"ping", description:"Проверка связи"},
+      {command:"id", description:"Показать Chat ID"}
+    ]});
+  }catch(e){}
+  try{
+    const r = await fetch("https://api.telegram.org/bot" + db.tg.token + "/getUpdates?offset=-1&limit=1&timeout=0");
+    const j = await r.json();
+    if(j && j.ok && Array.isArray(j.result) && j.result.length){
+      const last = Number(j.result[j.result.length - 1].update_id) || 0;
+      if(last > tgLastUpdate){ tgLastUpdate = last; db.tgLastUpdate = last; saveDb(); }
+    }
+  }catch(e){}
+}
+function tgBotLoop(){
+  tgBotPoll().then(() => setTimeout(tgBotLoop, 2000)).catch(() => setTimeout(tgBotLoop, 3000));
+}
+
 server.listen(PORT, function(){
   console.log("DematrixShop server запущен на порту " + PORT);
   console.log("Админ-пароль: " + ADMIN_PASSWORD);
   console.log("Заявки: " + db.orders.length + ", чатов: " + Object.keys(db.chats).length);
 });
 
-loadDbRemote().finally(function(){ /* tgLoop отключён: простой режим без серверного опроса */ });
+loadDbRemote().finally(function(){
+  tgBotInit().finally(function(){ try{ tgBotLoop(); }catch(e){ console.error("telegram bot loop:", e.message); } });
+});
