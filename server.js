@@ -34,6 +34,7 @@ function loadDb(){
   }
   if(!db.gameMaint || typeof db.gameMaint !== "object" || Array.isArray(db.gameMaint)) db.gameMaint = {};
   if(!db.adminBadge || typeof db.adminBadge !== "string") db.adminBadge = "original";
+  if(!db.helperBadge || typeof db.helperBadge !== "string") db.helperBadge = "original";
   if(!db.seq) db.seq = db.orders.length + 1;
   if(!db.tg || typeof db.tg !== "object") db.tg = { token: "", chat: "", supChat: "" };
   // переменные окружения Render приоритетнее файла
@@ -55,6 +56,7 @@ async function loadDbRemote(){
     if(r.data.maint && typeof r.data.maint === "object") db.maint = r.data.maint;
     if(r.data.gameMaint && typeof r.data.gameMaint === "object" && !Array.isArray(r.data.gameMaint)) db.gameMaint = r.data.gameMaint;
     if(r.data.adminBadge && typeof r.data.adminBadge === "string") db.adminBadge = r.data.adminBadge;
+    if(r.data.helperBadge && typeof r.data.helperBadge === "string") db.helperBadge = r.data.helperBadge;
     if(r.data.seq) db.seq = r.data.seq;
     if(Array.isArray(r.data.orders)) db.seq = Math.max(db.seq, r.data.orders.length + 1);
     if(process.env.TG_TOKEN) db.tg.token = process.env.TG_TOKEN;
@@ -916,6 +918,21 @@ const server = http.createServer(async function(req, res){
     saveDb();
     try{ await ghSaveNow(); }catch(e){}
     return json(res, 200, {ok: true, color: db.adminBadge});
+  }
+
+  /* ---------- цвет плашки Helper ---------- */
+  if(p === "/api/helper-badge" && req.method === "GET"){
+    return json(res, 200, {ok: true, color: db.helperBadge || "original"});
+  }
+  if(p === "/api/helper-badge" && req.method === "POST"){
+    if(!isAdmin(req)) return json(res, 401, {ok: false, error: "unauthorized"});
+    const body = await readBody(req);
+    const color = String(body.color || "").trim().toLowerCase();
+    if(!/^[a-z0-9-]{1,40}$/.test(color)) return json(res, 400, {ok: false, error: "bad_color"});
+    db.helperBadge = color;
+    saveDb();
+    try{ await ghSaveNow(); }catch(e){}
+    return json(res, 200, {ok: true, color: db.helperBadge});
   }
 
   /* ---------- роли: общие для всех браузеров ---------- */
