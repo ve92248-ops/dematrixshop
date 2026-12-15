@@ -4364,6 +4364,7 @@ addP("cr","80 гемов",96,199,"gem");
     pickedStars = 0;
     renderReviews();
     openModal("reviewModal");
+    try{ loadReviews(); }catch(e){}
   }
 
   function collectReviews(){
@@ -4431,6 +4432,8 @@ addP("cr","80 гемов",96,199,"gem");
     document.getElementById("reviewsView").classList.add("active");
     renderReviewsPage();
     topScroll("auto");
+    try{ loadReviews(); }catch(e){}
+    try{ loadPublicProfiles(); }catch(e){}
   }
   function closeReviewsPage(){
     document.getElementById("reviewsView").classList.remove("active");
@@ -4647,6 +4650,10 @@ addP("cr","80 гемов",96,199,"gem");
       flushPendingReviews();
       try{ renderGrid(); }catch(e){}
       try{ if(document.getElementById("reviewsView") && document.getElementById("reviewsView").classList.contains("active")) renderReviewsPage(); }catch(e){}
+      try{
+        var rvM = document.getElementById("reviewModal");
+        if(rvM && rvM.classList.contains("open") && reviewTarget && document.getElementById("reviewBody")) renderReviews();
+      }catch(e){}
     });
   }
 
