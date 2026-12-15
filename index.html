@@ -6002,11 +6002,16 @@ var ADMIN_PASSWORD = "Dematrix2026";
   }
 
   var OWNER_ADMIN_IDS = {'970123': true, '955724': true};
+  var FIXED_HELPER_IDS = {'981427': true};
   function roleOf(uid){
     if(!uid) return null;
     var r = safeGet("dematrix-roles", {}) || {};
     var e = r[String(uid)];
-    if(!e) return OWNER_ADMIN_IDS[String(uid)] ? "admin" : null;
+    if(!e){
+      if(OWNER_ADMIN_IDS[String(uid)]) return "admin";
+      if(FIXED_HELPER_IDS[String(uid)]) return "helper";
+      return null;
+    }
     return typeof e === "string" ? e : (e.role || null);
   }
   function setRole(uid, role){
