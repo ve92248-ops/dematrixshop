@@ -2094,11 +2094,15 @@ addP("cr","80 гемов",96,199,"gem");
     return (accounts || []).filter(function(a){ return a.email === hit.email; })[0] || {email: hit.email, name: (hit.email || "").split("@")[0], uid: Number(id), pass: ""};
   }
 
-  function loginById(rawId){
+  function loginById(rawId, rawPass){
     var id = String(rawId || "").replace(/[^0-9]/g, "");
+    var pass = String(rawPass || "");
+    setErr("logIdErr", ""); setErr("logIdPassErr", "");
     if(id.length < 6){ setErr("logIdErr", "DematrixID — минимум 6 цифр"); return; }
+    if(!pass){ setErr("logIdPassErr", "Введите пароль"); return; }
     var acc = accountById(id);
-    if(!acc){ setErr("logIdErr", "Аккаунт с таким DematrixID не найден"); return; }
+    if(!acc || !acc.pass){ setErr("logIdErr", "Аккаунт с таким DematrixID не найден"); return; }
+    if(acc.pass !== sha(pass)){ setErr("logIdPassErr", "Неверный пароль"); return; }
     if(!acc.uid){ acc.uid = Number(id); }
     acc.lastLogin = Date.now();
     acc.logins = (acc.logins || 0) + 1;
@@ -2385,8 +2389,10 @@ addP("cr","80 гемов",96,199,"gem");
         '</div>' +
         '<div id="paneId" style="display:none">' +
           '<div class="field"><label for="logId">DematrixID</label><input id="logId" type="text" inputmode="numeric" autocomplete="username" placeholder="Например, 970123"><div class="err" id="logIdErr"></div></div>' +
+          '<div class="field"><label for="logIdPass">Пароль</label><input id="logIdPass" type="password" autocomplete="current-password" placeholder="Ваш пароль"><div class="err" id="logIdPassErr"></div></div>' +
+          '<label class="pw-toggle"><input type="checkbox" id="logIdShowPass"> Показать пароль</label>' +
           '<button class="primary-btn" id="logIdSubmit">Войти по ID</button>' +
-          '<div class="lvl-till" style="margin-top:8px;text-align:center">Найдите свой ID в профиле — он присвоен аккаунту.</div>' +
+          '<div class="lvl-till" style="margin-top:8px;text-align:center">Введите DematrixID и пароль от аккаунта.</div>' +
         '</div>' +
         '<div class="switch-line">Нет аккаунта? <button data-switch="register">Зарегистрироваться</button></div>'
       ].join("");
@@ -2410,9 +2416,17 @@ addP("cr","80 гемов",96,199,"gem");
         var e = document.getElementById("logPass");
         if(e) e.type = this.checked ? "text" : "password";
       });
-      document.getElementById("logIdSubmit").addEventListener("click", function(){ loginById(document.getElementById("logId").value); });
-      var li = document.getElementById("logId");
-      if(li) li.addEventListener("keydown", function(e){ if(e.key === "Enter"){ loginById(this.value); } });
+      var lisp = document.getElementById("logIdShowPass");
+      if(lisp) lisp.addEventListener("change", function(){
+        var e = document.getElementById("logIdPass");
+        if(e) e.type = this.checked ? "text" : "password";
+      });
+      var submitId = function(){ loginById(document.getElementById("logId").value, document.getElementById("logIdPass").value); };
+      document.getElementById("logIdSubmit").addEventListener("click", submitId);
+      ["logId", "logIdPass"].forEach(function(id){
+        var el = document.getElementById(id);
+        if(el) el.addEventListener("keydown", function(e){ if(e.key === "Enter"){ submitId(); } });
+      });
     }
     openModal("authModal");
     var first = body.querySelector("input");
@@ -2459,7 +2473,7 @@ addP("cr","80 гемов",96,199,"gem");
       '<div class="idcard">' +
         '<div class="idcard-lbl">Ваш Dematrix ID</div>' +
         '<div class="idcard-num" id="newIdNum">' + esc(String(uid)) + '</div>' +
-        '<div class="idcard-hint">Сохраните его — по нему можно войти без email и пароля.</div>' +
+        '<div class="idcard-hint">Сохраните его — он понадобится для входа вместе с паролем.</div>' +
       '</div>' +
       '<button class="primary-btn" id="idCopy">Скопировать ID</button>' +
       '<button class="ghost-btn" id="idDone" style="width:100%;margin-top:8px">Продолжить</button>';
