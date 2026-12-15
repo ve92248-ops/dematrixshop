@@ -1639,6 +1639,80 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   .cos-bg{width:100%;height:78px;display:grid;place-items:end center;padding:6px;font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 4px #000}
   .cos-none{width:100%;height:58px;border-radius:8px;display:grid;place-items:center;background:var(--panel);border:1px dashed var(--line);color:var(--muted);font-size:11px}
   .nc-swatch{width:100%;height:44px;border-radius:8px;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.65)}
+  @keyframes nameColorFlow{0%{background-position:0% 50%}100%{background-position:220% 50%}}
+  @keyframes bannerPan{0%{background-position:0% 50%;transform:scale(1.06)}100%{background-position:100% 50%;transform:scale(1.06)}}
+  @keyframes bannerZoom{0%,100%{transform:scale(1.03)}50%{transform:scale(1.14)}}
+  @keyframes bannerPulse{0%,100%{filter:brightness(.9) saturate(1)}50%{filter:brightness(1.28) saturate(1.25)}}
+  @keyframes bannerSweep{0%{background-position:0% 0%}50%{background-position:100% 100%}100%{background-position:0% 0%}}
+  @keyframes bannerDrift{0%,100%{background-position:20% 30%;transform:scale(1.08)}50%{background-position:80% 70%;transform:scale(1.12)}}
+  @keyframes bannerBreathe{0%,100%{opacity:.52;transform:scale(1.02)}50%{opacity:.8;transform:scale(1.08)}}
+  @keyframes bannerTilt{0%,100%{transform:scale(1.1) rotate(-1.2deg)}50%{transform:scale(1.1) rotate(1.2deg)}}
+  @keyframes bannerShine{0%{filter:brightness(.95) saturate(1)}50%{filter:brightness(1.35) saturate(1.3)}100%{filter:brightness(.95) saturate(1)}}
+  .prof-banner.banner-anim-pan{animation:bannerPan 9s ease-in-out infinite;background-size:160% 100%}
+  .prof-banner.banner-anim-zoom{animation:bannerZoom 8s ease-in-out infinite;transform-origin:center}
+  .prof-banner.banner-anim-pulse{animation:bannerPulse 5s ease-in-out infinite}
+  .prof-banner.banner-anim-sweep{animation:bannerSweep 10s linear infinite;background-size:200% 200%}
+  .prof-banner.banner-anim-drift{animation:bannerDrift 11s ease-in-out infinite;background-size:140% 140%}
+  .prof-banner.banner-anim-breathe{animation:bannerBreathe 7s ease-in-out infinite;transform-origin:center}
+  .prof-banner.banner-anim-tilt{animation:bannerTilt 8s ease-in-out infinite;transform-origin:center}
+  .prof-banner.banner-anim-shine{animation:bannerShine 4.5s ease-in-out infinite}
+  @keyframes framePulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 rgba(255,255,255,0))}50%{transform:scale(1.035);filter:drop-shadow(0 0 10px rgba(140,190,255,.65))}}
+  @keyframes frameSpin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+  @keyframes frameGlow{0%,100%{filter:drop-shadow(0 0 3px rgba(255,255,255,.25)) brightness(1)}50%{filter:drop-shadow(0 0 18px rgba(120,215,255,.95)) brightness(1.35)}}
+  @keyframes frameBreathe{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.06);opacity:1}}
+  @keyframes frameWobble{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+  @keyframes frameSpinRev{0%{transform:rotate(360deg)}100%{transform:rotate(0)}}
+  @keyframes frameFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.02)}}
+  @keyframes frameSparkle{0%,100%{filter:brightness(1) saturate(1)}50%{filter:brightness(1.45) saturate(1.5)}}
+  .prof-frame-img.frame-anim-pulse{animation:framePulse 2.6s ease-in-out infinite}
+  .prof-frame-img.frame-anim-spin{animation:frameSpin 9s linear infinite}
+  .prof-frame-img.frame-anim-glow{animation:frameGlow 3.2s ease-in-out infinite}
+  .prof-frame-img.frame-anim-breathe{animation:frameBreathe 4s ease-in-out infinite}
+  .prof-frame-img.frame-anim-wobble{animation:frameWobble 3.4s ease-in-out infinite}
+  .prof-frame-img.frame-anim-spinrev{animation:frameSpinRev 11s linear infinite}
+  .prof-frame-img.frame-anim-float{animation:frameFloat 3s ease-in-out infinite}
+  .prof-frame-img.frame-anim-sparkle{animation:frameSparkle 2s ease-in-out infinite}
+  @keyframes avatarPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  @keyframes avatarFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  @keyframes avatarSpin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+  @keyframes avatarGlow{0%,100%{filter:brightness(1) saturate(1)}50%{filter:brightness(1.35) saturate(1.35)}}
+  @keyframes avatarBounce{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-7px) scale(1.03)}70%{transform:translateY(0) scale(.98)}}
+  @keyframes avatarTilt{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+  @keyframes avatarBreathe{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.045);filter:brightness(1.18)}}
+  @keyframes avatarFlash{0%,100%{filter:brightness(1) contrast(1)}50%{filter:brightness(1.5) contrast(1.15)}}
+  .avatar-anim-pulse{animation:avatarPulse 2.2s ease-in-out infinite}
+  .avatar-anim-float{animation:avatarFloat 3s ease-in-out infinite}
+  .avatar-anim-spin{animation:avatarSpin 14s linear infinite}
+  .avatar-anim-glow{animation:avatarGlow 2.8s ease-in-out infinite}
+  .avatar-anim-bounce{animation:avatarBounce 2.4s ease-in-out infinite}
+  .avatar-anim-tilt{animation:avatarTilt 3.2s ease-in-out infinite}
+  .avatar-anim-breathe{animation:avatarBreathe 3.8s ease-in-out infinite}
+  .avatar-anim-flash{animation:avatarFlash 1.8s ease-in-out infinite}
+  /* улучшенное окно «Аккаунт» */
+  .prof-acc-hero{position:relative;overflow:hidden;background-size:cover;background-position:center;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:20px;margin-bottom:14px;box-shadow:0 14px 40px rgba(0,0,0,.25)}
+  .prof-acc-top{display:flex;align-items:center;gap:16px;position:relative;z-index:1}
+  .prof-acc-ava{position:relative;width:76px;height:76px;flex:0 0 76px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#6c5ce7,#00d2a8);font-size:28px;font-weight:800;color:#fff}
+  .prof-acc-ava img:first-child{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+  .prof-acc-frame{position:absolute;left:-9px;top:-9px;width:calc(100% + 18px);height:calc(100% + 18px);object-fit:contain;pointer-events:none;z-index:2}
+  .prof-acc-info b{display:block;font-size:22px;line-height:1.15;font-weight:800;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+  .prof-acc-info small{display:block;color:rgba(255,255,255,.72);font-size:12.5px;margin-top:4px}
+  .prof-acc-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .prof-acc-pill{display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.22);background:rgba(10,14,28,.45);color:#fff;border-radius:99px;padding:4px 9px;font-size:11px;font-weight:700;backdrop-filter:blur(4px)}
+  .prof-acc-style{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.14);position:relative;z-index:1}
+  .prof-acc-style b{display:block;color:#fff;font-size:15px}
+  .prof-acc-style small{display:block;color:rgba(255,255,255,.68);font-size:11.5px;line-height:1.45;margin-top:2px;max-width:540px}
+  .prof-acc-open{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.28)!important;color:#fff!important}
+  .prof-set-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:14px}
+  .prof-set-tile{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(145deg,var(--panel),rgba(var(--accent-rgb),.05));color:var(--text);font-family:inherit;cursor:pointer;transition:.16s}
+  .prof-set-tile:hover{border-color:rgba(var(--accent-rgb),.65);transform:translateY(-1px);box-shadow:0 8px 22px rgba(0,0,0,.2)}
+  .prof-set-ico{width:42px;height:42px;flex:0 0 42px;border-radius:12px;display:grid;place-items:center;font-size:13px;font-weight:900;letter-spacing:.2px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.28),rgba(0,210,168,.18));border:1px solid rgba(255,255,255,.12);color:var(--text)}
+  .prof-set-txt{flex:1;min-width:0}
+  .prof-set-txt b{display:block;font-size:13.5px;font-weight:800}
+  .prof-set-txt small{display:block;font-size:11.5px;color:var(--muted);line-height:1.35;margin-top:2px}
+  .prof-set-arrow{color:var(--muted);font-size:18px;flex:0 0 auto}
+  .prof-set-tile.danger .prof-set-ico{background:rgba(255,92,108,.16);color:#ff8f9a;border-color:rgba(255,92,108,.3)}
+  .prof-set-tile.danger:hover{border-color:rgba(255,92,108,.55)}
+  body.theme-light .prof-set-tile{background:var(--panel2)}
   .av-lvl{font-size:10px;font-weight:800;color:var(--accent2);background:rgba(0,210,168,.14);padding:1px 6px;border-radius:5px}
   .av-name{font-size:11px;line-height:1.25;text-align:center;color:var(--muted);min-height:26px}
   .av-lock{position:absolute;top:6px;right:8px;font-size:11px}
@@ -7771,16 +7845,17 @@ var ADMIN_PASSWORD = "Dematrix2026";
       var wrapEl = document.querySelector("#profileView .prof-wrap");
       if(wrapEl){ var bgIdNow = profileBgId(); wrapEl.className = "prof-wrap" + (loveById(PROFILE_BG_LIST, bgIdNow) ? " prof-bg-theme prof-bg-" + bgIdNow : ""); }
       var bnEl = document.getElementById("profBanner"); var bnNow = loveById(PROFILE_BANNERS, profileBannerId());
-      if(bnEl){ bnEl.style.backgroundImage = bnNow ? 'url("' + bnNow.img + '")' : ""; bnEl.style.display = bnNow ? "block" : "none"; }
+      if(bnEl){ bnEl.className = "prof-banner" + (bnNow && bnNow.anim ? " banner-anim-" + bnNow.anim : ""); bnEl.style.backgroundImage = bnNow ? 'url("' + bnNow.img + '")' : ""; bnEl.style.display = bnNow ? "block" : "none"; }
     }catch(e){}
     var name = state.user ? state.user.name : "Гость";
     var initial = (name || "U").trim().charAt(0).toUpperCase();
     var avId = avatarId(), avCol = avatarColor();
     var avBg = avCol ? ("linear-gradient(135deg," + avCol + ",#b9a6a0)") : "";
     var avA = avatarById(avId);
-    var avFace = avA.img ? '<img class="av-face" src="' + esc(avA.img) + '" alt="">' : esc(avA.name.charAt(0));
+    var avAnimCls = avA.anim ? " avatar-anim-" + avA.anim : "";
+    var avFace = avA.img ? '<img class="av-face' + avAnimCls + '" src="' + esc(avA.img) + '" alt="">' : esc(avA.name.charAt(0));
     var frNow = loveById(PROFILE_FRAMES, profileFrameId());
-    document.getElementById("profAvatar").innerHTML = avFace + '<span class="dev ' + userStatus() + '" id="profDev" title="Статус"></span>' + (frNow ? '<img class="prof-frame-img" src="' + esc(frNow.img) + '" alt="">' : '');
+    document.getElementById("profAvatar").innerHTML = avFace + '<span class="dev ' + userStatus() + '" id="profDev" title="Статус"></span>' + (frNow ? '<img class="prof-frame-img' + (frNow.anim ? ' frame-anim-' + frNow.anim : '') + '" src="' + esc(frNow.img) + '" alt="">' : '');
     document.getElementById("profAvatar").style.background = avBg || "";
     var uidNow = myUid();
     var roleNow = roleOf(uidNow);
@@ -7788,7 +7863,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
     if(roleNow === "admin"){ hb = '<img src="' + esc(adminBadgeFile(state.adminBadge)) + '" alt="Admin" title="Admin" style="height:40px;vertical-align:middle;margin-left:10px;position:relative;top:-1px">'; }
     else if(roleNow === "helper"){ hb = '<img src="' + esc(helperBadgeFile(state.helperBadge)) + '" alt="Helper" title="Helper" style="height:40px;vertical-align:middle;margin-left:10px;position:relative;top:-1px">'; }
     var ncNow = nameColorById(nameColorId()); var ncStyle = "";
-    if(ncNow){ if(ncNow.css.indexOf("linear-gradient") === 0){ ncStyle = ' style="background:' + ncNow.css + ';-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent"'; } else { ncStyle = ' style="color:' + ncNow.css + '"'; } }
+    if(ncNow){ if(ncNow.anim){ ncStyle = ' style="background:' + ncNow.css + ';background-size:260% 260%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:nameColorFlow ' + (ncNow.dur || "3.6s") + ' linear infinite"'; } else if(ncNow.css.indexOf("linear-gradient") === 0){ ncStyle = ' style="background:' + ncNow.css + ';-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent"'; } else { ncStyle = ' style="color:' + ncNow.css + '"'; } }
     document.getElementById("profName").innerHTML = '<span id="profNameText"' + ncStyle + '>' + esc(name) + '</span>' + hb;
     try{
       var pidBox = document.getElementById("profDmi");
@@ -8171,22 +8246,32 @@ function renderProfOrders(purchased){
 
   function renderProfSettings(){
     var s = state.settings || {};
-    return '<div class="prof-card"><div class="prof-sect-title">Аккаунт</div>' +
-      '<div class="prof-setting"><div><b>' + esc(state.user ? state.user.name : "") + '</b><small>' + esc(state.user ? state.user.email : "") + '</small></div>' +
-      '<button class="prof-mini-btn" data-prof="editname">Изменить никнейм</button></div>' +
-      '<div class="prof-setting"><div><b>Статус</b><small>' + statusLabel(userStatus()) + '</small></div>' +
-      '<button class="prof-mini-btn" data-prof="status">Изменить</button></div>' +
-      '<div class="prof-setting"><div><b>Пароль</b><small>Защищён шифрованием</small></div>' +
-      '<button class="prof-mini-btn" data-prof="switchpass">Сменить пароль</button></div>' +
-      '<div class="prof-setting"><div><b>Цвет и аватар</b><small>Настройте свой стиль</small></div>' +
-      '<button class="prof-mini-btn" data-prof="avatar">Изменить</button></div>' +
-      '<div class="prof-setting"><div><b>Оформление</b><small>Тема, акцент, анимации</small></div>' +
-      '<button class="prof-mini-btn" data-prof="appearance">Открыть</button></div>' +
-      '<div class="prof-setting"><div><b>Уведомления</b><small>' + (s.notif ? "Включены" : "Выключены") + '</small></div>' +
-      '<button class="prof-mini-btn" data-prof="notif">Переключить</button></div>' +
+    var name = state.user ? state.user.name : "";
+    var email = state.user ? state.user.email : "";
+    var avA = avatarById(avatarId());
+    var frNow = loveById(PROFILE_FRAMES, profileFrameId());
+    var bnNow = loveById(PROFILE_BANNERS, profileBannerId());
+    var avInner = avA.img ? '<img src="' + esc(avA.img) + '" alt="">' : esc((name || "U").charAt(0).toUpperCase());
+    var heroStyle = bnNow ? ' style="background-image:linear-gradient(180deg,rgba(7,11,24,.35),rgba(7,11,24,.92)),url(\'' + bnNow.img + '\');background-size:cover;background-position:center"' : ' style="background:linear-gradient(135deg,rgba(var(--accent-rgb),.35),rgba(0,210,168,.16))"';
+    var styleLine = PROFILE_BANNERS.length + ' баннеров · ' + PROFILE_FRAMES.length + ' рамок · ' + AVATAR_LIST.length + ' аватарок · ' + NAME_COLOR_LIST.length + ' цветов · ' + PROFILE_BG_LIST.length + ' фонов';
+    return '<div class="prof-acc-hero"' + heroStyle + '>' +
+      '<div class="prof-acc-top">' +
+        '<div class="prof-acc-ava">' + avInner + (frNow ? '<img class="prof-acc-frame' + (frNow.anim ? ' frame-anim-' + frNow.anim : '') + '" src="' + esc(frNow.img) + '" alt="">' : '') + '</div>' +
+        '<div class="prof-acc-info"><b>' + esc(name) + '</b><small>' + esc(email) + '</small>' +
+          '<div class="prof-acc-pills"><span class="prof-acc-pill">LVL ' + userLevel() + '</span><span class="prof-acc-pill">' + esc(statusLabel(userStatus())) + '</span><span class="prof-acc-pill">' + esc(myUid() || "ID —") + '</span></div>' +
+        '</div>' +
       '</div>' +
-      '<div class="prof-card"><div class="prof-setting"><div><b>Выйти из аккаунта</b><small>Понадобится снова войти</small></div>' +
-      '<button class="prof-mini-btn prof-danger" data-prof="logout">Выйти</button></div></div>';
+      '<div class="prof-acc-style"><div><b>Стиль профиля</b><small>' + styleLine + '</small></div><button type="button" class="prof-mini-btn prof-acc-open" data-prof="avatar">Открыть студию</button></div>' +
+    '</div>' +
+    '<div class="prof-set-grid">' +
+      '<button type="button" class="prof-set-tile" data-prof="editname"><span class="prof-set-ico">Aa</span><span class="prof-set-txt"><b>Изменить никнейм</b><small>Сменить имя профиля</small></span><span class="prof-set-arrow">›</span></button>' +
+      '<button type="button" class="prof-set-tile" data-prof="status"><span class="prof-set-ico">●</span><span class="prof-set-txt"><b>Статус</b><small>' + esc(statusLabel(userStatus())) + '</small></span><span class="prof-set-arrow">›</span></button>' +
+      '<button type="button" class="prof-set-tile" data-prof="switchpass"><span class="prof-set-ico">•••</span><span class="prof-set-txt"><b>Пароль</b><small>Защищён шифрованием</small></span><span class="prof-set-arrow">›</span></button>' +
+      '<button type="button" class="prof-set-tile" data-prof="appearance"><span class="prof-set-ico">◐</span><span class="prof-set-txt"><b>Оформление</b><small>Тема, акцент, анимации</small></span><span class="prof-set-arrow">›</span></button>' +
+      '<button type="button" class="prof-set-tile" data-prof="notif"><span class="prof-set-ico">N</span><span class="prof-set-txt"><b>Уведомления</b><small>' + (s.notif ? "Включены" : "Выключены") + '</small></span><span class="prof-set-arrow">›</span></button>' +
+      '<button type="button" class="prof-set-tile" data-prof="avatar"><span class="prof-set-ico">✦</span><span class="prof-set-txt"><b>Стиль профиля</b><small>Баннеры, рамки, аватар, цвет, фон</small></span><span class="prof-set-arrow">›</span></button>' +
+      '<button type="button" class="prof-set-tile danger" data-prof="logout"><span class="prof-set-ico">→</span><span class="prof-set-txt"><b>Выйти из аккаунта</b><small>Понадобится снова войти</small></span><span class="prof-set-arrow">›</span></button>' +
+    '</div>';
   }
 
   /* ---------- статусы (как в Discord): онлайн / неактивен / не беспокоить / невидимый ---------- */
@@ -8233,7 +8318,7 @@ function renderProfOrders(purchased){
   }
 
   /* ---------- аватары и косметика профиля ---------- */
-  var PROFILE_BANNERS = [
+  var PROFILE_BANNER_BASE = [
     {id:"aurora", label:"Аврора"}, {id:"neon", label:"Неон"}, {id:"sunset", label:"Закат"}, {id:"ocean", label:"Океан"},
     {id:"galaxy", label:"Галактика"}, {id:"fire", label:"Пламя"}, {id:"ice", label:"Лёд"}, {id:"gold", label:"Золото"},
     {id:"rose", label:"Розовый закат"}, {id:"emerald", label:"Изумруд"}, {id:"purple", label:"Фиолет"}, {id:"crimson", label:"Алый"},
@@ -8241,7 +8326,11 @@ function renderProfOrders(purchased){
     {id:"desert", label:"Пустыня"}, {id:"arctic", label:"Арктика"}, {id:"halloween", label:"Хэллоуин"}, {id:"newyear", label:"Новый год"},
     {id:"christmas", label:"Рождество"}, {id:"valentine", label:"Валентин"}, {id:"royal", label:"Королевский"}, {id:"metal", label:"Металл"}
   ].map(function(b){ return {id:b.id, label:b.label, img:"banner-" + b.id + ".png"}; });
-  var PROFILE_FRAMES = PROFILE_BANNERS.map(function(b){ return {id:b.id, label:b.label, img:"frame-" + b.id + ".png"}; });
+  var PROFILE_BANNER_ANIMS = [["pan","Панорама"],["zoom","Приближение"],["pulse","Пульс"],["sweep","Перелив"],["drift","Дрейф"],["breathe","Дыхание"],["tilt","Наклон"],["shine","Сияние"]];
+  var PROFILE_BANNERS = PROFILE_BANNER_BASE.concat((function(){ var arr = []; PROFILE_BANNER_BASE.forEach(function(b){ PROFILE_BANNER_ANIMS.forEach(function(m){ arr.push({id:b.id + "~" + m[0], label:b.label + " · " + m[1], img:b.img, anim:m[0]}); }); }); return arr; })());
+  var PROFILE_FRAME_BASE = PROFILE_BANNER_BASE.map(function(b){ return {id:b.id, label:b.label, img:"frame-" + b.id + ".png"}; });
+  var PROFILE_FRAME_ANIMS = [["pulse","Пульс"],["spin","Вращение"],["glow","Свечение"],["breathe","Дыхание"],["wobble","Колебание"],["spinrev","Обратное вращение"],["float","Парение"],["sparkle","Искры"]];
+  var PROFILE_FRAMES = PROFILE_FRAME_BASE.concat((function(){ var arr = []; PROFILE_FRAME_BASE.forEach(function(f){ PROFILE_FRAME_ANIMS.forEach(function(m){ arr.push({id:f.id + "~" + m[0], label:f.label + " · " + m[1], img:f.img, anim:m[0]}); }); }); return arr; })());
   var PROFILE_AVATAR_PACK = [
     {id:"avp-ruby", label:"Рубин"}, {id:"avp-topaz", label:"Топаз"}, {id:"avp-amber", label:"Янтарь"}, {id:"avp-lemon", label:"Лимон"},
     {id:"avp-lime", label:"Лайм"}, {id:"avp-emerald", label:"Изумруд"}, {id:"avp-jade", label:"Нефрит"}, {id:"avp-aqua", label:"Аквамарин"},
@@ -8256,9 +8345,24 @@ function renderProfOrders(purchased){
   var NC_SOLIDS = ["#ff3b5c","#ff2e93","#ff6b9d","#ff8a65","#ffb300","#ffd54f","#c6e64a","#58d86a","#2ed3a0","#22d3ee","#38bdf8","#3b82f6","#6366f1","#8b5cf6","#a855f7","#d946ef","#ec4899","#f43f5e","#e11d48","#fb7185","#f97316","#f59e0b","#eab308","#84cc16","#10b981","#14b8a6","#06b6d4","#0ea5e9","#2563eb","#7c3aed","#c084fc","#e5e7eb"];
   var NC_GRADS = [["#ff5f6d","#ffc371"],["#ff2e93","#ff8a65"],["#f857a6","#ff5858"],["#ff9a9e","#fad0c4"],["#ffd200","#f7971e"],["#f6d365","#fda085"],["#a8e063","#56ab2f"],["#43e97b","#38f9d7"],["#2af598","#009efd"],["#30cfd0","#330867"],["#4facfe","#00f2fe"],["#667eea","#764ba2"],["#6a11cb","#2575fc"],["#8e2de2","#4a00e0"],["#c471f5","#fa71cd"],["#f093fb","#f5576c"],["#e8198b","#c2185b"],["#ff512f","#dd2476"],["#f43f5e","#fb923c"],["#fa709a","#fee140"],["#f6d365","#fda085"],["#f7971e","#ffd200"],["#d4fc79","#96e6a1"],["#84fab0","#8fd3f4"],["#43cea2","#185a9d"],["#1a2980","#26d0ce"],["#2193b0","#6dd5ed"],["#2b5876","#4e4376"],["#4776e6","#8e54e9"],["#9d50bb","#6e48aa"],["#ee9ca7","#ffdde1"],["#bdc3c7","#2c3e50"]];
   var NAME_COLOR_LIST = NC_SOLIDS.map(function(c,i){ return {id:"nc" + (i+1), label:"Цвет " + (i+1), css:c}; }).concat(NC_GRADS.map(function(g,i){ return {id:"ncg" + (i+1), label:"Градиент " + (i+1), css:"linear-gradient(90deg," + g[0] + "," + g[1] + ")"}; }));
+  var ANIMATED_NAME_COLORS = [];
+  for(var ai=0; ai<20; ai++){
+    for(var gj=0; gj<NC_GRADS.length; gj++){
+      var gp = NC_GRADS[gj];
+      ANIMATED_NAME_COLORS.push({id:"anc" + (ai * NC_GRADS.length + gj + 1), label:"Перелив " + (ai * NC_GRADS.length + gj + 1), css:"linear-gradient(" + ((ai * 36 + gj * 11) % 360) + "deg," + gp[0] + "," + gp[1] + "," + gp[0] + ")", anim:true, dur:(2.4 + (ai % 6) * 0.45).toFixed(2) + "s"});
+    }
+  }
+  NAME_COLOR_LIST = NAME_COLOR_LIST.concat(ANIMATED_NAME_COLORS);
   var PROFILE_BG_NAMES = ["Аврора","Неон","Закат","Океан","Галактика","Пламя","Лёд","Золото","Розовый закат","Изумруд","Фиолет","Алый","Полночь","Сакура","Киберпанк","Лес","Пустыня","Арктика","Хэллоуин","Новый год","Рождество","Валентин","Королевский","Металл","Янтарь","Лазурь","Изумрудная ночь","Малина","Лаванда","Олива","Бирюза","Корона"];
   var PROFILE_BG_COLORS = [["#062b2a","#0b6e5a","#3b82f6","#8b5cf6"],["#180033","#7a00b8","#ff2bd6","#00f0ff"],["#280f50","#96286e","#e6643c","#f5b432"],["#062a4a","#0b5e8a","#0ea5c6","#14b8a6"],["#05051e","#280f5a","#8c32a0","#3c96c8"],["#320a0a","#a51a0f","#ea580c","#f59e0b"],["#083344","#0e7490","#38bdf8","#22d3ee"],["#4b2d05","#b97a14","#f5c84a"],["#370f37","#96286e","#f07aa0","#f5b432"],["#052d19","#0c693c","#2db469","#9be6be"],["#1e083c","#731e9b","#eb50c8"],["#370a14","#961923","#eb462d"],["#04081e","#0f1941","#233273","#5a50b4"],["#4b1941","#c84678","#fab4a0"],["#0a0f2c","#122b6b","#7800a0","#00a0b4"],["#0a2819","#14502d","#3c874b","#aad25a"],["#4b3723","#96784b","#dcb982"],["#0b2a5b","#1b5fa8","#5bb8e8","#d4f0ff"],["#2a0b4a","#6b1d8a","#d95400","#f28c00"],["#061b4f","#0b6e8a","#12b8d8"],["#073024","#0e6b3c","#8a1220","#c81e2b"],["#5a0a24","#b0124a","#ff4d8d"],["#190a3c","#5a2d9b","#d9a441"],["#19191e","#414148","#787880","#c8c8d0"],["#3c2305","#b48219","#f5dc6e"],["#050f2d","#0e3a78","#1e8bc8","#8be1f2"],["#041f1a","#0b4a2e","#167a55","#56c596"],["#3c0823","#871446","#d22d6e","#ff7da5"],["#2b1d4a","#54358a","#8e6ac8","#c4a9ec"],["#25280a","#4b5518","#7d8c32","#c1c766"],["#052b32","#0a5863","#0e9aa7","#6be3e0"],["#241243","#5a2a8a","#b8892d","#f5dc6e"]];
-  var PROFILE_BG_LIST = PROFILE_BG_NAMES.map(function(n,i){ return {id:"abg" + (i+1), label:n, c:PROFILE_BG_COLORS[i], dur:(9 + (i % 7) * 2) + "s"}; });
+  var PROFILE_BG_LIST = PROFILE_BG_NAMES.map(function(n,i){ return {id:"abg" + (i+1), label:n, c:PROFILE_BG_COLORS[i], dur:(8 + (i % 7) * 2) + "s", mode:i % 4}; });
+  var BG_STYLE_NAMES = ["Поток","Пульс","Вихрь","Сияние","Аврора","Закат"];
+  for(var bi=0; bi<BG_STYLE_NAMES.length; bi++){
+    for(var bj=0; bj<PROFILE_BG_NAMES.length; bj++){
+      var bc = PROFILE_BG_COLORS[bj]; var sh = bi + 1;
+      PROFILE_BG_LIST.push({id:"abgx" + (bi * 32 + bj + 1), label:PROFILE_BG_NAMES[bj] + " · " + BG_STYLE_NAMES[bi], c:[bc[sh % 4], bc[(sh + 1) % 4], bc[(sh + 2) % 4], bc[sh % 4]], dur:(6 + bi * 1.5 + (bj % 6)) + "s", mode:bi + 4});
+    }
+  }
   function cosmeticKey(type){ return "dematrix-" + type + "-" + (userNameNow() || "guest"); }
   function profileBannerId(){ try{ return safeGet(cosmeticKey("banner"), "") || ""; }catch(e){ return ""; } }
   function profileFrameId(){ try{ return safeGet(cosmeticKey("frame"), "") || ""; }catch(e){ return ""; } }
@@ -8268,9 +8372,13 @@ function renderProfOrders(purchased){
   function nameColorById(id){ return loveById(NAME_COLOR_LIST, id); }
   function ensureProfileBgStyles(){
     if(document.getElementById("profBgStyles")) return;
-    var css = "@keyframes profBgMove{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}@keyframes profBgPulse{0%,100%{filter:brightness(.9);background-position:15% 35%}50%{filter:brightness(1.25);background-position:85% 65%}}@keyframes profBgSweep{0%{background-position:0% 0%}50%{background-position:100% 100%}100%{background-position:0% 0%}}";
-    PROFILE_BG_LIST.forEach(function(b,i){ var an = ["profBgMove","profBgPulse","profBgSweep"][i % 3]; css += ".prof-bg-" + b.id + "{background:linear-gradient(135deg," + b.c.join(",") + ");background-size:330% 330%;animation:" + an + " " + b.dur + " ease infinite;}"; });
-    css += ".prof-wrap.prof-bg-theme{padding-left:14px;padding-right:14px;border-radius:26px}";
+    var css = "@keyframes profBgFlow{0%,100%{background-position:0% 40%,100% 60%,20% 50%,50% 50%}50%{background-position:100% 60%,0% 40%,80% 50%,50% 50%}}@keyframes profBgAurora{0%,100%{background-position:10% 20%,90% 70%,40% 60%,50% 50%}33%{background-position:70% 60%,20% 20%,80% 30%,50% 50%}66%{background-position:40% 80%,60% 30%,10% 70%,50% 50%}}@keyframes profBgVortex{0%{background-position:0% 50%,100% 50%,50% 50%,50% 50%}50%{background-position:100% 50%,0% 50%,50% 50%,50% 50%}100%{background-position:0% 50%,100% 50%,50% 50%,50% 50%}}";
+    PROFILE_BG_LIST.forEach(function(b,i){
+      var c = b.c; var an = ["profBgFlow","profBgAurora","profBgVortex"][(b.mode || i) % 3];
+      var bg = "radial-gradient(circle at 18% 24%," + c[0] + " 0%,transparent 46%),radial-gradient(circle at 84% 76%," + c[1] + " 0%,transparent 48%),radial-gradient(circle at 62% 12%," + c[2] + " 0%,transparent 40%),linear-gradient(135deg," + c.join(",") + ")";
+      css += ".prof-bg-" + b.id + "{background:" + bg + ";background-size:170% 170%,190% 190%,160% 160%,300% 300%;animation:" + an + " " + b.dur + " ease-in-out infinite;}";
+    });
+    css += ".prof-wrap.prof-bg-theme{padding-left:14px;padding-right:14px;border-radius:28px;box-shadow:inset 0 0 90px rgba(0,0,0,.22)}";
     var st = document.createElement("style"); st.id = "profBgStyles"; st.textContent = css; document.head.appendChild(st);
   }
   var AVATAR_LIST = [
@@ -8304,7 +8412,10 @@ function renderProfOrders(purchased){
     {id:"a29", name:"Выживший Dematrix", lvl:70},
     {id:"a30", name:"Рич Dematrix",      lvl:80}
   ];
-  AVATAR_LIST = AVATAR_LIST.concat(PROFILE_AVATAR_PACK);
+  var AVATAR_ANIMS = [["pulse","Пульс"],["float","Парение"],["spin","Вращение"],["glow","Свечение"],["bounce","Прыжок"],["tilt","Наклон"],["breathe","Дыхание"],["flash","Вспышка"]];
+  var AVATAR_ANIMATED_PACK = [];
+  PROFILE_AVATAR_PACK.forEach(function(a){ AVATAR_ANIMS.forEach(function(m){ AVATAR_ANIMATED_PACK.push({id:a.id + "~" + m[0], name:a.name + " · " + m[1], lvl:0, img:a.img, anim:m[0]}); }); });
+  AVATAR_LIST = AVATAR_LIST.concat(PROFILE_AVATAR_PACK, AVATAR_ANIMATED_PACK);
   var AVATAR_COLORS = ["#f87171","#fbbf24","#475569","#f472b6","#2dd4bf","#4ade80","#6d28d9","#1f1f26","#64748b","#fb923c","#8b95a5"];
   function userNameNow(){ return (state.user && state.user.name) ? state.user.name : ""; }
   function avatarId(){
@@ -8339,7 +8450,8 @@ function renderProfOrders(purchased){
     if(!body || !title) return;
     ensureProfileBgStyles();
     title.textContent = "Стиль профиля";
-    var h = '<div class="cos-tabs">' + COS_TABS.map(function(t){ return '<button type="button" class="cos-tab' + (cosTab === t[0] ? ' on' : '') + '" data-costab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    var tabCounts = {avatar:AVATAR_LIST.length, banner:PROFILE_BANNERS.length, frame:PROFILE_FRAMES.length, namecolor:NAME_COLOR_LIST.length, bg:PROFILE_BG_LIST.length};
+    var h = '<div class="cos-tabs">' + COS_TABS.map(function(t){ return '<button type="button" class="cos-tab' + (cosTab === t[0] ? ' on' : '') + '" data-costab="' + t[0] + '">' + t[1] + ' <b style="opacity:.65;font-weight:700">' + tabCounts[t[0]] + '</b></button>'; }).join('') + '</div>';
     if(cosTab === "avatar"){
       var cur = avatarId(), curCol = avatarColor(), lvl = userLevel();
       h += '<div class="av-sect-title">Цвет</div><div class="av-colors">';
@@ -8360,7 +8472,7 @@ function renderProfOrders(purchased){
       h += '<div class="cos-grid"><button type="button" class="cos-item frame' + (!cf ? ' on' : '') + '" data-cos-frame=""><span class="cos-none">Без рамки</span></button>' + PROFILE_FRAMES.map(function(f){ return '<button type="button" class="cos-item frame' + (cf === f.id ? ' on' : '') + '" data-cos-frame="' + f.id + '"><img src="' + f.img + '" alt="" loading="lazy"><span>' + esc(f.label) + '</span></button>'; }).join('') + '</div>';
     } else if(cosTab === "namecolor"){
       var cn = nameColorId();
-      h += '<div class="cos-grid"><button type="button" class="cos-item' + (!cn ? ' on' : '') + '" data-cos-nc=""><span class="cos-none" style="color:var(--text)">Обычный</span></button>' + NAME_COLOR_LIST.map(function(c){ return '<button type="button" class="cos-item' + (cn === c.id ? ' on' : '') + '" data-cos-nc="' + c.id + '"><span class="nc-swatch" style="background:' + c.css + '">Aa</span><span>' + esc(c.label) + '</span></button>'; }).join('') + '</div>';
+      h += '<div class="cos-grid"><button type="button" class="cos-item' + (!cn ? ' on' : '') + '" data-cos-nc=""><span class="cos-none" style="color:var(--text)">Обычный</span></button>' + NAME_COLOR_LIST.map(function(c){ return '<button type="button" class="cos-item' + (cn === c.id ? ' on' : '') + '" data-cos-nc="' + c.id + '"><span class="nc-swatch" style="background:' + c.css + (c.anim ? ';background-size:260% 260%;animation:nameColorFlow ' + c.dur + ' linear infinite' : '') + '">Aa</span><span>' + esc(c.label) + '</span></button>'; }).join('') + '</div>';
     } else {
       var cg = profileBgId();
       h += '<div class="cos-grid"><button type="button" class="cos-item' + (!cg ? ' on' : '') + '" data-cos-bg=""><span class="cos-none">Без фона</span></button>' + PROFILE_BG_LIST.map(function(b){ return '<button type="button" class="cos-item bg' + (cg === b.id ? ' on' : '') + '" data-cos-bg="' + b.id + '"><span class="cos-bg prof-bg-theme prof-bg-' + b.id + '">' + esc(b.label) + '</span></button>'; }).join('') + '</div>';
