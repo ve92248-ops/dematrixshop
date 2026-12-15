@@ -1544,6 +1544,22 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   .adm-maint-foot .adm-hint{margin:0;font-size:11.5px}
   .adm-maint-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
   .adm-maint-actions .adm-save,.adm-maint-actions .adm-del{padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .adm-gm-list{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;padding-right:2px}
+  .adm-gm-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03);transition:.15s}
+  .adm-gm-row.on{border-color:rgba(255,176,32,.45);background:rgba(255,176,32,.08)}
+  .adm-gm-cover{width:38px;height:38px;border-radius:10px;object-fit:cover;flex:0 0 auto;background:var(--panel);border:1px solid var(--line)}
+  .adm-gm-row.on .adm-gm-cover{filter:saturate(.45) brightness(.8)}
+  .adm-gm-main{flex:1;min-width:0}
+  .adm-gm-main b{display:block;font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .adm-gm-main small{display:block;font-size:11px;line-height:1.35;color:var(--muted);margin-top:2px}
+  .adm-gm-row.on .adm-gm-main small{color:var(--star)}
+  .adm-gm-btn{flex:0 0 auto;border-radius:9px;padding:7px 11px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;border:1px solid rgba(255,176,32,.42);background:rgba(255,176,32,.14);color:var(--star);transition:.15s;white-space:nowrap}
+  .adm-gm-btn:hover{background:rgba(255,176,32,.24);border-color:var(--star)}
+  .adm-gm-btn.off{border-color:rgba(0,210,168,.35);background:rgba(0,210,168,.1);color:var(--accent2)}
+  .adm-gm-btn.off:hover{background:rgba(0,210,168,.2);border-color:var(--accent2)}
+  .adm-gm-btn:disabled{opacity:.55;cursor:wait}
+  body.theme-light .adm-gm-row{background:rgba(20,30,60,.03)}
+  body.theme-light .adm-gm-row.on{background:rgba(255,176,32,.12)}
   body.theme-light .adm-maint-card{background:var(--panel2)}
   body.theme-light .adm-maint-swt{background:rgba(0,0,0,.12)}
   body.theme-light .adm-maint-preset{background:rgba(0,0,0,.03)}
@@ -5621,6 +5637,17 @@ var ADMIN_PASSWORD = "Dematrix2026";
     var tgStateCls = tgOff ? "off" : (tgConfigured ? "on" : "off");
     var tgStateTxt = tgOff ? "нет связи" : (tgConfigured ? "связь есть" : "не настроен");
     var tgStatusNote = tgOff ? "Проверьте соединение с Telegram" : (tgConfigured ? "Уведомления о заказах и поддержке активны" : "Заполните токен и Chat ID, чтобы подключить уведомления");
+    var gmActiveCount = 0;
+    var gmRows = GAMES.map(function(g){
+      var gm = activeGameMaint(g.id);
+      if(gm) gmActiveCount++;
+      var untilTxt = gm && gm.until ? ' · до ' + fmtDate(gm.until) : '';
+      return '<div class="adm-gm-row' + (gm ? ' on' : '') + '" data-gm-row="' + esc(g.id) + '">' +
+        '<img class="adm-gm-cover" src="' + g.cover + '" alt="">' +
+        '<div class="adm-gm-main"><b>' + esc(g.name) + '</b><small>' + (gm ? 'Техработы включены' + esc(untilTxt) : 'Техработы выключены') + '</small></div>' +
+        '<button type="button" class="adm-gm-btn' + (gm ? ' off' : '') + '" data-gm-toggle="' + esc(g.id) + '" data-gm-on="' + (gm ? '1' : '0') + '">' + (gm ? 'Выключить' : 'Включить') + '</button>' +
+      '</div>';
+    }).join("");
     return '<div class="tg-panel">' +
       '<div class="tg-panel-head">' +
         '<div class="tg-panel-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M21.9 4.1 2.6 11.6c-1.2.5-1.2 1.2-.2 1.5l4.9 1.5 1.9 5.8c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.5-2.4 4.9 3.6c.9.5 1.5.2 1.7-.8l3.2-15.1c.3-1.3-.5-1.9-1.4-1.9zM11 15.1l-.4 3.1-1.5-4.7 9.4-5.9-7.5 7.5z" fill="currentColor"/></svg></div>' +
@@ -5697,6 +5724,17 @@ var ADMIN_PASSWORD = "Dematrix2026";
             '<button class="adm-del" id="admMaintOff" type="button">Выключить</button>' +
           '</div>' +
         '</div>' +
+      '</div>' +
+      '<div class="adm-sep"></div>' +
+      '<div class="adm-maint-card">' +
+        '<div class="adm-maint-head">' +
+          '<div class="adm-maint-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5 2.5-2.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+          '<div class="adm-maint-headmain">' +
+            '<div class="adm-maint-headrow"><b>Технические работы по играм</b><span class="adm-maint-pill ' + (gmActiveCount ? 'on' : 'off') + '"><i></i>' + (gmActiveCount ? 'Включены: ' + gmActiveCount : 'Выключены') + '</span></div>' +
+            '<small>Включите техработы для нужной игры — на её плитке и товарах появится оверлей, а покупка станет недоступна. Настройки сохраняются на сервере.</small>' +
+          '</div>' +
+        '</div>' +
+        '<div class="adm-gm-list">' + gmRows + '</div>' +
       '</div>' +
       '<div class="adm-sep"></div>' +
       '<div class="adm-tools" style="padding:0;border:none;background:none">' +
@@ -6123,6 +6161,37 @@ var ADMIN_PASSWORD = "Dematrix2026";
         var inpU = document.getElementById("admMaintUntil");
         if(!inpU) return;
         inpU.value = mins ? dtLocalValue(Date.now() + mins * 60000) : "";
+      });
+    });
+    // техработы по отдельным играм
+    body.querySelectorAll("[data-gm-toggle]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var id = btn.dataset.gmToggle;
+        var g = entryById(id);
+        if(!g) return;
+        var nextOn = btn.dataset.gmOn !== "1";
+        var payload = nextOn ? {
+          game: id,
+          on: true,
+          title: "Технические работы",
+          text: "Товары " + g.name + " временно недоступны из-за технических работ. Мы уже работаем над восстановлением."
+        } : {game: id, on: false};
+        btn.disabled = true;
+        apiFetch("/api/game-maint", {method: "POST", admin: true, body: payload}).then(function(j){
+          if(j && j.ok && j.games){
+            state.gameMaint = j.games;
+            safeSet("dematrix-game-maint", state.gameMaint);
+            renderGrid();
+            renderAdmin();
+            toast(nextOn ? "Техработы включены: " + g.name : "Техработы выключены: " + g.name);
+          } else {
+            btn.disabled = false;
+            toast("Не удалось изменить техработы игры", true);
+          }
+        }).catch(function(){
+          btn.disabled = false;
+          toast("Не удалось изменить техработы игры", true);
+        });
       });
     });
 
