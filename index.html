@@ -2791,7 +2791,19 @@ addP("cr","80 гемов",96,199,"gem");
     {id:"season-summer", label:"Лето"},
     {id:"season-autumn", label:"Осень"},
     {id:"season-winter", label:"Зима"},
-    {id:"season-space", label:"Космос"}
+    {id:"season-space", label:"Космос"},
+    {id:"season-march8", label:"8 Марта"},
+    {id:"season-feb23", label:"23 Февраля"},
+    {id:"season-maslenitsa", label:"Масленица"},
+    {id:"season-easter", label:"Пасха"},
+    {id:"season-sept1", label:"1 Сентября"},
+    {id:"season-birthday", label:"День рождения"},
+    {id:"season-party", label:"Вечеринка"},
+    {id:"season-seaside", label:"Море и отпуск"},
+    {id:"season-harvest", label:"Урожай"},
+    {id:"season-rain", label:"Дождливая осень"},
+    {id:"season-snowfall", label:"Снегопад"},
+    {id:"season-family", label:"День семьи"}
   ];
   var BADGE_GRADIENTS = [
     {id:"grad-rainbow", label:"Радужный"},
@@ -2801,7 +2813,19 @@ addP("cr","80 гемов",96,199,"gem");
     {id:"grad-fire", label:"Пламя"},
     {id:"grad-ice", label:"Лёд"},
     {id:"grad-neon", label:"Неон"},
-    {id:"grad-candy", label:"Карамель"}
+    {id:"grad-candy", label:"Карамель"},
+    {id:"grad-sunrise", label:"Рассвет"},
+    {id:"grad-galaxy", label:"Галактика"},
+    {id:"grad-lava", label:"Лава"},
+    {id:"grad-forest", label:"Лес"},
+    {id:"grad-lagoon", label:"Лагуна"},
+    {id:"grad-pastel", label:"Пастель"},
+    {id:"grad-berry", label:"Ягодный"},
+    {id:"grad-gold", label:"Золото"},
+    {id:"grad-silver", label:"Серебро"},
+    {id:"grad-electric", label:"Электрик"},
+    {id:"grad-desert", label:"Пустыня"},
+    {id:"grad-rose", label:"Розовый закат"}
   ];
 
   function adminBadgeFile(id){
@@ -5894,7 +5918,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
           '<div class="adm-maint-ico" aria-hidden="true"><img src="' + esc(adminBadgeFile(state.adminBadge)) + '" alt="" style="width:34px;height:34px;object-fit:contain"></div>' +
           '<div class="adm-maint-headmain">' +
             '<div class="adm-maint-headrow"><b>Цвет плашки Admin</b><span class="adm-maint-pill on"><i></i>' + esc(adminBadgeLabel(state.adminBadge)) + '</span></div>' +
-            '<small>Все 82 варианта: 64 цвета и фона, 10 сезонных, 8 градиентов. Выбранный стиль применяется к плашке Admin на сайте.</small>' +
+            '<small>Все 106 вариантов: 64 цвета и фона, 22 сезонных, 20 градиентов. Выбранный стиль применяется к плашке Admin на сайте.</small>' +
           '</div>' +
         '</div>' +
         '<div class="adm-color-grid">' + badgeSwatches("admin", ADMIN_BADGE_PALETTE) + '</div>' +
@@ -5909,7 +5933,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
           '<div class="adm-maint-ico" aria-hidden="true"><img src="' + esc(helperBadgeFile(state.helperBadge)) + '" alt="" style="width:34px;height:34px;object-fit:contain"></div>' +
           '<div class="adm-maint-headmain">' +
             '<div class="adm-maint-headrow"><b>Цвет плашки Helper</b><span class="adm-maint-pill on"><i></i>' + esc(helperBadgeLabel(state.helperBadge)) + '</span></div>' +
-            '<small>Все 82 варианта: 64 цвета и фона, 10 сезонных, 8 градиентов. Выбранный стиль применяется к плашке Helper на сайте.</small>' +
+            '<small>Все 106 вариантов: 64 цвета и фона, 22 сезонных, 20 градиентов. Выбранный стиль применяется к плашке Helper на сайте.</small>' +
           '</div>' +
         '</div>' +
         '<div class="adm-color-grid">' + badgeSwatches("helper", HELPER_BADGE_PALETTE) + '</div>' +
