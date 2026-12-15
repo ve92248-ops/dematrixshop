@@ -341,6 +341,8 @@ function sseBroadcast(key, payload){
 /* Roblox: разбор запроса и кэш поиска плейсов */
 const rbPlaceCache = new Map();
 const RB_PLACE_TTL = 5 * 60 * 1000;
+const rbPassInfoCache = new Map();
+const RB_PASS_INFO_TTL = 5 * 60 * 1000;
 function rbCacheGet(key, allowStale){
   const hit = rbPlaceCache.get(key);
   if(!hit) return null;
@@ -645,6 +647,96 @@ const server = http.createServer(async function(req, res){
         }
       });
     }catch(e){ return json(res, 200, {ok: false, error: String(e.message || e)}); }
+  }
+
+  if(p === "/api/roblox/placepasses" && req.method === "GET"){
+    const placeId = String(url.searchParams.get("place") || "").replace(/\D/g, "");
+    const uniParam = String(url.searchParams.get("universe") || "").replace(/\D/g, "");
+    const refreshId = String(url.searchParams.get("refresh") || "").replace(/\D/g, "");
+    if(!placeId && !uniParam) return json(res, 400, {ok: false, error: "bad_place", passes: []});
+    try{
+      let universeId = uniParam ? Number(uniParam) || 0 : 0;
+      if(!universeId && placeId){
+        const cached = rbCacheGet("univ:" + placeId);
+        if(cached) universeId = Number(cached) || 0;
+      }
+      if(!universeId && placeId){
+        try{
+          const ur = await fetch("https://apis.roblox.com/universes/v1/places/" + placeId + "/universe", {
+            headers: {"User-Agent": "Mozilla/5.0"}
+          });
+          if(ur.ok){
+            const uj = await ur.json();
+            if(uj && uj.universeId) universeId = Number(uj.universeId) || 0;
+          }
+        }catch(e){}
+        if(universeId) rbCacheSet("univ:" + placeId, universeId);
+      }
+      if(!universeId) return json(res, 200, {ok: false, error: "universe_not_found", passes: []});
+      let raw = [];
+      try{
+        const lr = await fetch("https://apis.roblox.com/game-passes/v1/universes/" + universeId + "/game-passes?limit=100&exclusiveStartId=0", {
+          headers: {"User-Agent": "Mozilla/5.0"}
+        });
+        if(lr.status === 429) return json(res, 200, {ok: false, error: "busy", passes: []});
+        if(!lr.ok) return json(res, 200, {ok: false, error: "list_" + lr.status, passes: []});
+        const lj = await lr.json();
+        raw = (lj && Array.isArray(lj.gamePasses)) ? lj.gamePasses : [];
+      }catch(e){ return json(res, 200, {ok: false, error: String(e.message || e), passes: []}); }
+      const now = Date.now();
+      const items = raw.map(g => ({
+        id: Number(g.id) || 0,
+        name: g.name || g.displayName || ("Game-Pass " + g.id),
+        productId: Number(g.productId) || 0,
+        isForSale: g.isForSale !== false,
+        created: g.created || "",
+        updated: g.updated || "",
+        _sig: String(g.updated || g.created || "")
+      })).filter(x => x.id > 0);
+      const need = [];
+      items.forEach(it => {
+        const c = rbPassInfoCache.get(it.id);
+        if(it.id !== Number(refreshId || 0) && c && c.sig === it._sig && (now - c.at < RB_PASS_INFO_TTL)){
+          it.price = c.price;
+        } else {
+          need.push(it);
+        }
+      });
+      let np = 0;
+      async function fetchPassInfo(it){
+        try{
+          const pr = await fetch("https://apis.roblox.com/game-passes/v1/game-passes/" + it.id + "/product-info", {
+            headers: {"User-Agent": "Mozilla/5.0"}
+          });
+          if(pr.ok){
+            const pj = await pr.json();
+            const price = Number(pj.PriceInRobux || pj.priceInRobux || 0) || 0;
+            it.price = price;
+            rbPassInfoCache.set(it.id, {sig: it._sig, at: Date.now(), price: price});
+            return;
+          }
+        }catch(e){}
+        it.price = 0;
+      }
+      const workers = [];
+      for(let wi = 0; wi < Math.min(6, need.length); wi++){
+        workers.push((async () => {
+          while(np < need.length){
+            const it = need[np++];
+            await fetchPassInfo(it);
+          }
+        })());
+      }
+      await Promise.all(workers);
+      if(rbPassInfoCache.size > 3000) rbPassInfoCache.clear();
+      items.forEach(it => { delete it._sig; });
+      items.sort((a, b) => {
+        const ta = Date.parse(a.created) || 0, tb = Date.parse(b.created) || 0;
+        if(tb !== ta) return tb - ta;
+        return b.id - a.id;
+      });
+      return json(res, 200, {ok: true, universeId: universeId, passes: items, total: items.length});
+    }catch(e){ return json(res, 200, {ok: false, error: String(e.message || e), passes: []}); }
   }
 
   if(p === "/api/roblox/user" && req.method === "GET"){
