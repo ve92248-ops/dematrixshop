@@ -600,6 +600,20 @@
   @keyframes admPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.85)}}
   .adm-refresh{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--muted);cursor:pointer;font-size:15px;font-family:inherit;transition:.15s}
   .adm-refresh:hover{color:var(--text);border-color:var(--accent);transform:rotate(90deg)}
+  .adm-roles-hero{padding:18px 20px;gap:14px 16px}
+  .adm-roles-hero .adm-hero-ico{width:56px;height:56px;border-radius:17px;background:linear-gradient(135deg,#7c5cff 0%,#5b7cfa 48%,#00d2a8 100%);box-shadow:0 10px 26px rgba(124,92,255,.38);border-color:rgba(255,255,255,.18)}
+  .adm-roles-hero .adm-hero-title b{font-size:17px;letter-spacing:-.3px}
+  .adm-roles-hero .adm-hero-title{gap:9px}
+  .adm-roles-hero .adm-badge-role{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22);color:#fff}
+  .adm-roles-hero .adm-hero-sub{font-size:12.5px;line-height:1.45;margin-top:5px;color:rgba(232,234,242,.72)}
+  .adm-roles-hero .adm-hero-side{gap:8px}
+  .adm-roles-refresh{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 14px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700;line-height:1;white-space:nowrap;transition:.15s}
+  .adm-roles-refresh:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.16)}
+  .adm-roles-refresh svg{width:15px;height:15px;flex:0 0 auto;transition:transform .25s ease}
+  .adm-roles-refresh:hover svg{transform:rotate(90deg)}
+  .adm-roles-hero .adm-hero-chips{padding-top:13px;margin-top:2px;gap:8px}
+  .adm-roles-hero .adm-hchip{padding:8px 12px;background:rgba(0,0,0,.22)}
+  .adm-roles-hero .adm-hchip b{font-size:14px}
   .adm-hero-chips{display:flex;gap:8px;flex-wrap:wrap;width:100%;margin-top:2px;padding-top:13px;border-top:1px dashed rgba(255,255,255,.1)}
   .adm-hchip{display:flex;align-items:baseline;gap:7px;background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:9px;padding:7px 11px}
   .adm-hchip span{font-size:11px;color:var(--muted);white-space:nowrap}
@@ -6092,15 +6106,26 @@ var ADMIN_PASSWORD = "Dematrix2026";
     all.forEach(function(a){ var r = roleOf(a.uid); if(r === "admin") admins++; else if(r === "helper") helpers++; });
     var rmNow = safeGet("dematrix-roles", {}) || {};
 
-    var h = '<div class="adm-hero" style="margin-bottom:14px">' +
-      '<div class="adm-hero-ico"><img src="admin-badge.png" alt="" style="width:30px;height:30px;object-fit:contain"></div>' +
-      '<div><b>Роли и префиксы</b><small>' + admins + ' админ · ' + helpers + ' хелпер · ' + total + ' ID</small></div>' +
-      '<button class="adm-refresh" id="hRefreshBtn" type="button" title="Обновить роли с сервера" aria-label="Обновить роли с сервера">&#8635;</button>' +
-    '</div>';
-
-    h += '<div class="adm-stats" style="margin-bottom:12px">' +
-      '<div class="adm-stat ok"><b>' + admins + '</b><small>Админов</small></div>' +
-      '<div class="adm-stat"><b>' + helpers + '</b><small>Хелперов</small></div>' +
+    var h = '<div class="adm-hero adm-roles-hero" style="margin-bottom:14px">' +
+      '<div class="adm-hero-ico" aria-hidden="true">' +
+        '<svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 3l7 3v5c0 4.6-2.9 8.4-7 10-4.1-1.6-7-5.4-7-10V6l7-3z" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.6 12.2l2.3 2.3 4.5-4.6" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '</div>' +
+      '<div class="adm-hero-main">' +
+        '<div class="adm-hero-title"><b>Роли и префиксы</b><span class="adm-badge-role">Доступ</span></div>' +
+        '<div class="adm-hero-sub">Helper и Admin по DematrixID — изменения сразу действуют во всех браузерах</div>' +
+      '</div>' +
+      '<div class="adm-hero-side">' +
+        '<span class="adm-live"><i></i>синхронизировано</span>' +
+        '<button class="adm-roles-refresh" id="hRefreshBtn" type="button" title="Обновить роли с сервера" aria-label="Обновить роли с сервера">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+          '<span>Обновить</span>' +
+        '</button>' +
+      '</div>' +
+      '<div class="adm-hero-chips">' +
+        '<div class="adm-hchip"><span>Админы</span><b>' + admins + '</b></div>' +
+        '<div class="adm-hchip ok"><span>Хелперы</span><b>' + helpers + '</b></div>' +
+        '<div class="adm-hchip"><span>Всего ID</span><b>' + total + '</b></div>' +
+      '</div>' +
     '</div>';
 
     h += '<div class="adm-faq-title">Выдать роль по ID</div>' +
