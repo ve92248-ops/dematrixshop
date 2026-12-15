@@ -4330,9 +4330,18 @@ addP("cr","80 гемов",96,199,"gem");
 
   function tgServerLoad(){
     return apiFetch("/api/tg/config", {admin: true}).then(function(j){
+      if(!j || j.error) return j;
       tgSrvCfg.ready = true;
       tgSrvCfg.configured = !!(j && j.configured);
       tgSrvCfg.chat = (j && j.chat) || "";
+      TG_CFG = {
+        token: j.token || "",
+        chat: j.chat || "",
+        supChat: j.supChat || "",
+        configured: !!j.configured
+      };
+      try{ localStorage.setItem("dematrix-tg", JSON.stringify(TG_CFG)); }catch(e){}
+      try{ if(state.adminOk && state.admTab === "settings") renderAdmin(); }catch(e){}
       return j;
     });
   }
@@ -5430,8 +5439,8 @@ var ADMIN_PASSWORD = "Dematrix2026";
   function admViewSettings(){
     var mtNow = loadMaint();
     var mtOn = !!mtNow.on;
-    return '<div class="adm-faq-title">Telegram: заказы и поддержка</div>' +
-      '<div class="adm-hint">Данные хранятся только в этом браузере — в тексте сайта их нет, покупатели их не видят.</div>' +
+    return       '<div class="adm-faq-title">Telegram: заказы и поддержка</div>' +
+      '<div class="adm-hint">Данные хранятся на сервере и подставляются автоматически. Покупатели их не видят.</div>' +
       '<div class="tg-link-row">' +
         '<span class="tg-state ' + (tgOnline === false ? 'off' : 'on') + '" id="tgState">' + (tgOnline === false ? 'нет связи' : 'связь есть') + '</span>' +
         '<span class="tg-last">В очереди: ' + tgPending() + '</span>' +
@@ -5896,13 +5905,44 @@ var ADMIN_PASSWORD = "Dematrix2026";
     // Telegram
     var admTgSaveBtn = document.getElementById("admTgSave");
     if (admTgSaveBtn) admTgSaveBtn.addEventListener("click", function(){
+      var btn = this;
       var tk = document.getElementById("admTgToken");
       var ch = document.getElementById("admTgChat");
       var sp = document.getElementById("admTgSup");
-      tgSave({token: (tk ? tk.value : "").trim(), chat: (ch ? ch.value : "").trim(), supChat: (sp ? sp.value : "").trim()});
-      var incomplete = !(TG_CFG.token && TG_CFG.chat);
-      toast(incomplete ? "Заполните токен и chat ID" : "Сохранено — заказы пойдут в Telegram", incomplete);
-      renderAdmin();
+      var tokenVal = (tk ? tk.value : "").trim();
+      var chatVal = (ch ? ch.value : "").trim();
+      var supVal = (sp ? sp.value : "").trim();
+      if(!tokenVal || !chatVal){
+        toast("Заполните токен и chat ID", true);
+        return;
+      }
+      btn.disabled = true;
+      apiFetch("/api/tg/config", {method: "POST", admin: true, body: {
+        token: tokenVal === "***" ? "" : tokenVal,
+        chat: chatVal,
+        supChat: supVal
+      }}).then(function(j){
+        btn.disabled = false;
+        if(!j || !j.ok){
+          toast("Не удалось сохранить настройки Telegram", true);
+          return;
+        }
+        TG_CFG = {
+          token: j.token || (tokenVal === "***" ? "***" : tokenVal),
+          chat: j.chat || chatVal,
+          supChat: j.supChat || supVal,
+          configured: !!j.configured
+        };
+        try{ localStorage.setItem("dematrix-tg", JSON.stringify(TG_CFG)); }catch(e){}
+        tgSrvCfg.ready = true;
+        tgSrvCfg.configured = !!j.configured;
+        tgSrvCfg.chat = TG_CFG.chat;
+        toast("Сохранено — заказы пойдут в Telegram");
+        renderAdmin();
+      }).catch(function(){
+        btn.disabled = false;
+        toast("Не удалось сохранить настройки Telegram", true);
+      });
     });
     var admTgDiagBtn = document.getElementById("admTgDiag");
     if (admTgDiagBtn) admTgDiagBtn.addEventListener("click", function(){
