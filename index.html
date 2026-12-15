@@ -6647,7 +6647,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
           : (r === "helper"
             ? '<span class="badge-status st-ok">Helper</span>'
             : '<span class="badge-status st-wait">нет</span>');
-        var img = r === "admin" ? "admin-badge.png" : "helper-badge.png";
+        var img = r === "admin" ? "admin-badge.png" : "helper-badge.png?v=black1";
         var op = r ? 1 : 0.25;
         var tgTxt = r === "helper" ? (' · TG: ' + (rec.tgChatId ? esc(rec.tgChatId) : 'не привязан')) : '';
         var sinceTxt = (r && rec.since) ? (' <small>с ' + fmtAccDate(rec.since) + '</small>') : '';
@@ -7233,7 +7233,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
     var roleNow = roleOf(uidNow);
     var hb = "";
     if(roleNow === "admin"){ hb = '<img src="admin-badge.png" alt="Admin" title="Admin" style="height:40px;vertical-align:middle;margin-left:10px;position:relative;top:-1px">'; }
-    else if(roleNow === "helper"){ hb = '<img src="helper-badge.png" alt="Helper" title="Helper" style="height:40px;vertical-align:middle;margin-left:10px;position:relative;top:-1px">'; }
+    else if(roleNow === "helper"){ hb = '<img src="helper-badge.png?v=black1" alt="Helper" title="Helper" style="height:40px;vertical-align:middle;margin-left:10px;position:relative;top:-1px">'; }
     document.getElementById("profName").innerHTML = esc(name) + hb;
     try{
       var pidBox = document.getElementById("profDmi");
