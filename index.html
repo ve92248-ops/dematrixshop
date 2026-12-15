@@ -5812,7 +5812,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
     var body = document.getElementById("adminBody");
     botApplyRemoteStatuses();
     var st = admStats();
-    var ADM_OK = {overview:1, orders:1, accounts:1, roles:1, stats:1, chats:1, settings:1};
+    var ADM_OK = {overview:1, orders:1, roles:1, stats:1, chats:1, settings:1};
     if(!ADM_OK[state.admTab]){ state.admTab = "overview"; }
     var tab = state.admTab;
 
@@ -5841,7 +5841,6 @@ var ADMIN_PASSWORD = "Dematrix2026";
     h += '<div class="adm-tabs">' +
       admTabBtn("overview", "Обзор", 0) +
       admTabBtn("orders", "Заказы", st.by.created.length, true) +
-      admTabBtn("accounts", "Аккаунты", st.accounts, false) +
       admTabBtn("roles", "Роли", 0, false) +
       admTabBtn("stats", "Статистика", 0, false) +
       admTabBtn("chats", "Поддержка", st.unread, true) +
@@ -5849,7 +5848,6 @@ var ADMIN_PASSWORD = "Dematrix2026";
     '</div>';
 
     if (tab === "orders") h += admViewOrders();
-    else if (tab === "accounts") h += renderAccountsBlock().replace(/^<div class="adm-sep"><\/div>/, "");
     else if (tab === "roles") h += '<div id="admRolesPanel"></div>';
     else if (tab === "stats") h += admViewStats();
     else if (tab === "chats") h += admViewChats();
