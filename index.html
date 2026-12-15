@@ -156,18 +156,23 @@
   }
   .tile-name{text-align:center;font-size:16px;font-weight:700;color:var(--text);line-height:1.3;height:42px;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere;word-break:break-word;padding:0 4px}
   .tile-meta{display:flex;justify-content:center;align-items:center;gap:5px;font-size:12px;color:var(--muted);height:18px}
-  .tile.maint .tile-cover{filter:saturate(.45);opacity:.84}
+  .tile.maint .tile-img{filter:saturate(.45) brightness(.78)}
   .tile.maint:hover .tile-cover{transform:none;box-shadow:0 12px 32px rgba(0,0,0,.42)}
-  .tile-maint-badge{position:absolute;top:12px;right:12px;z-index:3;background:rgba(255,176,32,.95);color:#1a1205;font-size:11px;font-weight:800;padding:6px 10px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.35);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .tile-maint-overlay{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;color:#fff;background:radial-gradient(110% 100% at 50% 0%,rgba(255,176,32,.18),transparent 58%),linear-gradient(180deg,rgba(8,11,22,.66),rgba(8,11,22,.88));backdrop-filter:blur(2.5px) saturate(.85);-webkit-backdrop-filter:blur(2.5px) saturate(.85);pointer-events:none}
+  .tile-maint-ico{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;color:#ffb020;background:rgba(255,176,32,.14);border:1px solid rgba(255,176,32,.42);box-shadow:0 8px 22px rgba(0,0,0,.32);flex:0 0 auto}
+  .tile-maint-ico svg{width:25px;height:25px;display:block}
+  .tile-maint-title{font-size:14px;font-weight:800;line-height:1.25;letter-spacing:-.1px;text-shadow:0 1px 8px rgba(0,0,0,.55)}
+  .tile-maint-sub{font-size:11px;line-height:1.35;color:rgba(255,255,255,.72);max-width:150px}
+  @media (max-width:519px){ .tile-maint-overlay{gap:6px;padding:10px}.tile-maint-ico{width:38px;height:38px;border-radius:12px}.tile-maint-ico svg{width:20px;height:20px}.tile-maint-title{font-size:12px}.tile-maint-sub{font-size:10px;max-width:120px} }
   .gm-notice{display:flex;align-items:flex-start;gap:12px;margin:0 0 18px;padding:14px 16px;border-radius:14px;background:rgba(255,176,32,.10);border:1px solid rgba(255,176,32,.38);color:var(--text)}
-  .gm-notice-ico{width:38px;height:38px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;background:rgba(255,176,32,.18);color:var(--star);font-size:18px}
+  .gm-notice-ico{width:38px;height:38px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;background:rgba(255,176,32,.18);color:var(--star)}
+  .gm-notice-ico svg{width:20px;height:20px;display:block}
   .gm-notice b{display:block;font-size:15px;margin-bottom:3px}
   .gm-notice span{display:block;color:var(--muted);font-size:13px;line-height:1.5}
   .add.disabled,.add:disabled{opacity:.72;cursor:not-allowed;background:rgba(255,176,32,.12);border-color:rgba(255,176,32,.35);color:var(--star)}
   .add.disabled:hover,.add:disabled:hover{background:rgba(255,176,32,.12);border-color:rgba(255,176,32,.35)}
   .maint-card .row{flex-wrap:wrap;gap:8px}
   .maint-card .add.disabled{white-space:normal;line-height:1.2;padding:8px 10px;flex:1 1 auto;min-width:0}
-  .maint-chip{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:11.5px;font-weight:800;letter-spacing:.2px;color:var(--star);background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.35);border-radius:999px;padding:5px 10px}
   .tile:hover .tile-cover{transform:translateY(-5px);box-shadow:0 18px 42px rgba(0,0,0,.5)}
   .tile-cover>svg,.tile-cover>img.tile-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   .tile-cover{background:linear-gradient(150deg,#1e1f27,#12131a)}
@@ -219,6 +224,11 @@
     width:150px;height:150px;border-radius:18px;object-fit:cover;flex-shrink:0;
     box-shadow:0 10px 26px rgba(0,0,0,.35);
   }
+  .gp-cover-wrap{position:relative;width:150px;height:150px;flex-shrink:0;border-radius:18px;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+  .gp-cover-wrap .gp-cover{width:100%;height:100%;border-radius:0;box-shadow:none;display:block;filter:saturate(.45) brightness(.78)}
+  .gp-cover-maint{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;text-align:center;color:#fff;background:radial-gradient(110% 100% at 50% 0%,rgba(255,176,32,.18),transparent 58%),linear-gradient(180deg,rgba(8,11,22,.66),rgba(8,11,22,.88));backdrop-filter:blur(2px) saturate(.85);-webkit-backdrop-filter:blur(2px) saturate(.85)}
+  .gp-cover-maint svg{width:26px;height:26px;color:#ffb020;display:block}
+  .gp-cover-maint span{font-size:11.5px;font-weight:800;line-height:1.2;max-width:110px}
   .gp-info{flex:1 1 320px;min-width:0}
   .gp-title{
     margin:0 0 12px;font-size:clamp(19px,2.4vw,28px);line-height:1.25;letter-spacing:-.3px;
@@ -444,6 +454,7 @@
   .grid.bulk-mode .grid.bulk-mode .grid.bulk-mode @media (max-width:640px){
     .gp-top{flex-direction:column;gap:16px}
     .gp-cover{width:110px;height:110px}
+    .gp-cover-wrap{width:110px;height:110px}
     .card.bulk{flex-wrap:wrap}
     .bulk-name{flex-basis:calc(100% - 60px)}
   }
@@ -481,6 +492,15 @@
   #adminBtn:hover{border-color:var(--accent2);background:rgba(0,210,168,.14);box-shadow:0 4px 14px rgba(0,210,168,.25)}
   .thumb-wrap{position:relative;border-radius:10px;overflow:hidden}
   .thumb-img{width:100%;height:150px;object-fit:cover;display:block;background:var(--panel2)}
+  .maint-card .thumb-img{filter:saturate(.45) brightness(.78)}
+  .thumb-maint{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;text-align:center;color:#fff;background:radial-gradient(110% 100% at 50% 0%,rgba(255,176,32,.16),transparent 58%),linear-gradient(180deg,rgba(8,11,22,.62),rgba(8,11,22,.86));backdrop-filter:blur(2px) saturate(.85);-webkit-backdrop-filter:blur(2px) saturate(.85)}
+  .thumb-maint-ico{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#ffb020;background:rgba(255,176,32,.14);border:1px solid rgba(255,176,32,.42);margin-bottom:2px}
+  .thumb-maint-ico svg{width:20px;height:20px;display:block}
+  .thumb-maint b{font-size:13px;line-height:1.2;font-weight:800;text-shadow:0 1px 8px rgba(0,0,0,.55)}
+  .thumb-maint span:last-child{font-size:11px;line-height:1.25;color:rgba(255,255,255,.72)}
+  .bulk-thumb.maint{color:#ffb020;background:#0c1020}
+  .bulk-thumb.maint img{opacity:.25;filter:saturate(.3)}
+  .bulk-thumb.maint svg{width:20px;height:20px;position:relative;z-index:1}
   .owned-tag{
     position:absolute;top:8px;left:8px;background:var(--accent2);color:#0b1a15;
     font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;letter-spacing:.3px;
@@ -2675,6 +2695,7 @@ addP("cr","80 гемов",96,199,"gem");
   }
   function canReview(id){ return !!state.user && !!state.purchased[id] && !userReviewFor(id); }
 
+  var MAINT_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5 2.5-2.5z"/></svg>';
   function activeGameMaint(id){
     var g = state.gameMaint && id ? state.gameMaint[id] : null;
     if(!g || !g.on) return null;
@@ -2729,7 +2750,7 @@ addP("cr","80 гемов",96,199,"gem");
         '<div class="tile-cover">'+
           '<img class="tile-img" src="'+g.cover+'" alt="'+esc(g.name)+'">'+
           '<span class="tile-icon">'+icon(g.ic)+'</span>'+
-          (gm ? '<span class="tile-maint-badge">🛠 Техработы</span>' : (disc && maxOld ? (function(){ var pct = Math.round((1 - from / maxOld) * 100); pct = Math.max(1, Math.min(35, pct)); return pct > 1 ? '<span class="tile-disc">−' + pct + '%</span>' : ''; })() : ''))+
+          (gm ? '<div class="tile-maint-overlay"><span class="tile-maint-ico">'+MAINT_ICO+'</span><span class="tile-maint-title">Технические работы</span><span class="tile-maint-sub">Товары временно недоступны</span></div>' : (disc && maxOld ? (function(){ var pct = Math.round((1 - from / maxOld) * 100); pct = Math.max(1, Math.min(35, pct)); return pct > 1 ? '<span class="tile-disc">−' + pct + '%</span>' : ''; })() : ''))+
           '<span class="tile-cur"><span class="dot">'+icon(g.ic)+'</span>'+esc(g.cur)+'</span>'+
         '</div>'+
         '<div class="tile-name">'+esc(g.label || g.name)+'</div>'+
@@ -2774,7 +2795,7 @@ addP("cr","80 гемов",96,199,"gem");
       var bulk = state.settings.bulkLayout;
       if(bulk){
         return '<article class="card bulk'+(gmP?' maint-card':'')+'">'+
-          '<div class="bulk-thumb"><img src="'+(ent?ent.cover:"")+'" alt="'+esc(p.name)+'">'+p.icon+'</div>'+
+          '<div class="bulk-thumb'+(gmP?' maint':'')+'"><img src="'+(ent?ent.cover:"")+'" alt="'+esc(p.name)+'">'+(gmP?MAINT_ICO:p.icon)+'</div>'+
           '<div class="bulk-name">'+esc(p.name)+owned+'</div>'+
           '<div class="bulk-right"><span class="price">'+money(p.price)+'</span>'+
           (showOld && p.oldPrice ? '<span class="old-price">'+money(p.oldPrice)+'</span>' : '')+'</div>'+
@@ -2783,8 +2804,7 @@ addP("cr","80 гемов",96,199,"gem");
         '</article>';
       }
       return '<article class="card'+(gmP?' maint-card':'')+'">'+
-        '<div class="thumb-wrap">'+coverImg+owned+'</div>'+
-        (gmP ? '<div class="maint-chip">🛠 Технические работы</div>' : '')+
+        '<div class="thumb-wrap">'+coverImg+owned+(gmP ? '<div class="thumb-maint"><span class="thumb-maint-ico">'+MAINT_ICO+'</span><b>Технические работы</b><span>Товар временно недоступен</span></div>' : '')+'</div>'+
         '<h3>'+esc(p.name)+'</h3>'+
         '<div class="row"><div class="price-box"><span class="price">'+money(p.price)+'</span>'+
           (showOld && p.oldPrice ? '<span class="old-price">'+money(p.oldPrice)+'</span>' : '')+'</div>'+
@@ -2841,11 +2861,14 @@ addP("cr","80 гемов",96,199,"gem");
         '</div>';
     }
     var gmHead = activeGameMaint(id);
-    var maintBlock = gmHead ? '<div class="gm-notice" role="status"><div class="gm-notice-ico" aria-hidden="true">🛠</div><div><b>'+esc(gmHead.title || "Технические работы")+'</b><span>'+esc(gmHead.text || "Товары этой игры временно недоступны. Мы уже работаем над восстановлением.")+'</span></div></div>' : "";
+    var maintBlock = gmHead ? '<div class="gm-notice" role="status"><div class="gm-notice-ico" aria-hidden="true">'+MAINT_ICO+'</div><div><b>'+esc(gmHead.title || "Технические работы")+'</b><span>'+esc(gmHead.text || "Товары этой игры временно недоступны. Мы уже работаем над восстановлением.")+'</span></div></div>' : "";
+    var coverBlock = gmHead
+      ? '<div class="gp-cover-wrap"><img class="gp-cover" src="'+ent.cover+'" alt="'+esc(ent.name)+'"><div class="gp-cover-maint">'+MAINT_ICO+'<span>Технические работы</span></div></div>'
+      : '<img class="gp-cover" src="'+ent.cover+'" alt="'+esc(ent.name)+'">';
     return '<div class="gp">'+
       '<button class="gp-back" id="gpBack">← Назад</button>'+
       '<div class="gp-top">'+
-        '<img class="gp-cover" src="'+ent.cover+'" alt="'+esc(ent.name)+'">'+
+        coverBlock+
         '<div class="gp-info">'+
           '<h1 class="gp-title">'+(esc(ent.cur))+' и донат для '+esc(ent.name)+'</h1>'+
           '<div class="gp-badges"><span class="gp-badge">'+icon('check')+'Официально</span><span class="gp-badge alt">'+icon('partner')+'Партнёр</span></div>'+
