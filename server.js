@@ -1119,11 +1119,18 @@ tgNotifyKey = key; tgActiveKey = key;
   if(p === "/api/tg/config" && req.method === "POST"){
     if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
     const body = await readBody(req);
-    if(typeof body.token === "string" && body.token.trim()) db.tg.token = body.token.trim();
+    const nextToken = String(body.token || "").trim();
+    if(nextToken && nextToken !== "***") db.tg.token = nextToken;
     if(typeof body.chat === "string") db.tg.chat = body.chat.trim();
     if(typeof body.supChat === "string") db.tg.supChat = body.supChat.trim();
     saveDb();
-    return json(res, 200, {ok: true, configured: !!(db.tg.token && db.tg.chat)});
+    return json(res, 200, {
+      ok: true,
+      configured: !!(db.tg.token && db.tg.chat),
+      token: db.tg.token ? "***" : "",
+      chat: db.tg.chat || "",
+      supChat: db.tg.supChat || ""
+    });
   }
 
   // Диагностика: состояние опроса и webhook
