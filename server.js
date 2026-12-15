@@ -32,6 +32,7 @@ function loadDb(){
   if(!db.maint || typeof db.maint !== "object"){
     db.maint = {on: false, title: "Идут технические работы", text: "Мы обновляем магазин. Загляните чуть позже — всё вернётся в ближайшее время.", until: null, updated: 0};
   }
+  if(!db.gameMaint || typeof db.gameMaint !== "object" || Array.isArray(db.gameMaint)) db.gameMaint = {};
   if(!db.seq) db.seq = db.orders.length + 1;
   if(!db.tg || typeof db.tg !== "object") db.tg = { token: "", chat: "", supChat: "" };
   // переменные окружения Render приоритетнее файла
@@ -51,6 +52,7 @@ async function loadDbRemote(){
     if(r.data.roles && typeof r.data.roles === "object" && !Array.isArray(r.data.roles)) db.roles = r.data.roles;
     if(r.data.rolesSeeded) db.rolesSeeded = true;
     if(r.data.maint && typeof r.data.maint === "object") db.maint = r.data.maint;
+    if(r.data.gameMaint && typeof r.data.gameMaint === "object" && !Array.isArray(r.data.gameMaint)) db.gameMaint = r.data.gameMaint;
     if(r.data.seq) db.seq = r.data.seq;
     if(Array.isArray(r.data.orders)) db.seq = Math.max(db.seq, r.data.orders.length + 1);
     if(process.env.TG_TOKEN) db.tg.token = process.env.TG_TOKEN;
@@ -861,6 +863,44 @@ const server = http.createServer(async function(req, res){
     return json(res, 200, {ok: true, maint: db.maint});
   }
 
+  /* ---------- техработы по отдельным играм ---------- */
+  function gameMaintActive(g){
+    if(!g || !g.on) return false;
+    if(g.until && Date.now() > Number(g.until)) return false;
+    return true;
+  }
+  function cleanGameMaint(){
+    if(!db.gameMaint || typeof db.gameMaint !== "object" || Array.isArray(db.gameMaint)) db.gameMaint = {};
+    let changed = false;
+    Object.keys(db.gameMaint).forEach(k => {
+      if(!gameMaintActive(db.gameMaint[k])){ delete db.gameMaint[k]; changed = true; }
+    });
+    if(changed) saveDb();
+    return db.gameMaint;
+  }
+  if(p === "/api/game-maint" && req.method === "GET"){
+    return json(res, 200, {ok: true, games: cleanGameMaint()});
+  }
+  if(p === "/api/game-maint" && req.method === "POST"){
+    if(!isAdmin(req)) return json(res, 401, {ok: false, error: "unauthorized"});
+    const body = await readBody(req);
+    const game = String(body.game || "").trim().toLowerCase();
+    if(!/^[a-z0-9_-]{1,40}$/.test(game)) return json(res, 400, {ok: false, error: "bad_game"});
+    if(!db.gameMaint || typeof db.gameMaint !== "object" || Array.isArray(db.gameMaint)) db.gameMaint = {};
+    if(body.on){
+      const title = String(body.title !== undefined ? body.title : "Технические работы").trim().slice(0, 120) || "Технические работы";
+      const text = String(body.text !== undefined ? body.text : "Товары этой игры временно недоступны. Мы уже работаем над восстановлением.").trim().slice(0, 500) || "Товары этой игры временно недоступны.";
+      let until = body.until ? Number(body.until) : null;
+      if(!until || !isFinite(until) || until <= Date.now()) until = null;
+      db.gameMaint[game] = {on: true, title: title, text: text, until: until, updated: Date.now()};
+    } else {
+      delete db.gameMaint[game];
+    }
+    saveDb();
+    try{ await ghSaveNow(); }catch(e){}
+    return json(res, 200, {ok: true, games: db.gameMaint});
+  }
+
   /* ---------- роли: общие для всех браузеров ---------- */
   if(p === "/api/roles" && req.method === "GET"){
     if(!db.roles || typeof db.roles !== "object" || Array.isArray(db.roles)) db.roles = {};
@@ -987,6 +1027,15 @@ const server = http.createServer(async function(req, res){
 
   if(p === "/api/orders" && req.method === "POST"){
     const body = await readBody(req);
+    const namesIn = Array.isArray(body.names) ? body.names.map(String) : [];
+    for(const gid of Object.keys(db.gameMaint || {})){
+      const gm = db.gameMaint[gid];
+      if(!gameMaintActive(gm)) continue;
+      const needle = String(gid || "").toLowerCase();
+      if(needle && namesIn.some(n => n.toLowerCase().indexOf(needle) !== -1)){
+        return json(res, 409, {error: "game_maintenance", game: gid, message: gm.text || "Технические работы"});
+      }
+    }
     const nextNum = Number(db.seq) || 1;
     db.seq = nextNum + 1;
     const order = {
