@@ -1562,6 +1562,15 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   .adm-gm-btn.off{border-color:rgba(0,210,168,.35);background:rgba(0,210,168,.1);color:var(--accent2)}
   .adm-gm-btn.off:hover{background:rgba(0,210,168,.2);border-color:var(--accent2)}
   .adm-gm-btn:disabled{opacity:.55;cursor:wait}
+  .adm-color-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-height:430px;overflow-y:auto;padding-right:2px}
+  .adm-color-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 5px 6px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.03);cursor:pointer;font-family:inherit;color:var(--muted);text-align:center;transition:.15s}
+  .adm-color-item:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.1)}
+  .adm-color-item.on{border-color:var(--accent2);box-shadow:0 0 0 1px rgba(0,210,168,.25);background:rgba(0,210,168,.10);color:var(--text)}
+  .adm-color-prev{width:100%;height:48px;border-radius:8px;display:grid;place-items:center;background:#101422;overflow:hidden;padding:3px;flex:0 0 auto}
+  .adm-color-prev img{width:100%;height:100%;object-fit:contain;display:block}
+  .adm-color-name{font-size:10px;line-height:1.2;font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:24px}
+  body.theme-light .adm-color-item{background:rgba(20,30,60,.03)}
+  body.theme-light .adm-color-item.on{background:rgba(0,210,168,.12)}
   body.theme-light .adm-gm-row{background:rgba(20,30,60,.03)}
   body.theme-light .adm-gm-row.on{background:rgba(255,176,32,.12)}
   body.theme-light .adm-maint-card{background:var(--panel2)}
@@ -2052,6 +2061,7 @@ addP("cr","80 гемов",96,199,"gem");
     cart: {},
     reviews: {},
     gameMaint: {},
+    adminBadge: "original",
     activeCat: "",
     openGame: null,
     gameIds: {},
@@ -2099,6 +2109,7 @@ addP("cr","80 гемов",96,199,"gem");
     var stored = safeGet("dematrix-reviews", null);
     state.reviews = stored || JSON.parse(JSON.stringify(SEED_REVIEWS));
     state.gameMaint = safeGet("dematrix-game-maint", {}) || {};
+    state.adminBadge = safeGet("dematrix-admin-badge", "original") || "original";
     state.purchased = safeGet("dematrix-purchased-" + userKey(), {}) || {};
     var bal = safeGet("dematrix-balance-" + userKey(), null);
     state.balance = (typeof bal === "number") ? bal : 10000;
@@ -2728,6 +2739,60 @@ addP("cr","80 гемов",96,199,"gem");
         state.gameMaint = j.games;
         safeSet("dematrix-game-maint", state.gameMaint);
         renderGrid();
+      }
+      return j;
+    }).catch(function(){ return null; });
+  }
+
+  var ADMIN_BADGE_PALETTE = (function(){
+    var list = [
+      {id:"original", label:"Синий (оригинал)"},
+      {id:"red", label:"Красный"},
+      {id:"green", label:"Зелёный"},
+      {id:"purple", label:"Фиолетовый"},
+      {id:"orange", label:"Оранжевый"},
+      {id:"teal", label:"Бирюзовый"},
+      {id:"pink", label:"Розовый"},
+      {id:"gold", label:"Золотой"},
+      {id:"sky", label:"Голубой"},
+      {id:"lime", label:"Салатовый"},
+      {id:"indigo", label:"Индиго"},
+      {id:"burgundy", label:"Бордовый"},
+      {id:"graphite", label:"Графитовый"},
+      {id:"bronze", label:"Бронзовый"},
+      {id:"lavender", label:"Лавандовый"}
+    ];
+    var fams = [
+      ["coral","Коралловый"],["amber","Янтарный"],["yellow","Жёлтый"],["chartreuse","Шартрезный"],
+      ["emerald","Изумрудный"],["aqua","Аквамариновый"],["azure","Лазурный"],["cobalt","Кобальтовый"],
+      ["violet","Фиалковый"],["magenta","Пурпурный"],["rose","Рубиновый"],["slate","Сланцевый"]
+    ];
+    var tones = [["deep","очень тёмный"],["dark","тёмный"],["mid","средний"],["bright","яркий"]];
+    fams.forEach(function(f){
+      tones.forEach(function(t){
+        list.push({id:f[0] + "-" + t[0], label:f[1] + " (" + t[1] + ")"});
+      });
+    });
+    list.push({id:"transparent", label:"Прозрачный фон"});
+    return list;
+  })();
+
+  function adminBadgeFile(id){
+    id = String(id || "original");
+    if(id === "original") return "admin-badge.png";
+    return "admin-badge-" + id + ".png";
+  }
+  function adminBadgeLabel(id){
+    id = String(id || "original");
+    for(var i=0;i<ADMIN_BADGE_PALETTE.length;i++){ if(ADMIN_BADGE_PALETTE[i].id === id) return ADMIN_BADGE_PALETTE[i].label; }
+    return id;
+  }
+  function loadRemoteAdminBadge(){
+    return apiFetch("/api/admin-badge").then(function(j){
+      if(j && j.ok && j.color){
+        state.adminBadge = j.color;
+        safeSet("dematrix-admin-badge", state.adminBadge);
+        try{ renderProfile(); renderUserArea(); }catch(e){}
       }
       return j;
     }).catch(function(){ return null; });
@@ -5759,6 +5824,22 @@ var ADMIN_PASSWORD = "Dematrix2026";
         '<div class="adm-gm-list">' + gmRows + '</div>' +
       '</div>' +
       '<div class="adm-sep"></div>' +
+      '<div class="adm-maint-card">' +
+        '<div class="adm-maint-head">' +
+          '<div class="adm-maint-ico" aria-hidden="true"><img src="' + esc(adminBadgeFile(state.adminBadge)) + '" alt="" style="width:34px;height:34px;object-fit:contain"></div>' +
+          '<div class="adm-maint-headmain">' +
+            '<div class="adm-maint-headrow"><b>Цвет плашки Admin</b><span class="adm-maint-pill on"><i></i>' + esc(adminBadgeLabel(state.adminBadge)) + '</span></div>' +
+            '<small>Все 64 варианта: 14 готовых цветов, 48 оттенков, оригинальный синий и прозрачный фон. Выбранный цвет применяется к плашке Admin на сайте.</small>' +
+          '</div>' +
+        '</div>' +
+        '<div class="adm-color-grid">' + ADMIN_BADGE_PALETTE.map(function(c){
+          return '<button type="button" class="adm-color-item' + (state.adminBadge === c.id ? ' on' : '') + '" data-admin-badge="' + esc(c.id) + '" title="' + esc(c.label) + '">' +
+            '<span class="adm-color-prev"><img src="' + esc(adminBadgeFile(c.id)) + '" alt=""></span>' +
+            '<span class="adm-color-name">' + esc(c.label) + '</span>' +
+          '</button>';
+        }).join('') + '</div>' +
+      '</div>' +
+      '<div class="adm-sep"></div>' +
       '<div class="adm-tools" style="padding:0;border:none;background:none">' +
         '<button class="adm-tool danger" id="admLogout"><span class="ti">&#128682;</span><span class="tt"><b>Выйти из панели</b><small>Быстрый выход администратора</small></span><span>&rsaquo;</span></button>' +
       '</div>';
@@ -6048,7 +6129,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
       ? '<b>' + st.by.created.length + '</b> заявок ждут проверки'
       : 'Все заявки проверены';
     h += '<div class="adm-hero">' +
-      '<div class="adm-hero-ico"><img src="admin-badge.png" alt=""></div>' +
+      '<div class="adm-hero-ico"><img src="' + esc(adminBadgeFile(state.adminBadge)) + '" alt=""></div>' +
       '<div class="adm-hero-main">' +
         '<div class="adm-hero-title"><b>DematrixShop</b><span class="adm-badge-role">Admin</span></div>' +
         '<div class="adm-hero-sub">' + heroStatus + '</div>' +
@@ -6213,6 +6294,29 @@ var ADMIN_PASSWORD = "Dematrix2026";
         }).catch(function(){
           btn.disabled = false;
           toast("Не удалось изменить техработы игры", true);
+        });
+      });
+    });
+    // цвет плашки Admin
+    body.querySelectorAll("[data-admin-badge]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var color = btn.dataset.adminBadge;
+        if(state.adminBadge === color) return;
+        btn.disabled = true;
+        apiFetch("/api/admin-badge", {method: "POST", admin: true, body: {color: color}}).then(function(j){
+          if(j && j.ok){
+            state.adminBadge = j.color || color;
+            safeSet("dematrix-admin-badge", state.adminBadge);
+            renderAdmin();
+            try{ renderProfile(); renderUserArea(); }catch(e){}
+            toast("Цвет плашки Admin: " + adminBadgeLabel(state.adminBadge));
+          } else {
+            btn.disabled = false;
+            toast("Не удалось сохранить цвет плашки Admin", true);
+          }
+        }).catch(function(){
+          btn.disabled = false;
+          toast("Не удалось сохранить цвет плашки Admin", true);
         });
       });
     });
@@ -6647,7 +6751,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
           : (r === "helper"
             ? '<span class="badge-status st-ok">Helper</span>'
             : '<span class="badge-status st-wait">нет</span>');
-        var img = r === "admin" ? "admin-badge.png" : "helper-badge.png?v=black1";
+        var img = r === "admin" ? adminBadgeFile(state.adminBadge) : "helper-badge.png?v=black1";
         var op = r ? 1 : 0.25;
         var tgTxt = r === "helper" ? (' · TG: ' + (rec.tgChatId ? esc(rec.tgChatId) : 'не привязан')) : '';
         var sinceTxt = (r && rec.since) ? (' <small>с ' + fmtAccDate(rec.since) + '</small>') : '';
@@ -7232,7 +7336,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
     var uidNow = myUid();
     var roleNow = roleOf(uidNow);
     var hb = "";
-    if(roleNow === "admin"){ hb = '<img src="admin-badge.png" alt="Admin" title="Admin" style="height:40px;vertical-align:middle;margin-left:10px;position:relative;top:-1px">'; }
+    if(roleNow === "admin"){ hb = '<img src="' + esc(adminBadgeFile(state.adminBadge)) + '" alt="Admin" title="Admin" style="height:40px;vertical-align:middle;margin-left:10px;position:relative;top:-1px">'; }
     else if(roleNow === "helper"){ hb = '<img src="helper-badge.png?v=black1" alt="Helper" title="Helper" style="height:40px;vertical-align:middle;margin-left:10px;position:relative;top:-1px">'; }
     document.getElementById("profName").innerHTML = esc(name) + hb;
     try{
@@ -8125,6 +8229,7 @@ function renderProfOrders(purchased){
     applySettings();
     renderUserArea();
     try{ syncRolesFromServer(); }catch(e){}
+    try{ loadRemoteAdminBadge(); }catch(e){}
     renderFilters();
     renderGrid();
     renderPromo();
