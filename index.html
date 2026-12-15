@@ -1380,23 +1380,39 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
 .tg-last:empty{display:none}
   /* ---- техработы ---- */
   html.maint-on body{overflow:hidden}
-  .maint-screen{position:fixed;inset:0;z-index:4000;display:none;place-items:center;padding:24px;background:radial-gradient(120% 100% at 50% 0%,rgba(var(--accent-rgb),.22),transparent 60%),radial-gradient(90% 90% at 100% 100%,rgba(0,210,168,.14),transparent 60%),var(--bg)}
+  .maint-screen{position:fixed;inset:0;z-index:4000;display:none;place-items:center;padding:24px;overflow-y:auto;background:radial-gradient(120% 100% at 50% 0%,rgba(var(--accent-rgb),.25),transparent 60%),radial-gradient(90% 90% at 100% 100%,rgba(0,210,168,.16),transparent 60%),rgba(8,10,20,.92);backdrop-filter:blur(10px)}
   .maint-screen.show{display:grid}
-  .maint-card{width:100%;max-width:430px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:30px 24px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
-  .maint-ico{width:62px;height:62px;margin:0 auto 16px;border-radius:18px;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.45),rgba(0,210,168,.25));border:1px solid rgba(255,255,255,.14)}
-  .maint-card h2{font-size:19px;margin:0 0 8px;letter-spacing:-.3px}
-  .maint-card p{color:var(--muted);font-size:13.5px;line-height:1.65;margin:0}
-  .maint-timer{margin-top:14px;font-size:12.5px;font-weight:700;color:var(--accent2)}
+  .maint-card{position:relative;width:100%;max-width:450px;text-align:center;background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid rgba(var(--accent-rgb),.32);border-radius:24px;padding:32px 26px 24px;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.04) inset;overflow:hidden}
+  .maint-card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));opacity:.9}
+  .maint-card::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-90px;top:-110px;background:radial-gradient(circle,rgba(var(--accent-rgb),.20),transparent 70%);pointer-events:none}
+  .maint-badge{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--accent2);background:rgba(0,210,168,.10);border:1px solid rgba(0,210,168,.32);border-radius:999px;padding:6px 12px;margin-bottom:16px}
+  .maint-badge i{width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2);animation:maintPulse 1.7s ease-in-out infinite}
+  @keyframes maintPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+  .maint-ico{width:68px;height:68px;margin:0 auto 16px;border-radius:20px;display:grid;place-items:center;font-size:28px;color:#fff;background:linear-gradient(135deg,#6c5ce7 0%,#5b7cfa 48%,#00d2a8 100%);border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 28px rgba(124,92,255,.35);position:relative;z-index:1}
+  .maint-card h2{font-size:22px;line-height:1.25;margin:0 0 10px;letter-spacing:-.4px;position:relative;z-index:1}
+  .maint-card p{color:var(--muted);font-size:14px;line-height:1.7;margin:0;white-space:pre-line;position:relative;z-index:1}
+  .maint-timer{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;font-size:12.5px;font-weight:700;color:var(--accent2);background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3);border-radius:999px;padding:8px 14px;position:relative;z-index:1}
   .maint-timer:empty{display:none}
-  .maint-admin{margin-top:22px;background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
+  .maint-timer::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2)}
+  .maint-progress{height:4px;width:100%;max-width:240px;margin:18px auto 0;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;position:relative;z-index:1}
+  .maint-progress span{display:block;height:100%;width:40%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent2));animation:maintSlide 1.8s ease-in-out infinite}
+  @keyframes maintSlide{0%{transform:translateX(-110%)}50%{transform:translateX(150%)}100%{transform:translateX(150%)}}
+  .maint-actions{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:22px;position:relative;z-index:1}
+  .maint-support{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 15px;border-radius:11px;background:rgba(var(--accent-rgb),.16);border:1px solid rgba(var(--accent-rgb),.38);color:var(--text);text-decoration:none;font-size:12.5px;font-weight:700;transition:.15s}
+  .maint-support:hover{background:rgba(var(--accent-rgb),.24);border-color:var(--accent)}
+  .maint-admin{background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:3px;padding:8px}
   .maint-admin:hover{color:var(--text)}
-  .maint-bar{position:fixed;left:0;right:0;top:0;z-index:3999;display:none;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:9px 14px;font-size:12.5px;font-weight:700;background:linear-gradient(90deg,rgba(230,57,70,.92),rgba(255,117,24,.92));color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+  .maint-bar{position:fixed;left:0;right:0;top:0;z-index:3999;display:none;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:10px 14px;font-size:12.5px;font-weight:700;background:linear-gradient(90deg,rgba(190,40,60,.96),rgba(230,110,20,.96));color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:0 6px 24px rgba(0,0,0,.3)}
   .maint-bar.show{display:flex}
-  .maint-bar button{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:7px;padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .maint-bar button{background:rgba(0,0,0,.30);border:1px solid rgba(255,255,255,.38);color:#fff;border-radius:8px;padding:5px 12px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .maint-bar button:hover{background:rgba(0,0,0,.45)}
   .maint-switch{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;cursor:pointer}
   .maint-switch input{width:17px;height:17px;accent-color:var(--accent2);cursor:pointer}
   .maint-ta{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px 12px;font-size:13px;font-family:inherit;resize:vertical;min-height:70px}
   .maint-ta:focus{border-color:var(--accent);outline:none}
+  .adm-maint-state{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  @media (prefers-reduced-motion: reduce){ .maint-badge i,.maint-progress span{animation:none} }
+  body.no-motion .maint-badge i,body.no-motion .maint-progress span{animation:none}
   .task-xp{display:inline-block;font-size:10.5px;font-weight:800;color:var(--accent2);background:rgba(0,210,168,.14);border:1px solid rgba(0,210,168,.3);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
   .task-sum{background:none;border:none;border-radius:0;padding:0 0 14px;margin:0 0 6px;display:flex;flex-direction:column;gap:7px;border-bottom:1px solid var(--line)}
   .task-sum-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);width:100%}
@@ -5380,13 +5396,17 @@ var ADMIN_PASSWORD = "Dematrix2026";
       '</div>' +
       '<div class="adm-sep"></div>' +
       '<div class="adm-faq-title">Технические работы</div>' +
-      '<div class="adm-hint">Пока режим включён, покупатели видят только заглушку и не могут оформить заказ. Переключатель ниже действует в этом браузере (предпросмотр). Для всех посетителей включите режим в файле <b>maint.json</b> рядом с index.html и обновите сайт.</div>' +
+      '<div class="adm-hint">Режим сохраняется на сервере и сразу включается для всех посетителей на всех устройствах. Пока он активен, вместо магазина показывается заглушка; администраторы видят сайт и верхнюю плашку с кнопкой выключения.</div>' +
+      '<div class="adm-maint-state">' +
+        '<span class="adm-hchip' + (loadMaint().on ? ' warn' : ' ok') + '"><span>Статус</span><b>' + (loadMaint().on ? 'Включены' : 'Выключены') + '</b></span>' +
+        '<span class="adm-hint" style="margin:0">Изменения применяются в течение нескольких секунд</span>' +
+      '</div>' +
       '<div class="tg-set">' +
-        '<label class="maint-switch" for="admMaintOn"><input type="checkbox" id="admMaintOn"' + (loadMaint().on ? ' checked' : '') + '> Режим технических работ</label>' +
+        '<label class="maint-switch" for="admMaintOn"><input type="checkbox" id="admMaintOn"' + (loadMaint().on ? ' checked' : '') + '> Включить заглушку для всех посетителей</label>' +
         '<label for="admMaintTitle">Заголовок</label>' +
-        '<input class="adm-inp" id="admMaintTitle" type="text" maxlength="80" value="' + esc(loadMaint().title) + '">' +
+        '<input class="adm-inp" id="admMaintTitle" type="text" maxlength="120" value="' + esc(loadMaint().title) + '">' +
         '<label for="admMaintText">Сообщение</label>' +
-        '<textarea class="maint-ta" id="admMaintText" maxlength="400" placeholder="Что видит покупатель">' + esc(loadMaint().text) + '</textarea>' +
+        '<textarea class="maint-ta" id="admMaintText" maxlength="700" placeholder="Что видит покупатель">' + esc(loadMaint().text) + '</textarea>' +
         '<label for="admMaintUntil">Автовыключение (необязательно)</label>' +
         '<input class="adm-inp" id="admMaintUntil" type="datetime-local" value="' + esc(dtLocalValue(loadMaint().until)) + '">' +
         '<div class="tg-set-row">' +
@@ -5472,48 +5492,46 @@ var ADMIN_PASSWORD = "Dematrix2026";
   var MAINT_REMOTE = null;
   var maintRemoteLoaded = false;
   var maintTick = null;
+  var MAINT_DEFAULT_TITLE = "Идут технические работы";
+  var MAINT_DEFAULT_TEXT = "Мы обновляем магазин. Загляните чуть позже — всё вернётся в ближайшее время.";
 
   function loadMaint(){
     var m = safeGet(MAINT_KEY, null);
     if(!m || typeof m !== "object"){
-      m = {on:false, title:"Идут технические работы", text:"Мы обновляем магазин. Загляните чуть позже — всё вернётся в ближайшее время.", until:null};
+      m = {on:false, title:MAINT_DEFAULT_TITLE, text:MAINT_DEFAULT_TEXT, until:null};
     }
-    return {on: !!m.on, title: m.title || "Идут технические работы", text: m.text || "", until: m.until || null};
+    return {on: !!m.on, title: m.title || MAINT_DEFAULT_TITLE, text: m.text || "", until: m.until || null};
   }
   function saveMaint(m){ safeSet(MAINT_KEY, m); }
-
-  function maintActive(){
-    if(maintRemoteLoaded && MAINT_REMOTE && normalizeMaintOn(MAINT_REMOTE)){
-      return MAINT_REMOTE;
-    }
-    var m = loadMaint();
-    if(!m.on) return null;
-    if(m.until && Date.now() > m.until){ m.on = false; m.until = null; saveMaint(m); return null; }
-    return m;
-  }
 
   function normalizeMaintOn(m){
     if(!m || !m.on) return null;
     if(m.until && Date.now() > m.until) return null;
     return {
       on: true,
-      title: m.title || "Идут технические работы",
+      title: m.title || MAINT_DEFAULT_TITLE,
       text: m.text || "Мы обновляем магазин. Загляните чуть позже.",
       until: m.until || null
     };
   }
+  function maintActive(){
+    if(maintRemoteLoaded) return normalizeMaintOn(MAINT_REMOTE);
+    var m = loadMaint();
+    if(!m.on) return null;
+    if(m.until && Date.now() > m.until){ m.on = false; m.until = null; saveMaint(m); return null; }
+    return m;
+  }
 
   function loadRemoteMaint(){
-    if(location.protocol === "file:") return;
-    try{
-      fetch("maint.json?t=" + Date.now(), {cache: "no-store"}).then(function(r){
-        return r.ok ? r.json() : null;
-      }).then(function(j){
+    return apiFetch("/api/maint").then(function(j){
+      if(j && j.maint){
+        MAINT_REMOTE = j.maint;
         maintRemoteLoaded = true;
-        MAINT_REMOTE = normalizeMaintOn(j);
+        try{ saveMaint(j.maint); }catch(e){}
         applyMaint();
-      }).catch(function(){ maintRemoteLoaded = true; });
-    }catch(e){ maintRemoteLoaded = true; }
+      }
+      return j;
+    }).catch(function(){ return null; });
   }
 
   function isAdminViewer(){
@@ -5542,13 +5560,15 @@ var ADMIN_PASSWORD = "Dematrix2026";
     function upd(){
       var left = m.until - Date.now();
       if(left <= 0){
-        el.textContent = "Работы завершаются…";
+        el.textContent = "Работы завершаются — скоро вернёмся…";
         if(maintTick){ clearInterval(maintTick); maintTick = null; }
         return;
       }
       var mins = Math.ceil(left / 60000);
       var hrs = Math.floor(mins / 60);
-      el.textContent = "Осталось примерно " + (hrs ? hrs + " ч " + (mins % 60) + " мин" : mins + " мин");
+      var untilTxt = "";
+      try{ untilTxt = new Date(m.until).toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"}); }catch(e){}
+      el.textContent = "Ориентировочно до " + untilTxt + " · осталось " + (hrs ? hrs + " ч " + (mins % 60) + " мин" : mins + " мин");
     }
     upd();
     maintTick = setInterval(upd, 30000);
@@ -5575,7 +5595,11 @@ var ADMIN_PASSWORD = "Dematrix2026";
       if(scr){ scr.classList.remove("show"); scr.setAttribute("aria-hidden", "true"); }
       document.documentElement.classList.remove("maint-on");
       if(maintTick){ clearInterval(maintTick); maintTick = null; }
-      if(bar) bar.classList.toggle("show", !!m && admin);
+      if(bar){
+        bar.classList.toggle("show", !!m && admin);
+        var barSpan = bar.querySelector("span");
+        if(barSpan && m) barSpan.textContent = "Режим технических работ включён для всех посетителей — покупатели видят заглушку";
+      }
     }
   }
 
@@ -5589,10 +5613,14 @@ var ADMIN_PASSWORD = "Dematrix2026";
     if (barOff && !barOff.dataset.bound){
       barOff.dataset.bound = "1";
       barOff.addEventListener("click", function(){
-        var m = loadMaint(); m.on = false; m.until = null; saveMaint(m);
-        applyMaint();
-        if (state.adminOk) { try{ renderAdmin(); }catch(e){} }
-        toast("Режим техработ выключен");
+        var m = loadMaint();
+        barOff.disabled = true;
+        admSaveMaint(false, m.title, m.text, "").then(function(j){
+          barOff.disabled = false;
+          if (state.adminOk) { try{ renderAdmin(); }catch(e){} }
+          if(j && j.ok) toast("Режим техработ выключен для всех посетителей");
+          else toast("Не удалось выключить техработы на сервере", true);
+        });
       });
     }
   }
@@ -5600,8 +5628,18 @@ var ADMIN_PASSWORD = "Dematrix2026";
   function admSaveMaint(on, title, text, untilVal){
     var until = untilVal ? new Date(untilVal).getTime() : null;
     if(until && until <= Date.now()) until = null;
-    saveMaint({on: !!on, title: (title || "Идут технические работы").trim(), text: (text || "").trim(), until: until});
+    var payload = {on: !!on, title: (title || MAINT_DEFAULT_TITLE).trim(), text: (text || "").trim(), until: until};
+    saveMaint(payload);
     applyMaint();
+    return apiFetch("/api/maint", {method: "POST", admin: true, body: payload}).then(function(j){
+      if(j && j.ok && j.maint){
+        MAINT_REMOTE = j.maint;
+        maintRemoteLoaded = true;
+        saveMaint(j.maint);
+        applyMaint();
+      }
+      return j;
+    });
   }
 
   function botApplyRemoteStatuses(){
@@ -5754,22 +5792,30 @@ var ADMIN_PASSWORD = "Dematrix2026";
     // техработы
     var mSaveBtn = document.getElementById("admMaintSave");
     if (mSaveBtn) mSaveBtn.addEventListener("click", function(){
+      var btn = this;
       var on = document.getElementById("admMaintOn").checked;
       var title = document.getElementById("admMaintTitle").value;
       var text = document.getElementById("admMaintText").value;
       var until = document.getElementById("admMaintUntil").value;
-      admSaveMaint(on, title, text, until);
-      renderAdmin();
-      toast(on ? "Режим техработ включён — покупатели видят заглушку" : "Настройки сохранены, режим выключен", false);
+      btn.disabled = true;
+      admSaveMaint(on, title, text, until).then(function(j){
+        btn.disabled = false;
+        renderAdmin();
+        if(j && j.ok) toast(on ? "Техработы включены для всех посетителей — заглушку видят все" : "Настройки сохранены, режим выключен", false);
+        else toast("Не удалось сохранить техработы на сервере", true);
+      });
     });
     var mOffBtn = document.getElementById("admMaintOff");
     if (mOffBtn) mOffBtn.addEventListener("click", function(){
+      var btn = this;
       var m = loadMaint();
-      m.on = false; m.until = null;
-      saveMaint(m);
-      applyMaint();
-      renderAdmin();
-      toast("Режим техработ выключен");
+      btn.disabled = true;
+      admSaveMaint(false, m.title, m.text, "").then(function(j){
+        btn.disabled = false;
+        renderAdmin();
+        if(j && j.ok) toast("Режим техработ выключен для всех посетителей");
+        else toast("Не удалось выключить техработы на сервере", true);
+      });
     });
 
     // Telegram
@@ -7677,6 +7723,8 @@ function renderProfOrders(purchased){
       logoHome.addEventListener("click", function(e){ e.preventDefault(); goHome(); });
     }
     setInterval(applyMaint, 60000);
+    setInterval(function(){ if(!document.hidden) loadRemoteMaint(); }, 20000);
+    document.addEventListener("visibilitychange", function(){ if(!document.hidden) loadRemoteMaint(); });
     if(ADMIN_APP){ startAdminApp(); }
     bindAdminAppSwitch();
     if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(function(){}); }
@@ -7689,17 +7737,24 @@ function renderProfOrders(purchased){
 </script>
 
 <div class="maint-bar" id="maintBar" role="status">
-  <span>Режим технических работ включён — покупатели видят заглушку</span>
+  <span>Режим технических работ включён для всех посетителей — покупатели видят заглушку</span>
   <button id="maintBarOff" type="button">Выключить</button>
 </div>
 
-<div class="maint-screen" id="maintScreen" role="alertdialog" aria-modal="true" aria-labelledby="maintTitle">
+<div class="maint-screen" id="maintScreen" role="alertdialog" aria-modal="true" aria-labelledby="maintTitle" aria-describedby="maintText">
   <div class="maint-card">
-    <div class="maint-ico">&#128736;</div>
+    <div class="maint-badge"><i></i>Технические работы</div>
+    <div class="maint-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="30" height="30"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5 2.5-2.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
     <h2 id="maintTitle">Идут технические работы</h2>
     <p id="maintText">Мы обновляем магазин. Загляните чуть позже.</p>
     <div class="maint-timer" id="maintTimer"></div>
-    <button class="maint-admin" id="maintAdminBtn" type="button">Вход для администратора</button>
+    <div class="maint-progress" aria-hidden="true"><span></span></div>
+    <div class="maint-actions">
+      <a class="maint-support" href="https://t.me/zakaznikDematrixShopbot" target="_blank" rel="noopener">Написать в поддержку</a>
+      <button class="maint-admin" id="maintAdminBtn" type="button">Вход для администратора</button>
+    </div>
   </div>
 </div>
 
