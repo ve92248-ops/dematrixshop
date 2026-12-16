@@ -2713,6 +2713,143 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
     .promo-track{animation-duration:46s}
     body.no-motion .promo-track{animation-duration:36s !important}
   }
+
+  /* ---------- редизайн модальных окон Roblox ---------- */
+  .rb-modal{
+    position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:16px;
+    overflow-y:auto;overscroll-behavior:contain;
+    background:radial-gradient(620px 320px at 50% 0%,rgba(var(--accent-rgb),.22),transparent 65%),rgba(7,9,18,.80);
+    backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+    animation:rbModalFade .2s ease both;
+  }
+  @keyframes rbModalFade{from{opacity:0}to{opacity:1}}
+  .rb-modal-box{
+    position:relative;width:100%;max-width:570px;max-height:calc(100dvh - 32px);overflow-y:auto;padding:24px;
+    border-radius:26px;border:1px solid rgba(var(--accent-rgb),.30);
+    background:radial-gradient(520px 220px at 100% 0%,rgba(var(--accent-rgb),.20),transparent 72%),
+      radial-gradient(340px 180px at 0% 100%,rgba(0,210,168,.09),transparent 70%),var(--panel);
+    box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03) inset;
+    animation:rbModalIn .28s cubic-bezier(.2,.8,.2,1) both;
+    scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+  }
+  .rb-modal-box::-webkit-scrollbar{width:6px}
+  .rb-modal-box::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+  @keyframes rbModalIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .rb-modal-x{
+    position:absolute;top:16px;right:16px;z-index:3;width:36px;height:36px;border-radius:11px;
+    display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);
+    color:var(--muted);font-size:20px;line-height:1;cursor:pointer;font-family:inherit;
+    transition:background .15s,color .15s,border-color .15s;
+  }
+  .rb-modal-x:hover{background:rgba(255,92,108,.12);border-color:rgba(255,92,108,.45);color:var(--danger);transform:none;filter:none}
+  .rb-modal-head{display:flex;gap:14px;align-items:flex-start;padding-right:40px;margin-bottom:18px}
+  .rb-modal-ico{
+    width:48px;height:48px;flex:0 0 48px;border-radius:15px;display:grid;place-items:center;overflow:hidden;
+    background:linear-gradient(135deg,rgba(var(--accent-rgb),.34),rgba(0,210,168,.18));
+    border:1px solid rgba(var(--accent-rgb),.45);box-shadow:0 8px 22px rgba(0,0,0,.20);
+  }
+  .rb-modal-ico img,.rb-modal-ico svg{width:24px;height:24px;display:block;object-fit:contain}
+  .rb-modal-headtxt{min-width:0;flex:1}
+  .rb-modal-topline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+  .rb-modal-kicker{font-size:10px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+  .rb-step-tag{
+    display:inline-flex;align-items:center;margin:0;padding:4px 9px;border-radius:99px;
+    font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--accent2);background:rgba(0,210,168,.10);border:1px solid rgba(0,210,168,.28);
+  }
+  .rb-modal-h{margin:0 0 6px;font-size:clamp(22px,2.7vw,28px);font-weight:900;line-height:1.15;letter-spacing:-.6px;color:var(--text)}
+  .rb-modal-p{margin:0;font-size:13.5px;line-height:1.55;color:var(--muted)}
+  .rb-modal-p b{color:var(--text);font-weight:800}
+  .rb-progress{display:flex;gap:5px;margin-top:11px;max-width:170px}
+  .rb-progress i{display:block;height:4px;flex:1;border-radius:99px;background:var(--line);transition:background .2s}
+  .rb-progress i.on{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .rb-search{display:flex;align-items:center;gap:9px;min-height:50px;padding:0 14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);transition:border-color .15s,box-shadow .15s}
+  .rb-search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.16)}
+  .rb-search-ico{display:grid;place-items:center;width:20px;height:20px;flex:0 0 20px;color:var(--accent2)}
+  .rb-search-ico img,.rb-search-ico svg{width:18px;height:18px;display:block;object-fit:contain}
+  .rb-search input{flex:1;min-width:0;height:46px;border:none;outline:none;background:none;color:var(--text);font-size:14.5px;font-family:inherit}
+  .rb-search input::placeholder{color:var(--muted);opacity:.72}
+  .rb-nick-chip{background:rgba(var(--accent-rgb),.20);border:1px solid rgba(var(--accent-rgb),.42);color:var(--text);border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:800;max-width:52%}
+  .rb-nick-chip:hover{background:rgba(var(--accent-rgb),.30);filter:none}
+  .rb-found{display:flex;flex-direction:column;gap:7px;margin-top:12px;max-height:290px;overflow-y:auto;padding-right:3px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+  .rb-found::-webkit-scrollbar{width:6px}
+  .rb-found::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+  .rb-found-item{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:10px 11px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);color:var(--text);cursor:pointer;font-family:inherit;transition:border-color .15s,background .15s,transform .15s}
+  .rb-found-item:hover{border-color:rgba(var(--accent-rgb),.65);background:rgba(var(--accent-rgb),.09);transform:translateY(-1px)}
+  .rb-found-item.on{border-color:var(--accent2);background:rgba(0,210,168,.10);box-shadow:0 0 0 2px rgba(0,210,168,.10)}
+  .rb-place-cover{width:76px;height:46px;min-width:76px;border-radius:10px;object-fit:cover;background:var(--panel);border:1px solid var(--line);display:block;flex-shrink:0}
+  .rb-place-cover:not([src]),.rb-place-cover[src=""]{background:var(--panel)}
+  .rb-found-ava{width:46px;height:46px;min-width:46px;border-radius:50%;object-fit:cover;background:var(--panel);border:1px solid var(--line);display:block;flex-shrink:0}
+  .rb-found-ava[src=""],.rb-found-ava:not([src]){visibility:hidden}
+  .rb-found-txt{display:flex;flex-direction:column;min-width:0;flex:1;gap:2px}
+  .rb-found-txt b{font-size:14px;font-weight:800;color:var(--text);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rb-found-txt span{font-size:11.5px;color:var(--muted);line-height:1.35}
+  .rb-place-owner{font-size:10.5px!important;color:var(--muted);opacity:.85}
+  .rb-found-ok{width:25px;height:25px;flex:0 0 25px;margin-left:auto;border-radius:50%;display:grid;place-items:center;background:var(--accent2);color:#06251c;font-size:16px}
+  .rb-found-ok[hidden]{display:none!important}
+  .rb-found-ok img,.rb-found-ok svg{width:14px;height:14px;display:block}
+  .rb-empty{margin-top:12px;padding:20px 14px;text-align:center;font-size:12.5px;line-height:1.5;color:var(--muted);background:rgba(var(--accent-rgb),.05);border:1px dashed var(--line);border-radius:14px}
+  .rb-place-status{min-height:0;margin-top:8px;font-size:11.5px;color:var(--muted)}
+  .rb-modal .err{font-size:12px;line-height:1.4;margin-top:7px;color:var(--danger)}
+  .rb-price-box{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 16px;margin-bottom:14px;border-radius:17px;border:1px solid rgba(var(--accent-rgb),.38);background:linear-gradient(135deg,rgba(var(--accent-rgb),.18),rgba(0,210,168,.08))}
+  .rb-price-lbl{margin-bottom:3px;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .rb-price-val{font-size:30px;line-height:1.05;font-weight:900;letter-spacing:-.8px;color:var(--text);font-variant-numeric:tabular-nums}
+  .rb-price-copy{display:inline-flex;align-items:center;gap:7px;flex-shrink:0;padding:10px 13px;border:none;border-radius:11px;background:linear-gradient(135deg,var(--accent),#3aa0ff);color:#fff;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 6px 16px rgba(var(--accent-rgb),.25);transition:transform .15s,filter .15s}
+  .rb-price-copy:hover{background:linear-gradient(135deg,var(--accent),#3aa0ff);filter:brightness(1.07);transform:translateY(-1px)}
+  .rb-price-copy.done{background:linear-gradient(135deg,#1fbd87,#2ed6a1);filter:none}
+  .rb-price-copy svg{width:16px;height:16px;display:block}
+  .rb-hint-list{counter-reset:rbstep;list-style:none;margin:0 0 14px;padding:4px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:16px}
+  .rb-hint-list li{position:relative;padding:9px 0 9px 30px;font-size:12.5px;line-height:1.5;color:var(--muted);border-bottom:1px solid var(--line)}
+  .rb-hint-list li:last-child{border-bottom:none}
+  .rb-hint-list li:before{counter-increment:rbstep;content:counter(rbstep);position:absolute;left:0;top:10px;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:rgba(var(--accent-rgb),.18);border:1px solid rgba(var(--accent-rgb),.36);color:var(--text);font-size:10px;font-weight:800}
+  .rb-hint-list b{color:var(--text);font-weight:800}
+  .rb-step2{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+  .rb-step2-act{display:flex;gap:9px;margin-top:16px;align-items:stretch}
+  .rb-ghost{flex:0 0 34%;min-height:48px;padding:12px 14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+  .rb-ghost:hover{border-color:rgba(var(--accent-rgb),.55);background:rgba(var(--accent-rgb),.08);color:var(--text)}
+  .rb-next{flex:1;width:auto;min-height:48px;padding:12px 16px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--accent),#3aa0ff);color:#fff;font-family:inherit;font-size:14px;font-weight:900;letter-spacing:.01em;cursor:pointer;box-shadow:0 10px 24px rgba(var(--accent-rgb),.24);transition:transform .15s,filter .15s,box-shadow .15s}
+  .rb-next:hover{background:linear-gradient(135deg,var(--accent),#3aa0ff);filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 13px 28px rgba(var(--accent-rgb),.32)}
+  .rb-next:disabled,.rb-next:disabled:hover{opacity:.42;cursor:not-allowed;filter:grayscale(.25);transform:none;box-shadow:none;background:linear-gradient(135deg,var(--accent),#3aa0ff)}
+  .rb-modal-box > .rb-next{width:100%;margin-top:14px}
+  .rb-pass-miss{background:rgba(255,92,108,.07);border:1px solid rgba(255,92,108,.32);border-radius:14px;padding:12px 13px}
+  .rb-pass-miss .pm-head{gap:7px;margin-bottom:9px}
+  .rb-pass-miss .pm-head b{font-size:14px}
+  .rb-pass-miss .pm-head span{font-size:11.5px}
+  .rb-pass-miss .rb-price-box{margin:0 0 9px;padding:11px 12px;border-radius:12px}
+  .rb-pass-miss .rb-price-val{font-size:24px!important}
+  .rb-pass-miss .rb-pass-bad{display:block;font-size:12px;line-height:1.45;color:var(--danger)}
+  .rb-pass-miss .pm-wait{display:block;margin-top:6px;font-size:11px;color:var(--muted)}
+  .rb-pass-ok{color:var(--accent2);font-weight:700}
+  .rb-pass-bad{color:var(--danger)}
+  .rb-profile{margin-top:16px}
+  .rb-profile-card{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:15px;background:var(--panel2);border:1px solid rgba(var(--accent-rgb),.35)}
+  .rb-profile-ava{width:52px;height:52px;border-radius:50%;object-fit:cover;background:var(--panel);border:1px solid var(--line);flex-shrink:0}
+  .rb-profile-name{font-size:16px;font-weight:800;color:var(--text)}
+  .rb-profile-sub{margin-top:2px;font-size:11.5px;color:var(--muted)}
+  .rb-profile-ok{margin-left:auto;color:var(--accent2);font-size:20px}
+  @media (max-width:600px){
+    .rb-modal{padding:10px;align-items:center}
+    .rb-modal-box{padding:18px 16px 17px;border-radius:22px;max-height:calc(100dvh - 20px)}
+    .rb-modal-head{gap:11px;padding-right:34px;margin-bottom:15px}
+    .rb-modal-ico{width:42px;height:42px;flex-basis:42px;border-radius:13px}
+    .rb-modal-ico img,.rb-modal-ico svg{width:21px;height:21px}
+    .rb-modal-x{top:12px;right:12px;width:32px;height:32px;border-radius:10px;font-size:18px}
+    .rb-modal-h{font-size:21px}
+    .rb-modal-p{font-size:12.5px}
+    .rb-step2-act{gap:7px}
+    .rb-ghost{flex-basis:32%;padding:11px 9px;font-size:12.5px;min-height:46px}
+    .rb-next{min-height:46px;padding:11px 12px;font-size:13px}
+    .rb-found{max-height:230px}
+    .rb-price-box{flex-wrap:wrap;gap:10px;padding:12px 13px}
+    .rb-price-val{font-size:25px}
+    .rb-price-copy{flex:1 1 100%;justify-content:center}
+    .rb-hint-list{padding:3px 11px}
+    .rb-hint-list li{font-size:11.5px;padding:8px 0 8px 27px}
+    .rb-hint-list li:before{width:19px;height:19px;top:9px;font-size:9px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .rb-modal,.rb-modal-box{animation:none}
+  }
 </style>
 </head>
 <body>
@@ -4782,11 +4919,22 @@ addP("cr","80 гемов",96,199,"gem");
   function rbModalShell(title, sub, extra, step){
     var wrap = document.createElement("div");
     wrap.className = "rb-modal";
-    wrap.innerHTML = '<div class="rb-modal-box">'+
+    var stepNum = 0;
+    if(step){ var sm = String(step).match(/\d+/); stepNum = sm ? parseInt(sm[0], 10) : 0; }
+    var prog = stepNum
+      ? '<div class="rb-progress" aria-hidden="true">' + [1,2,3].map(function(n){ return '<i class="' + (n <= stepNum ? 'on' : '') + '"></i>'; }).join("") + '</div>'
+      : '';
+    wrap.innerHTML = '<div class="rb-modal-box" role="dialog" aria-modal="true">'+
       '<button type="button" class="rb-modal-x" data-rb-x aria-label="Закрыть">✕</button>'+
-      (step ? '<div class="rb-step-tag">' + step + '</div>' : '')+
-      '<h2 class="rb-modal-h">'+title+'</h2>'+
-      '<p class="rb-modal-p">'+sub+'</p>'+
+      '<div class="rb-modal-head">'+
+        '<span class="rb-modal-ico">'+icon("crystals")+'</span>'+
+        '<div class="rb-modal-headtxt">'+
+          '<div class="rb-modal-topline"><span class="rb-modal-kicker">Roblox</span>' + (step ? '<span class="rb-step-tag">' + step + '</span>' : '') + '</div>'+
+          '<h2 class="rb-modal-h">'+title+'</h2>'+
+          '<p class="rb-modal-p">'+sub+'</p>'+
+          prog+
+        '</div>'+
+      '</div>'+
       (extra || '')+
     '</div>';
     document.body.appendChild(wrap);
@@ -5153,11 +5301,17 @@ addP("cr","80 гемов",96,199,"gem");
     var wrap = document.createElement("div");
     wrap.className = "rb-modal";
     wrap.id = "rbNickModal";
-    wrap.innerHTML = '<div class="rb-modal-box">'+
+    wrap.innerHTML = '<div class="rb-modal-box" role="dialog" aria-modal="true">'+
       '<button type="button" class="rb-modal-x" id="rbNickClose" aria-label="Закрыть">✕</button>'+
-      '<div class="rb-step-tag">Шаг 1 из 3</div>'+
-      '<h2 class="rb-modal-h">Введите ваш никнейм</h2>'+
-      '<p class="rb-modal-p">Чтобы продолжить, нам нужно выбрать ваш профиль</p>'+
+      '<div class="rb-modal-head">'+
+        '<span class="rb-modal-ico">'+icon("user")+'</span>'+
+        '<div class="rb-modal-headtxt">'+
+          '<div class="rb-modal-topline"><span class="rb-modal-kicker">Roblox</span><span class="rb-step-tag">Шаг 1 из 3</span></div>'+
+          '<h2 class="rb-modal-h">Введите ваш никнейм</h2>'+
+          '<p class="rb-modal-p">Чтобы продолжить, нам нужно выбрать ваш профиль</p>'+
+          '<div class="rb-progress" aria-hidden="true"><i class="on"></i><i></i><i></i></div>'+
+        '</div>'+
+      '</div>'+
       '<div class="rb-search">'+
         '<button type="button" class="rb-nick-chip" id="rbNickChip" hidden>'+
           '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'+
