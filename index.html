@@ -3057,6 +3057,208 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
     .star-input .star-btn{width:38px;height:38px;border-radius:11px;font-size:16px}
     .review-list{max-height:280px}
   }
+  /* ===== redesign: settings & admin ===== */
+  #settingsModal .modal,
+  #adminModal .modal{
+    position:relative;display:flex;flex-direction:column;max-height:92vh;overflow:hidden;
+    border-radius:24px;border:1px solid rgba(var(--accent-rgb),.26);
+    background:linear-gradient(180deg,var(--panel) 0%,var(--panel) 58%,var(--panel2) 100%);
+    box-shadow:0 28px 90px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.04) inset;
+  }
+  #settingsModal .modal{width:min(960px,100%)}
+  #adminModal .modal{width:min(920px,100%)}
+  #settingsModal .modal::before,
+  #adminModal .modal::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;z-index:3;background:linear-gradient(90deg,var(--accent),#8b7bf0 55%,var(--accent2));pointer-events:none}
+  #settingsModal .modal-head,
+  #adminModal .modal-head{
+    position:relative;top:auto;z-index:2;padding:16px 22px;
+    background:linear-gradient(135deg,rgba(var(--accent-rgb),.16),rgba(0,210,168,.06)),var(--panel);
+    border-bottom:1px solid var(--line);
+  }
+  #settingsModal .modal-head h2,
+  #adminModal .modal-head h2{margin:0;font-size:19px;letter-spacing:-.3px;line-height:1.2}
+  .mhd{display:flex;align-items:center;gap:13px;min-width:0}
+  .mhd-ico{width:44px;height:44px;flex:0 0 auto;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--accent),#7b6cf6 55%,var(--accent2));box-shadow:0 9px 22px rgba(var(--accent-rgb),.32);border:1px solid rgba(255,255,255,.16)}
+  #adminModal .mhd-ico{background:linear-gradient(135deg,#6c5ce7,#5b7cfa 52%,#00d2a8)}
+  .mhd-sub{margin-top:3px;font-size:11.5px;color:var(--muted);line-height:1.35}
+  #settingsModal .close-btn,
+  #adminModal .close-btn{flex:0 0 auto}
+  #settingsModal .modal-body,
+  #adminModal .modal-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 20px 24px}
+
+  /* settings */
+  .set-hero{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:18px;margin-bottom:16px;border-radius:20px;border:1px solid rgba(var(--accent-rgb),.3);background:radial-gradient(120% 150% at 0% 0%,rgba(var(--accent-rgb),.34),transparent 58%),radial-gradient(100% 120% at 100% 100%,rgba(0,210,168,.18),transparent 55%),var(--panel2)}
+  .set-hero::after{content:"";position:absolute;right:-46px;top:-62px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(var(--accent-rgb),.22),transparent 68%);pointer-events:none}
+  .set-hero-ico{width:52px;height:52px;flex:0 0 auto;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--accent),#8b7bf0 55%,var(--accent2));box-shadow:0 10px 24px rgba(var(--accent-rgb),.32);border:1px solid rgba(255,255,255,.16);position:relative;z-index:1}
+  .set-hero-main{flex:1 1 220px;min-width:0;position:relative;z-index:1}
+  .set-hero-title{font-size:17px;font-weight:900;letter-spacing:-.3px;line-height:1.2}
+  .set-hero-sub{margin-top:4px;font-size:12px;line-height:1.5;color:var(--muted)}
+  .set-hero-chips{display:flex;flex-wrap:wrap;gap:7px;width:100%;padding-top:13px;margin-top:1px;border-top:1px dashed rgba(255,255,255,.12);position:relative;z-index:1}
+  .set-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:999px;padding:6px 11px;white-space:nowrap}
+  .set-chip b{color:var(--text);font-weight:800}
+  .set-chip-dot{width:9px;height:9px;border-radius:50%;display:inline-block;box-shadow:0 0 0 2px rgba(255,255,255,.12)}
+  .set-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .set-card{position:relative;overflow:hidden;background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:20px;margin:0;transition:border-color .15s,box-shadow .15s}
+  .set-card::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));opacity:.75}
+  .set-card:hover{border-color:rgba(var(--accent-rgb),.42);box-shadow:0 10px 28px rgba(0,0,0,.14)}
+  .set-card-title{font-size:17px;font-weight:900;letter-spacing:-.25px;margin-bottom:4px}
+  .set-card-sub{font-size:12px;line-height:1.45;color:var(--muted);margin-bottom:14px}
+  .set-main{display:flex;align-items:center;gap:14px;justify-content:space-between}
+  .set-row{border-top:1px dashed rgba(255,255,255,.09);padding:14px 0;margin:0}
+  .set-card-title + .set-row,.set-card-sub + .set-row,.set-card-sub + .accent-grid{border-top:none;padding-top:0}
+  .set-txt b{font-size:14px;line-height:1.3}
+  .set-txt small{display:block;margin-top:2px;color:var(--muted);font-size:11.5px;line-height:1.4}
+  .set-ctrl{flex:0 0 auto;max-width:58%}
+  .seg{display:inline-flex;flex-wrap:nowrap;gap:3px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;max-width:100%}
+  .seg-btn{padding:8px 12px;border-radius:9px;font-size:12.5px;font-weight:700;color:var(--muted);transition:background .15s,color .15s}
+  .seg-btn:hover{color:var(--text)}
+  .seg-btn.on{background:linear-gradient(135deg,var(--accent),#7b6cf6);color:#fff;box-shadow:0 4px 12px rgba(var(--accent-rgb),.3)}
+  .toggle{width:50px;height:28px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+  .toggle span{top:3px;left:3px;width:20px;height:20px;background:var(--muted)}
+  .toggle.on{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;box-shadow:0 4px 12px rgba(var(--accent-rgb),.28)}
+  .toggle.on span{left:25px;background:#fff}
+  .accent-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:9px;margin-top:14px}
+  .accent-swatch{aspect-ratio:1/1;width:100%;border-radius:14px;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -8px 16px rgba(0,0,0,.22);transition:transform .15s,box-shadow .15s}
+  .accent-swatch:hover{transform:translateY(-2px) scale(1.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 6px 14px rgba(0,0,0,.25)}
+  .accent-swatch.on{border-color:#fff;box-shadow:0 0 0 3px rgba(var(--accent-rgb),.45),0 6px 14px rgba(0,0,0,.25)}
+  .accent-reset{margin-top:14px;width:100%;padding:11px 14px;border-radius:12px;background:var(--panel);border:1px dashed var(--line);color:var(--text);font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;transition:.15s}
+  .accent-reset:hover{border-color:var(--accent);border-style:solid;background:rgba(var(--accent-rgb),.1)}
+  .set-acc{grid-column:1/-1;display:flex;flex-direction:column;gap:14px}
+  .set-acc .set-card-title{margin-bottom:0}
+  .set-acc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .set-user{margin:0;padding:14px 15px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+  .set-user .avatar{width:44px;height:44px;font-size:17px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:900;flex:0 0 auto}
+  .set-user .ghost-btn{border-radius:11px;padding:9px 16px;font-weight:800}
+  .set-footer{margin-top:16px;padding:13px 14px;border:1px dashed var(--line);border-radius:14px;background:rgba(var(--accent-rgb),.05);text-align:center;font-size:11.5px;color:var(--muted)}
+
+  /* admin */
+  #adminModal .adm-shell{gap:16px}
+  #adminModal .adm-hero{padding:20px;gap:14px 16px;border-radius:22px;background:radial-gradient(120% 140% at 0% 0%,rgba(var(--accent-rgb),.4),transparent 56%),radial-gradient(110% 130% at 100% 100%,rgba(0,210,168,.24),transparent 56%),var(--panel2);border:1px solid rgba(var(--accent-rgb),.32);box-shadow:0 14px 36px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.05)}
+  #adminModal .adm-hero::after{content:"";position:absolute;right:-70px;top:-90px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(var(--accent-rgb),.24),transparent 68%);pointer-events:none}
+  #adminModal .adm-hero-ico{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#6c5ce7,#5b7cfa 52%,#00d2a8);box-shadow:0 10px 26px rgba(108,92,231,.38);border:1px solid rgba(255,255,255,.2);position:relative;z-index:1;overflow:hidden}
+  #adminModal .adm-hero-ico img{width:36px;height:36px;object-fit:contain;position:relative;z-index:1}
+  #adminModal .adm-hero-ico .adm-hero-shield{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.9;pointer-events:none}
+  #adminModal .adm-hero-main{position:relative;z-index:1;min-width:180px}
+  #adminModal .adm-hero-kicker{font-size:10px;font-weight:900;letter-spacing:.9px;text-transform:uppercase;color:var(--accent2);margin-bottom:4px}
+  #adminModal .adm-hero-title b{font-size:20px;letter-spacing:-.4px}
+  #adminModal .adm-badge-role{padding:4px 9px;border-radius:7px;font-size:9.5px;background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.22);color:#fff}
+  #adminModal .adm-hero-sub{margin-top:5px;font-size:12.5px;line-height:1.45}
+  #adminModal .adm-hero-side{position:relative;z-index:1;gap:8px}
+  #adminModal .adm-live{height:38px;padding:0 12px;background:rgba(0,210,168,.12)}
+  #adminModal .adm-refresh{width:auto;height:38px;padding:0 12px;display:inline-flex;align-items:center;gap:7px;border-radius:11px;background:rgba(255,255,255,.06);color:var(--muted);font-size:12px;font-weight:700;transition:.15s}
+  #adminModal .adm-refresh:hover{color:var(--text);border-color:var(--accent);background:rgba(var(--accent-rgb),.14);transform:none}
+  #adminModal .adm-refresh svg{width:15px;height:15px;transition:transform .25s}
+  #adminModal .adm-refresh:hover svg{transform:rotate(90deg)}
+  #adminModal .adm-hero-chips{padding-top:14px;gap:8px;border-top:1px dashed rgba(255,255,255,.14);position:relative;z-index:1}
+  #adminModal .adm-hchip{padding:8px 12px;border-radius:11px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.07)}
+  #adminModal .adm-hchip span{font-size:10px;text-transform:uppercase;letter-spacing:.5px;font-weight:800}
+  #adminModal .adm-hchip b{font-size:14px}
+  #adminModal .adm-tabs{gap:5px;padding:6px;border-radius:15px;background:var(--panel2);border:1px solid var(--line);top:0;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+  #adminModal .adm-tab{padding:10px 14px;border-radius:10px;font-size:12.5px;font-weight:800;gap:7px}
+  #adminModal .adm-tab.on{background:linear-gradient(135deg,var(--accent),#7b6cf6);box-shadow:0 6px 16px rgba(var(--accent-rgb),.32)}
+  #adminModal .adm-tab .cnt{padding:2px 6px;font-size:10px}
+  #adminModal .adm-kpis{grid-template-columns:repeat(2,1fr);gap:10px}
+  #adminModal .adm-kpi{padding:15px 15px 14px;border-radius:17px;background:var(--panel2);border:1px solid var(--line);transition:border-color .15s,transform .15s}
+  #adminModal .adm-kpi:hover{border-color:rgba(var(--accent-rgb),.45);transform:translateY(-1px)}
+  #adminModal .adm-kpi .lbl{font-size:10px;letter-spacing:.7px}
+  #adminModal .adm-kpi .val{font-size:24px;letter-spacing:-.6px;margin-top:7px}
+  #adminModal .adm-kpi .sub{font-size:11px}
+  #adminModal .adm-sect{margin-top:18px}
+  #adminModal .adm-sect-head h3{font-size:14.5px;letter-spacing:-.2px}
+  #adminModal .adm-filters{gap:5px;padding:5px;border-radius:14px;background:var(--panel2)}
+  #adminModal .adm-filters .seg-btn{padding:9px 10px;border-radius:9px;font-size:12px;font-weight:700}
+  #adminModal .adm-search{border-radius:12px;padding:11px 14px;background:var(--panel2)}
+  #adminModal .adm-actions{gap:8px}
+  #adminModal .adm-card{position:relative;padding:15px;border-radius:16px;background:var(--panel2);border:1px solid var(--line);margin-bottom:10px}
+  #adminModal .adm-card:hover{border-color:rgba(var(--accent-rgb),.5);transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,0,0,.12)}
+  #adminModal .adm-card-top b{font-size:13px;letter-spacing:.3px}
+  #adminModal .adm-status{padding:4px 10px;font-size:10.5px;letter-spacing:.2px}
+  #adminModal .adm-card-sum{font-size:24px;letter-spacing:-.5px;margin:6px 0 10px}
+  #adminModal .adm-card-row{padding:5px 0;font-size:12px}
+  #adminModal .adm-approve{background:linear-gradient(135deg,rgba(0,210,168,.2),rgba(0,210,168,.12));color:var(--accent2);border-color:rgba(0,210,168,.4);border-radius:11px;padding:10px;font-weight:800}
+  #adminModal .adm-approve:hover{background:rgba(0,210,168,.3)}
+  #adminModal .adm-reject{border-radius:11px;padding:10px;font-weight:800;background:rgba(255,92,108,.1);border:1px solid rgba(255,92,108,.35);color:var(--danger)}
+  #adminModal .adm-reject:hover{background:rgba(255,92,108,.2)}
+  #adminModal .adm-empty{padding:30px 16px;border-radius:16px;background:var(--panel2)}
+  #adminModal .adm-top-row{padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);margin-bottom:8px}
+  #adminModal .adm-top-row .pos{width:24px;height:24px;border-radius:8px}
+  #adminModal .adm-chart{height:142px;padding:14px 12px;border-radius:16px;background:var(--panel2)}
+  #adminModal .adm-chart .bar i{border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,var(--accent),rgba(var(--accent-rgb),.28))}
+  #adminModal .adm-tools{border-radius:16px;background:var(--panel2)}
+  #adminModal .adm-tool{padding:12px 13px;border-radius:12px;background:var(--panel)}
+  #adminModal .tg-panel{padding:18px 16px 16px;border-radius:18px;margin-bottom:0}
+  #adminModal .adm-maint-card{border-radius:18px;padding:16px;margin-top:0;background:var(--panel2)}
+  #adminModal .adm-gm-row{border-radius:12px}
+  #adminModal .adm-color-item{border-radius:12px}
+  #adminModal .adm-color-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+
+  /* admin login */
+  .adm-login{max-width:390px;margin:14px auto;text-align:center;padding:26px 8px 18px}
+  .adm-login-ico{width:64px;height:64px;margin:0 auto 14px;border-radius:20px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#6c5ce7,#5b7cfa 52%,#00d2a8);box-shadow:0 12px 28px rgba(108,92,231,.36);border:1px solid rgba(255,255,255,.18)}
+  .adm-login-badge{display:inline-flex;align-items:center;gap:6px;font-size:9.5px;font-weight:900;letter-spacing:.7px;text-transform:uppercase;color:var(--star);background:rgba(255,200,87,.12);border:1px solid rgba(255,200,87,.3);border-radius:999px;padding:5px 10px;margin-bottom:12px}
+  .adm-login-title{font-size:21px;font-weight:900;letter-spacing:-.3px;margin-bottom:6px}
+  .adm-login-sub{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:16px}
+  .adm-login-field{text-align:left;margin-bottom:14px}
+  .adm-login-field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
+  .adm-login-field input{border-radius:12px;padding:12px 14px}
+  .adm-login-btn{width:100%;border-radius:12px;padding:12px;font-weight:800;box-shadow:0 8px 20px rgba(var(--accent-rgb),.28)}
+
+  @media (min-width:640px){
+    #adminModal .adm-kpis{grid-template-columns:repeat(3,1fr)}
+  }
+  @media (max-width:900px){
+    #settingsModal .set-cards{grid-template-columns:1fr}
+  }
+  @media (max-width:720px){
+    #settingsModal .modal,
+    #adminModal .modal{max-height:94vh;border-radius:20px}
+    #settingsModal .modal-head,
+    #adminModal .modal-head{padding:14px 16px}
+    #settingsModal .modal-body,
+    #adminModal .modal-body{padding:14px 14px 20px}
+    #adminModal .adm-hero{padding:16px}
+    #adminModal .adm-refresh-txt{display:none}
+    #adminModal .adm-refresh{width:38px;padding:0;justify-content:center}
+    #adminModal .adm-hero-ico{width:50px;height:50px;border-radius:16px}
+    #adminModal .adm-hero-ico img{width:31px;height:31px}
+    #adminModal .adm-hero-title b{font-size:18px}
+    #adminModal .adm-color-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media (max-width:520px){
+    #settingsModal .modal,
+    #adminModal .modal{border-radius:18px;max-height:96vh}
+    .mhd-ico{width:40px;height:40px;border-radius:13px}
+    #settingsModal .modal-head h2,
+    #adminModal .modal-head h2{font-size:17px}
+    .mhd-sub{font-size:10.5px}
+    .set-card{padding:16px;border-radius:18px}
+    .set-hero{padding:15px;border-radius:18px}
+    .set-main{flex-wrap:wrap}
+    .set-ctrl{max-width:100%}
+    .accent-grid{grid-template-columns:repeat(6,1fr);gap:8px}
+    #adminModal .adm-kpis{grid-template-columns:1fr}
+    #adminModal .adm-hero-chips{gap:6px}
+    #adminModal .adm-hchip{flex:1 1 calc(50% - 6px);justify-content:space-between}
+    #adminModal .adm-tab{padding:9px 12px;font-size:12px}
+  }
+
+  body.theme-light #settingsModal .modal,
+  body.theme-light #adminModal .modal{background:var(--panel);box-shadow:0 24px 70px rgba(20,30,60,.22)}
+  body.theme-light #settingsModal .modal-head,
+  body.theme-light #adminModal .modal-head{background:linear-gradient(135deg,rgba(var(--accent-rgb),.1),rgba(0,170,140,.06)),var(--panel)}
+  body.theme-light .set-hero,
+  body.theme-light #adminModal .adm-hero{background:radial-gradient(120% 140% at 0% 0%,rgba(var(--accent-rgb),.16),transparent 58%),radial-gradient(110% 130% at 100% 100%,rgba(0,170,140,.1),transparent 56%),var(--panel2)}
+  body.theme-light .set-chip,
+  body.theme-light #adminModal .adm-hchip{background:rgba(255,255,255,.7);border-color:var(--line)}
+  body.theme-light .set-hero-chips,
+  body.theme-light #adminModal .adm-hero-chips{border-top-color:rgba(20,30,60,.12)}
+  body.theme-light .set-row{border-top-color:rgba(20,30,60,.1)}
+  body.theme-light .set-card,
+  body.theme-light .set-acc{background:var(--panel2)}
+  body.theme-light .set-user{background:var(--panel)}
+  body.theme-light #adminModal .adm-card:hover{box-shadow:0 8px 20px rgba(20,30,60,.1)}
+  body.theme-light .adm-login-badge{color:#a56a00;background:rgba(255,176,32,.14);border-color:rgba(255,176,32,.35)}
+  body.theme-light #adminModal .adm-badge-role{background:rgba(108,92,231,.12);border-color:rgba(108,92,231,.22);color:#141830}
 </style>
 </head>
 <body>
@@ -3208,7 +3410,10 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
 <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="modal">
     <div class="modal-head">
-      <h2 id="settingsTitle">Настройки</h2>
+      <div class="mhd">
+        <span class="mhd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01A1.7 1.7 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></svg></span>
+        <div><h2 id="settingsTitle">Настройки</h2><div class="mhd-sub">Внешний вид, цвет сайта и аккаунт</div></div>
+      </div>
       <button class="close-btn" data-close-modal="settingsModal" aria-label="Закрыть">&times;</button>
     </div>
     <div class="modal-body" id="settingsBody"></div>
@@ -3218,7 +3423,10 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
 <div class="modal-backdrop" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
   <div class="modal">
     <div class="modal-head">
-      <h2 id="adminTitle">Панель администратора</h2>
+      <div class="mhd">
+        <span class="mhd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.9 7.7-7 9-4.1-1.3-7-4.6-7-9V6l7-3z"/><path d="M9.2 12.2l2 2 3.7-3.9"/></svg></span>
+        <div><h2 id="adminTitle">Панель администратора</h2><div class="mhd-sub">Заявки, роли, статистика и настройки магазина</div></div>
+      </div>
       <button class="close-btn" data-close-modal="adminModal" aria-label="Закрыть">&times;</button>
     </div>
     <div class="modal-body" id="adminBody"></div>
@@ -3825,10 +4033,24 @@ addP("cr","80 гемов",96,199,"gem");
       '</div>';
     }
 
-    var h = '<div class="set-cards">'+
+    var themeLabel = (s.theme||"dark") === "light" ? "Светлая" : "Тёмная";
+    var h = '<div class="set-hero">'+
+      '<div class="set-hero-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.9 7.7-7 9-4.1-1.3-7-4.6-7-9V6l7-3z"/><path d="M9.2 12.2l2 2 3.7-3.9"/></svg></div>'+
+      '<div class="set-hero-main"><div class="set-hero-title">Персонализация DematrixShop</div>'+
+      '<div class="set-hero-sub">Оформление, цвет и параметры аккаунта сохраняются автоматически в этом браузере.</div></div>'+
+      '<div class="set-hero-chips">'+
+        '<span class="set-chip">Тема: <b>'+themeLabel+'</b></span>'+
+        '<span class="set-chip"><i class="set-chip-dot" style="background:'+(s.accent || "var(--accent)")+'"></i>Цвет: <b>'+(s.accent ? esc(String(s.accent)) : "Стандартный")+'</b></span>'+
+        '<span class="set-chip">Крупный текст: <b>'+(s.largeText ? "Вкл" : "Выкл")+'</b></span>'+
+        '<span class="set-chip">Аккаунт: <b>'+(state.user ? esc(state.user.name) : "Гость")+'</b></span>'+
+      '</div>'+
+    '</div>';
+
+    h += '<div class="set-cards">'+
 
       '<div class="set-card">'+
         '<div class="set-card-title">Внешний вид</div>'+
+        '<div class="set-card-sub">Тема, читаемость и атмосфера на сайте.</div>'+
         setRow("Тема","Светлая или тёмная.",
           '<div class="seg" data-group="theme">'+
             [{v:"light",t:"Светлая"},{v:"dark",t:"Тёмная"}].map(function(o){
@@ -3843,7 +4065,7 @@ addP("cr","80 гемов",96,199,"gem");
 
       '<div class="set-card">'+
         '<div class="set-card-title">Цвет сайта</div>'+
-        '<div class="set-card-sub">Выберите оттенок — он запомнится.</div>'+
+        '<div class="set-card-sub">Выберите оттенок — он применится ко всем акцентам сайта и запомнится.</div>'+
         '<div class="accent-grid" id="accentGrid">'+
           ACCENT_COLORS.map(function(c){
             var on = String(s.accent||"").toLowerCase() === c.toLowerCase();
@@ -3854,9 +4076,9 @@ addP("cr","80 гемов",96,199,"gem");
         '</div>'+
         '<button type="button" class="accent-reset" id="accentReset">Сбросить цвет</button>'+
       '</div>'+
-      '</div>';
 
-    h += '<div class="set-card" style="margin-top:18px"><div class="set-card-title">Аккаунт</div>';
+      '<div class="set-card set-acc">'+
+        '<div class="set-acc-head"><div><div class="set-card-title">Аккаунт</div><div class="set-card-sub" style="margin-bottom:0">'+(state.user ? 'Вы вошли как <b>'+esc(state.user.name)+'</b>' : 'Войдите, чтобы покупать и писать отзывы')+'</div></div></div>';
     if(state.user){
       h += '<div class="set-user">'+
         '<span class="avatar">'+esc((state.user.name||"U").trim().charAt(0).toUpperCase())+'</span>'+
@@ -3869,7 +4091,8 @@ addP("cr","80 гемов",96,199,"gem");
         '<button class="ghost-btn" id="settingsLogin">Войти</button></div>';
     }
     h += '</div>';
-    h += '<div class="set-footer" style="margin-top:16px">Настройки сохраняются в этом браузере</div>';
+    h += '</div>';
+    h += '<div class="set-footer">Настройки сохраняются в этом браузере</div>';
     body.innerHTML = h;
 
     body.querySelectorAll("[data-accent]").forEach(function(b){
@@ -7637,11 +7860,12 @@ var ADMIN_PASSWORD = "Dematrix2026";
     if(!state.adminOk){
       body.innerHTML =
         '<div class="adm-login">'+
-          '<div class="set-ico" style="width:44px;height:44px;font-size:20px;margin:0 auto 12px">' + lineIcon("lock") + '</div>'+
+          '<div class="adm-login-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.9 7.7-7 9-4.1-1.3-7-4.6-7-9V6l7-3z"/><path d="M9.2 12.2l2 2 3.7-3.9"/></svg></div>'+
+          '<div class="adm-login-badge">Ограниченный доступ</div>'+
           '<div class="adm-login-title">Вход для администратора</div>'+
-          '<div class="adm-login-sub">Введите пароль, чтобы управлять заявками</div>'+
-          '<div class="field" style="margin-top:16px"><input id="admPass" type="password" placeholder="Пароль" autocomplete="current-password"><div class="err" id="admPassErr"></div></div>'+
-          '<button class="primary-btn" id="admLogin">Р’РѕР№ти</button>'+
+          '<div class="adm-login-sub">Введите пароль, чтобы управлять заявками, ролями и настройками магазина</div>'+
+          '<div class="field adm-login-field"><label for="admPass">Пароль</label><input id="admPass" type="password" placeholder="Введите пароль" autocomplete="current-password"><div class="err" id="admPassErr"></div></div>'+
+          '<button class="primary-btn adm-login-btn" id="admLogin">Войти в панель</button>'+
         '</div>';
       document.getElementById("admLogin").addEventListener("click", function(){
         var v = document.getElementById("admPass").value;
@@ -8281,14 +8505,15 @@ var ADMIN_PASSWORD = "Dematrix2026";
       ? '<b>' + st.by.created.length + '</b> заявок ждут проверки'
       : 'Все заявки проверены';
     h += '<div class="adm-hero">' +
-      '<div class="adm-hero-ico"><img src="' + esc(adminBadgeFile(state.adminBadge)) + '" alt=""></div>' +
+      '<div class="adm-hero-ico"><svg class="adm-hero-shield" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.9 7.7-7 9-4.1-1.3-7-4.6-7-9V6l7-3z"/><path d="M9.2 12.2l2 2 3.7-3.9"/></svg><img src="' + esc(adminBadgeFile(state.adminBadge)) + '" alt="" onerror="this.remove()"></div>' +
       '<div class="adm-hero-main">' +
-        '<div class="adm-hero-title"><b>DematrixShop</b><span class="adm-badge-role">Admin</span></div>' +
+        '<div class="adm-hero-kicker">DematrixShop · панель управления</div>' +
+        '<div class="adm-hero-title"><b>Центр управления</b><span class="adm-badge-role">Admin</span></div>' +
         '<div class="adm-hero-sub">' + heroStatus + '</div>' +
       '</div>' +
       '<div class="adm-hero-side">' +
         '<span class="adm-live"><i></i>онлайн</span>' +
-        '<button class="adm-refresh" id="admRefresh" title="Обновить данные" aria-label="Обновить данные">' + lineIcon("refresh") + '</button>' +
+        '<button class="adm-refresh" id="admRefresh" title="Обновить данные" aria-label="Обновить данные">' + lineIcon("refresh") + '<span class="adm-refresh-txt">Обновить</span></button>' +
       '</div>' +
       '<div class="adm-hero-chips">' +
         '<div class="adm-hchip warn"><span>На проверке</span><b>' + st.by.created.length + '</b></div>' +
