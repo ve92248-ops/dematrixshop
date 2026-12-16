@@ -11631,11 +11631,17 @@ function renderProfOrders(purchased){
             <span class="soc-arrow" aria-hidden="true">›</span>
           </a>
         </div>
-        <div class="ft-copy">© DematrixShop · 2026 · Все права защищены</div>
+        <div class="ft-copy">© DematrixShop · <span id="ftYear">2026</span> · Все права защищены</div>
       </div>
     </div>
   </div>
 </footer>
+<script>
+(function(){
+  var y = document.getElementById("ftYear");
+  if(y) y.textContent = String(new Date().getFullYear());
+})();
+</script>
 </body>
 </html>
 
