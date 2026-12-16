@@ -116,7 +116,7 @@ function setCors(req, res){
     res.setHeader("Vary", "Origin");
   }
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-admin-pass");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-admin-pass, x-admin-uid");
   res.setHeader("Access-Control-Max-Age", "86400");
 }
 
@@ -367,6 +367,47 @@ function isAdmin(req){
   }
   return raw === ADMIN_PASSWORD;
 }
+const OWNER_ADMIN_IDS = {"970123": true, "955724": true};
+const ADMIN_LEVEL_PERMS = {
+  1: ["overview","online","chats"],
+  2: ["overview","online","chats","orders","ordersStatus"],
+  3: ["overview","online","chats","orders","ordersStatus","stats","ordersCreate","ordersBulk","ordersExport"],
+  4: ["overview","online","chats","orders","ordersStatus","stats","ordersCreate","ordersBulk","ordersExport","rolesView","rolesHelper","gameMaint"],
+  5: ["overview","online","chats","orders","ordersStatus","stats","ordersCreate","ordersBulk","ordersExport","rolesView","rolesHelper","gameMaint","rolesAdmin","badgesGlobal","deleteOrders"],
+  6: ["overview","online","chats","orders","ordersStatus","stats","ordersCreate","ordersBulk","ordersExport","rolesView","rolesHelper","gameMaint","rolesAdmin","badgesGlobal","deleteOrders","rolesOwner","maintGlobal","tg"]
+};
+function roleAdminLevel(uid, rec){
+  uid = String(uid || "").replace(/\D/g, "");
+  if(OWNER_ADMIN_IDS[uid]) return 6;
+  var r = rec || ((db.roles && typeof db.roles === "object" && !Array.isArray(db.roles)) ? db.roles[uid] : null) || {};
+  if(r.role !== "admin") return 0;
+  var lv = Math.floor(Number(r.level) || 1);
+  if(!(lv >= 1 && lv <= 6)) lv = 1;
+  return lv;
+}
+function adminLevelOfUid(uid){ return roleAdminLevel(uid, null); }
+function reqAdminLevel(req){
+  if(!isAdmin(req)) return 0;
+  var uid = String(req.headers["x-admin-uid"] || "").replace(/\D/g, "");
+  if(!uid) return 6;
+  return adminLevelOfUid(uid);
+}
+function reqAdminCan(req, perm){
+  var lv = reqAdminLevel(req);
+  if(!lv) return false;
+  return (ADMIN_LEVEL_PERMS[lv] || []).indexOf(perm) !== -1;
+}
+function adminGate(req, res, perm, plain){
+  if(!isAdmin(req)){
+    json(res, 401, plain ? {error: "unauthorized"} : {ok: false, error: "unauthorized"});
+    return false;
+  }
+  if(perm && !reqAdminCan(req, perm)){
+    json(res, 403, plain ? {error: "forbidden"} : {ok: false, error: "forbidden", level: reqAdminLevel(req)});
+    return false;
+  }
+  return true;
+}
 /* Расписание поддержки (МСК): 9:00–13:00, 14:00–19:00, 20:00–23:00 */
 function supOpenNow(){
   const msk = new Date(Date.now() + 3 * 3600000);
@@ -378,6 +419,17 @@ const MIME = {".html":"text/html; charset=utf-8", ".js":"application/javascript;
   ".webp":"image/webp", ".svg":"image/svg+xml", ".json":"application/json; charset=utf-8", ".ico":"image/x-icon"};
 
 const sseClients = new Set();
+const presenceMap = new Map();
+function presencePrune(){
+  const cutoff = Date.now() - 42000;
+  presenceMap.forEach(function(v, k){ if(!v || v.ts < cutoff) presenceMap.delete(k); });
+}
+function presenceStats(){
+  presencePrune();
+  let auth = 0, guests = 0;
+  presenceMap.forEach(function(v){ if(v && v.uid) auth++; else guests++; });
+  return {online: auth + guests, auth: auth, guests: guests};
+}
 function sseBroadcast(key, payload){
   const msg = "data: " + JSON.stringify(payload) + "\n\n";
   sseClients.forEach(function(c){
@@ -838,6 +890,30 @@ const server = http.createServer(async function(req, res){
     return json(res, 200, {enabled: !!GH_TOKEN, repo: GH_REPO, orders: db.orders.length, sha: ghSha ? ghSha.slice(0,7) : ""});
   }
 
+  /* ---------- кто сейчас на сайте ---------- */
+  if(p === "/api/presence" && req.method === "POST"){
+    const body = await readBody(req);
+    const key = String(body.key || "").trim().slice(0, 80).replace(/[^a-zA-Z0-9_-]/g, "");
+    if(!key) return json(res, 400, {ok: false, error: "key_required"});
+    const uid = String(body.uid || "").replace(/\D/g, "").slice(0, 12);
+    const name = String(body.name || "").trim().slice(0, 60);
+    presenceMap.set(key, {ts: Date.now(), uid: uid, name: name});
+    const s = presenceStats();
+    return json(res, 200, {ok: true, online: s.online, auth: s.auth, guests: s.guests});
+  }
+  if(p === "/api/presence/leave" && req.method === "POST"){
+    const body = await readBody(req);
+    const key = String(body.key || "").trim().slice(0, 80).replace(/[^a-zA-Z0-9_-]/g, "");
+    if(key) presenceMap.delete(key);
+    const s = presenceStats();
+    return json(res, 200, {ok: true, online: s.online, auth: s.auth, guests: s.guests});
+  }
+  if(p === "/api/online" && req.method === "GET"){
+    if(!isAdmin(req)) return json(res, 401, {ok: false, error: "unauthorized"});
+    const s = presenceStats();
+    return json(res, 200, {ok: true, online: s.online, auth: s.auth, guests: s.guests, updated: Date.now()});
+  }
+
   /* ---------- техработы: общие для всех посетителей ---------- */
   function getMaint(){
     if(!db.maint || typeof db.maint !== "object"){
@@ -856,7 +932,7 @@ const server = http.createServer(async function(req, res){
     return json(res, 200, {ok: true, maint: getMaint()});
   }
   if(p === "/api/maint" && req.method === "POST"){
-    if(!isAdmin(req)) return json(res, 401, {ok: false, error: "unauthorized"});
+    if(!adminGate(req, res, "maintGlobal", false)) return;
     const body = await readBody(req);
     const prev = getMaint();
     const title = String(body.title !== undefined ? body.title : prev.title || "").trim().slice(0, 120) || "Идут технические работы";
@@ -888,7 +964,7 @@ const server = http.createServer(async function(req, res){
     return json(res, 200, {ok: true, games: cleanGameMaint()});
   }
   if(p === "/api/game-maint" && req.method === "POST"){
-    if(!isAdmin(req)) return json(res, 401, {ok: false, error: "unauthorized"});
+    if(!adminGate(req, res, "gameMaint", false)) return;
     const body = await readBody(req);
     const game = String(body.game || "").trim().toLowerCase();
     if(!/^[a-z0-9_-]{1,40}$/.test(game)) return json(res, 400, {ok: false, error: "bad_game"});
@@ -912,7 +988,7 @@ const server = http.createServer(async function(req, res){
     return json(res, 200, {ok: true, color: db.adminBadge || "original"});
   }
   if(p === "/api/admin-badge" && req.method === "POST"){
-    if(!isAdmin(req)) return json(res, 401, {ok: false, error: "unauthorized"});
+    if(!adminGate(req, res, "badgesGlobal", false)) return;
     const body = await readBody(req);
     const color = String(body.color || "").trim().toLowerCase();
     if(!/^[a-z0-9-]{1,40}$/.test(color)) return json(res, 400, {ok: false, error: "bad_color"});
@@ -927,7 +1003,7 @@ const server = http.createServer(async function(req, res){
     return json(res, 200, {ok: true, color: db.helperBadge || "original"});
   }
   if(p === "/api/helper-badge" && req.method === "POST"){
-    if(!isAdmin(req)) return json(res, 401, {ok: false, error: "unauthorized"});
+    if(!adminGate(req, res, "badgesGlobal", false)) return;
     const body = await readBody(req);
     const color = String(body.color || "").trim().toLowerCase();
     if(!/^[a-z0-9-]{1,40}$/.test(color)) return json(res, 400, {ok: false, error: "bad_color"});
@@ -944,6 +1020,8 @@ const server = http.createServer(async function(req, res){
   }
   if(p === "/api/roles/set" && req.method === "POST"){
     if(!isAdmin(req)) return json(res, 401, {ok: false, error: "unauthorized"});
+    const reqLv = reqAdminLevel(req);
+    if(reqLv < 4) return json(res, 403, {ok: false, error: "forbidden", level: reqLv});
     const body = await readBody(req);
     const uid = String(body.uid || "").replace(/\D/g, "");
     if(!/^\d{5,12}$/.test(uid)) return json(res, 400, {ok: false, error: "bad_uid"});
@@ -952,8 +1030,34 @@ const server = http.createServer(async function(req, res){
     if(!db.roles || typeof db.roles !== "object" || Array.isArray(db.roles)) db.roles = {};
     const PROTECTED = {"970123": true, "955724": true};
     const prev = db.roles[uid] || {};
+    const prevRole = prev.role || null;
+    const prevLv = roleAdminLevel(uid, prev);
     if(PROTECTED[uid] && role !== "admin"){
       return json(res, 400, {ok: false, error: "owner_protected", roles: db.roles});
+    }
+    if(role === "admin"){
+      if(reqLv < 5) return json(res, 403, {ok: false, error: "forbidden_role", level: reqLv});
+    } else if(prevRole === "admin" && reqLv < 5){
+      return json(res, 403, {ok: false, error: "forbidden_role", level: reqLv});
+    }
+    if(reqLv < 6 && (PROTECTED[uid] || (prevRole === "admin" && prevLv >= 5))){
+      return json(res, 403, {ok: false, error: "target_protected", level: reqLv});
+    }
+    if(reqLv < 6 && prevRole === "admin" && prevLv >= reqLv){
+      return json(res, 403, {ok: false, error: "target_protected", level: reqLv});
+    }
+    let level = 0;
+    if(role === "admin"){
+      const hasLevel = typeof body.level !== "undefined" && body.level !== null && body.level !== "";
+      if(hasLevel){
+        const nl = Math.floor(Number(body.level));
+        if(!(nl >= 1 && nl <= 6)) return json(res, 400, {ok: false, error: "bad_level"});
+        level = nl;
+      } else {
+        level = prevRole === "admin" && prev.level ? Math.floor(Number(prev.level)) : (OWNER_ADMIN_IDS[uid] ? 6 : 1);
+        if(!(level >= 1 && level <= 6)) level = 1;
+      }
+      if(reqLv < 6 && level > 4) return json(res, 403, {ok: false, error: "level_forbidden", level: reqLv});
     }
     const email = String(body.email || prev.email || "").trim().slice(0, 120);
     const name = String(body.name || prev.name || "").trim().slice(0, 80);
@@ -976,15 +1080,15 @@ const server = http.createServer(async function(req, res){
     }
     if(!role || !badge){ badge = ""; badgeSet = ""; }
     else if(!badgeSet){ badgeSet = role === "admin" ? "admin" : "helper"; }
-    const base = {since: Number(prev.since) || Date.now(), updated: Date.now(), email: email, name: name, tgChatId: role === "helper" ? tgChatId : "", badge: badge, badgeSet: badgeSet};
+    const base = {since: Number(prev.since) || Date.now(), updated: Date.now(), email: email, name: name, tgChatId: role === "helper" ? tgChatId : "", badge: badge, badgeSet: badgeSet, level: role === "admin" ? level : 0};
     if(role){
-      db.roles[uid] = Object.assign({role: role}, base);
+      db.roles[uid] = Object.assign({role: role, level: role === "admin" ? level : 0}, base);
     } else {
-      db.roles[uid] = Object.assign({role: null}, base);
+      db.roles[uid] = Object.assign({role: null, level: 0}, base);
     }
     saveDb();
     try{ await ghSaveNow(); }catch(e){}
-    return json(res, 200, {ok: true, uid: uid, role: role, roles: db.roles});
+    return json(res, 200, {ok: true, uid: uid, role: role, level: level, roles: db.roles});
   }
 
   /* ---------- профили покупателей: сохранение косметики и публичный просмотр ---------- */
@@ -1015,6 +1119,7 @@ const server = http.createServer(async function(req, res){
       nameColor: String(p.nameColor || "").slice(0, 80),
       bg: String(p.bg || "").slice(0, 80),
       role: role,
+      level: role === "admin" ? roleAdminLevel(key, roles[key]) : 0,
       badge: String((roles[key] && roles[key].badge) || "").slice(0, 40),
       badgeSet: String((roles[key] && roles[key].badgeSet) || "").slice(0, 10),
       created: Number(p.created) || 0,
@@ -1125,7 +1230,7 @@ const server = http.createServer(async function(req, res){
     return json(res, 200, {ok: true, review: rv});
   }
   if(p === "/api/reviews" && req.method === "DELETE"){
-    if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
+    if(!adminGate(req, res, "badgesGlobal", true)) return;
     const body = await readBody(req);
     const pid = String(body.productId || "");
     const ts = Number(body.ts) || 0;
@@ -1154,7 +1259,7 @@ const server = http.createServer(async function(req, res){
   }
 
   if(p === "/api/orders" && req.method === "GET"){
-    if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
+    if(!adminGate(req, res, "orders", true)) return;
     const status = url.searchParams.get("status");
     const list = status ? db.orders.filter(o => o.status === status) : db.orders;
     return json(res, 200, {orders: list.slice().sort((a,b) => (b.ts||0)-(a.ts||0))});
@@ -1202,7 +1307,7 @@ const server = http.createServer(async function(req, res){
   }
 
   if(p === "/api/orders/status" && req.method === "POST"){
-    if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
+    if(!adminGate(req, res, "ordersStatus", true)) return;
     const body = await readBody(req);
     const o = db.orders.find(x => x.id === body.id);
     if(!o) return json(res, 404, {error: "not found"});
@@ -1216,7 +1321,7 @@ const server = http.createServer(async function(req, res){
 
   // Удаление заказов: keep — список id, которые нужно оставить
   if(p === "/api/orders/delete" && req.method === "POST"){
-    if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
+    if(!adminGate(req, res, "deleteOrders", true)) return;
     const body = await readBody(req);
     const keep = Array.isArray(body.keep) ? body.keep.map(String) : null;
     if(!keep) return json(res, 400, {error: "keep required"});
@@ -1275,7 +1380,7 @@ const server = http.createServer(async function(req, res){
   }
 
   if(p === "/api/chats" && req.method === "GET"){
-    if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
+    if(!adminGate(req, res, "chats", true)) return;
     return json(res, 200, {chats: db.chats});
   }
 
@@ -1285,7 +1390,7 @@ const server = http.createServer(async function(req, res){
     const text = String(body.text || "").slice(0,1000);
     const from = body.from === "admin" ? "admin" : "user";
     if(!text) return json(res, 400, {error: "empty"});
-    if(from === "admin" && !isAdmin(req)) return json(res, 401, {error: "unauthorized"});
+    if(from === "admin" && !adminGate(req, res, "chats", true)) return;
     if(from === "user" && !supOpenNow()) return json(res, 403, {error: "closed", message: "Поддержка закрыта — работаем с 9:00 до 23:00 (МСК)"});
     if(!db.chats[key]) db.chats[key] = {msgs: [], name: String(body.name || "").slice(0,80), email: key};
     db.chats[key].msgs.push({from: from, text: text, ts: Date.now(), read: from === "admin"});
@@ -1320,7 +1425,7 @@ tgNotifyKey = key; tgActiveKey = key;
   }
 
   if(p === "/api/chat/read" && req.method === "POST"){
-    if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
+    if(!adminGate(req, res, "chats", true)) return;
     const body = await readBody(req);
     const c = db.chats[body.key];
     if(c) (c.msgs || []).forEach(m => { if(m.from === "user") m.read = true; });
@@ -1330,12 +1435,12 @@ tgNotifyKey = key; tgActiveKey = key;
 
   // ---------- Telegram на сервере ----------
   if(p === "/api/tg/config" && req.method === "GET"){
-    if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
+    if(!adminGate(req, res, "tg", true)) return;
     return json(res, 200, {token: db.tg.token ? "***" : "", chat: db.tg.chat || "", supChat: db.tg.supChat || "", configured: !!(db.tg.token && db.tg.chat)});
   }
 
   if(p === "/api/tg/config" && req.method === "POST"){
-    if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
+    if(!adminGate(req, res, "tg", true)) return;
     const body = await readBody(req);
     const nextToken = String(body.token || "").trim();
     if(nextToken && nextToken !== "***") db.tg.token = nextToken;
@@ -1353,7 +1458,7 @@ tgNotifyKey = key; tgActiveKey = key;
 
   // Диагностика: состояние опроса и webhook
   if(p === "/api/tg/debug" && req.method === "GET"){
-    if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
+    if(!adminGate(req, res, "tg", true)) return;
     if(!db.tg.token) return json(res, 503, {error: "not configured"});
     const out = {token: db.tg.token.slice(0,8) + "..."};
     try{
@@ -1375,7 +1480,7 @@ tgNotifyKey = key; tgActiveKey = key;
     return json(res, 200, out);
   }
   if(p === "/api/tg/test" && req.method === "POST"){
-    if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
+    if(!adminGate(req, res, "tg", true)) return;
     if(!db.tg.token || !db.tg.chat) return json(res, 400, {error: "not configured"});
     try{
       const r = await fetch("https://api.telegram.org/bot" + db.tg.token + "/sendMessage", {
@@ -1424,7 +1529,7 @@ tgNotifyKey = key; tgActiveKey = key;
   }
 
   if(p === "/api/tg/poll" && req.method === "POST"){
-    if(!isAdmin(req)) return json(res, 401, {error: "unauthorized"});
+    if(!adminGate(req, res, "tg", true)) return;
     if(!db.tg.token) return json(res, 503, {error: "not configured"});
     return json(res, 200, {ok: true, lastUpdate: tgLastUpdate, diag: db.tgDiag || null, orders: db.orders.map(o => ({id: o.id, status: o.status}))});
   }
