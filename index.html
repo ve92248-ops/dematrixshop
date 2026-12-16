@@ -8275,13 +8275,8 @@ var ADMIN_PASSWORD = "Dematrix2026";
     var visible = list.filter(function(o){ return String(o.status || "paid") !== "cancelled"; });
     var spent = visible.reduce(function(s, o){ return s + sumToNum(o.total); }, 0);
     var hist = visible.slice(0, 5).map(function(o){ return orderRow(o); }).join("");
-    var bal = Number(state.balance) || 0;
     var empty = '<div class="pempty pempty-sm"><div class="pempty-ico">' + icon("starBox") + '</div><div class="pempty-t">Пока нет операций</div><div class="pempty-s">Оформите первый заказ — здесь появится история платежей и статусы.</div><button type="button" class="prof-mini-btn" data-prof="catalog">Перейти в каталог</button></div>';
-    return '<div class="ptab-hero">' +
-        '<div class="ptab-hero-main"><span class="ptab-kicker">Баланс и платежи</span><div class="bal-big">' + money(bal) + '</div><div class="ptab-hero-sub">Доступно для покупок и бонусов</div></div>' +
-        '<div class="ptab-hero-actions"><button type="button" class="ptab-btn primary" data-prof="topup">Пополнить</button><button type="button" class="ptab-btn ghost" data-prof="catalog">В каталог</button></div>' +
-      '</div>' +
-      '<div class="pstat-grid">' +
+    return '<div class="pstat-grid">' +
         '<div class="pstat-card"><span class="pstat-ico">' + icon("starBox") + '</span><div><b>' + visible.length + '</b><span>заказов</span></div></div>' +
         '<div class="pstat-card"><span class="pstat-ico">' + icon("coin") + '</span><div><b>' + money(spent) + '</b><span>сумма покупок</span></div></div>' +
         '<div class="pstat-card"><span class="pstat-ico">' + icon("gift") + '</span><div><b>1%</b><span>реферальный бонус</span></div></div>' +
