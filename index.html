@@ -2624,6 +2624,89 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   #grid .card .thumb-wrap.product-pack:after{
     background:linear-gradient(180deg,rgba(6,9,18,.08) 0%,transparent 42%,transparent 72%,rgba(6,9,18,.28) 100%);
   }
+
+  /* ---------- редизайн бегущей строки ---------- */
+  .promo{
+    position:relative;margin:0 0 28px;padding:10px;border-radius:24px;overflow:hidden;
+    border:1px solid rgba(var(--accent-rgb),.22);
+    background:radial-gradient(520px 180px at 100% 0%,rgba(var(--accent-rgb),.16),transparent 68%),
+      radial-gradient(420px 160px at 0% 100%,rgba(0,210,168,.08),transparent 70%),var(--panel);
+    box-shadow:0 18px 44px rgba(0,0,0,.16);
+    -webkit-mask-image:none;mask-image:none;
+  }
+  .promo-rail{
+    overflow:hidden;border-radius:16px;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%);
+    mask-image:linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%);
+  }
+  .promo-track{
+    display:flex;flex-wrap:nowrap;width:max-content;gap:0;
+    animation:promoMarquee 44s linear infinite;
+    will-change:transform;transform:translateZ(0);
+  }
+  .promo-group{display:flex;flex-wrap:nowrap;gap:12px;padding-right:12px}
+  .promo-card{
+    --pc:#6c5ce7;position:relative;flex:0 0 286px;display:flex;flex-direction:column;gap:7px;
+    min-height:156px;padding:15px 15px 14px;border-radius:16px;overflow:hidden;isolation:isolate;
+    background:linear-gradient(150deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    color:inherit;text-align:left;cursor:pointer;
+    transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .2s;
+  }
+  .promo-card:before{
+    content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 4px 4px 0;
+    background:var(--pc);opacity:.95;filter:none;z-index:1;
+  }
+  .promo-card:after{
+    content:"";position:absolute;right:-46px;top:-54px;width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle,var(--pc),transparent 68%);opacity:.20;pointer-events:none;filter:none;z-index:-1;
+  }
+  .promo-card:hover{transform:translateY(-4px);border-color:var(--pc);box-shadow:0 14px 30px rgba(0,0,0,.26)}
+  .promo-card:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  .promo-head{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:1px}
+  .promo-ic{
+    position:relative;width:36px;height:36px;flex:0 0 36px;border-radius:11px;display:grid;place-items:center;
+    background:rgba(255,255,255,.07);border:1px solid var(--line);transition:transform .2s,border-color .2s;
+  }
+  .promo-card:hover .promo-ic{transform:scale(1.06);border-color:var(--pc)}
+  .promo-ic img{width:20px;height:20px;display:block;object-fit:contain}
+  .promo-tag{
+    position:static;align-self:auto;font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+    padding:4px 8px;border-radius:99px;background:var(--pc);color:#fff;white-space:nowrap;
+    box-shadow:0 4px 10px rgba(0,0,0,.16);
+  }
+  .promo-t{position:relative;z-index:1;font-size:15.5px;font-weight:800;line-height:1.25;letter-spacing:-.2px;color:var(--text)}
+  .promo-d{position:relative;z-index:1;font-size:12px;line-height:1.4;color:var(--muted);flex:1}
+  .promo-go{
+    position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    margin-top:2px;font-size:11px;font-weight:800;color:var(--pc);letter-spacing:.01em;
+  }
+  .promo-arrow{
+    width:23px;height:23px;flex:0 0 23px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--text);
+    font-size:12px;line-height:1;transition:background .2s,color .2s,transform .2s,border-color .2s;
+  }
+  .promo-card:hover .promo-arrow{background:var(--pc);border-color:var(--pc);color:#fff;transform:translateX(2px)}
+  body.theme-light .promo{
+    background:radial-gradient(520px 180px at 100% 0%,rgba(var(--accent-rgb),.10),transparent 68%),#fff;
+    border-color:rgba(var(--accent-rgb),.18);
+  }
+  body.theme-light .promo-card{background:linear-gradient(150deg,#fff,#f4f6fc);border-color:#dfe4f0;box-shadow:0 6px 18px rgba(30,40,80,.06)}
+  body.theme-light .promo-card:after{opacity:.10}
+  body.theme-light .promo-ic,body.theme-light .promo-arrow{background:rgba(15,20,45,.05)}
+  body.theme-light .promo-t{color:#141830}
+  body.theme-light .promo-d{color:#5d6680}
+  @media (max-width:900px){
+    .promo-track{touch-action:pan-y}
+    .promo-track .promo-card{flex:0 0 262px;cursor:pointer;pointer-events:auto;-webkit-user-select:none;user-select:none}
+  }
+  @media (max-width:560px){
+    .promo{padding:7px;border-radius:20px;margin-bottom:22px}
+    .promo-rail{border-radius:14px}
+    .promo-track .promo-card{flex-basis:246px;min-height:148px;padding:13px 13px 12px}
+    .promo-t{font-size:14.5px}
+    .promo-d{font-size:11.5px}
+    body.no-motion .promo-track{animation:promoMarquee 34s linear infinite !important}
+  }
 </style>
 </head>
 <body>
@@ -3743,28 +3826,21 @@ addP("cr","80 гемов",96,199,"gem");
      act:function(){ state.activeCat = ""; state.openGame = null; renderFilters(); renderGrid(); scrollTop(); }}
   ];
   function scrollTop(){ try{ window.scrollTo({top:0,behavior:"smooth"}); }catch(e){ window.scrollTo(0,0); } }
+  function promoCardHtml(p, i, dup){
+    var attrs = dup ? ' data-dup="1" aria-hidden="true"' : ' tabindex="0" role="button"';
+    return '<div class="promo-card" data-promo="'+i+'"'+attrs+' style="--pc:'+p.c+'">'+
+      '<div class="promo-head"><span class="promo-ic">'+icon(p.ic)+'</span><span class="promo-tag">'+esc(p.tag)+'</span></div>'+
+      '<div class="promo-t">'+esc(p.t)+'</div>'+
+      '<div class="promo-d">'+esc(p.d)+'</div>'+
+      '<div class="promo-go"><span>'+esc(p.go)+'</span><span class="promo-arrow" aria-hidden="true">→</span></div>'+
+    '</div>';
+  }
   function renderPromo(){
     var box = document.getElementById("promo");
     if(!box) return;
-    var cards = PROMO.map(function(p, i){
-      return '<div class="promo-card" data-promo="'+i+'" tabindex="0" role="button" style="--pc:'+p.c+'">'+
-        '<span class="promo-tag">'+esc(p.tag)+'</span>'+
-        '<span class="promo-ic">'+icon(p.ic)+'</span>'+
-        '<span class="promo-t">'+esc(p.t)+'</span>'+
-        '<span class="promo-d">'+esc(p.d)+'</span>'+
-        '<span class="promo-go">'+esc(p.go)+' →</span>'+
-      '</div>';
-    }).join("");
-    var dup = PROMO.map(function(p, i){
-      return '<div class="promo-card" data-dup="1" data-promo="'+i+'" tabindex="0" role="button" style="--pc:'+p.c+'">'+
-        '<span class="promo-tag">'+esc(p.tag)+'</span>'+
-        '<span class="promo-ic">'+icon(p.ic)+'</span>'+
-        '<span class="promo-t">'+esc(p.t)+'</span>'+
-        '<span class="promo-d">'+esc(p.d)+'</span>'+
-        '<span class="promo-go">'+esc(p.go)+' →</span>'+
-      '</div>';
-    }).join("");
-    box.innerHTML = '<div class="promo-track">' + cards + dup + '</div>';
+    var cards = PROMO.map(function(p, i){ return promoCardHtml(p, i, false); }).join("");
+    var dup = PROMO.map(function(p, i){ return promoCardHtml(p, i, true); }).join("");
+    box.innerHTML = '<div class="promo-rail"><div class="promo-track"><div class="promo-group">' + cards + '</div><div class="promo-group">' + dup + '</div></div></div>';
     var track = box.querySelector(".promo-track");
     if(track){
       var resumeT = null;
@@ -3786,7 +3862,9 @@ addP("cr","80 гемов",96,199,"gem");
     box.querySelectorAll("[data-promo]").forEach(function(el){
       var go = function(){ PROMO[Number(el.dataset.promo)].act(); };
       el.addEventListener("click", go);
-      el.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } });
+      if(!el.hasAttribute("data-dup")){
+        el.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } });
+      }
     });
   }
 
