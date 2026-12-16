@@ -1986,6 +1986,20 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   .sup-actions .sup-btn svg{width:17px;height:17px;flex:0 0 auto;display:block}
   @media (max-width:640px){ .prof-tab .ico svg{width:20px;height:20px} }
   @media (max-width:400px){ .prof-tab .ico svg{width:18px;height:18px} }
+  /* ---- размеры линейных SVG в интерфейсе ---- */
+  .prof-back{display:inline-flex;align-items:center;gap:7px}
+  .prof-back svg{width:15px;height:15px;display:block}
+  .prof-eye{display:inline-flex;align-items:center;justify-content:center}
+  .prof-eye svg{width:20px;height:20px;display:block}
+  .prize-pill{display:inline-flex;align-items:center;gap:4px}
+  .prize-pill svg{width:13px;height:13px;display:block}
+  .pop-ico svg{width:18px;height:18px;display:block}
+  .av-lock svg{width:12px;height:12px;display:block}
+  .prof-invite .inv-ico svg{width:26px;height:26px;display:block;color:#fff}
+  .adm-tool .ti svg{width:18px;height:18px;display:block}
+  .adm-refresh svg{width:18px;height:18px;display:block}
+  .adm-save svg{width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:5px}
+  .adm-login .set-ico svg{width:22px;height:22px;display:block;color:var(--accent2)}
 </style>
 </head>
 <body>
@@ -2017,25 +2031,25 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
 
   <div class="page-view" id="reviewsView">
     <div class="rv-wrap">
-      <button class="prof-back" id="reviewsBack">&#8592; В каталог</button>
+      <button class="prof-back" id="reviewsBack"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> В каталог</button>
       <h1 class="rv-title">Отзывы о DematrixShop</h1>
       <div class="rv-stats" id="rvStats"></div>
-      <div class="rv-ask">💬 Расскажите, как прошёл ваш заказ — мы читаем каждый отзыв и заботимся о том, чтобы ваша следующая покупка была лучше предыдущей.</div>
+      <div class="rv-ask"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:7px"><path d="M4 5h16a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-8l-4.5 3.5V16H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><circle cx="8.5" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10.5" r="1" fill="currentColor" stroke="none"/></svg>Расскажите, как прошёл ваш заказ — мы читаем каждый отзыв и заботимся о том, чтобы ваша следующая покупка была лучше предыдущей.</div>
       <div id="rvList"></div>
     </div>
   </div>
 
   <div class="page-view" id="profileView">
     <div class="prof-wrap">
-      <button class="prof-back" id="profBack">&#8592; В каталог</button>
+      <button class="prof-back" id="profBack"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> В каталог</button>
       <div class="prof-head" id="profHead">
         <div class="prof-banner" id="profBanner" aria-hidden="true"></div>
-        <div class="prof-av" id="profAvatar">D<span class="dev" id="profDev">&#128421;</span></div>
+        <div class="prof-av" id="profAvatar">D<span class="dev" id="profDev"></span></div>
         <div>
           <div class="prof-name" id="profName">—</div>
           <div class="prof-id" id="profId">ID —</div>
         </div>
-        <button class="prof-eye" id="profEye" title="Скрыть данные">&#128065;</button>
+        <button class="prof-eye" id="profEye" title="Скрыть данные"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
       </div>
       <div class="prof-tabs" id="profTabs" role="tablist"></div>
       <div id="profBody"></div>
@@ -2947,7 +2961,8 @@ addP("cr","80 гемов",96,199,"gem");
   /* ---------- promo banners ---------- */
   /* ---------- иконки-картинки вместо эмодзи ---------- */
   function icSvg(body){
-    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" preserveAspectRatio="xMidYMid meet">'+body+'</svg>');
+    var defs = '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b8cff"/><stop offset="1" stop-color="#22d3c5"/></linearGradient><linearGradient id="gf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b8cff" stop-opacity=".22"/><stop offset="1" stop-color="#22d3c5" stop-opacity=".16"/></linearGradient></defs>';
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none">'+defs+body+'</svg>');
   }
   var GLYPH = {
     gift:   '<path d="M4 10h16v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" fill="#ff7b54"/><path d="M3 6h18v4H3z" fill="#ffb703"/><path d="M12 6V3" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M11 5H8a2 2 0 1 1 2-2z" fill="#ffd166"/><path d="M13 5h3a2 2 0 1 0-2-2z" fill="#ffd166"/>',
@@ -2987,6 +3002,54 @@ addP("cr","80 гемов",96,199,"gem");
     checkSm:'<path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#00c98a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
     trophy: '<path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="#ffc857"/><path d="M5 5H3v2a3 3 0 0 0 3 3M19 5h2v2a3 3 0 0 1-3 3" fill="none" stroke="#e0a91b" stroke-width="2"/><rect x="10" y="13" width="4" height="4" fill="#e0a91b"/><rect x="7" y="18" width="10" height="3" rx="1" fill="#e0a91b"/>',
     partner:'<path d="M3 12l4-4 4 4-4 4z" fill="#a99cff"/><path d="M11 12l4-4 4 4-4 4z" fill="#6c5ce7"/><path d="M7 12l5 5 5-5" fill="none" stroke="#a99cff" stroke-width="2" stroke-linecap="round"/>'
+  };
+  function gi(body, solid){
+    return '<g fill="' + (solid ? 'url(#gf)' : 'none') + '" stroke="url(#g)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + body + '</g>';
+  }
+  GLYPH = {
+    gift: gi('<path d="M4 10h16v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M3 6h18v4H3z"/><path d="M12 6V3"/><path d="M12 6H8.5A2.5 2.5 0 1 1 11 3.5z"/><path d="M12 6h3.5A2.5 2.5 0 1 0 13 3.5z"/>', true),
+    phone: gi('<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M9.5 5.5h5"/><circle cx="12" cy="18.4" r="1" fill="url(#g)" stroke="none"/>', true),
+    gem: gi('<path d="M7 3h10l4 6-9 12L3 9z"/><path d="M3 9h18M7 3l5 6 5-6M12 9v12"/>', true),
+    chat: gi('<path d="M4 5h16a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-8l-4.5 3.5V16H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><circle cx="8.5" cy="10.5" r="1" fill="url(#g)" stroke="none"/><circle cx="12" cy="10.5" r="1" fill="url(#g)" stroke="none"/><circle cx="15.5" cy="10.5" r="1" fill="url(#g)" stroke="none"/>', true),
+    coin: gi('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v9M9.3 10.2h4.1a1.9 1.9 0 0 1 0 3.8H9.3"/>', true),
+    star: gi('<path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', true),
+    crystals: gi('<path d="M8 2.5l4 4.5-4 14-4-14z"/><path d="M16 5l4 3.5-4 12.5-4-12.5z"/>', true),
+    gold: gi('<circle cx="12" cy="12" r="9"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h7"/>', true),
+    vbuck: gi('<path d="M12 2.5l8 4v11l-8 4-8-4v-11z"/><path d="M12 7.5l3.5 4.5-3.5 4.5L8.5 12z"/>', true),
+    cp: gi('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="url(#g)" stroke="none"/>', true),
+    ticket: gi('<path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z"/><path d="M10 7v12" stroke-dasharray="2 2"/>', true),
+    moon: gi('<path d="M15 2.5a9.5 9.5 0 1 0 6.5 14.2A7.8 7.8 0 0 1 15 2.5z"/>', true),
+    starBox: gi('<rect x="4" y="6" width="16" height="14" rx="3"/><path d="M12 2.5l1.4 2.9 3.2.5-2.3 2.2.5 3.1L12 9.7 8.2 11.7l.5-3.1-2.3-2.2 3.2-.5z"/>', true),
+    disc: gi('<rect x="2.5" y="6" width="19" height="12" rx="3.5"/><circle cx="19" cy="12" r="1" fill="url(#g)" stroke="none"/><circle cx="15.8" cy="12" r="1" fill="url(#g)" stroke="none"/>', true),
+    headset: gi('<path d="M4.5 13a7.5 7.5 0 0 1 15 0"/><path d="M4.5 13v3.5A1.5 1.5 0 0 0 6 18h1.5v-5H4.5z"/><path d="M19.5 13v3.5A1.5 1.5 0 0 1 18 18h-1.5v-5h3z"/><path d="M16.5 19.5c-.8 1-2.1 1.5-3.5 1.5"/>', true),
+    card: gi('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 9.5h18"/><path d="M7 14.5h4"/>', true),
+    check: gi('<circle cx="12" cy="12" r="9"/><path d="M7.5 12.5l3 3 6-6"/>', true),
+    crown: gi('<path d="M3.5 18h17l-1.3-8.5-4.1 3.6L12 6.5l-3.1 6.6-4.1-3.6z"/><path d="M6 20.5h12"/>', true),
+    voucher: gi('<path d="M5 4.5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4v-3a2 2 0 0 1 2-2z"/><path d="M12 7.5v9" stroke-dasharray="2 2"/>', true),
+    sparkle: gi('<path d="M12 2.5l2.1 5.4 5.4 2.1-5.4 2.1L12 17.5l-2.1-5.4L4.5 10l5.4-2.1z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>', true),
+    gear: gi('<path d="M4 8h8M16 8h4"/><circle cx="14" cy="8" r="2"/><path d="M4 16h4M12 16h8"/><circle cx="10" cy="16" r="2"/>'),
+    shield: gi('<path d="M12 2.5l7.5 3v6.8c0 4.6-3.2 8-7.5 9.2-4.3-1.2-7.5-4.6-7.5-9.2V5.5z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/>', true),
+    palette: gi('<path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 2-2 0-.8-.6-1.6-.6-2.4 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="8" cy="9.5" r="1" fill="url(#g)" stroke="none"/><circle cx="12.5" cy="7.5" r="1" fill="url(#g)" stroke="none"/><circle cx="16" cy="10.5" r="1" fill="url(#g)" stroke="none"/>', true),
+    grid: gi('<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>', true),
+    list: gi('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="url(#g)" stroke="none"/><circle cx="4.5" cy="12" r="1" fill="url(#g)" stroke="none"/><circle cx="4.5" cy="18" r="1" fill="url(#g)" stroke="none"/>'),
+    text: gi('<path d="M5 5h14M5 9h14M5 13h10M5 17h7"/>'),
+    bell: gi('<path d="M6 16.5v-5a6 6 0 1 1 12 0v5l1.8 1.8H4.2z"/><path d="M9.5 20a2.5 2.5 0 0 0 5 0"/>', true),
+    tag: gi('<path d="M3.5 11.5l8-8H20v8.5l-8.5 8.5z"/><circle cx="16.2" cy="7.8" r="1.2" fill="url(#g)" stroke="none"/>', true),
+    image: gi('<rect x="3.5" y="4" width="17" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M4.5 18l5-5 3.5 3.5 3.5-3.5 3 3"/>', true),
+    corners: gi('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+    contrast: gi('<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="url(#g)" stroke="url(#g)"/>'),
+    fire: gi('<path d="M12 2.5c3 4 6 5.5 6 9.8a6 6 0 0 1-12 0c0-2.4 1.3-3.9 2.8-5.4 0 2 1 3 2 3.5-.2-2.6.3-5.2 1.2-7.9z"/>', true),
+    down: gi('<path d="M12 3v11M7.5 10.5L12 15l4.5-4.5M4 20h16"/>'),
+    bolt: gi('<path d="M13 2.5L4.5 13.5h6L9.5 21.5 19.5 9.5h-6z"/>', true),
+    checkSm: gi('<path d="M4.5 12.5l4.8 4.8L19.5 7"/>'),
+    trophy: gi('<path d="M7 3.5h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.5v1.5a3 3 0 0 0 3 3M17 5.5h2.5V7a3 3 0 0 1-3 3"/><path d="M12 13.5v3.5M8 20.5h8M9.5 17h5"/>', true),
+    partner: gi('<path d="M3 12l4.5-4.5L12 12l-4.5 4.5z"/><path d="M11 12l4.5-4.5L20 12l-4.5 4.5z"/><path d="M7.5 12l4.5 4.5 4.5-4.5"/>', true),
+    clock: gi('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', true),
+    search: gi('<circle cx="10.8" cy="10.8" r="6.8"/><path d="M16 16l4.5 4.5"/>', true),
+    user: gi('<circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>', true),
+    bag: gi('<path d="M6 8h12l1 11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9 12.5h6"/>', true),
+    wallet: gi('<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h11A2.5 2.5 0 0 1 20 8.5V17a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17z"/><path d="M4 9.5V7A2 2 0 0 1 6 5h10"/><path d="M15.5 11.5H20v4h-4.5a2 2 0 0 1 0-4z"/><circle cx="16.8" cy="13.5" r=".6" fill="url(#g)" stroke="none"/>', true),
+    robot: gi('<rect x="5" y="7" width="14" height="12" rx="3"/><circle cx="9.5" cy="12" r="1.2" fill="url(#g)" stroke="none"/><circle cx="14.5" cy="12" r="1.2" fill="url(#g)" stroke="none"/><path d="M9.5 16h5M12 7V4M9 4h6"/>', true)
   };
   var ICON_IMG = {};
   Object.keys(GLYPH).forEach(function(k){ ICON_IMG[k] = icSvg(GLYPH[k]); });
@@ -6305,7 +6368,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
     if(!state.adminOk){
       body.innerHTML =
         '<div class="adm-login">'+
-          '<div class="set-ico" style="width:44px;height:44px;font-size:20px;margin:0 auto 12px">&#128274;</div>'+
+          '<div class="set-ico" style="width:44px;height:44px;font-size:20px;margin:0 auto 12px">' + lineIcon("lock") + '</div>'+
           '<div class="adm-login-title">Вход для администратора</div>'+
           '<div class="adm-login-sub">Введите пароль, чтобы управлять заявками</div>'+
           '<div class="field" style="margin-top:16px"><input id="admPass" type="password" placeholder="Пароль" autocomplete="current-password"><div class="err" id="admPassErr"></div></div>'+
@@ -6660,7 +6723,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
       '</div>' +
       '<div class="adm-sep"></div>' +
       '<div class="adm-tools" style="padding:0;border:none;background:none">' +
-        '<button class="adm-tool danger" id="admLogout"><span class="ti">&#128682;</span><span class="tt"><b>Выйти из панели</b><small>Быстрый выход администратора</small></span><span>&rsaquo;</span></button>' +
+        '<button class="adm-tool danger" id="admLogout"><span class="ti">' + lineIcon("logout") + '</span><span class="tt"><b>Выйти из панели</b><small>Быстрый выход администратора</small></span><span>&rsaquo;</span></button>' +
       '</div>';
   }
 
@@ -6956,7 +7019,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
       '</div>' +
       '<div class="adm-hero-side">' +
         '<span class="adm-live"><i></i>онлайн</span>' +
-        '<button class="adm-refresh" id="admRefresh" title="Обновить данные" aria-label="Обновить данные">&#8635;</button>' +
+        '<button class="adm-refresh" id="admRefresh" title="Обновить данные" aria-label="Обновить данные">' + lineIcon("refresh") + '</button>' +
       '</div>' +
       '<div class="adm-hero-chips">' +
         '<div class="adm-hchip warn"><span>На проверке</span><b>' + st.by.created.length + '</b></div>' +
@@ -7591,8 +7654,8 @@ var ADMIN_PASSWORD = "Dematrix2026";
           '<div class="adm-hint" style="margin-top:6px">Чтобы хелпер получал копии обращений в Telegram, укажите Chat ID его личного чата с ботом. Узнать ID можно через @userinfobot; для групп ID начинается с «-».</div>' +
         '</div>' +
         '<div class="adm-faq-actions" style="flex-wrap:wrap;margin-top:10px">' +
-          '<button class="adm-save" id="hGiveBtn" type="button">&#11088; Выдать Helper</button>' +
-          '<button class="adm-save" id="aGiveBtn" type="button" style="background:rgba(255,92,108,.16);border-color:rgba(255,92,108,.45);color:#ff8f9a">&#128081; Выдать Admin</button>' +
+          '<button class="adm-save" id="hGiveBtn" type="button">' + lineIcon("star") + ' Выдать Helper</button>' +
+          '<button class="adm-save" id="aGiveBtn" type="button" style="background:rgba(255,92,108,.16);border-color:rgba(255,92,108,.45);color:#ff8f9a">' + lineIcon("crown") + ' Выдать Admin</button>' +
           '<button class="adm-del" id="hTakeBtn" type="button">Снять роль</button>' +
         '</div>' +
         '<div class="adm-hint" id="hStatusMsg" style="margin-top:10px"></div>' +
@@ -8051,7 +8114,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
         box.setAttribute("aria-live", "polite");
         document.body.appendChild(box);
       }
-      var icons = {ok: "✅", err: "⚠️", new: "🔔", info: "ℹ️"};
+      var icons = {ok: lineIcon("check"), err: lineIcon("warning"), new: lineIcon("bell"), info: lineIcon("info")};
       var k = kind || "info";
       var el = document.createElement("div");
       el.className = "pop " + k + " pop-in";
@@ -8119,7 +8182,20 @@ var ADMIN_PASSWORD = "Dematrix2026";
       chat: '<path d="M4 5h16a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-8l-4.5 3.5V16H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 9.5h8M8 12.5h5"/>',
       gift: '<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3.5 9h17"/><path d="M12 9v11"/><path d="M12 9H8.8A1.8 1.8 0 1 1 10.6 7.2z"/><path d="M12 9h3.2a1.8 1.8 0 1 0-1.8-1.8z"/>',
       card: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 9.5h18"/><path d="M7 14.5h4"/>',
-      phone: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 17.5h3"/>'
+      phone: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 17.5h3"/>',
+      check: '<path d="M4.5 12.5l4.8 4.8L19.5 7"/>',
+      lock: '<rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1" fill="currentColor" stroke="none"/>',
+      eye: '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>',
+      eyeOff: '<path d="M3 3l18 18"/><path d="M10.6 6.1A10.6 10.6 0 0 1 12 6c6 0 9.5 6 9.5 6a15.5 15.5 0 0 1-3.2 3.8M6.2 6.9C4 8.6 2.5 12 2.5 12s3.5 6 9.5 6c1.3 0 2.5-.3 3.6-.7"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+      arrowLeft: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+      logout: '<path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5"/><path d="M15 8l4 4-4 4M19 12H9"/>',
+      refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>',
+      crown: '<path d="M3.5 18h17l-1.3-8.5-4.1 3.6L12 6.5l-3.1 6.6-4.1-3.6z"/><path d="M6 20.5h12"/>',
+      star: '<path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+      warning: '<path d="M12 3.5L2.8 19.5h18.4z"/><path d="M12 9v5M12 17h.01"/>',
+      info: '<circle cx="12" cy="12" r="9"/><path d="M12 10.5V16M12 7.8h.01"/>',
+      bell: '<path d="M6 16.5v-5a6 6 0 1 1 12 0v5l1.8 1.8H4.2z"/><path d="M9.5 20a2.5 2.5 0 0 0 5 0"/>',
+      robot: '<rect x="5" y="7" width="14" height="12" rx="3"/><circle cx="9.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="14.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><path d="M9.5 16h5M12 7V4M9 4h6"/>'
     };
     var body = p[name] || p.wallet;
     return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
@@ -8258,7 +8334,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
     }catch(e){}
     document.getElementById("profId").textContent = profMask();
     if(state.user && state.user.uid){ document.getElementById("profId").title = "DematrixID " + state.user.uid; }
-    document.getElementById("profEye").innerHTML = profHidden ? "&#128584;" : "&#128065;";
+    document.getElementById("profEye").innerHTML = profHidden ? lineIcon("eyeOff") : lineIcon("eye");
 
     var purchased = Object.keys(state.purchased || {}).filter(function(k){ return state.purchased[k]; });
     var ords = ordersOfUser();
@@ -8307,7 +8383,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
           '<div class="lvl-till">до ' + (lvl.n + 1) + ' LVL</div>' +
         '</div>' +
         '<div class="lvl-right">' +
-          '<span class="prize-pill">&#127873; Приз</span>' +
+          '<span class="prize-pill">' + lineIcon("gift") + ' Приз</span>' +
           '<div class="coupon-mini"><b>1000 XP</b><small>купоны</small></div>' +
         '</div>' +
       '</div></div>';
@@ -9154,7 +9230,7 @@ function renderProfOrders(purchased){
         var aPrice = stylePrice("avatar", a), aPaidLocked = aPrice > 0 && !isStyleUnlocked("avatar", a.id);
         h += '<button type="button" class="av-item' + (a.id === cur ? " on" : "") + (locked ? " locked" : "") + (aPaidLocked ? " paid-locked" : "") + '" data-av="' + a.id + '">' +
           '<span class="av-circle' + (a.anim ? ' avatar-anim-' + a.anim : '') + '" style="background:' + (curCol || "#b9a6a0") + '">' + (avatarImg(a) ? '<img src="' + esc(a.img) + '" alt="">' : '<b>' + esc(a.name.charAt(0)) + '</b>') + '</span>' +
-          (a.lvl ? '<span class="av-lvl">' + a.lvl + ' LVL</span>' : '') + '<span class="av-name">' + esc(a.name) + '</span>' + (locked ? '<span class="av-lock">🔒</span>' : '') + stylePriceMarkup("avatar", a) + '</button>';
+          (a.lvl ? '<span class="av-lvl">' + a.lvl + ' LVL</span>' : '') + '<span class="av-name">' + esc(a.name) + '</span>' + (locked ? '<span class="av-lock">' + lineIcon("lock") + '</span>' : '') + stylePriceMarkup("avatar", a) + '</button>';
       });
       h += '</div>';
     } else if(cosTab === "banner"){
@@ -9460,7 +9536,7 @@ function renderProfOrders(purchased){
     var email = state.user ? state.user.email : "";
     var link = refBaseUrl() + "?ref=" + refCode(email);
     return '<div class="prof-card"><div class="prof-invite">' +
-      '<div class="inv-ico">&#129302;</div>' +
+      '<div class="inv-ico">' + lineIcon("robot") + '</div>' +
       '<div class="inv-txt">' +
         '<h4>Пригласи друга</h4>' +
         '<p>Отправь свою регистрационную ссылку другу или знакомому, и получай отчисления в 1% на свой баланс, со всех его покупок!</p>' +
