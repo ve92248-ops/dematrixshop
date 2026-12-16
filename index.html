@@ -2537,6 +2537,83 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
     .st-chips{grid-template-columns:1fr}
     .st-total b{font-size:22px}
   }
+
+  /* ---------- современная страница Roblox ---------- */
+  .rb-wrap{max-width:none;margin:0}
+  .rb-card{
+    max-width:none;margin:0;padding:18px 20px;border-radius:24px;border:1px solid var(--line);
+    background:radial-gradient(460px 180px at 100% 0%,rgba(var(--accent-rgb),.12),transparent 70%),var(--panel);
+    box-shadow:0 18px 46px rgba(0,0,0,.18);
+  }
+  .rb-cols{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:12px;align-items:start}
+  .rb-field{min-width:0}
+  .rb-swap{
+    width:34px;height:34px;margin-top:33px;border-radius:50%;display:grid;place-items:center;
+    background:var(--panel2);border:1px solid var(--line);color:var(--accent2);font-size:16px;font-weight:900;
+  }
+  .rb-lbl{
+    display:block;justify-content:flex-start;margin:0 0 7px;font-size:12.5px;font-weight:700;
+    color:var(--muted);letter-spacing:.01em;
+  }
+  .rb-row{
+    display:flex;align-items:center;gap:8px;min-height:52px;padding:0 15px;border-radius:14px;
+    background:var(--panel2);border:1px solid var(--line);transition:border-color .15s,box-shadow .15s;
+  }
+  .rb-row:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.16)}
+  .rb-inp{
+    flex:1;min-width:0;width:100%;height:50px;padding:0;border:none;background:none;outline:none;
+    color:var(--text);font-size:24px;font-weight:900;letter-spacing:-.4px;font-family:inherit;
+  }
+  .rb-unit{flex-shrink:0;color:var(--muted);font-size:17px;font-weight:800}
+  .rb-quick{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 0}
+  .rb-q{
+    background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:10px;
+    padding:7px 11px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;
+    transition:transform .15s,border-color .15s,background .15s,color .15s;
+  }
+  .rb-q:hover{border-color:rgba(var(--accent-rgb),.55);color:var(--text);transform:translateY(-1px)}
+  .rb-q.on{background:rgba(var(--accent-rgb),.16);border-color:var(--accent);color:var(--text);box-shadow:0 0 0 2px rgba(var(--accent-rgb),.10)}
+  .rb-div{display:none}
+  .rb-err{min-height:0;margin-top:6px;font-size:12px}
+  .rb-range{
+    width:100%;height:8px;margin:18px 0 0;border-radius:99px;background:var(--line);
+    -webkit-appearance:none;appearance:none;outline:none;cursor:pointer;
+  }
+  .rb-range::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;
+    background:var(--accent);border:3px solid var(--panel);cursor:pointer;box-shadow:0 0 0 4px rgba(var(--accent-rgb),.22);
+  }
+  .rb-range::-moz-range-thumb{
+    width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid var(--panel);
+    cursor:pointer;box-shadow:0 0 0 4px rgba(var(--accent-rgb),.22);
+  }
+  .rb-scale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:8px}
+  .rb-avail{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 0;padding:11px 13px;
+    border-radius:13px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px;color:var(--muted);
+  }
+  .rb-avail b{color:var(--accent2);font-weight:800}
+  .rb-buy{
+    width:100%;min-height:50px;margin:14px 0 0;border-radius:14px;border:none;cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),#3aa0ff);color:#fff;font-size:15px;font-weight:900;
+    letter-spacing:.01em;box-shadow:0 10px 26px rgba(var(--accent-rgb),.26);
+    transition:transform .15s,filter .15s,box-shadow .15s;
+  }
+  .rb-buy:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 13px 30px rgba(var(--accent-rgb),.34)}
+  .rb-buy:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.2);transform:none;box-shadow:none}
+  .rb-safe{
+    display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:11px;
+    font-size:11px;color:var(--muted);
+  }
+  .rb-safe svg{width:13px;height:13px;color:var(--accent2);display:block}
+  @media (max-width:640px){
+    .rb-card{padding:15px;border-radius:20px}
+    .rb-cols{grid-template-columns:1fr;gap:12px}
+    .rb-swap{display:none}
+    .rb-inp{height:46px;font-size:22px}
+    .rb-row{min-height:48px;padding:0 13px}
+    .rb-quick{gap:6px}
+  }
 </style>
 </head>
 <body>
@@ -4510,49 +4587,63 @@ addP("cr","80 гемов",96,199,"gem");
     var rate = robloxRate();
     var gm = activeGameMaint(ent.id);
     var maintBlock = gm ? '<div class="gm-notice" role="status"><div class="gm-notice-ico" aria-hidden="true">'+MAINT_ICO+'</div><div><b>'+esc(gm.title || "Технические работы")+'</b><span>'+esc(gm.text || "Товары этого сервиса временно недоступны. Мы уже работаем над восстановлением.")+'</span></div></div>' : "";
-    var rbCover = gm
-      ? '<div class="gp-cover-wrap"><img class="gp-cover" src="'+ent.cover+'" alt="Roblox"><div class="gp-cover-maint">'+MAINT_ICO+'<span>Технические работы</span></div></div>'
-      : '<img class="gp-cover" src="'+ent.cover+'" alt="Roblox">';
+    var rbCover = '<div class="gp-cover-wrap'+(gm?' maint':'')+'">'+
+      '<img class="gp-cover" src="'+ent.cover+'" alt="Roblox">'+
+      (gm ? '<div class="gp-cover-maint">'+MAINT_ICO+'<span>Технические работы</span></div>' : '')+
+    '</div>';
     return '<div class="gp">'+
-      '<button class="gp-back" id="gpBack">← Назад</button>'+
-      '<div class="gp-top">'+
-        rbCover+
-        '<div class="gp-info">'+
-          '<h1 class="gp-title">'+esc(ent.cur)+' и донат для '+esc(ent.name)+'</h1>'+
-          '<div class="gp-badges"><span class="gp-badge">'+icon("check")+'Официально</span><span class="gp-badge alt">'+icon("partner")+'Партнёр</span></div>'+
-          '<p class="gp-desc">Пополнение '+esc(ent.cur)+' для '+esc(ent.name)+'. Быстрое зачисление сразу после оплаты.</p>'+
-          '<div class="gp-meta">'+
-            '<span class="gp-ico">'+icon(ent.ic)+'</span>'+
-            '<span>'+esc(ent.cur)+' — валюта '+esc(ent.name)+'. Пополняйте аккаунт и покупайте предметы сразу после оплаты.</span>'+
+      '<div class="gp-hero">'+
+        '<button class="gp-back" id="gpBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Назад к каталогу</button>'+
+        '<div class="gp-top">'+
+          rbCover+
+          '<div class="gp-info">'+
+            '<div class="gp-kicker">Roblox · Покупка Robux</div>'+
+            '<h1 class="gp-title">'+esc(ent.cur)+' и донат для '+esc(ent.name)+'</h1>'+
+            '<div class="gp-badges"><span class="gp-badge">'+icon("check")+'Официально</span><span class="gp-badge alt">'+icon("partner")+'Партнёр</span></div>'+
+            '<p class="gp-desc">Пополнение '+esc(ent.cur)+' для '+esc(ent.name)+'. Быстрое зачисление сразу после оплаты.</p>'+
+            '<div class="gp-meta">'+
+              '<span class="gp-ico">'+icon(ent.ic)+'</span>'+
+              '<span>'+esc(ent.cur)+' — валюта '+esc(ent.name)+'. Пополняйте аккаунт и покупайте предметы сразу после оплаты.</span>'+
+            '</div>'+
           '</div>'+
         '</div>'+
       '</div>'+
       maintBlock+
       '<div class="rb-wrap">'+
-        '<h1 class="rb-hero">Покупайте робуксы выгодно</h1>'+
+        '<div class="gp-products-head">'+
+          '<div><span class="gp-products-kicker">Покупка Robux</span><h2>Укажите сумму и получите Robux</h2></div>'+
+          '<span class="gp-products-count">Онлайн 24/7</span>'+
+        '</div>'+
         '<div class="rb-card">'+
-          '<div class="rb-lbl">Ты платишь</div>'+
-          '<div class="rb-row">'+
-            '<input id="rbRub" class="rb-inp" type="text" inputmode="numeric" value="'+robloxAmount+'">'+
-            '<span class="rb-unit">₽</span>'+
+          '<div class="rb-cols">'+
+            '<div class="rb-field">'+
+              '<div class="rb-lbl">Ты платишь</div>'+
+              '<div class="rb-row">'+
+                '<input id="rbRub" class="rb-inp" type="text" inputmode="numeric" value="'+robloxAmount+'">'+
+                '<span class="rb-unit">₽</span>'+
+              '</div>'+
+              '<div class="rb-quick" id="rbQuick">'+
+                [40,500,1000,3000].map(function(v){
+                  return '<button type="button" class="rb-q'+(robloxAmount===v?" on":"")+'" data-rub="'+v+'">'+v+' ₽</button>';
+                }).join("")+
+              '</div>'+
+            '</div>'+
+            '<div class="rb-swap" aria-hidden="true">→</div>'+
+            '<div class="rb-field">'+
+              '<div class="rb-lbl">Ты получаешь</div>'+
+              '<div class="rb-row">'+
+                '<input id="rbRobux" class="rb-inp" type="text" inputmode="numeric" value="'+Math.floor(robloxAmount*rate)+'">'+
+                '<span class="rb-unit">R$</span>'+
+              '</div>'+
+            '</div>'+
           '</div>'+
-          '<div class="rb-quick" id="rbQuick">'+
-            [40,500,1000,3000].map(function(v){
-              return '<button type="button" class="rb-q'+(robloxAmount===v?" on":"")+'" data-rub="'+v+'">'+v+' ₽</button>';
-            }).join("")+
-          '</div>'+
-          '<div class="err" id="rbSumErr"></div>'+
-          '<div class="rb-div"></div>'+
-          '<div class="rb-lbl">Ты получаешь</div>'+
-          '<div class="rb-row">'+
-            '<input id="rbRobux" class="rb-inp" type="text" inputmode="numeric" value="'+Math.floor(robloxAmount*rate)+'">'+
-            '<span class="rb-unit">R$</span>'+
-          '</div>'+
+          '<div class="err rb-err" id="rbSumErr"></div>'+
           '<input id="rbRangeRobux" class="rb-range" type="range" min="'+ROBLOX_MIN_ROBUX+'" max="'+ROBLOX_MAX_ROBUX+'" step="5" value="'+Math.min(Math.floor(robloxAmount*rate), ROBLOX_MAX_ROBUX)+'">'+
           '<div class="rb-scale"><span>от '+ROBLOX_MIN_ROBUX+' R$</span><span>'+ROBLOX_MAX_ROBUX+' R$</span></div>'+
           '<div class="rb-avail"><span>Курс:</span><b>'+String(rate).replace(".", ",")+' R$ за 1 ₽</b></div>'+
         '</div>'+
         '<button class="rb-buy'+(gm?' disabled':'')+'" id="rbPay"'+(gm?' disabled':'')+'>'+(gm?'Недоступно':'Купить робуксы')+'</button>'+
+        '<div class="rb-safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.8 8.2-7 10-4.2-1.8-7-5.6-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>Безопасная оплата · Проверка администратором</div>'+
       '</div>'+
     '</div>';
   }
