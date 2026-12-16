@@ -9538,23 +9538,18 @@ var ADMIN_PASSWORD = "Dematrix2026";
       setRoleStatus("Сохраняем роль на сервере…", false);
       roleServerSet(v, role, email, name, role === "helper" ? tgChatId : "", useBadge.id, useBadge.set, useLevel).then(function(j){
         if(!j || !j.ok){
-          var errMsg = j && j.error === "owner_protected"
-            ? "Владельцу сайта нельзя сменить роль"
-            : (j && j.error === "bad_tg_chat_id"
-              ? "Неверный Telegram Chat ID"
-              : (j && j.error === "bad_badge"
-                ? "Неверный идентификатор плашки"
-                : (j && j.error === "bad_badge_set"
-                  ? "Неверный набор плашек"
-                  : (j && j.error === "bad_level"
-                    ? "Неверный уровень администратора"
-                    : (j && (j.error === "forbidden" || j.error === "forbidden_role")
-                      ? "Недостаточно прав для этого действия"
-                      : (j && j.error === "level_forbidden"
-                        ? "Доступны только 1–4 уровни Admin"
-                        : (j && j.error === "target_protected"
-                          ? "Нельзя изменить администратора этого уровня"
-                          : "Не удалось сохранить роль на сервере" + (j && j.error ? " (" + j.error + ")" : "")))))));
+          var errMap = {
+            owner_protected: "Владельцу сайта нельзя сменить роль",
+            bad_tg_chat_id: "Неверный Telegram Chat ID",
+            bad_badge: "Неверный идентификатор плашки",
+            bad_badge_set: "Неверный набор плашек",
+            bad_level: "Неверный уровень администратора",
+            forbidden: "Недостаточно прав для этого действия",
+            forbidden_role: "Недостаточно прав для этого действия",
+            level_forbidden: "Доступны только 1–4 уровни Admin",
+            target_protected: "Нельзя изменить администратора этого уровня"
+          };
+          var errMsg = (j && j.error && errMap[j.error]) ? errMap[j.error] : ("Не удалось сохранить роль на сервере" + (j && j.error ? " (" + j.error + ")" : ""));
           setRoleStatus(errMsg, true);
           toast(errMsg, true);
           return;
