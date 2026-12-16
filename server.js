@@ -964,7 +964,19 @@ const server = http.createServer(async function(req, res){
         return json(res, 400, {ok: false, error: "bad_tg_chat_id"});
       }
     }
-    const base = {since: Number(prev.since) || Date.now(), updated: Date.now(), email: email, name: name, tgChatId: role === "helper" ? tgChatId : ""};
+    let badge = prev.badge || "";
+    let badgeSet = prev.badgeSet || "";
+    if(typeof body.badge !== "undefined" && body.badge !== null){
+      badge = String(body.badge || "").trim().toLowerCase();
+      if(badge && !/^[a-z0-9-]{1,40}$/.test(badge)) return json(res, 400, {ok: false, error: "bad_badge"});
+    }
+    if(typeof body.badgeSet !== "undefined" && body.badgeSet !== null){
+      badgeSet = String(body.badgeSet || "").trim().toLowerCase();
+      if(badgeSet && badgeSet !== "admin" && badgeSet !== "helper") return json(res, 400, {ok: false, error: "bad_badge_set"});
+    }
+    if(!role || !badge){ badge = ""; badgeSet = ""; }
+    else if(!badgeSet){ badgeSet = role === "admin" ? "admin" : "helper"; }
+    const base = {since: Number(prev.since) || Date.now(), updated: Date.now(), email: email, name: name, tgChatId: role === "helper" ? tgChatId : "", badge: badge, badgeSet: badgeSet};
     if(role){
       db.roles[uid] = Object.assign({role: role}, base);
     } else {
@@ -1003,6 +1015,8 @@ const server = http.createServer(async function(req, res){
       nameColor: String(p.nameColor || "").slice(0, 80),
       bg: String(p.bg || "").slice(0, 80),
       role: role,
+      badge: String((roles[key] && roles[key].badge) || "").slice(0, 40),
+      badgeSet: String((roles[key] && roles[key].badgeSet) || "").slice(0, 10),
       created: Number(p.created) || 0,
       updated: Number(p.updated) || 0,
       reviewCount: reviewCount,
