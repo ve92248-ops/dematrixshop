@@ -2215,6 +2215,216 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
     .sbp-qr{width:138px;height:138px}
     .sbp-qr-cap{max-width:90px;text-align:left}
   }
+
+  /* ---------- улучшенная главная страница и страница игры ---------- */
+  .hero{padding:34px 0 26px}
+  .hero-inner{
+    position:relative;max-width:880px;margin:0 auto;padding:30px 28px 25px;border-radius:28px;overflow:hidden;
+    border:1px solid rgba(var(--accent-rgb),.24);
+    background:radial-gradient(520px 220px at 50% -30%,rgba(var(--accent-rgb),.22),transparent 70%),
+      linear-gradient(160deg,var(--panel2),var(--panel));
+    box-shadow:0 22px 60px rgba(0,0,0,.20);
+  }
+  .hero-inner:before{
+    content:"";position:absolute;right:-70px;top:-110px;width:280px;height:280px;border-radius:50%;
+    background:radial-gradient(circle,rgba(0,210,168,.16),transparent 68%);pointer-events:none;
+  }
+  .hero-pill{
+    position:relative;display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;
+    padding:6px 12px;border-radius:99px;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--accent2);background:rgba(0,210,168,.10);border:1px solid rgba(0,210,168,.28);
+  }
+  .hero-pill svg{width:13px;height:13px;display:block}
+  .hero h1{position:relative;margin:0 0 12px;font-size:clamp(34px,5vw,56px);line-height:1.02;letter-spacing:-1.8px;font-weight:900}
+  .hero h1 span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+  .hero p{position:relative;margin:0 auto;max-width:640px;font-size:15px;line-height:1.55;color:var(--muted)}
+  .hero-chips{position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .hero-chip{
+    display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:11px;white-space:nowrap;
+    background:var(--panel);border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--text);
+  }
+  .hero-chip svg{width:14px;height:14px;flex:0 0 14px;display:block;color:var(--accent2)}
+  .catalog-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:30px 0 18px}
+  .catalog-head-txt{min-width:0}
+  .catalog-kicker{display:block;margin-bottom:4px;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent2)}
+  .catalog-head h2{margin:0;font-size:clamp(20px,2.4vw,26px);line-height:1.15;letter-spacing:-.5px}
+  .catalog-head .filters{margin:0;justify-content:flex-start;gap:8px}
+  .category-pill{
+    padding:9px 18px;font-size:13px;font-weight:700;border-radius:99px;
+    background:var(--panel2);border:1px solid var(--line);transition:transform .15s,border-color .15s,background .15s,box-shadow .15s;
+  }
+  .category-pill:hover{transform:translateY(-1px);background:rgba(var(--accent-rgb),.12);border-color:rgba(var(--accent-rgb),.45);color:var(--text)}
+  .category-pill.active{
+    background:linear-gradient(135deg,var(--accent),rgba(var(--accent-rgb),.78));border-color:transparent;color:#fff;
+    box-shadow:0 6px 18px rgba(var(--accent-rgb),.28);
+  }
+  .count-hint:empty{display:none}
+  #grid{gap:30px 22px}
+  .tile{gap:11px;position:relative;outline:none}
+  .tile-cover{
+    border-radius:20px;border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 28px rgba(0,0,0,.32);
+    isolation:isolate;transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s,border-color .22s;
+  }
+  .tile-cover:after{
+    content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+    background:linear-gradient(180deg,rgba(6,9,18,.15) 0%,transparent 30%,transparent 58%,rgba(6,9,18,.72) 100%);
+  }
+  .tile-img{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+  .tile:hover .tile-cover{transform:translateY(-6px);box-shadow:0 20px 46px rgba(0,0,0,.46);border-color:rgba(var(--accent-rgb),.60)}
+  .tile:hover .tile-img{transform:scale(1.055)}
+  .tile:focus-visible .tile-cover{outline:2px solid var(--accent2);outline-offset:3px}
+  .tile-icon{background:rgba(8,10,18,.80);border-color:rgba(255,255,255,.15);box-shadow:0 6px 18px rgba(0,0,0,.30)}
+  .tile-cur{background:rgba(8,10,18,.84);border:1px solid rgba(255,255,255,.14);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 4px 14px rgba(0,0,0,.20)}
+  .tile-disc{
+    z-index:3;padding:5px 9px;border-radius:10px;font-size:11.5px;background:linear-gradient(135deg,var(--accent),#8b7bf0);
+    box-shadow:0 5px 14px rgba(var(--accent-rgb),.40);
+  }
+  .tile-name{height:40px;font-size:15.5px;font-weight:750;line-height:1.3;transition:color .18s}
+  .tile:hover .tile-name{color:var(--accent2)}
+  .tile-meta{height:20px;font-size:11.5px;gap:6px}
+  .tile-meta .stars{font-size:12px;letter-spacing:.5px}
+  .tile.maint:hover .tile-cover{transform:none}
+  .tile.maint:hover .tile-img{transform:none}
+
+  .gp-back{
+    display:inline-flex;align-items:center;gap:7px;margin:0 0 14px;padding:8px 13px;border-radius:11px;
+    background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:13px;font-weight:700;
+    cursor:pointer;font-family:inherit;transition:color .15s,border-color .15s,background .15s,transform .15s;
+  }
+  .gp-back svg{width:14px;height:14px;display:block}
+  .gp-back:hover{color:var(--text);border-color:rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.10);transform:translateX(-2px)}
+  .gp-hero{
+    position:relative;overflow:hidden;margin-bottom:22px;padding:16px 18px 20px;border-radius:24px;
+    border:1px solid rgba(var(--accent-rgb),.22);
+    background:radial-gradient(520px 220px at 100% 0%,rgba(var(--accent-rgb),.17),transparent 70%),
+      linear-gradient(160deg,var(--panel2),var(--panel));
+    box-shadow:0 16px 42px rgba(0,0,0,.18);
+  }
+  .gp-hero:before{
+    content:"";position:absolute;left:-50px;bottom:-90px;width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle,rgba(0,210,168,.12),transparent 68%);pointer-events:none;
+  }
+  .gp-hero .gp-top{position:relative;display:grid;grid-template-columns:170px minmax(0,1fr);gap:22px;align-items:start;flex-wrap:nowrap}
+  .gp-cover-wrap{
+    width:170px;height:170px;flex:0 0 170px;position:relative;overflow:hidden;border-radius:24px;
+    border:1px solid rgba(255,255,255,.12);background:var(--panel2);box-shadow:0 16px 38px rgba(0,0,0,.38);
+  }
+  .gp-cover-wrap .gp-cover{width:100%;height:100%;border-radius:0;object-fit:cover;display:block;box-shadow:none;filter:none}
+  .gp-cover-wrap.maint .gp-cover{filter:saturate(.45) brightness(.78)}
+  .gp-cover{width:170px;height:170px;border-radius:24px;box-shadow:0 16px 38px rgba(0,0,0,.38)}
+  .gp-kicker{
+    display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;font-size:10.5px;font-weight:800;
+    letter-spacing:.09em;text-transform:uppercase;color:var(--accent2);
+  }
+  .gp-title{margin:0 0 12px;font-size:clamp(22px,3vw,34px);line-height:1.14;letter-spacing:-.7px;font-weight:900}
+  .gp-badges{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .gp-badge{
+    display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;
+    background:rgba(0,210,168,.10);border:1px solid rgba(0,210,168,.28);color:var(--accent2);
+    font-size:12px;font-weight:700;white-space:nowrap;
+  }
+  .gp-badge svg{width:14px;height:14px;display:block}
+  .gp-badge.alt{background:rgba(var(--accent-rgb),.14);border-color:rgba(var(--accent-rgb),.32);color:var(--text)}
+  .gp-rate{
+    display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:99px;
+    background:var(--panel);border:1px solid var(--line);font-size:12px;color:var(--muted);white-space:nowrap;
+  }
+  .gp-rate .stars{color:var(--star);font-size:12px;letter-spacing:.5px}
+  .gp-rate b{color:var(--text);font-weight:800}
+  .gp-desc{margin:0 0 13px;max-width:700px;font-size:14.5px;line-height:1.55;color:var(--muted)}
+  .gp-meta{
+    display:flex;align-items:center;gap:9px;max-width:660px;padding:9px 11px;border-radius:12px;
+    border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:12.5px;line-height:1.45;
+  }
+  .gp-meta .gp-ico{width:30px;height:30px;flex:0 0 30px;border-radius:9px}
+  .gp-products-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 14px;padding:0 2px}
+  .gp-products-kicker{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent2)}
+  .gp-products-head h2{margin:2px 0 0;font-size:clamp(19px,2vw,23px);line-height:1.2;letter-spacing:-.4px}
+  .gp-products-count{
+    flex:0 0 auto;padding:5px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);
+    color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap;
+  }
+  #grid .card{
+    min-width:0;gap:11px;padding:14px;border-radius:20px;border:1px solid var(--line);
+    background:linear-gradient(180deg,var(--panel2),var(--panel));box-shadow:0 8px 24px rgba(0,0,0,.16);
+    transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .2s;
+  }
+  #grid .card:hover{transform:translateY(-5px);border-color:rgba(var(--accent-rgb),.55);box-shadow:0 16px 36px rgba(0,0,0,.26)}
+  #grid .card .thumb-wrap{position:relative;display:block;width:100%;aspect-ratio:16/10;border-radius:15px;overflow:hidden;background:var(--panel2)}
+  #grid .card .thumb-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  #grid .card:hover .thumb-img{transform:scale(1.045)}
+  #grid .card.maint-card:hover .thumb-img{transform:none}
+  #grid .card .thumb-wrap:after{
+    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:linear-gradient(180deg,rgba(6,9,18,.20) 0%,transparent 36%,transparent 58%,rgba(6,9,18,.58) 100%);
+  }
+  #grid .card .thumb-maint{z-index:2}
+  .card-cur,.card-disc{
+    position:absolute;top:10px;z-index:3;padding:4px 8px;border-radius:8px;font-size:10.5px;font-weight:800;line-height:1.2;
+  }
+  .card-cur{left:10px;background:rgba(8,10,18,.82);border:1px solid rgba(255,255,255,.15);color:#fff}
+  .card-disc{right:10px;color:#fff;background:linear-gradient(135deg,var(--accent),#8b7bf0);box-shadow:0 4px 12px rgba(var(--accent-rgb),.35)}
+  #grid .card h3{
+    margin:0;min-height:42px;font-size:16px;line-height:1.32;font-weight:800;letter-spacing:-.15px;color:var(--text);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  #grid .card .row{align-items:flex-end;gap:10px;margin-top:auto}
+  #grid .card .price{font-size:20px;font-weight:900;line-height:1.15;letter-spacing:-.4px;color:var(--text)}
+  #grid .card .old-price{font-size:12px;margin-top:2px}
+  #grid .card .add{
+    min-height:40px;padding:10px 15px;border-radius:11px;border:none;font-size:13px;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,var(--accent),rgba(var(--accent-rgb),.82));
+    box-shadow:0 6px 16px rgba(var(--accent-rgb),.24);transition:transform .15s,filter .15s,box-shadow .15s;
+  }
+  #grid .card .add:hover{
+    background:linear-gradient(135deg,var(--accent),rgba(var(--accent-rgb),.92));filter:brightness(1.08);
+    transform:translateY(-1px);box-shadow:0 9px 20px rgba(var(--accent-rgb),.34);
+  }
+  #grid .card .add.disabled,#grid .card .add:disabled{
+    background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.35);color:var(--star);box-shadow:none;filter:none;transform:none;
+  }
+  #grid .card .card-rating{
+    align-self:flex-start;display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:8px;
+    background:var(--panel2);border:1px solid transparent;font-size:11.5px;line-height:1.2;transition:border-color .15s,color .15s;
+  }
+  #grid .card .card-rating:hover{border-color:var(--line);color:var(--text)}
+  #grid .card .card-rating .stars{font-size:11.5px;letter-spacing:.5px}
+  .gp-rating{margin-top:12px}
+  @media (max-width:759px){
+    .hero{padding:22px 0 18px}
+    .hero-inner{padding:22px 16px 20px;border-radius:22px}
+    .hero h1{letter-spacing:-1.1px}
+    .hero p{font-size:13.5px}
+    .hero-chips{gap:6px;margin-top:14px}
+    .hero-chip{font-size:11px;padding:6px 9px}
+    .catalog-head{margin:22px 0 14px;align-items:flex-start}
+    .catalog-head .filters{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .catalog-head .filters::-webkit-scrollbar{display:none}
+    .category-pill{padding:8px 14px;font-size:12.5px;flex:0 0 auto}
+    #grid{gap:22px 14px;padding-top:4px}
+    #grid .card{padding:11px;border-radius:17px;gap:9px}
+    #grid .card h3{font-size:14.5px;min-height:38px}
+    #grid .card .price{font-size:18px}
+    #grid .card .add{padding:9px 12px;font-size:12.5px;min-height:38px}
+    #grid .card .thumb-wrap{border-radius:12px}
+    .tile-name{height:38px;font-size:14px}
+    .tile-cover{border-radius:18px}
+    .gp-hero{padding:13px 13px 16px;border-radius:20px;margin-bottom:16px}
+    .gp-hero .gp-top{grid-template-columns:120px minmax(0,1fr);gap:14px}
+    .gp-cover-wrap{width:120px;height:120px;flex-basis:120px;border-radius:18px}
+    .gp-title{font-size:21px;letter-spacing:-.4px;margin-bottom:10px}
+    .gp-desc{font-size:13.5px;margin-bottom:11px}
+    .gp-meta{font-size:12px;padding:8px 10px}
+    .gp-products-head{margin-bottom:12px}
+    .gp-products-count{font-size:11px;padding:4px 8px}
+  }
+  @media (max-width:520px){
+    .gp-hero .gp-top{grid-template-columns:1fr;gap:14px}
+    .gp-cover-wrap{width:108px;height:108px;flex-basis:108px;border-radius:16px}
+    .gp-cover{width:108px;height:108px;border-radius:16px}
+    .gp-info{width:100%}
+    .gp-title{font-size:20px}
+  }
 </style>
 </head>
 <body>
@@ -2232,13 +2442,27 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
 <main class="wrap">
   <div class="page-view active" id="catalogView">
   <section class="hero">
-    <h1>Dematrix<span>Shop</span></h1>
-    <p>Пополнение игр и сервисов по выгодным ценам. Выбирайте нужный товар, оплачивайте картой или по СБП — зачисление сразу после подтверждения.</p>
+    <div class="hero-inner">
+      <span class="hero-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2.5L4.5 13.5h6L9.5 21.5 19.5 9.5h-6z"/></svg>Онлайн-пополнение 24/7</span>
+      <h1>Dematrix<span>Shop</span></h1>
+      <p>Пополнение игр и сервисов по выгодным ценам. Выбирайте нужный товар, оплачивайте картой или по СБП — зачисление сразу после подтверждения.</p>
+      <div class="hero-chips">
+        <span class="hero-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Моментальное зачисление</span>
+        <span class="hero-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.8 8.2-7 10-4.2-1.8-7-5.6-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>Безопасная оплата</span>
+        <span class="hero-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M4 13v3.5A1.5 1.5 0 0 0 5.5 18H7v-5H4z"/><path d="M20 13v3.5A1.5 1.5 0 0 1 18.5 18H17v-5h3z"/><path d="M16.5 19.5c-.8 1-2.1 1.5-3.5 1.5"/></svg>Поддержка 24/7</span>
+      </div>
+    </div>
   </section>
 
   <section class="promo" id="promo" aria-label="Акции"></section>
 
-  <div class="filters" id="filters" role="group" aria-label="Категории"></div>
+  <div class="catalog-head">
+    <div class="catalog-head-txt">
+      <span class="catalog-kicker">Каталог</span>
+      <h2>Популярные игры и сервисы</h2>
+    </div>
+    <div class="filters" id="filters" role="group" aria-label="Категории"></div>
+  </div>
   <p class="count-hint" id="countHint"></p>
   <section id="gamePage" aria-live="polite"></section>
   <section class="grid" id="grid" aria-live="polite"></section>
@@ -3878,12 +4102,20 @@ addP("cr","80 гемов",96,199,"gem");
     var page = document.getElementById("gamePage");
     if(page) page.innerHTML = "";
     if(state.openGame && page){
-      page.innerHTML = renderGameHeader(state.openGame);
+      var pageHead = renderGameHeader(state.openGame);
       if(state.openGame === "steam" || state.openGame === "roblox"){
+        page.innerHTML = pageHead;
         grid.innerHTML = "";
         bindGameHeader();
         return;
       }
+      if(pageHead && items.length){
+        pageHead += '<div class="gp-products-head">'+
+          '<div><span class="gp-products-kicker">Товары</span><h2>Выберите номинал или набор</h2></div>'+
+          '<span class="gp-products-count">' + items.length + ' ' + plural(items.length, "товар", "товара", "товаров") + '</span>'+
+        '</div>';
+      }
+      page.innerHTML = pageHead;
     }
 
     if(!items.length){
@@ -3899,7 +4131,10 @@ addP("cr","80 гемов",96,199,"gem");
       var owned = '';
       var ent = entryById(p.ref);
       var gmP = activeGameMaint(p.ref);
-      var coverImg = ent ? '<img class="thumb-img" src="'+ent.cover+'" alt="'+esc(p.name)+'">' : '<div class="thumb" aria-hidden="true">'+p.icon+'</div>';
+      var pct = (showOld && p.oldPrice && p.oldPrice > p.price) ? Math.max(1, Math.round((1 - p.price / p.oldPrice) * 100)) : 0;
+      var coverImg = ent ? '<img class="thumb-img" src="'+ent.cover+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async">' : '<div class="thumb" aria-hidden="true">'+p.icon+'</div>';
+      var curTag = (ent && !gmP && !owned) ? '<span class="card-cur">'+esc(ent.cur)+'</span>' : '';
+      var discTag = pct ? '<span class="card-disc">−'+pct+'%</span>' : '';
       var bulk = state.settings.bulkLayout;
       if(bulk){
         return '<article class="card bulk'+(gmP?' maint-card':'')+'">'+
@@ -3912,12 +4147,12 @@ addP("cr","80 гемов",96,199,"gem");
         '</article>';
       }
       return '<article class="card'+(gmP?' maint-card':'')+'">'+
-        '<div class="thumb-wrap">'+coverImg+owned+(gmP ? '<div class="thumb-maint"><span class="thumb-maint-ico">'+MAINT_ICO+'</span><b>Технические работы</b><span>Товар временно недоступен</span></div>' : '')+'</div>'+
+        '<div class="thumb-wrap">'+coverImg+owned+curTag+discTag+(gmP ? '<div class="thumb-maint"><span class="thumb-maint-ico">'+MAINT_ICO+'</span><b>Технические работы</b><span>Товар временно недоступен</span></div>' : '')+'</div>'+
         '<h3>'+esc(p.name)+'</h3>'+
         '<div class="row"><div class="price-box"><span class="price">'+money(p.price)+'</span>'+
           (showOld && p.oldPrice ? '<span class="old-price">'+money(p.oldPrice)+'</span>' : '')+'</div>'+
         (gmP ? '<button class="add disabled" disabled aria-label="Технические работы — товар недоступен">Недоступно</button>' :
-          '<button class="add" data-add="'+p.id+'" aria-label="Добавить '+esc(p.name)+' в корзину">Купить</button>')+'</div>'+
+          '<button class="add" data-add="'+p.id+'" aria-label="Купить '+esc(p.name)+'">Купить</button>')+'</div>'+
         '<div class="card-rating" data-reviews="'+p.id+'" role="button" tabindex="0" aria-label="Отзывы о '+esc(p.name)+'">'+
           '<span class="stars">'+(rv.length?stars(Math.round(a)):stars(0))+'</span><span>'+(rv.length? a.toFixed(1).replace(".", ",")+" · "+rv.length+" отз." : "нет отзывов")+'</span></div>'+
       '</article>';
@@ -3970,26 +4205,32 @@ addP("cr","80 гемов",96,199,"gem");
     }
     var gmHead = activeGameMaint(id);
     var maintBlock = gmHead ? '<div class="gm-notice" role="status"><div class="gm-notice-ico" aria-hidden="true">'+MAINT_ICO+'</div><div><b>'+esc(gmHead.title || "Технические работы")+'</b><span>'+esc(gmHead.text || "Товары этой игры временно недоступны. Мы уже работаем над восстановлением.")+'</span></div></div>' : "";
-    var coverBlock = gmHead
-      ? '<div class="gp-cover-wrap"><img class="gp-cover" src="'+ent.cover+'" alt="'+esc(ent.name)+'"><div class="gp-cover-maint">'+MAINT_ICO+'<span>Технические работы</span></div></div>'
-      : '<img class="gp-cover" src="'+ent.cover+'" alt="'+esc(ent.name)+'">';
+    var coverBlock = '<div class="gp-cover-wrap'+(gmHead?' maint':'')+'">'+
+      '<img class="gp-cover" src="'+ent.cover+'" alt="'+esc(ent.name)+'">'+
+      (gmHead ? '<div class="gp-cover-maint">'+MAINT_ICO+'<span>Технические работы</span></div>' : '')+
+    '</div>';
+    var rateHtml = allRev.length
+      ? '<span class="gp-rate"><span class="stars">'+stars(Math.round(a))+'</span><b>'+a.toFixed(1).replace(".",",")+'</b><span>· '+allRev.length+' отз.</span></span>'
+      : '';
     return '<div class="gp">'+
-      '<button class="gp-back" id="gpBack">← Назад</button>'+
-      '<div class="gp-top">'+
-        coverBlock+
-        '<div class="gp-info">'+
-          '<h1 class="gp-title">'+(esc(ent.cur))+' и донат для '+esc(ent.name)+'</h1>'+
-          '<div class="gp-badges"><span class="gp-badge">'+icon('check')+'Официально</span><span class="gp-badge alt">'+icon('partner')+'Партнёр</span></div>'+
-          '<p class="gp-desc">'+esc(d)+'</p>'+
-          '<div class="gp-meta">'+
-            '<span class="gp-ico">'+icon(ent.ic)+'</span>'+
-            '<span>'+esc(ent.cur)+' — валюта '+esc(ent.name)+'. Пополняйте аккаунт и покупайте предметы сразу после оплаты.</span>'+
+      '<div class="gp-hero">'+
+        '<button class="gp-back" id="gpBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Назад к каталогу</button>'+
+        '<div class="gp-top">'+
+          coverBlock+
+          '<div class="gp-info">'+
+            '<div class="gp-kicker">Моментальная выдача · Онлайн 24/7</div>'+
+            '<h1 class="gp-title">'+(esc(ent.cur))+' и донат для '+esc(ent.name)+'</h1>'+
+            '<div class="gp-badges"><span class="gp-badge">'+icon('check')+'Официально</span><span class="gp-badge alt">'+icon('partner')+'Партнёр</span>'+rateHtml+'</div>'+
+            '<p class="gp-desc">'+esc(d)+'</p>'+
+            '<div class="gp-meta">'+
+              '<span class="gp-ico">'+icon(ent.ic)+'</span>'+
+              '<span>'+esc(ent.cur)+' — валюта '+esc(ent.name)+'. Пополняйте аккаунт и покупайте предметы сразу после оплаты.</span>'+
+            '</div>'+
           '</div>'+
         '</div>'+
       '</div>'+
       maintBlock+
       tgBlock+
-      (allRev.length ? '<div class="gp-rating"><span class="stars">'+stars(Math.round(a))+'</span> '+a.toFixed(1).replace(".",",")+' · '+allRev.length+' отз.</div>' : '')+
     '</div>';
   }
 
