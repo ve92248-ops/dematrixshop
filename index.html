@@ -3846,8 +3846,8 @@ addP("cr","80 гемов",96,199,"gem");
      act:function(){ state.activeCat = "games"; state.openGame = "coc"; renderFilters(); renderGrid(); scrollTop(); }},
     {tag:"Genshin Impact", ic:"moon", t:"Гемы и пополнение", d:"Пополнение по UID", go:"Открыть Genshin", c:"#7ec8e3",
      act:function(){ state.activeCat = "games"; state.openGame = "genshin"; renderFilters(); renderGrid(); scrollTop(); }},
-    {tag:"SoundCloud", ic:"moon", t:"Go+ и Artist", d:"Подписка на ваш аккаунт", go:"Выбрать тариф", c:"#ff6a2b",
-     act:function(){ state.activeCat = "services"; state.openGame = "soundcloud"; renderFilters(); renderGrid(); scrollTop(); }}
+    {tag:"Редизайн", ic:"sparkle", t:"Новый дизайн сайта", d:"Каталог, оплата и страницы игр обновлены", go:"Смотреть сайт", c:"#8b7bf0",
+     act:function(){ state.activeCat = ""; state.openGame = null; renderFilters(); renderGrid(); scrollTop(); }}
   ];
   function scrollTop(){ try{ window.scrollTo({top:0,behavior:"smooth"}); }catch(e){ window.scrollTo(0,0); } }
   function promoCardHtml(p, i, dup){
