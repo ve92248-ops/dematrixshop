@@ -2850,6 +2850,213 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   @media (prefers-reduced-motion:reduce){
     .rb-modal,.rb-modal-box{animation:none}
   }
+
+  /* ---------- редизайн страницы и модалки отзывов ---------- */
+  .rv-wrap{max-width:920px;margin:0 auto;padding:22px 0 60px}
+  .rv-head-block{
+    position:relative;overflow:hidden;margin:2px 0 18px;padding:22px 24px;border-radius:24px;
+    border:1px solid rgba(var(--accent-rgb),.22);
+    background:radial-gradient(520px 190px at 100% 0%,rgba(var(--accent-rgb),.18),transparent 70%),
+      radial-gradient(360px 160px at 0% 100%,rgba(0,210,168,.08),transparent 70%),
+      linear-gradient(160deg,var(--panel2),var(--panel));
+    box-shadow:0 16px 40px rgba(0,0,0,.14);
+  }
+  .rv-kicker{display:block;margin-bottom:5px;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent2)}
+  .rv-title{margin:0 0 6px;font-size:clamp(24px,3vw,34px);font-weight:900;line-height:1.15;letter-spacing:-.7px;color:var(--text)}
+  .rv-sub{margin:0;max-width:620px;font-size:13.5px;line-height:1.5;color:var(--muted)}
+  .rv-stats{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;margin-bottom:16px}
+  .rv-stat{
+    display:flex;align-items:center;gap:20px;padding:20px;border-radius:22px;border:1px solid var(--line);
+    background:radial-gradient(400px 180px at 100% 0%,rgba(var(--accent-rgb),.12),transparent 70%),var(--panel);
+    box-shadow:0 10px 28px rgba(0,0,0,.12);
+  }
+  .rv-stat-rating{justify-content:space-between}
+  .rv-score-wrap{flex:0 0 auto;min-width:116px;text-align:center}
+  .rv-score-line{display:flex;align-items:baseline;justify-content:center;gap:5px}
+  .rv-score{font-size:50px;line-height:1;font-weight:900;letter-spacing:-2px;color:var(--text);font-variant-numeric:tabular-nums}
+  .rv-score-max{font-size:14px;font-weight:700;color:var(--muted)}
+  .rv-score-stars{margin-top:7px;font-size:18px;letter-spacing:2px;color:var(--star)}
+  .rv-score-cnt{margin-top:6px;font-size:11.5px;color:var(--muted)}
+  .rv-bars{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+  .rv-bar-row{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+  .rv-bar-row>span{width:10px;text-align:center;font-weight:700}
+  .rv-bar{flex:1;height:7px;border-radius:99px;background:var(--line);overflow:hidden}
+  .rv-bar i{display:block;height:100%;min-width:0;border-radius:99px;background:linear-gradient(90deg,var(--star),#ff9f43)}
+  .rv-bar-row b{width:22px;text-align:right;font-weight:700;color:var(--text)}
+  .rv-stat-info{gap:12px}
+  .rv-info-ico{
+    width:44px;height:44px;flex:0 0 44px;border-radius:14px;display:grid;place-items:center;
+    background:linear-gradient(135deg,rgba(var(--accent-rgb),.28),rgba(0,210,168,.14));
+    border:1px solid rgba(var(--accent-rgb),.35);
+  }
+  .rv-info-ico img,.rv-info-ico svg{width:22px;height:22px;display:block;object-fit:contain}
+  .rv-info-t{font-size:14px;font-weight:800;line-height:1.25;color:var(--text)}
+  .rv-info-s{margin-top:3px;font-size:12px;line-height:1.4;color:var(--muted)}
+  .rv-ask{
+    display:flex;align-items:flex-start;gap:8px;margin-bottom:18px;padding:13px 16px;border-radius:16px;
+    border:1px solid rgba(var(--accent-rgb),.22);background:rgba(var(--accent-rgb),.07);
+    color:var(--muted);font-size:12.5px;line-height:1.55;
+  }
+  .rv-ask svg{flex:0 0 18px;color:var(--accent2);margin-top:1px}
+  #rvList{display:flex;flex-direction:column;gap:12px}
+  .rv-item{
+    margin:0;padding:16px 17px;border-radius:18px;border:1px solid var(--line);
+    background:linear-gradient(160deg,var(--panel2),var(--panel));box-shadow:0 8px 22px rgba(0,0,0,.12);
+    transition:border-color .18s,transform .18s,box-shadow .18s;
+  }
+  .rv-item:hover{border-color:rgba(var(--accent-rgb),.48);transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.17)}
+  .rv-item .hd{display:flex;align-items:center;gap:11px;margin-bottom:10px;flex-wrap:wrap}
+  .rv-item .av{
+    width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;
+    font-size:15px;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#081410;
+    box-shadow:0 5px 14px rgba(var(--accent-rgb),.22);
+  }
+  .rv-item .nm.rv-link{
+    max-width:60%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:14px;font-weight:800;color:var(--text);
+  }
+  .rv-item .nm.rv-link:hover{color:var(--accent2);text-decoration:none}
+  .rv-item .rv-right{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+  .rv-item .rv-stars-badge{
+    display:inline-flex;align-items:center;gap:2px;padding:4px 8px;border-radius:99px;
+    border:1px solid rgba(255,200,87,.25);background:rgba(255,200,87,.10);
+    color:var(--star);font-size:11.5px;letter-spacing:.5px;line-height:1.2;
+  }
+  .rv-item .tm{margin:0;font-size:11px;color:var(--muted);white-space:nowrap}
+  .rv-item .tx{margin:0;font-size:13.5px;line-height:1.6;color:var(--text);opacity:.92;white-space:pre-wrap;overflow-wrap:anywhere}
+  .rv-item .pd{
+    display:inline-flex;align-items:center;gap:6px;max-width:100%;margin-top:11px;padding:5px 9px;border-radius:8px;
+    border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:11px;font-weight:600;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .rv-item .pd:before{
+    content:"Товар";flex:0 0 auto;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent2);
+  }
+  .rv-empty{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:38px 18px;
+    text-align:center;border-radius:20px;border:1px dashed var(--line);background:rgba(var(--accent-rgb),.04);color:var(--muted);
+  }
+  .rv-empty-ico{
+    width:52px;height:52px;border-radius:16px;display:grid;place-items:center;margin-bottom:4px;
+    background:rgba(var(--accent-rgb),.14);border:1px solid rgba(var(--accent-rgb),.30);
+  }
+  .rv-empty-ico img,.rv-empty-ico svg{width:26px;height:26px;display:block;object-fit:contain}
+  .rv-empty b{font-size:15px;font-weight:800;color:var(--text)}
+  .rv-empty span{font-size:12.5px;line-height:1.45}
+  .rv-empty-sm{padding:26px 16px}
+
+  #reviewModal .modal{
+    width:min(620px,100%);border-radius:24px;overflow:hidden;border:1px solid rgba(var(--accent-rgb),.26);
+    background:radial-gradient(460px 200px at 100% 0%,rgba(var(--accent-rgb),.16),transparent 70%),var(--panel);
+    box-shadow:0 26px 70px rgba(0,0,0,.45);
+  }
+  #reviewModal .modal-head{padding:17px 22px 15px;background:transparent;border-bottom:1px solid var(--line)}
+  #reviewModal .modal-head h2{
+    max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px;font-weight:900;letter-spacing:-.2px;
+  }
+  #reviewModal .modal-body{padding:18px 22px 22px}
+  .review-summary{
+    display:flex;align-items:center;gap:16px;margin-bottom:16px;padding:15px 17px;border-radius:18px;
+    border:1px solid rgba(var(--accent-rgb),.28);
+    background:linear-gradient(135deg,rgba(var(--accent-rgb),.16),rgba(0,210,168,.06));
+  }
+  .review-score-box{flex:0 0 auto;min-width:92px;text-align:center}
+  .big-score{font-size:44px;line-height:1;font-weight:900;letter-spacing:-1.5px;color:var(--text);font-variant-numeric:tabular-nums}
+  .big-score small{margin-left:2px;font-size:14px;font-weight:700;letter-spacing:0;color:var(--muted)}
+  .review-score-stars{margin-top:5px;font-size:16px;letter-spacing:1.5px;color:var(--star)}
+  .review-summary .cnt{margin-top:4px;font-size:11.5px;color:var(--muted)}
+  .review-summary-txt{flex:1;min-width:0}
+  .review-summary-txt b{display:block;margin-bottom:3px;font-size:15px;font-weight:800;color:var(--text)}
+  .review-summary-txt span{display:block;font-size:12px;line-height:1.45;color:var(--muted)}
+  .review-list{
+    display:flex;flex-direction:column;gap:10px;max-height:340px;overflow-y:auto;margin-bottom:16px;
+    padding:2px 4px 2px 0;scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+  }
+  .review-list::-webkit-scrollbar{width:6px}
+  .review-list::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+  .review{margin:0;padding:12px 14px;border-radius:15px;border:1px solid var(--line);background:var(--panel2);transition:border-color .15s}
+  .review:hover{border-color:rgba(var(--accent-rgb),.50)}
+  .review .rv-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+  .review .rv-av{
+    width:32px;height:32px;flex:0 0 32px;border-radius:50%;display:grid;place-items:center;
+    font-size:12px;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#081410;
+  }
+  .review .rv-author.rv-link{max-width:62%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;font-weight:800;color:var(--text)}
+  .review .rv-author.rv-link:hover{color:var(--accent2);text-decoration:none}
+  .review .rv-rating{display:flex;align-items:center;gap:6px;margin-left:auto;flex:0 0 auto}
+  .review .rv-stars{display:inline-flex;align-items:center;padding:3px 7px;border-radius:99px;border:1px solid rgba(255,200,87,.25);background:rgba(255,200,87,.10);color:var(--star);font-size:11.5px;letter-spacing:.5px}
+  .review .rv-date{font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .review .rv-text{font-size:13.5px;line-height:1.55;color:var(--text);opacity:.92;white-space:pre-wrap;overflow-wrap:anywhere}
+  .review-form{
+    margin-top:4px;padding:16px;border-radius:18px;border:1px solid var(--line);
+    background:linear-gradient(160deg,var(--panel2),var(--panel));
+  }
+  .rf-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .rf-ico{
+    width:36px;height:36px;flex:0 0 36px;border-radius:11px;display:grid;place-items:center;
+    background:rgba(var(--accent-rgb),.16);border:1px solid rgba(var(--accent-rgb),.32);
+  }
+  .rf-ico img,.rf-ico svg{width:18px;height:18px;display:block;object-fit:contain}
+  .rf-title{margin:0 0 2px;font-size:14.5px;font-weight:900;color:var(--text)}
+  .rf-hint{margin:0;font-size:11.5px;line-height:1.35;color:var(--muted)}
+  .star-input{display:flex;gap:7px;margin-bottom:11px}
+  .star-input .star-btn{
+    width:42px;height:42px;display:grid;place-items:center;padding:0;border-radius:12px;
+    border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer;font-size:18px;line-height:1;
+    transition:transform .15s,border-color .15s,background .15s,color .15s,box-shadow .15s;
+  }
+  .star-input .star-btn:hover{border-color:rgba(var(--accent-rgb),.65);color:var(--star);transform:translateY(-2px)}
+  .star-input .star-btn.on{
+    border-color:rgba(255,200,87,.65);background:rgba(255,200,87,.14);color:var(--star);
+    box-shadow:0 5px 14px rgba(255,200,87,.12);
+  }
+  .star-input .star-btn svg,.star-input .star-btn img{width:20px;height:20px;display:block}
+  .rf-field{margin-bottom:12px}
+  .review-textarea{
+    width:100%;min-height:92px;padding:11px 13px;border-radius:13px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);font-family:inherit;font-size:13.5px;line-height:1.5;
+    outline:none;resize:vertical;transition:border-color .15s,box-shadow .15s;
+  }
+  .review-textarea::placeholder{color:var(--muted);opacity:.72}
+  .review-textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.16)}
+  .review-submit{
+    width:100%;min-height:46px;border-radius:13px;border:none;cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),#3aa0ff);color:#fff;font-family:inherit;
+    font-size:14px;font-weight:900;letter-spacing:.01em;box-shadow:0 10px 24px rgba(var(--accent-rgb),.24);
+    transition:transform .15s,filter .15s,box-shadow .15s;
+  }
+  .review-submit:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 13px 28px rgba(var(--accent-rgb),.32)}
+  .review-submit:disabled{opacity:.55;cursor:wait;transform:none;box-shadow:none}
+  #reviewModal .login-note,.rv-note{
+    padding:13px 14px;border-radius:14px;border:1px dashed var(--line);background:var(--panel2);
+    color:var(--muted);font-size:12.5px;line-height:1.5;text-align:center;margin-top:2px;
+  }
+  #reviewModal .login-note button{color:var(--accent2);font-weight:800;cursor:pointer}
+  #reviewModal .empty{padding:22px 12px;border-radius:14px;border:1px dashed var(--line);background:var(--panel2);font-size:12.5px}
+  @media (max-width:640px){
+    .rv-wrap{padding:14px 0 44px}
+    .rv-head-block{padding:17px 16px;border-radius:20px;margin-bottom:14px}
+    .rv-title{font-size:25px}
+    .rv-sub{font-size:12.5px}
+    .rv-stats{grid-template-columns:1fr}
+    .rv-stat{padding:15px;border-radius:18px;gap:16px}
+    .rv-score{font-size:42px}
+    .rv-score-wrap{min-width:96px}
+    .rv-stat-info{padding:13px 14px}
+    .rv-ask{padding:11px 12px;font-size:12px}
+    .rv-item{padding:13px;border-radius:16px}
+    .rv-item .nm.rv-link{max-width:55%}
+    #reviewModal .modal-head{padding:15px 16px 13px}
+    #reviewModal .modal-body{padding:14px 16px 18px}
+    .review-summary{padding:12px 13px;gap:12px;border-radius:16px}
+    .big-score{font-size:38px}
+    .review-summary-txt b{font-size:13.5px}
+    .review-summary-txt span{font-size:11.5px}
+    .review-form{padding:13px}
+    .star-input{gap:6px}
+    .star-input .star-btn{width:38px;height:38px;border-radius:11px;font-size:16px}
+    .review-list{max-height:280px}
+  }
 </style>
 </head>
 <body>
@@ -2896,7 +3103,11 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   <div class="page-view" id="reviewsView">
     <div class="rv-wrap">
       <button class="prof-back" id="reviewsBack"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> В каталог</button>
-      <h1 class="rv-title">Отзывы о DematrixShop</h1>
+      <div class="rv-head-block">
+        <span class="rv-kicker">Мнения покупателей</span>
+        <h1 class="rv-title">Отзывы о DematrixShop</h1>
+        <p class="rv-sub">Реальные оценки после заказов — помогите нам стать лучше.</p>
+      </div>
       <div class="rv-stats" id="rvStats"></div>
       <div class="rv-ask"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:7px"><path d="M4 5h16a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-8l-4.5 3.5V16H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><circle cx="8.5" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10.5" r="1" fill="currentColor" stroke="none"/></svg>Расскажите, как прошёл ваш заказ — мы читаем каждый отзыв и заботимся о том, чтобы ваша следующая покупка была лучше предыдущей.</div>
       <div id="rvList"></div>
@@ -5633,29 +5844,45 @@ addP("cr","80 гемов",96,199,"gem");
     var cnt = all.length;
     var sum = all.reduce(function(s,x){ return s + x.stars; }, 0);
     var a = cnt ? sum / cnt : 0;
+    var dist = [0,0,0,0,0];
+    all.forEach(function(r){
+      var s = Math.max(1, Math.min(5, Math.round(Number(r.stars) || 0)));
+      dist[s - 1]++;
+    });
     var st = document.getElementById("rvStats");
     if(st){
+      var bars = [5,4,3,2,1].map(function(n){
+        var pct = cnt ? Math.round(dist[n - 1] / cnt * 100) : 0;
+        return '<div class="rv-bar-row"><span>' + n + '</span><div class="rv-bar"><i style="width:' + pct + '%"></i></div><b>' + dist[n - 1] + '</b></div>';
+      }).join("");
       st.innerHTML =
-        '<div class="rv-stat"><img class="rv-logo" src="' + RV_LOGO + '" alt=""><div><div class="big">' +
-          (cnt ? a.toFixed(1).replace(".", ",") : "—") + ' на сайте</div><div class="sm">' +
-          (cnt ? cnt + " " + plural(cnt, "отзыв", "отзыва", "отзывов") : "Пока нет отзывов") + '</div></div></div>' +
-        '<div class="rv-stat"><img class="rv-logo" src="' + RV_LOGO + '" alt=""><div><div class="big">' +
-          (cnt ? stars(Math.round(a)) : stars(0)) + '</div><div class="sm">Средняя оценка</div></div></div>';
+        '<div class="rv-stat rv-stat-rating">'+
+          '<div class="rv-score-wrap">'+
+            '<div class="rv-score-line"><span class="rv-score">' + (cnt ? a.toFixed(1).replace(".", ",") : "—") + '</span>' + (cnt ? '<span class="rv-score-max">/ 5</span>' : '') + '</div>'+
+            '<div class="rv-score-stars">' + (cnt ? stars(Math.round(a)) : stars(0)) + '</div>'+
+            '<div class="rv-score-cnt">' + (cnt ? cnt + " " + plural(cnt, "отзыв", "отзыва", "отзывов") : "Пока нет отзывов") + '</div>'+
+          '</div>'+
+          '<div class="rv-bars">' + bars + '</div>'+
+        '</div>'+
+        '<div class="rv-stat rv-stat-info">'+
+          '<span class="rv-info-ico">' + icon("chat") + '</span>'+
+          '<div><div class="rv-info-t">Честные отзывы покупателей</div><div class="rv-info-s">Оценки и мнения после реальных заказов</div></div>'+
+        '</div>';
     }
     var box = document.getElementById("rvList");
     if(!box) return;
     if(!cnt){
-      box.innerHTML = '<div class="rv-ask">Пока нет отзывов — они появятся после первых заказов.</div>';
+      box.innerHTML = '<div class="rv-empty"><div class="rv-empty-ico">' + icon("sparkle") + '</div><b>Пока нет отзывов</b><span>Они появятся после первых заказов — станьте первым!</span></div>';
       return;
     }
     box.innerHTML = all.sort(function(x,y){ return y.ts - x.ts; }).map(function(r){
       var initial = (r.author || "U").trim().charAt(0).toUpperCase();
-      return '<div class="rv-item"><div class="hd"><span class="av">' + esc(initial) + '</span>' +
+      return '<article class="rv-item"><div class="hd"><span class="av">' + esc(initial) + '</span>' +
         buyerLinkHtml(r.uid, r.author || "Покупатель", "nm rv-link") +
-        (r.ts ? '<span class="tm">' + fmtDate(r.ts) + '</span>' : '') + '</div>' +
-        '<div style="margin-bottom:6px">' + stars(r.stars) + '</div>' +
+        '<div class="rv-right"><span class="rv-stars-badge">' + stars(r.stars) + '</span>' +
+        (r.ts ? '<span class="tm">' + fmtDate(r.ts) + '</span>' : '') + '</div></div>' +
         '<div class="tx">' + esc(r.text || "") + '</div>' +
-        '<div class="pd">' + esc(r.product) + '</div></div>';
+        '<div class="pd">' + esc(r.product) + '</div></article>';
     }).join("");
     bindBuyerLinks(box);
   }
@@ -5682,36 +5909,43 @@ addP("cr","80 гемов",96,199,"gem");
     var a = avg(rv);
     var body = document.getElementById("reviewBody");
     var h = '<div class="review-summary">'+
-      '<div><div class="big-score">'+(rv.length?a.toFixed(1).replace(".",","):"—")+'<small>/5</small></div></div>'+
-      '<div><div class="stars">'+(rv.length?stars(Math.round(a)):stars(0))+'</div>'+
-      '<div class="cnt">'+(rv.length? rv.length + " " + plural(rv.length,"отзыв","отзыва","отзывов") : "Пока нет отзывов")+'</div></div></div>';
+      '<div class="review-score-box">'+
+        '<div class="big-score">'+(rv.length?a.toFixed(1).replace(".",","):"—")+'<small>/5</small></div>'+
+        '<div class="review-score-stars">'+(rv.length?stars(Math.round(a)):stars(0))+'</div>'+
+        '<div class="cnt">'+(rv.length? rv.length + " " + plural(rv.length,"отзыв","отзыва","отзывов") : "Пока нет отзывов")+'</div>'+
+      '</div>'+
+      '<div class="review-summary-txt">'+
+        '<b>'+(rv.length ? 'Оценка покупателей' : 'Станьте первым')+'</b>'+
+        '<span>'+(rv.length ? 'Средний балл по отзывам на этот товар' : 'Расскажите, как вам товар — это поможет другим покупателям')+'</span>'+
+      '</div>'+
+    '</div>';
 
     h += '<div class="review-list">';
-    if(!rv.length) h += '<div class="empty">Будьте первым, кто оставит отзыв.</div>';
+    if(!rv.length) h += '<div class="rv-empty rv-empty-sm"><div class="rv-empty-ico">' + icon("chat") + '</div><b>Отзывов пока нет</b><span>Будьте первым, кто оставит отзыв.</span></div>';
     else h += rv.slice().sort(function(a,b){ return (Number(b.ts)||0) - (Number(a.ts)||0); }).map(function(r){
       var dt = r.ts ? fmtDate(r.ts) : "";
-      return '<div class="review"><div class="rv-head">' + buyerLinkHtml(r.uid, r.author || "Покупатель", "rv-author rv-link") +
+      var initial = (r.author || "Покупатель").trim().charAt(0).toUpperCase();
+      return '<article class="review"><div class="rv-head"><span class="rv-av">' + esc(initial) + '</span>' + buyerLinkHtml(r.uid, r.author || "Покупатель", "rv-author rv-link") +
         '<span class="rv-rating"><span class="rv-stars">'+stars(r.stars)+'</span>'+(dt ? '<span class="rv-date">'+esc(dt)+'</span>' : '')+'</span></div>'+
-        '<div class="rv-text">'+esc(r.text)+'</div></div>';
+        '<div class="rv-text">'+esc(r.text)+'</div></article>';
     }).join("");
     h += '</div>';
 
     if(canReview(reviewTarget)){
       h += '<div class="review-form">'+
-        '<div class="rf-title">Ваш отзыв</div>'+
+        '<div class="rf-head"><span class="rf-ico">' + icon("sparkle") + '</span><div><div class="rf-title">Ваш отзыв</div><div class="rf-hint" id="starHint">Нажмите на звезду, чтобы поставить оценку</div></div></div>'+
         '<div class="star-input" id="starInput" role="radiogroup" aria-label="Оценка">'+
           [1,2,3,4,5].map(function(n){ return '<button type="button" class="star-btn" data-star="'+n+'" aria-label="'+n+' из 5">'+STAR_OFF+'</button>'; }).join("")+
         '</div>'+
-        '<div class="rf-hint" id="starHint">Нажмите на звезду, чтобы поставить оценку</div>'+
-        '<div class="field"><textarea id="reviewText" rows="3" placeholder="Расскажите о товаре…" style="width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 14px;font-size:14px;outline:none;resize:vertical;font-family:inherit"></textarea><div class="err" id="reviewErr"></div></div>'+
-        '<button class="primary-btn" id="reviewSubmit">Отправить отзыв</button>'+
+        '<div class="field rf-field"><textarea id="reviewText" class="review-textarea" rows="3" placeholder="Расскажите о товаре…"></textarea><div class="err" id="reviewErr"></div></div>'+
+        '<button class="primary-btn review-submit" id="reviewSubmit">Отправить отзыв</button>'+
       '</div>';
     } else if(userReviewFor(reviewTarget)){
-      h += '<div class="login-note">Вы уже оставили отзыв на этот товар. Повторно оставить отзыв нельзя.</div>';
+      h += '<div class="login-note rv-note">Вы уже оставили отзыв на этот товар. Повторно оставить отзыв нельзя.</div>';
     } else if(state.user){
-      h += '<div class="login-note">Оставить отзыв можно после оплаты этого товара.</div>';
+      h += '<div class="login-note rv-note">Оставить отзыв можно после оплаты этого товара.</div>';
     } else {
-      h += '<div class="login-note">Чтобы оставить отзыв, <button class="switch-line" style="background:none;border:none;color:var(--accent2);font-weight:600;cursor:pointer;font-size:13px" id="revLogin">войдите</button> и оплатите товар.</div>';
+      h += '<div class="login-note rv-note">Чтобы оставить отзыв, <button class="switch-line" style="background:none;border:none;color:var(--accent2);font-weight:800;cursor:pointer;font-size:12.5px;font-family:inherit;padding:0" id="revLogin">войдите</button> и оплатите товар.</div>';
     }
     body.innerHTML = h;
     bindBuyerLinks(body);
