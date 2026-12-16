@@ -1938,6 +1938,41 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
     .task-ring{width:72px;height:72px;flex-basis:72px}
     .sup-btns{justify-content:flex-start}
   }
+  /* ---- улучшенная карточка поддержки ---- */
+  .sup-panel{position:relative;overflow:hidden;padding:22px;border-radius:18px;border:1px solid rgba(var(--accent-rgb),.25);background:radial-gradient(110% 140% at 100% 0%,rgba(var(--accent-rgb),.18),transparent 55%),var(--panel);box-shadow:0 12px 32px rgba(0,0,0,.16)}
+  .sup-panel::after{content:"";position:absolute;right:-60px;top:-80px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(var(--accent-rgb),.16),transparent 70%);pointer-events:none}
+  .sup-top{position:relative;z-index:1;display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+  .sup-top .sup-hero-ico{width:46px;height:46px;flex:0 0 46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),#5b7cfa);box-shadow:0 8px 20px rgba(var(--accent-rgb),.28)}
+  .sup-top .sup-hero-ico img{width:24px;height:24px;display:block}
+  .sup-title-wrap{flex:1;min-width:210px}
+  .sup-eyebrow{display:block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .sup-title{display:block;font-size:18px;line-height:1.25;font-weight:800;margin-bottom:4px}
+  .sup-desc{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+  .sup-top .sup-status-pill{margin-left:auto;flex:0 0 auto;padding:6px 11px;font-size:11px}
+  .sup-schedule{position:relative;z-index:1;margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}
+  .sup-schedule-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .sup-schedule-head small{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .sup-note{font-size:11px;color:var(--accent2);font-weight:700}
+  .sup-shifts{display:flex;gap:8px;flex-wrap:wrap}
+  .sup-shift{display:inline-flex;align-items:center;justify-content:center;padding:7px 12px;border-radius:10px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.24);color:var(--text);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sup-breaks{margin-top:9px;font-size:11.5px;color:var(--muted)}
+  .sup-actions{position:relative;z-index:1;display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+  .sup-actions .sup-btn{flex:1 1 160px;justify-content:center;min-height:42px;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:800;display:inline-flex;align-items:center;gap:8px;transition:transform .18s ease,filter .18s ease,border-color .18s ease}
+  .sup-actions .sup-btn:hover{transform:translateY(-1px)}
+  .sup-actions .sup-btn.chat{background:linear-gradient(135deg,var(--accent),#6f5be8);box-shadow:0 6px 16px rgba(var(--accent-rgb),.25)}
+  .sup-actions .sup-btn.tg{background:rgba(42,171,238,.13);border:1px solid rgba(42,171,238,.34);color:#62c7ff}
+  .sup-actions .sup-btn.tg:hover{background:rgba(42,171,238,.20)}
+  .sup-actions .sup-btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--text);flex:0 1 auto}
+  .sup-actions .sup-btn.ghost:hover{border-color:rgba(var(--accent-rgb),.5)}
+  .sup-actions .sup-btn img{width:17px;height:17px;display:block}
+  body.theme-light .sup-panel{background:radial-gradient(110% 140% at 100% 0%,rgba(var(--accent-rgb),.10),transparent 55%),var(--panel);border-color:rgba(var(--accent-rgb),.22)}
+  body.theme-light .sup-actions .sup-btn.tg{color:#1683c4;background:#eef8ff}
+  @media (max-width:560px){
+    .sup-panel{padding:16px}
+    .sup-top .sup-status-pill{margin-left:0}
+    .sup-actions .sup-btn{flex:1 1 100%}
+    .sup-shift{font-size:12px;padding:6px 10px}
+  }
 </style>
 </head>
 <body>
@@ -9230,7 +9265,8 @@ function renderProfOrders(purchased){
 
   function renderProfSupport(){
     var mode = supMode();
-    var stLabel = mode === "online" ? "Онлайн" : (mode === "break" ? "Перерыв" : "Закрыто");
+    var stLabel = mode === "online" ? "Онлайн" : (mode === "break" ? "На перерыве" : "Закрыто");
+    var stNote = mode === "online" ? "Отвечаем в чате" : (mode === "break" ? "Скоро вернёмся" : "Откроемся в 09:00 МСК");
     var faq = faqOf("orders").slice(0, 4);
     var faqHtml = faq.map(function(q, i){
       var k = "faq" + i;
@@ -9240,21 +9276,25 @@ function renderProfOrders(purchased){
         '<div class="sup-faq-ans">' + esc(q[1]) + '</div></div>';
     }).join("");
     var tgSvg = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M21.9 4.1 2.6 11.6c-1.2.5-1.2 1.2-.2 1.5l4.9 1.5 1.9 5.8c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.5-2.4 4.9 3.6c.9.5 1.5.2 1.7-.8l3.2-15.1c.3-1.3-.5-1.9-1.4-1.9z"/></svg>';
-    var h = '<div class="prof-card"><div class="sup-hero">' +
-        '<span class="sup-hero-ico">' + icon("chat") + '</span>' +
-        '<div class="sup-hero-main"><span class="ptab-kicker" style="color:var(--muted)">Поддержка DematrixShop</span><b>Поможем с заказом, оплатой и зачислением</b><p>Напишите в чат или в Telegram — ответим и поможем решить вопрос.</p>' +
-          '<div class="sup-meta-grid">' +
-            '<div class="sup-meta"><small>Статус</small><span class="sup-status-pill ' + mode + '">' + stLabel + '</span></div>' +
-            '<div class="sup-meta"><small>График по МСК</small><b>09:00–13:00 · 14:00–19:00 · 20:00–23:00</b></div>' +
-            '<div class="sup-meta"><small>Перерывы</small><b>13:00–14:00 · 19:00–20:00</b></div>' +
-          '</div>' +
-          '<div class="sup-btns" style="justify-content:flex-start;margin-top:14px">' +
-            '<button type="button" class="sup-btn chat" data-sup="chat">' + icon("chat") + ' Открыть чат</button>' +
-            '<button type="button" class="sup-btn tg" data-sup="tg">' + tgSvg + ' В Telegram</button>' +
-            '<button type="button" class="ptab-btn ghost" data-sup="gotofaq" style="color:var(--text);background:var(--panel2);border-color:var(--line)">Частые вопросы</button>' +
-          '</div>' +
+    var h = '<div class="prof-card sup-panel">' +
+        '<div class="sup-top">' +
+          '<span class="sup-hero-ico">' + icon("chat") + '</span>' +
+          '<div class="sup-title-wrap"><span class="sup-eyebrow">Поддержка DematrixShop</span>' +
+            '<b class="sup-title">Поможем с заказом, оплатой и зачислением</b>' +
+            '<p class="sup-desc">Напишите в чат или Telegram — разберёмся вместе.</p></div>' +
+          '<span class="sup-status-pill ' + mode + '">' + stLabel + '</span>' +
         '</div>' +
-      '</div></div>' +
+        '<div class="sup-schedule">' +
+          '<div class="sup-schedule-head"><small>График работы по МСК</small><span class="sup-note">' + stNote + '</span></div>' +
+          '<div class="sup-shifts"><span class="sup-shift">09:00–13:00</span><span class="sup-shift">14:00–19:00</span><span class="sup-shift">20:00–23:00</span></div>' +
+          '<div class="sup-breaks">Перерывы: 13:00–14:00 и 19:00–20:00</div>' +
+        '</div>' +
+        '<div class="sup-actions">' +
+          '<button type="button" class="sup-btn chat" data-sup="chat">' + icon("chat") + '<span>Открыть чат</span></button>' +
+          '<button type="button" class="sup-btn tg" data-sup="tg">' + tgSvg + '<span>Telegram</span></button>' +
+          '<button type="button" class="sup-btn ghost" data-sup="gotofaq">Частые вопросы</button>' +
+        '</div>' +
+      '</div>' +
       (chatOpen ? '<div class="prof-card" id="supChatCard">' + renderChatBox() + '</div>' : '') +
       '<div class="prof-card sup-faq-card" id="supFaq"><div class="prof-sect-title">Частые вопросы</div><div class="sup-faq-list">' + faqHtml + '</div></div>';
     return h;
