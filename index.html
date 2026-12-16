@@ -2000,6 +2000,221 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   .adm-refresh svg{width:18px;height:18px;display:block}
   .adm-save svg{width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:5px}
   .adm-login .set-ico svg{width:22px;height:22px;display:block;color:var(--accent2)}
+
+  /* ---------- новое окно оплаты ---------- */
+  body{background-attachment:fixed}
+  header{background:rgba(15,18,32,.97);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .promo-track{will-change:transform;transform:translateZ(0)}
+  @media (prefers-reduced-motion:reduce){
+    .promo-track,.logo .mark img,.prof-banner,.prof-frame-img,.avatar-anim{animation:none!important}
+  }
+  #payModal{padding:14px;overscroll-behavior:contain}
+  #payModal .pay-shell{
+    width:min(590px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;
+    border-radius:26px;border:1px solid rgba(var(--accent-rgb),.30);
+    background:radial-gradient(460px 200px at 100% 0%,rgba(var(--accent-rgb),.20),transparent 72%),
+      radial-gradient(320px 180px at 0% 100%,rgba(0,210,168,.10),transparent 70%),var(--panel);
+    box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03) inset;
+    transform:translateY(14px) scale(.985);transition:transform .22s cubic-bezier(.2,.8,.2,1);
+  }
+  .modal-backdrop.open #payModal .pay-shell{transform:translateY(0) scale(1)}
+  #payModal .pay-topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:18px 20px 16px;border-bottom:1px solid var(--line);flex:0 0 auto;
+  }
+  .pay-top-brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .pay-top-ico{
+    width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:grid;place-items:center;
+    background:linear-gradient(135deg,rgba(var(--accent-rgb),.32),rgba(0,210,168,.18));
+    border:1px solid rgba(var(--accent-rgb),.45);color:var(--text);
+  }
+  .pay-top-ico svg{width:22px;height:22px;display:block}
+  #payModal .pay-topbar h2{margin:0;font-size:18px;line-height:1.2;letter-spacing:-.2px}
+  .pay-top-sub{display:block;margin-top:3px;font-size:11.5px;color:var(--muted);letter-spacing:.02em}
+  #payModal .pay-close{
+    width:36px;height:36px;flex:0 0 36px;border-radius:11px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--muted);font-size:22px;line-height:1;cursor:pointer;
+    display:grid;place-items:center;transition:background .15s,color .15s,border-color .15s;
+  }
+  #payModal .pay-close:hover{background:rgba(255,92,108,.12);border-color:rgba(255,92,108,.45);color:var(--danger)}
+  #payModal .pay-body{padding:18px 20px 20px;overflow-y:auto;overscroll-behavior:contain}
+  .pay-hero{
+    position:relative;overflow:hidden;border-radius:18px;padding:16px 18px 15px;margin-bottom:12px;
+    background:linear-gradient(135deg,rgba(var(--accent-rgb),.22),rgba(0,210,168,.10) 60%,rgba(var(--accent-rgb),.10));
+    border:1px solid rgba(var(--accent-rgb),.30);
+  }
+  .pay-hero:before{content:"";position:absolute;right:-36px;top:-50px;width:170px;height:170px;border-radius:50%;
+    background:radial-gradient(circle,rgba(var(--accent-rgb),.30),transparent 68%);pointer-events:none}
+  .pay-hero-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .pay-hero-kicker{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .pay-secure{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--accent2);white-space:nowrap}
+  .pay-secure svg{width:13px;height:13px;display:block}
+  .pay-hero-sum{position:relative;font-size:34px;font-weight:900;line-height:1.05;letter-spacing:-1px;color:var(--text);font-variant-numeric:tabular-nums}
+  .pay-hero-sub{position:relative;margin-top:7px;font-size:12.5px;color:var(--muted);line-height:1.35;overflow-wrap:anywhere}
+  .pay-summary{border-radius:16px;border:1px solid var(--line);background:var(--panel2);padding:4px 14px;margin-bottom:14px}
+  .pay-summary .line{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;padding:9px 0;margin:0;color:var(--muted);border-bottom:1px solid var(--line)}
+  .pay-summary .line:last-child{border-bottom:none}
+  .pay-summary .line span:last-child{color:var(--text);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+  .pay-summary .line.total{color:var(--text);font-weight:800;font-size:14.5px;padding-top:11px}
+  .pay-summary .line.total span:last-child{color:var(--accent2);font-size:17px;font-weight:900}
+  .pay-sec-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .pay-sec-title i{font-style:normal;font-weight:600;letter-spacing:0;text-transform:none;font-size:11.5px;color:var(--muted)}
+  .pay-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+  .pay-option{
+    position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;min-width:0;
+    background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:11px 11px 10px;cursor:pointer;
+    color:var(--text);font-family:inherit;transition:border-color .16s,background .16s,box-shadow .16s,transform .16s;
+  }
+  .pay-option:hover{border-color:rgba(var(--accent-rgb),.65);transform:translateY(-1px)}
+  .pay-option.selected{border-color:var(--accent2);background:linear-gradient(160deg,rgba(0,210,168,.13),rgba(var(--accent-rgb),.08));box-shadow:0 0 0 2px rgba(0,210,168,.12),0 8px 22px rgba(0,0,0,.16)}
+  .pay-option.is-off{opacity:.55;cursor:default;pointer-events:none;filter:grayscale(.5)}
+  .pay-option .pay-method-top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px}
+  .pay-option .pi{font-size:0;display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border-radius:10px;overflow:hidden;background:var(--panel);border:1px solid var(--line)}
+  .pi-img{width:100%;height:100%;border-radius:9px;object-fit:contain;display:block}
+  .pay-option .pt{display:flex;flex-direction:column;gap:2px;min-width:0;width:100%}
+  .pay-option .pt b{display:block;font-size:13px;line-height:1.25;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pay-option .pt small{display:block;color:var(--muted);font-size:10.5px;line-height:1.3;white-space:normal}
+  .pay-option .radio{
+    width:18px;height:18px;flex:0 0 18px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;
+  }
+  .pay-option.selected .radio{border-color:var(--accent2);background:var(--accent2);box-shadow:0 0 0 3px rgba(0,210,168,.15)}
+  .pay-option.selected .radio:after{content:"";width:7px;height:4px;border-left:2px solid #06251c;border-bottom:2px solid #06251c;transform:rotate(-45deg) translateY(-1px)}
+  .pay-option .pay-mini-badge{font-size:9.5px;font-weight:800;letter-spacing:.03em;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:2px 6px;white-space:nowrap}
+  .pay-option.selected .pay-mini-badge{color:var(--accent2);border-color:rgba(0,210,168,.35);background:rgba(0,210,168,.08)}
+  .pay-fields{margin-bottom:14px}
+  #payModal .sbp-box{
+    display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);
+    border-radius:18px;padding:14px;
+  }
+  .sbp-qr-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 148px}
+  .sbp-qr{
+    position:relative;width:148px;height:148px;flex-shrink:0;background:#fff;border-radius:16px;padding:9px;
+    display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 10px 24px rgba(0,0,0,.22);
+  }
+  .sbp-qr:before,.sbp-qr:after{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--accent2);z-index:2;pointer-events:none}
+  .sbp-qr:before{left:5px;top:5px;border-right:none;border-bottom:none;border-radius:7px 0 0 0}
+  .sbp-qr:after{right:5px;bottom:5px;border-left:none;border-top:none;border-radius:0 0 7px 0}
+  .sbp-qr svg,.sbp-qr img{width:100%;height:100%;display:block;object-fit:contain;border-radius:9px}
+  .sbp-qr-cap{font-size:10px;color:var(--muted);text-align:center;line-height:1.3}
+  .sbp-info{flex:1;min-width:190px}
+  .sbp-title{font-weight:800;font-size:14px;line-height:1.3;margin-bottom:3px}
+  .sbp-sub{color:var(--muted);font-size:12px;line-height:1.35;margin-bottom:9px}
+  .sbp-req{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;padding:7px 0;border-top:1px solid var(--line)}
+  .sbp-req span{color:var(--muted);white-space:nowrap}
+  .sbp-req b{color:var(--text);font-weight:700;text-align:right;overflow-wrap:anywhere}
+  .sbp-req-sum b{color:var(--accent2);font-size:15px;font-weight:900}
+  .copy-btn{
+    display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 7px;border-radius:7px;
+    border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:10px;font-weight:700;
+    cursor:pointer;vertical-align:1px;font-family:inherit;transition:.15s;
+  }
+  .copy-btn:hover{border-color:var(--accent);color:var(--text)}
+  .copy-btn.copied{border-color:var(--accent2);color:var(--accent2)}
+  #payModal .hint-box{
+    display:flex;gap:9px;align-items:flex-start;background:rgba(var(--accent-rgb),.08);
+    border:1px solid rgba(var(--accent-rgb),.22);border-radius:13px;padding:10px 12px;
+    font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:10px;
+  }
+  #payModal .hint-box svg{width:16px;height:16px;flex:0 0 16px;margin-top:1px;color:var(--accent2)}
+  #payModal .pay-submit{
+    width:100%;min-height:48px;border-radius:14px;border:none;cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#06140f;
+    font-size:14.5px;font-weight:900;letter-spacing:.01em;
+    box-shadow:0 10px 26px rgba(var(--accent-rgb),.28);transition:transform .15s,filter .15s,box-shadow .15s;
+  }
+  #payModal .pay-submit:hover{transform:translateY(-1px);filter:brightness(1.06);box-shadow:0 13px 30px rgba(var(--accent-rgb),.36)}
+  #payModal .pay-submit:active{transform:translateY(0)}
+  #payModal .pay-submit:disabled{opacity:.6;cursor:wait;transform:none}
+  .pay-trust{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:10.5px}
+  .pay-trust span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .pay-trust svg{width:12px;height:12px;display:block;color:var(--accent2)}
+  /* экраны ожидания / успеха / отмены */
+  .qr-wait{text-align:left;padding:0}
+  .qr-hero{text-align:center;border-radius:18px;padding:20px 16px 16px;margin-bottom:12px;position:relative;overflow:hidden;
+    background:radial-gradient(280px 160px at 50% 0%,rgba(var(--accent-rgb),.24),transparent 72%),var(--panel2);
+    border:1px solid var(--line);}
+  .qr-hero-pulse{position:relative;width:64px;height:64px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;
+    background:linear-gradient(145deg,rgba(var(--accent-rgb),.40),rgba(0,210,168,.24));border:1px solid rgba(var(--accent-rgb),.45);color:#fff}
+  .qr-hero-pulse svg{width:28px;height:28px;display:block;position:relative;z-index:2}
+  .qr-pulse-ring{position:absolute;inset:-1px;border-radius:50%;border:2px solid rgba(0,210,168,.45);animation:qrPulseRing 2s ease-out infinite}
+  @keyframes qrPulseRing{0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.35);opacity:0}}
+  .qr-state-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:10.5px;font-weight:800;letter-spacing:.03em;color:var(--accent2);background:rgba(0,210,168,.10);border:1px solid rgba(0,210,168,.28);margin-bottom:7px}
+  .qr-state-pill:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+  .qr-state-pill.paid{color:var(--accent2)}
+  .qr-state-pill.work{color:var(--star);background:rgba(255,200,87,.10);border-color:rgba(255,200,87,.28)}
+  .qr-state-pill.done{color:var(--accent2);background:rgba(0,210,168,.14)}
+  .qr-state-pill.cancel{color:var(--danger);background:rgba(255,92,108,.10);border-color:rgba(255,92,108,.28)}
+  .qr-hero h3{margin:2px 0 4px;font-size:19px;letter-spacing:-.2px}
+  .qr-hero .qr-wait-sub{color:var(--muted);font-size:13px;margin:0 auto 10px;max-width:330px;line-height:1.4}
+  .qr-amount{font-size:30px;font-weight:900;letter-spacing:-.8px;line-height:1.1;color:var(--text);font-variant-numeric:tabular-nums}
+  .qr-receipt{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:2px 14px;margin-bottom:13px}
+  .qr-receipt-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .qr-receipt-row:last-child{border-bottom:none}
+  .qr-receipt-row span{color:var(--muted)}
+  .qr-receipt-row b{color:var(--text);font-weight:700;font-family:ui-monospace,Consolas,monospace;font-size:12px;overflow-wrap:anywhere;text-align:right}
+  .qr-track{margin:4px 0 12px;text-align:left;position:relative;display:flex;flex-direction:column;gap:6px}
+  .qr-step{display:flex;gap:11px;align-items:flex-start;position:relative;padding:9px 11px;border-radius:12px;opacity:.46;transition:opacity .3s,background .3s;background:transparent}
+  .qr-step.on,.qr-step.cur{opacity:1}
+  .qr-step.cur{background:var(--panel2);border:1px solid var(--line)}
+  .qr-step-dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:var(--panel);flex:0 0 28px;position:relative;z-index:2;display:grid;place-items:center;transition:.3s cubic-bezier(.34,1.56,.64,1);color:var(--muted)}
+  .qr-step-dot svg{width:14px;height:14px;display:block}
+  .qr-step.on .qr-step-dot{background:var(--accent2);border-color:var(--accent2);color:#06251c}
+  .qr-step.cur .qr-step-dot{box-shadow:0 0 0 5px rgba(0,210,168,.14);animation:qrDotPop .45s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes qrDotPop{0%{transform:scale(.7)}65%{transform:scale(1.1)}100%{transform:scale(1)}}
+  .qr-step.cur[data-step="work"] .qr-step-dot{animation:qrSpinPulse 1.8s ease-in-out infinite}
+  @keyframes qrSpinPulse{0%,100%{box-shadow:0 0 0 4px rgba(0,210,168,.13)}50%{box-shadow:0 0 0 8px rgba(0,210,168,.04)}}
+  .qr-step-txt{flex:1;min-width:0}
+  .qr-step-txt b{display:block;font-size:13px;color:var(--muted);font-weight:800;line-height:1.3;transition:color .3s}
+  .qr-step.on .qr-step-txt b{color:var(--text)}
+  .qr-step.cur .qr-step-txt b{color:var(--accent2)}
+  .qr-step-txt small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+  .qr-track-note{font-size:12px;color:var(--muted);margin:0 0 4px;text-align:center;line-height:1.4}
+  #payModal .qr-track-note{display:none}
+  .qr-pay-btn{width:100%;background:linear-gradient(135deg,#ffb347,#ff7a2f);border:none;border-radius:13px;padding:13px;font-size:14px;font-weight:800;color:#241000;cursor:pointer;box-shadow:0 6px 18px rgba(255,122,47,.22)}
+  .qr-foot-note{text-align:center;font-size:11px;color:var(--muted);margin-top:11px;line-height:1.4}
+  .qr-done-ico{width:66px;height:66px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;
+    background:linear-gradient(145deg,#2ee6b0,#0fb88e);box-shadow:0 10px 28px rgba(0,210,168,.32);animation:qrDonePop .5s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes qrDonePop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+  .qr-success .qr-hero,.qr-cancelled .qr-hero{padding-top:18px}
+  .qr-cancel-ico{width:66px;height:66px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;
+    background:linear-gradient(145deg,#ff6b6b,#d92020);box-shadow:0 10px 28px rgba(255,92,108,.30);animation:qrDonePop .5s cubic-bezier(.34,1.56,.64,1)}
+  .qr-cancelled .qr-amount{text-decoration:line-through;color:var(--muted)}
+  .qr-step.flash .qr-step-dot{animation:qrFlash .8s ease-out}
+  @keyframes qrFlash{0%{box-shadow:0 0 0 0 rgba(0,210,168,.55)}70%{box-shadow:0 0 0 9px rgba(0,210,168,0)}100%{box-shadow:0 0 0 0 rgba(0,210,168,0)}}
+  .qr-step.cancel .qr-step-dot{background:var(--danger);border-color:var(--danger);color:#fff;box-shadow:0 0 0 5px rgba(255,92,108,.14)}
+  .qr-step.cancel .qr-step-txt b{color:var(--danger)}
+  .qr-wait .primary-btn,#payModal .primary-btn{width:100%;min-height:46px;border-radius:13px;font-size:14px;font-weight:800}
+  #payModal .ghost-btn{width:100%;min-height:42px;border-radius:12px;background:var(--panel2);color:var(--text);border:1px solid var(--line);box-shadow:none}
+  #payModal .ghost-btn:hover{border-color:var(--accent);transform:none;filter:none;box-shadow:none}
+  .qr-dots span{display:inline-block;animation:qrDot 1.4s infinite;opacity:.35}
+  .qr-dots span:nth-child(2){animation-delay:.2s}
+  .qr-dots span:nth-child(3){animation-delay:.4s}
+  @keyframes qrDot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+  .qr-pulse{animation:qrPulse 1.8s ease-in-out infinite}
+  @keyframes qrPulse{0%,100%{box-shadow:0 0 0 rgba(0,210,168,0)}50%{box-shadow:0 0 0 6px rgba(0,210,168,.12)}}
+  .qr-order-box{text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+  .qr-actions{margin-top:14px}
+  @media (max-width:560px){
+    #payModal .pay-shell{border-radius:22px;max-height:94vh}
+    #payModal .pay-topbar{padding:15px 16px 13px}
+    #payModal .pay-body{padding:14px 16px 16px}
+    .pay-options{grid-template-columns:1fr;gap:7px}
+    .pay-option{flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;gap:4px 10px}
+    .pay-option .pay-method-top{width:auto;flex:0 0 auto}
+    .pay-option .pt{width:auto;flex:1;min-width:100px}
+    .pay-option .pt small{white-space:nowrap}
+    .pay-option .radio{margin-left:auto}
+    .pay-option .pay-mini-badge{display:none}
+    .sbp-qr-wrap{flex:0 0 130px}
+    .sbp-qr{width:130px;height:130px}
+    .pay-hero-sum{font-size:31px}
+  }
+  @media (max-width:380px){
+    #payModal{padding:8px}
+    .sbp-qr-wrap{flex:1 1 100%;flex-direction:row;justify-content:center;gap:10px}
+    .sbp-qr{width:138px;height:138px}
+    .sbp-qr-cap{max-width:90px;text-align:left}
+  }
 </style>
 </head>
 <body>
@@ -2105,11 +2320,18 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   </div>
 </div>
 <div class="modal-backdrop" id="payModal" role="dialog" aria-modal="true" aria-labelledby="payTitle">
-  <div class="modal">
-    <div class="modal-head">
-      <h2 id="payTitle">Оплата заказа</h2>
+  <div class="modal pay-shell">
+    <div class="pay-topbar">
+      <div class="pay-top-brand">
+        <span class="pay-top-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.8 8.2-7 10-4.2-1.8-7-5.6-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></span>
+        <div>
+          <h2 id="payTitle">Оплата заказа</h2>
+          <span class="pay-top-sub">Защищённая оплата · DematrixShop</span>
+        </div>
+      </div>
+      <button type="button" class="close-btn pay-close" data-close-modal="payModal" aria-label="Закрыть">&times;</button>
     </div>
-    <div class="modal-body" id="payBody"></div>
+    <div class="modal-body pay-body" id="payBody"></div>
   </div>
 </div>
 
@@ -5131,6 +5353,8 @@ addP("cr","80 гемов",96,199,"gem");
 
   function renderPayment(){
     var body = document.getElementById("payBody");
+    if(!body) return;
+    var pm = document.getElementById("payModal"); if(pm) pm.classList.remove("locked");
     var isStyle = !!styleOrderSum();
     var isRb = !isStyle && !!robloxPaySum();
     var isSt = !isStyle && !isRb && !!steamPaySum();
@@ -5138,44 +5362,79 @@ addP("cr","80 гемов",96,199,"gem");
     var dirTotal = isDir ? (directSum() + commissionOf(directSum())) : 0;
     var sub = isStyle ? styleOrderSum() : (isRb ? robloxPaySum() : (isSt ? steamPaySum() : (isDir ? directSum() : cartSubtotal())));
     var total = isStyle ? styleOrderSum() : (isRb ? withPayFee(robloxPaySum()) : (isSt ? withPayFee(steamPaySum()) : (isDir ? dirTotal : cartTotal())));
-    var why = {"sbp":"Перевод по QR или номеру","tbank":"Оплата банковской картой","ozon":"Перевод на карту Озон Банка"};
+    var why = {"sbp":"QR или перевод по номеру","tbank":"Банковская карта","ozon":"Карта Озон Банка"};
     var bonus = {"sbp":0, "tbank":0, "ozon":0};
-    var h = '<div class="pay-summary">'+
-      (isStyle ? '<div class="line"><span>Стиль</span><span style="text-align:right;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc((state.styleOrder && state.styleOrder.label) || "") + '</span></div>' : '')+
-      (isDir ? '<div class="line"><span>Товар</span><span style="text-align:right;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(cartItemName(productById(state.directOrder.itemId))) + '</span></div>' : '')+
-      '<div class="line"><span>' + (isRb ? 'Robux' : (isSt ? 'Пополнение Steam' : (isDir ? 'Цена' : (isStyle ? 'Цена стиля' : 'Товаров')))) + '</span><span>' + (isRb ? state.robloxOrder.amount + ' R$' : (isSt ? money(steamPaySum()) : (isDir ? money(directSum()) : (isStyle ? money(styleOrderSum()) : cartQty())))) + '</span></div>'+
-      ((isSt || isDir || isRb) ? '<div class="line"><span>Комиссия платёжной системы</span><span>+'+money(commissionOf(sub))+'</span></div>' : '<div class="line"><span>Сумма</span><span>'+money(sub)+'</span></div>')+
-      (bonus[payMethod] ? '<div class="line"><span>Бонус способа оплаты</span><span>−'+money(-bonus[payMethod])+'</span></div>' : '')+
-      '<div class="line total"><span>' + ((isSt || isDir || isRb) ? 'Итог с комиссией' : 'К оплате') + '</span><span id="payTotal">'+money(total + (bonus[payMethod]||0))+'</span></div>'+
+    var totalNow = total + (bonus[payMethod] || 0);
+    var kicker = isStyle ? "Покупка стиля" : (isRb ? "Пополнение Roblox" : (isSt ? "Пополнение Steam" : "К оплате"));
+    var heroSub = "";
+    if(isStyle) heroSub = esc((state.styleOrder && state.styleOrder.label) || "Стиль профиля");
+    else if(isDir) heroSub = esc(cartItemName(productById(state.directOrder.itemId)));
+    else if(isRb) heroSub = "Robux · " + esc((state.robloxOrder && state.robloxOrder.amount) || 0) + " R$";
+    else if(isSt) heroSub = "Steam · " + esc((state.steamOrder && state.steamOrder.login) || "аккаунт");
+    else heroSub = "Товаров в заказе: " + cartQty();
+    var line = function(k, v, cls){
+      return '<div class="line' + (cls ? ' ' + cls : '') + '"><span>' + k + '</span><span>' + v + '</span></div>';
+    };
+    var h = '<div class="pay-hero">'+
+      '<div class="pay-hero-top"><span class="pay-hero-kicker">' + kicker + '</span>'+
+      '<span class="pay-secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Безопасная оплата</span></div>'+
+      '<div class="pay-hero-sum" id="payTotal">' + money(totalNow) + '</div>'+
+      '<div class="pay-hero-sub">' + heroSub + '</div>'+
     '</div>';
 
-    h += '<div class="pay-options" role="radiogroup" aria-label="Способ оплаты">'+
-      payOpt("tbank","<img class='pi-img' src='tbank-img.png' alt=''>","Т-Банк","Временно недоступно", true)+
-      payOpt("sbp","<img class='pi-img' src='sbp-img.png' alt=''>","СБП / перевод",why.sbp)+
-      payOpt("ozon","<img class='pi-img' src='ozon-img.jpg' alt='Озон Банк'>","Озон Банк","Скоро", true)+
-    '</div>';
+    var rows = '';
+    if(isStyle) rows += line("Стиль", '<span style="max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc((state.styleOrder && state.styleOrder.label) || "") + '</span>');
+    if(isDir) rows += line("Товар", '<span style="max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(cartItemName(productById(state.directOrder.itemId))) + '</span>');
+    rows += line(isRb ? 'Robux' : (isSt ? 'Пополнение Steam' : (isDir ? 'Цена' : (isStyle ? 'Цена стиля' : 'Товаров'))),
+      isRb ? state.robloxOrder.amount + ' R$' : (isSt ? money(steamPaySum()) : (isDir ? money(directSum()) : (isStyle ? money(styleOrderSum()) : cartQty()))));
+    rows += (isSt || isDir || isRb)
+      ? line('Комиссия платёжной системы', '+' + money(commissionOf(sub)))
+      : line('Сумма', money(sub));
+    if(bonus[payMethod]) rows += line('Бонус способа оплаты', '−' + money(-bonus[payMethod]));
+    h += '<div class="pay-summary">' + rows + '</div>';
+
+    h += '<div class="pay-sec-title"><span>Способ оплаты</span><i>Выберите удобный вариант</i></div>'+
+      '<div class="pay-options" role="radiogroup" aria-label="Способ оплаты">'+
+        payOpt("tbank","<img class='pi-img' src='tbank-img.png' alt=''>","Т-Банк","Временно недоступно", true, "Недоступно")+
+        payOpt("sbp","<img class='pi-img' src='sbp-img.png' alt=''>","СБП / перевод",why.sbp, false, "Активно")+
+        payOpt("ozon","<img class='pi-img' src='ozon-img.jpg' alt='Озон Банк'>","Озон Банк","Скоро", true, "Скоро")+
+      '</div>';
 
     h += '<div class="pay-fields" id="pfFields"></div>';
-    h += '<button class="primary-btn" id="payNow">Оплатить'+' ' + money(total + (bonus[payMethod]||0))+'</button>';
+    h += '<button type="button" class="primary-btn pay-submit" id="payNow"><span>Отправить заявку · ' + money(totalNow) + '</span></button>';
+    h += '<div class="pay-trust">'+
+      '<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.8 8.2-7 10-4.2-1.8-7-5.6-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>Проверка администратором</span>'+
+      '<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Статус обновляется автоматически</span>'+
+    '</div>';
     body.innerHTML = h;
 
-    body.querySelectorAll(".pay-option").forEach(function(el){
+    body.querySelectorAll(".pay-option:not(.is-off)").forEach(function(el){
       el.addEventListener("click", function(){
-        payMethod = this.dataset.method;
+        var m = this.dataset.method;
+        if(!m || m === payMethod) return;
+        payMethod = m;
         renderPayment();
+      });
+      el.addEventListener("keydown", function(e){
+        if(e.key === "Enter" || e.key === " "){ e.preventDefault(); this.click(); }
       });
     });
     renderPayFields();
-    document.getElementById("payNow").addEventListener("click", doPay);
+    var payBtn = document.getElementById("payNow");
+    if(payBtn) payBtn.addEventListener("click", doPay);
   }
 
-  function payOpt(m, icon, title, sub, disabled){
-    if(disabled){
-      return '<div class="pay-option is-off" data-method="'+m+'" role="radio" aria-checked="false" aria-disabled="true">'+
-        '<span class="pi">'+icon+'</span><span class="pt"><b>'+title+'</b><small>'+sub+'</small></span><span class="radio"></span></div>';
-    }
-    return '<div class="pay-option'+(payMethod===m?" selected":"")+'" data-method="'+m+'" role="radio" aria-checked="'+(payMethod===m)+'" tabindex="0">'+
-      '<span class="pi">'+icon+'</span><span class="pt"><b>'+title+'</b><small>'+sub+'</small></span><span class="radio"></span></div>';
+  function payOpt(m, icon, title, sub, disabled, badge){
+    var cls = "pay-option" + (disabled ? " is-off" : "") + (!disabled && payMethod === m ? " selected" : "");
+    var tag = disabled ? "div" : "button";
+    var attrs = disabled
+      ? ' role="radio" aria-checked="false" aria-disabled="true"'
+      : ' type="button" role="radio" aria-checked="' + (payMethod === m) + '" tabindex="0"';
+    return '<' + tag + ' class="' + cls + '" data-method="' + m + '"' + attrs + '>'+
+      '<span class="pay-method-top"><span class="pi">' + icon + '</span>' + (badge ? '<span class="pay-mini-badge">' + esc(badge) + '</span>' : '') + '</span>'+
+      '<span class="pt"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>'+
+      '<span class="radio" aria-hidden="true"></span>'+
+    '</' + tag + '>';
   }
 
   function demoQrSvg(text){
@@ -5229,22 +5488,47 @@ addP("cr","80 гемов",96,199,"gem");
     return cartTotal();
   }
 
+  function bindPayCopy(root){
+    if(!root) return;
+    root.querySelectorAll("[data-copy]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var val = btn.getAttribute("data-copy") || "";
+        var done = function(){
+          var old = btn.textContent;
+          btn.textContent = "скопировано";
+          btn.classList.add("copied");
+          setTimeout(function(){ btn.textContent = old; btn.classList.remove("copied"); }, 1400);
+        };
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(val).then(done, function(){});
+        } else {
+          try{
+            var ta = document.createElement("textarea");
+            ta.value = val; ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta); ta.select();
+            document.execCommand("copy"); ta.remove(); done();
+          }catch(e){}
+        }
+      });
+    });
+  }
+
   function renderPayFields(){
     var f = document.getElementById("pfFields");
     if(!f) return;
+    var infoIco = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></svg>';
     if(payMethod === "sbp"){
       f.innerHTML = '<div class="sbp-box">'+
-        '<div class="sbp-qr" id="sbpQr"><img src="sbp-qr.png" alt="QR-код для оплаты по СБП"></div>'+
+        '<div class="sbp-qr-wrap"><div class="sbp-qr" id="sbpQr"><img src="sbp-qr.png" alt="QR-код для оплаты по СБП"></div><span class="sbp-qr-cap">Наведите камеру банка</span></div>'+
         '<div class="sbp-info">'+
-          '<div class="sbp-title">Отсканируйте QR в приложении банка</div>'+
-          '<div class="sbp-sub">или переведите по номеру телефона</div>'+
+          '<div class="sbp-title">Сканируйте QR в приложении банка</div>'+
+          '<div class="sbp-sub">Или переведите по номеру телефона — сумма уже учтена</div>'+
           '<div class="sbp-req"><span>Получатель</span><b>DematrixShop</b></div>'+
-          '<div class="sbp-req"><span>Телефон</span><b>+7 900 000-00-00</b></div>'+
-          '<div class="sbp-req"><span>Сумма</span><b>'+money(paySum())+'</b></div>'+
-        '</div>'+
+          '<div class="sbp-req"><span>Телефон</span><b>+7 900 000-00-00 <button type="button" class="copy-btn" data-copy="+79000000000">копировать</button></b></div>'+
+          '<div class="sbp-req sbp-req-sum"><span>К оплате</span><b>'+money(paySum())+'</b></div>'+
         '</div>'+
       '</div>'+
-      '<div class="hint-box">После перевода нажмите «Отправить заявку» — администратор проверит платёж и подтвердит заказ.</div>';
+      '<div class="hint-box">'+infoIco+'<span>Перевели '+money(paySum())+'? Нажмите «Отправить заявку» — администратор проверит платёж и подтвердит заказ.</span></div>';
     } else if(payMethod === "ozon"){
       f.innerHTML = '<div class="sbp-box ozon-box">'+
         '<div class="sbp-info">'+
@@ -5256,10 +5540,11 @@ addP("cr","80 гемов",96,199,"gem");
           '<div class="sbp-req"><span>Сумма</span><b>'+money(paySum())+'</b></div>'+
         '</div>'+
       '</div>'+
-      '<div class="hint-box">После перевода нажмите «Отправить заявку» — администратор проверит поступление на карту Озон Банка.</div>';
+      '<div class="hint-box">'+infoIco+'<span>После перевода нажмите «Отправить заявку» — администратор проверит поступление на карту Озон Банка.</span></div>';
     } else if(payMethod === "tbank"){
-      f.innerHTML = '<div class="hint-box">При нажатии «Оплатить» вы перейдёте на защищённую страницу Т-Банка. Данные карты вводятся только там.</div>';
+      f.innerHTML = '<div class="hint-box">'+infoIco+'<span>При нажатии «Оплатить» вы перейдёте на защищённую страницу Т-Банка. Данные карты вводятся только там.</span></div>';
     }
+    bindPayCopy(f);
   }
 
   function doPay(){
@@ -5870,12 +6155,16 @@ addP("cr","80 гемов",96,199,"gem");
       {k:"done",  t:"Завершено",        s:"Заказ выполнен"}
     ];
     return '<div class="qr-wait">'+
-      '<div class="qr-head">'+
-        '<div class="qr-head-txt">'+
-          '<span class="qr-head-k">' + (order.num ? ('№' + order.num + ' · заявка') : 'Заявка') + '</span>'+
-          '<b class="qr-head-id">' + esc(String(order.id)) + '</b>'+
-        '</div>'+
-        '<div class="qr-head-sum">' + money(sum) + '</div>'+
+      '<div class="qr-hero">'+
+        '<div class="qr-hero-pulse"><span class="qr-pulse-ring"></span>' + QR_STEP_ICONS.pay + '</div>'+
+        '<span class="qr-state-pill" id="qrStatePill">Ожидает подтверждения</span>'+
+        '<h3>Проверяем платёж</h3>'+
+        '<p class="qr-wait-sub" id="qrStatus">Ждём подтверждения администратора<span class="qr-dots"><span>.</span><span>.</span><span>.</span></span></p>'+
+        '<div class="qr-amount">' + money(sum) + '</div>'+
+      '</div>'+
+      '<div class="qr-receipt">'+
+        '<div class="qr-receipt-row"><span>' + (order.num ? ("Заявка №" + esc(String(order.num))) : "Номер заявки") + '</span><b id="qrOrderId">' + esc(String(order.id)) + '</b></div>'+
+        '<div class="qr-receipt-row"><span>Способ оплаты</span><b>СБП / перевод</b></div>'+
       '</div>'+
       '<div class="qr-track" id="qrTrack">'+
         steps.map(function(st){
@@ -5885,8 +6174,8 @@ addP("cr","80 гемов",96,199,"gem");
           '</div>';
         }).join("")+
       '</div>'+
-      '<p class="qr-track-note" id="qrStatus">Ждём подтверждения администратора<span class="qr-dots"><span>.</span><span>.</span><span>.</span></span></p>'+
-      '<button class="primary-btn qr-pay-btn" id="qrGoPay" style="display:none;margin-top:16px">Оплатить ' + money(sum) + ' в Т-Банке</button>'+
+      '<button class="primary-btn qr-pay-btn" id="qrGoPay" style="display:none;margin-top:12px">Оплатить ' + money(sum) + ' в Т-Банке</button>'+
+      '<div class="qr-foot-note">Окно можно не закрывать — статус обновится автоматически</div>'+
     '</div>';
   }
 
@@ -5905,12 +6194,16 @@ addP("cr","80 гемов",96,199,"gem");
     var orderKeys = ["order","pay","work","done"];
     var activeIdx = orderKeys.indexOf(activeK);
     return '<div class="qr-wait qr-success qr-cancelled">'+
-      '<div class="qr-cancel-ico"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>'+
-      '<h3>Заявка отменена</h3>'+
-      '<p class="qr-wait-sub">' + esc(note || ("Заявка " + order.id + " отменена. Деньги не списаны.")) + '</p>'+
-      '<div class="qr-head">'+
-        '<div class="qr-head-txt"><span class="qr-head-k">' + (order.num ? ("№" + order.num + " · заявка") : "Заявка") + '</span><b class="qr-head-id">' + esc(String(order.id)) + '</b></div>'+
-        '<div class="qr-head-sum" style="color:var(--muted);text-decoration:line-through">' + money(sum || 0) + '</div>'+
+      '<div class="qr-hero">'+
+        '<div class="qr-cancel-ico"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>'+
+        '<span class="qr-state-pill cancel" id="qrStatePill">Заявка отменена</span>'+
+        '<h3>Заявка отменена</h3>'+
+        '<p class="qr-wait-sub">' + esc(note || ("Заявка " + order.id + " отменена. Деньги не списаны.")) + '</p>'+
+        '<div class="qr-amount">' + money(sum || 0) + '</div>'+
+      '</div>'+
+      '<div class="qr-receipt">'+
+        '<div class="qr-receipt-row"><span>' + (order.num ? ("Заявка №" + esc(String(order.num))) : "Номер заявки") + '</span><b>' + esc(String(order.id)) + '</b></div>'+
+        '<div class="qr-receipt-row"><span>Статус</span><b style="color:var(--danger)">Отменена</b></div>'+
       '</div>'+
       '<div class="qr-track" id="qrTrack">'+
         steps.map(function(st, i){
@@ -5938,12 +6231,16 @@ addP("cr","80 гемов",96,199,"gem");
     ];
     var firstBought = items && items.length ? items[0] : null;
     return '<div class="qr-wait qr-success">'+
-      '<div class="qr-done-ico"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#06251c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5 11-11"/></svg></div>'+
-      '<h3>Заказ выполнен</h3>'+
-      '<p class="qr-wait-sub">' + esc(note || ("Заявка " + order.id + " на " + money(sum))) + '</p>'+
-      '<div class="qr-head">'+
-        '<div class="qr-head-txt"><span class="qr-head-k">Заявка</span><b class="qr-head-id">' + esc(String(order.id)) + '</b></div>'+
-        '<div class="qr-head-sum">' + money(sum) + '</div>'+
+      '<div class="qr-hero">'+
+        '<div class="qr-done-ico"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#06251c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5 11-11"/></svg></div>'+
+        '<span class="qr-state-pill done" id="qrStatePill">Заказ выполнен</span>'+
+        '<h3>Заказ выполнен</h3>'+
+        '<p class="qr-wait-sub">' + esc(note || ("Заявка " + order.id + " на " + money(sum))) + '</p>'+
+        '<div class="qr-amount">' + money(sum) + '</div>'+
+      '</div>'+
+      '<div class="qr-receipt">'+
+        '<div class="qr-receipt-row"><span>Номер заявки</span><b>' + esc(String(order.id)) + '</b></div>'+
+        '<div class="qr-receipt-row"><span>Статус</span><b style="color:var(--accent2)">Выполнен</b></div>'+
       '</div>'+
       '<div class="qr-track" id="qrTrack">'+
         steps.map(function(st){
@@ -5987,6 +6284,13 @@ addP("cr","80 гемов",96,199,"gem");
       else if(state === "done") note.textContent = "Заказ выполнен";
       else if(state !== "cancelled") note.innerHTML = "Ждём подтверждения администратора<span class=\"qr-dots\"><span>.</span><span>.</span><span>.</span></span>";
     }
+    var pill = document.getElementById("qrStatePill");
+    if(pill){
+      var pillMap = {created:["Ожидает подтверждения", ""], paid:["Оплата подтверждена", "paid"], processing:["Заказ в работе", "work"], done:["Заказ выполнен", "done"], cancelled:["Заявка отменена", "cancel"]};
+      var pi = pillMap[state] || pillMap.created;
+      pill.textContent = pi[0];
+      pill.className = "qr-state-pill" + (pi[1] ? " " + pi[1] : "");
+    }
     if(state !== qrLastState && qrLastState && state !== "created"){
       try{ toast(state === "paid" ? "Оплата подтверждена" : (state === "processing" ? "Заказ в работе" : "Заказ выполнен"), false); }catch(e){}
     }
@@ -6016,6 +6320,7 @@ addP("cr","80 гемов",96,199,"gem");
     if(qrWatchTimer){ clearInterval(qrWatchTimer); qrWatchTimer = null; }
     var ticks = 0;
     function check(){
+      if(document.hidden) return;
       ticks++;
       fetch(API_BASE + "/api/orders/watch?ids=" + encodeURIComponent(orderId), {cache: "no-store"})
         .then(function(r){ return r.ok ? r.json() : null; })
@@ -6082,7 +6387,7 @@ addP("cr","80 гемов",96,199,"gem");
       }
     }
     qrTrackStep("created");
-    qrWatchTimer = setInterval(check, 2000);
+    qrWatchTimer = setInterval(check, 2500);
     check();
   }
 
@@ -8144,7 +8449,18 @@ var ADMIN_PASSWORD = "Dematrix2026";
   var rvb = document.getElementById("reviewsBtn");
   if(rvb) rvb.addEventListener("click", openReviewsPage);
   var rbk = document.getElementById("reviewsBack"); if(rbk) rbk.addEventListener("click", closeReviewsPage);
-  document.getElementById("searchInput").addEventListener("input", renderGrid);
+  (function(){
+    var si = document.getElementById("searchInput");
+    if(!si) return;
+    var tmr = null;
+    si.addEventListener("input", function(){
+      if(tmr) clearTimeout(tmr);
+      tmr = setTimeout(function(){ tmr = null; renderGrid(); }, 130);
+    });
+    si.addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ if(tmr) clearTimeout(tmr); renderGrid(); }
+    });
+  })();
   document.addEventListener("keydown", function(e){
     if(e.key === "Escape"){
       closeDrawer();
