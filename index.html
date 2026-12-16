@@ -3823,7 +3823,15 @@ addP("cr","80 гемов",96,199,"gem");
     {tag:"Профиль", ic:"crown", t:"Уровни и аватары", d:"Качайте уровень, меняйте стиль", go:"Мой профиль", c:"#8b7bf0",
      act:function(){ if(!state.user){ openAuth("login"); return; } profTab = "balance"; openProfile(); }},
     {tag:"Отзывы", ic:"sparkle", t:"Отзывы покупателей", d:"Реальные оценки после заказа", go:"Смотреть каталог", c:"#00d2a8",
-     act:function(){ state.activeCat = ""; state.openGame = null; renderFilters(); renderGrid(); scrollTop(); }}
+     act:function(){ state.activeCat = ""; state.openGame = null; renderFilters(); renderGrid(); scrollTop(); }},
+    {tag:"Brawl Stars", ic:"star", t:"Гемы и Brawl Pass", d:"Пополнение на Supercell ID", go:"Открыть Brawl Stars", c:"#ffc93c",
+     act:function(){ state.activeCat = "games"; state.openGame = "bs"; renderFilters(); renderGrid(); scrollTop(); }},
+    {tag:"Fortnite", ic:"bolt", t:"В-баксы и Crew", d:"Пополнение на Epic Games", go:"Открыть Fortnite", c:"#8f5bff",
+     act:function(){ state.activeCat = "games"; state.openGame = "fn"; renderFilters(); renderGrid(); scrollTop(); }},
+    {tag:"Spotify", ic:"disc", t:"Premium без рекламы", d:"Подписка на ваш аккаунт", go:"Выбрать Premium", c:"#1ed760",
+     act:function(){ state.activeCat = "services"; state.openGame = "spotify"; renderFilters(); renderGrid(); scrollTop(); }},
+    {tag:"Discord", ic:"chat", t:"Nitro и Nitro Basic", d:"Подписка на ваш аккаунт", go:"Выбрать Nitro", c:"#5865F2",
+     act:function(){ state.activeCat = "services"; state.openGame = "discord"; renderFilters(); renderGrid(); scrollTop(); }}
   ];
   function scrollTop(){ try{ window.scrollTo({top:0,behavior:"smooth"}); }catch(e){ window.scrollTo(0,0); } }
   function promoCardHtml(p, i, dup){
