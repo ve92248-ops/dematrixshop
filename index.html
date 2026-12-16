@@ -2705,7 +2705,13 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
     .promo-track .promo-card{flex-basis:246px;min-height:148px;padding:13px 13px 12px}
     .promo-t{font-size:14.5px}
     .promo-d{font-size:11.5px}
-    body.no-motion .promo-track{animation:promoMarquee 34s linear infinite !important}
+    body.no-motion .promo-track{animation:promoMarquee 36s linear infinite !important}
+  }
+  .promo-track{animation-duration:58s}
+  body.no-motion .promo-track{animation-duration:44s !important}
+  @media (max-width:560px){
+    .promo-track{animation-duration:46s}
+    body.no-motion .promo-track{animation-duration:36s !important}
   }
 </style>
 </head>
@@ -3831,7 +3837,17 @@ addP("cr","80 гемов",96,199,"gem");
     {tag:"Spotify", ic:"disc", t:"Premium без рекламы", d:"Подписка на ваш аккаунт", go:"Выбрать Premium", c:"#1ed760",
      act:function(){ state.activeCat = "services"; state.openGame = "spotify"; renderFilters(); renderGrid(); scrollTop(); }},
     {tag:"Discord", ic:"chat", t:"Nitro и Nitro Basic", d:"Подписка на ваш аккаунт", go:"Выбрать Nitro", c:"#5865F2",
-     act:function(){ state.activeCat = "services"; state.openGame = "discord"; renderFilters(); renderGrid(); scrollTop(); }}
+     act:function(){ state.activeCat = "services"; state.openGame = "discord"; renderFilters(); renderGrid(); scrollTop(); }},
+    {tag:"PUBG Mobile", ic:"coin", t:"UC и Elite Pass", d:"Пополнение по ID игрока", go:"Открыть PUBG Mobile", c:"#f59e0b",
+     act:function(){ state.activeCat = "games"; state.openGame = "pubg"; renderFilters(); renderGrid(); scrollTop(); }},
+    {tag:"Clash Royale", ic:"crystals", t:"Кристаллы и Diamond Pass", d:"Пополнение на Supercell ID", go:"Открыть Clash Royale", c:"#4d8dff",
+     act:function(){ state.activeCat = "games"; state.openGame = "cr"; renderFilters(); renderGrid(); scrollTop(); }},
+    {tag:"Clash of Clans", ic:"crystals", t:"Кристаллы и Gold Pass", d:"Пополнение на Supercell ID", go:"Открыть Clash of Clans", c:"#4dd06b",
+     act:function(){ state.activeCat = "games"; state.openGame = "coc"; renderFilters(); renderGrid(); scrollTop(); }},
+    {tag:"Genshin Impact", ic:"moon", t:"Гемы и пополнение", d:"Пополнение по UID", go:"Открыть Genshin", c:"#7ec8e3",
+     act:function(){ state.activeCat = "games"; state.openGame = "genshin"; renderFilters(); renderGrid(); scrollTop(); }},
+    {tag:"SoundCloud", ic:"moon", t:"Go+ и Artist", d:"Подписка на ваш аккаунт", go:"Выбрать тариф", c:"#ff6a2b",
+     act:function(){ state.activeCat = "services"; state.openGame = "soundcloud"; renderFilters(); renderGrid(); scrollTop(); }}
   ];
   function scrollTop(){ try{ window.scrollTo({top:0,behavior:"smooth"}); }catch(e){ window.scrollTo(0,0); } }
   function promoCardHtml(p, i, dup){
