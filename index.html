@@ -2614,6 +2614,16 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
     .rb-row{min-height:48px;padding:0 13px}
     .rb-quick{gap:6px}
   }
+  /* ---------- картинки товаров Brawl Stars ---------- */
+  #grid .card .thumb-wrap.product-pack{
+    background:radial-gradient(circle at 50% 42%,rgba(var(--accent-rgb),.18),var(--panel2) 70%);
+  }
+  #grid .card .thumb-wrap.product-pack .thumb-img{
+    object-fit:contain;padding:6px 8px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35));
+  }
+  #grid .card .thumb-wrap.product-pack:after{
+    background:linear-gradient(180deg,rgba(6,9,18,.08) 0%,transparent 42%,transparent 72%,rgba(6,9,18,.28) 100%);
+  }
 </style>
 </head>
 <body>
@@ -2935,6 +2945,21 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   addP("bs","Brawl Pass +Plus",1239,1269,"ticket");
   addP("bs","Brawl Pass / Бравл Пасс",869,879,"ticket");
   addP("bs","Улучшить до Плюс (при наличии обычного БП)",472,519,"up");
+  var BS_PACK_IMAGES = {
+    "30 гемов": "bs-gems-30.webp",
+    "80 гемов": "bs-gems-80.webp",
+    "170 гемов": "bs-gems-170.webp",
+    "360 гемов": "bs-gems-360.webp",
+    "950 гемов": "bs-gems-950.webp",
+    "2000 гемов": "bs-gems-2000.webp",
+    "4000 гемов": "bs-gems-2000.webp",
+    "6000 гемов": "bs-gems-2000.webp",
+    "PRO PASS — Кубок Brawl": "bs-pass.png",
+    "Brawl Pass +Plus": "bs-pass.png",
+    "Brawl Pass / Бравл Пасс": "bs-pass.png",
+    "Улучшить до Плюс (при наличии обычного БП)": "bs-pass.png"
+  };
+  PRODUCTS.forEach(function(p){ if(p.ref === "bs" && BS_PACK_IMAGES[p.name]) p.img = BS_PACK_IMAGES[p.name]; });
 addP("cr","80 гемов",96,199,"gem");
   addP("cr","500 гемов",483,499,"gem");
   addP("cr","1200 гемов",969,999,"gem");
@@ -4321,13 +4346,14 @@ addP("cr","80 гемов",96,199,"gem");
       var ent = entryById(p.ref);
       var gmP = activeGameMaint(p.ref);
       var pct = (showOld && p.oldPrice && p.oldPrice > p.price) ? Math.max(1, Math.round((1 - p.price / p.oldPrice) * 100)) : 0;
-      var coverImg = ent ? '<img class="thumb-img" src="'+ent.cover+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async">' : '<div class="thumb" aria-hidden="true">'+p.icon+'</div>';
+      var prodImg = p.img || (ent ? ent.cover : "");
+      var coverImg = prodImg ? '<img class="thumb-img" src="'+prodImg+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async">' : '<div class="thumb" aria-hidden="true">'+p.icon+'</div>';
       var curTag = (ent && !gmP && !owned) ? '<span class="card-cur">'+esc(ent.cur)+'</span>' : '';
       var discTag = pct ? '<span class="card-disc">−'+pct+'%</span>' : '';
       var bulk = state.settings.bulkLayout;
       if(bulk){
         return '<article class="card bulk'+(gmP?' maint-card':'')+'">'+
-          '<div class="bulk-thumb'+(gmP?' maint':'')+'"><img src="'+(ent?ent.cover:"")+'" alt="'+esc(p.name)+'">'+(gmP?MAINT_ICO:p.icon)+'</div>'+
+          '<div class="bulk-thumb'+(gmP?' maint':'')+'"><img src="'+(prodImg||"")+'" alt="'+esc(p.name)+'">'+(gmP?MAINT_ICO:p.icon)+'</div>'+
           '<div class="bulk-name">'+esc(p.name)+owned+'</div>'+
           '<div class="bulk-right"><span class="price">'+money(p.price)+'</span>'+
           (showOld && p.oldPrice ? '<span class="old-price">'+money(p.oldPrice)+'</span>' : '')+'</div>'+
@@ -4336,7 +4362,7 @@ addP("cr","80 гемов",96,199,"gem");
         '</article>';
       }
       return '<article class="card'+(gmP?' maint-card':'')+'">'+
-        '<div class="thumb-wrap">'+coverImg+owned+curTag+discTag+(gmP ? '<div class="thumb-maint"><span class="thumb-maint-ico">'+MAINT_ICO+'</span><b>Технические работы</b><span>Товар временно недоступен</span></div>' : '')+'</div>'+
+        '<div class="thumb-wrap'+(p.img?' product-pack':'')+'">'+coverImg+owned+curTag+discTag+(gmP ? '<div class="thumb-maint"><span class="thumb-maint-ico">'+MAINT_ICO+'</span><b>Технические работы</b><span>Товар временно недоступен</span></div>' : '')+'</div>'+
         '<h3>'+esc(p.name)+'</h3>'+
         '<div class="row"><div class="price-box"><span class="price">'+money(p.price)+'</span>'+
           (showOld && p.oldPrice ? '<span class="old-price">'+money(p.oldPrice)+'</span>' : '')+'</div>'+
