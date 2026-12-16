@@ -8249,12 +8249,12 @@ var ADMIN_PASSWORD = "Dematrix2026";
       '</div></div>';
 
     var out = "";
-    if(profTab === "balance") out = lvlHtml + renderProfBalance(ords);
-    else if(profTab === "orders") out = lvlHtml + renderProfOrders(purchased);
+    if(profTab === "balance") out = renderProfBalance(ords);
+    else if(profTab === "orders") out = renderProfOrders(purchased);
     else if(profTab === "coupons") out = lvlHtml + renderProfCoupons();
-    else if(profTab === "tasks") out = lvlHtml + renderProfTasks(purchased);
-    else if(profTab === "settings") out = lvlHtml + renderProfSettings();
-    else out = lvlHtml + renderProfSupport();
+    else if(profTab === "tasks") out = renderProfTasks(purchased);
+    else if(profTab === "settings") out = renderProfSettings();
+    else out = renderProfSupport();
 
     if(profTab === "orders") out += renderInviteCard();
 
