@@ -2431,6 +2431,112 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
     .header-in .user-area{margin-left:auto}
     .header-in .cart-btn{flex:0 0 auto}
   }
+
+  /* ---------- современная страница пополнения Steam ---------- */
+  .st-top{display:grid;grid-template-columns:170px minmax(0,1fr);gap:22px;align-items:start;flex-wrap:nowrap}
+  .st-logo-wrap{
+    position:relative;width:170px;height:170px;flex:0 0 170px;overflow:hidden;border-radius:24px;
+    border:1px solid rgba(255,255,255,.12);background:var(--panel2);box-shadow:0 16px 38px rgba(0,0,0,.38);
+  }
+  .st-logo-wrap .st-logo{width:100%;height:100%;border-radius:0;object-fit:cover;display:block;filter:none;box-shadow:none}
+  .st-logo-wrap.maint .st-logo{filter:saturate(.45) brightness(.78)}
+  .st-logo{width:170px;height:170px;border-radius:24px;box-shadow:0 16px 38px rgba(0,0,0,.38)}
+  .st-head{min-width:0;padding-top:2px}
+  .st-note{
+    display:flex;gap:12px;align-items:flex-start;max-width:none;margin:0 0 14px;padding:13px 15px;
+    border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--muted);
+    font-size:13px;line-height:1.55;box-shadow:0 8px 22px rgba(0,0,0,.10);
+  }
+  .st-note .gp-ico{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:var(--panel2)}
+  .st-promo{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:none;margin:0 0 18px;padding:12px 15px;
+    border-radius:15px;border:1px solid rgba(255,176,32,.30);
+    background:linear-gradient(135deg,rgba(255,176,32,.11),rgba(var(--accent-rgb),.08));
+    font-size:13px;line-height:1.45;color:var(--text);
+  }
+  .st-promo-tag{
+    background:linear-gradient(135deg,#ffb347,#ff7a2f);color:#241000;border-radius:8px;
+    padding:4px 9px;font-weight:900;letter-spacing:.06em;height:auto;
+  }
+  .st-form{
+    max-width:100%;margin:0;padding:20px;border-radius:24px;border:1px solid var(--line);
+    background:radial-gradient(460px 180px at 100% 0%,rgba(var(--accent-rgb),.12),transparent 70%),var(--panel);
+    box-shadow:0 18px 46px rgba(0,0,0,.18);
+  }
+  .st-form-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+  .st-form-kicker{display:block;margin-bottom:4px;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent2)}
+  .st-form-head h2{margin:0;font-size:clamp(19px,2.2vw,23px);line-height:1.2;letter-spacing:-.4px}
+  .st-form-badge{
+    display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;white-space:nowrap;
+    background:rgba(0,210,168,.10);border:1px solid rgba(0,210,168,.25);color:var(--accent2);font-size:11px;font-weight:700;
+  }
+  .st-form-badge svg{width:13px;height:13px;display:block}
+  .st-form .st-label{display:block;margin-bottom:7px;font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.01em}
+  .st-input-wrap input{
+    height:52px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);
+    padding:0 46px 0 15px;font-size:20px;font-weight:900;letter-spacing:-.2px;color:var(--text);
+    transition:border-color .15s,box-shadow .15s;
+  }
+  .st-input-wrap input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.16);outline:none}
+  .st-cur{right:16px;font-size:18px;font-weight:800;color:var(--muted)}
+  .st-presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0 18px}
+  .st-preset{
+    height:38px;padding:0 8px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);
+    color:var(--muted);font-size:13px;font-weight:800;transition:transform .15s,border-color .15s,background .15s,color .15s;
+  }
+  .st-preset.on,.st-preset:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.14);color:var(--text);transform:translateY(-1px)}
+  .st-label-row{margin:0 0 7px}
+  .st-help{font-size:12px;font-weight:700;color:var(--accent2)}
+  .st-input{
+    height:48px;border-radius:13px;border:1px solid var(--line);background:var(--panel2);
+    padding:0 14px;font-size:14px;color:var(--text);transition:border-color .15s,box-shadow .15s;
+  }
+  .st-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.16);outline:none}
+  .st-hint{margin-top:6px;font-size:11.5px;color:var(--muted)}
+  .st-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0 18px}
+  .st-chip{
+    height:auto;min-height:42px;padding:9px 12px;border-radius:12px;background:var(--panel2);
+    border:1px solid var(--line);gap:8px;white-space:normal;overflow:visible;line-height:1.3;
+    font-size:12px;color:var(--text);align-items:center;
+  }
+  .st-chip>span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}
+  .st-chip svg,.st-chip img{width:16px!important;height:16px!important;max-width:16px;max-height:16px;flex:0 0 16px;display:block;color:var(--accent2)}
+  .st-total{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:14px 16px;
+    border-radius:16px;border:1px solid rgba(var(--accent-rgb),.30);
+    background:linear-gradient(135deg,rgba(var(--accent-rgb),.14),rgba(0,210,168,.07));
+    font-size:13px;color:var(--muted);
+  }
+  .st-total>span{font-weight:700;color:var(--muted)}
+  .st-total b{color:var(--text);font-size:24px;font-weight:900;letter-spacing:-.5px;line-height:1.1}
+  .st-total small{flex:1 1 100%;font-size:11px;color:var(--muted)}
+  .st-submit{
+    min-height:50px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--accent),#3aa0ff);
+    color:#fff;font-size:15px;font-weight:900;letter-spacing:.01em;
+    box-shadow:0 10px 26px rgba(var(--accent-rgb),.26);transition:transform .15s,filter .15s,box-shadow .15s;
+  }
+  .st-submit:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 13px 30px rgba(var(--accent-rgb),.34)}
+  .st-submit:disabled{opacity:.55;filter:grayscale(.2);cursor:not-allowed;transform:none;box-shadow:none}
+  .st-safe{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:11px;font-size:11px;color:var(--muted)}
+  .st-safe svg{width:13px;height:13px;color:var(--accent2);display:block}
+  @media (max-width:759px){
+    .st-top{grid-template-columns:120px minmax(0,1fr);gap:14px}
+    .st-logo-wrap{width:120px;height:120px;flex-basis:120px;border-radius:18px}
+    .st-logo{width:120px;height:120px;border-radius:18px}
+    .st-form{padding:15px;border-radius:20px}
+    .st-form-head{gap:8px}
+    .st-form-badge{display:none}
+    .st-presets{gap:6px}
+    .st-preset{font-size:12px;height:36px}
+  }
+  @media (max-width:520px){
+    .st-top{grid-template-columns:1fr;gap:14px}
+    .st-logo-wrap{width:108px;height:108px;flex-basis:108px;border-radius:16px}
+    .st-logo{width:108px;height:108px;border-radius:16px}
+    .st-presets{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .st-chips{grid-template-columns:1fr}
+    .st-total b{font-size:22px}
+  }
 </style>
 </head>
 <body>
@@ -4247,18 +4353,21 @@ addP("cr","80 гемов",96,199,"gem");
     var S = state.settings;
     var gm = activeGameMaint(ent.id);
     var maintBlock = gm ? '<div class="gm-notice" role="status"><div class="gm-notice-ico" aria-hidden="true">'+MAINT_ICO+'</div><div><b>'+esc(gm.title || "Технические работы")+'</b><span>'+esc(gm.text || "Товары этого сервиса временно недоступны. Мы уже работаем над восстановлением.")+'</span></div></div>' : "";
-    var steamCover = gm
-      ? '<div class="st-logo-wrap"><img class="st-logo" src="'+ent.cover+'" alt="Steam"><div class="gp-cover-maint">'+MAINT_ICO+'<span>Технические работы</span></div></div>'
-      : '<img class="st-logo" src="'+ent.cover+'" alt="Steam">';
+    var steamCover = '<div class="st-logo-wrap'+(gm?' maint':'')+'">'+
+      '<img class="st-logo" src="'+ent.cover+'" alt="Steam">'+
+      (gm ? '<div class="gp-cover-maint">'+MAINT_ICO+'<span>Технические работы</span></div>' : '')+
+    '</div>';
     return '<div class="gp">'+
-      '<button class="gp-back" id="gpBack">← Назад</button>'+
-      '<div class="st-top">'+
-        steamCover+
-        '<div class="st-head">'+
-          '<div class="st-kicker">БАЛАНС</div>'+
-          '<h1 class="gp-title">Пополнить Стим</h1>'+
-          '<div class="gp-badges"><span class="gp-badge">'+icon('check')+'Официально</span></div>'+
-          '<p class="gp-desc">Внесите деньги на баланс по логину и покупайте игры и дополнения в магазине Стим. Комиссия — 8%.</p>'+
+      '<div class="gp-hero">'+
+        '<button class="gp-back" id="gpBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Назад к каталогу</button>'+
+        '<div class="st-top">'+
+          steamCover+
+          '<div class="st-head">'+
+            '<div class="gp-kicker">Steam · Баланс аккаунта</div>'+
+            '<h1 class="gp-title">Пополнить Стим</h1>'+
+            '<div class="gp-badges"><span class="gp-badge">'+icon('check')+'Официально</span><span class="gp-badge alt">'+icon('bolt')+'Быстрое зачисление</span></div>'+
+            '<p class="gp-desc">Внесите деньги на баланс по логину и покупайте игры и дополнения в магазине Стим. Комиссия — 8%.</p>'+
+          '</div>'+
         '</div>'+
       '</div>'+
       maintBlock+
@@ -4268,11 +4377,11 @@ addP("cr","80 гемов",96,199,"gem");
         '<span>Пополнение Стим — удобный способ быстро добавить средства на баланс и не пропустить распродажи, новинки и выгодные предложения магазина. Мы поможем пополнить аккаунты для России и СНГ с минимальной комиссией всего в 8%. Собирайте коллекцию любимых тайтлов вместе с Dematrix.</span>'+
       '</div>'+
 
-
-      '<div class="st-promo"><span class="st-promo-tag">АКЦИЯ</span> Успей пополнить! Комиссия <b>8%</b> может закончиться в любой момент '+icon("fire")+'</div>'+
+      '<div class="st-promo"><span class="st-promo-tag">АКЦИЯ</span><span>Успей пополнить! Комиссия <b>8%</b> может закончиться в любой момент</span>'+icon("fire")+'</div>'+
 
       '<div class="st-form">'+
-        '<label class="st-label">Сумма пополнения</label>'+
+        '<div class="st-form-head"><div><span class="st-form-kicker">Пополнение баланса</span><h2>Укажите сумму и логин</h2></div><span class="st-form-badge">'+icon('checkSm')+'Безопасно</span></div>'+
+        '<label class="st-label" for="stSum">Сумма пополнения</label>'+
         '<div class="st-input-wrap">'+
           '<input id="stSum" type="text" inputmode="numeric" value="'+steamAmount+'" placeholder="от 100 до 12000" aria-label="Сумма пополнения">'+
           '<span class="st-cur">₽</span>'+
@@ -4280,7 +4389,7 @@ addP("cr","80 гемов",96,199,"gem");
         '<div class="err" id="stSumErr"></div>'+
         '<div class="st-presets">'+
           [500,1000,3000,5000,12000].map(function(v){
-            return '<button type="button" class="st-preset'+(steamAmount===v?" on":"")+'" data-amount="'+v+'">'+v+'</button>';
+            return '<button type="button" class="st-preset'+(steamAmount===v?" on":"")+'" data-amount="'+v+'">'+v+' ₽</button>';
           }).join("")+
         '</div>'+
 
@@ -4290,14 +4399,15 @@ addP("cr","80 гемов",96,199,"gem");
         '<div class="st-hint">Введите логин, а не никнейм</div>'+
 
         '<div class="st-chips">'+
-          '<span class="st-chip">'+icon("down")+'<span>Комиссия 8% (Самая низкая)</span></span>'+
+          '<span class="st-chip">'+icon("down")+'<span>Комиссия всего 8%</span></span>'+
           '<span class="st-chip">'+icon("clock")+'<span>Круглосуточно</span></span>'+
           '<span class="st-chip">'+icon("checkSm")+'<span>Официальное пополнение</span></span>'+
-          '<span class="st-chip">'+icon("bolt")+'<span>Моментально</span></span>'+
+          '<span class="st-chip">'+icon("bolt")+'<span>Моментальное зачисление</span></span>'+
         '</div>'+
 
-        '<div class="st-total">К оплате: <b id="stTotal">'+money(Math.round(steamAmount*1.08))+'</b></div>'+
-        '<button class="st-submit'+(gm?' disabled':'')+'" id="stPay"'+(gm?' disabled':'')+'>'+(gm?'Недоступно':'Пополнить')+'</button>'+
+        '<div class="st-total"><span>К оплате</span><b id="stTotal">'+money(Math.round(steamAmount*1.08))+'</b><small>Комиссия 8% уже включена в сумму</small></div>'+
+        '<button class="st-submit'+(gm?' disabled':'')+'" id="stPay"'+(gm?' disabled':'')+'>'+(gm?'Недоступно':'Пополнить баланс')+'</button>'+
+        '<div class="st-safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.8 8.2-7 10-4.2-1.8-7-5.6-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>Безопасная оплата · Проверка администратором</div>'+
       '</div>'+
     '</div>';
   }
