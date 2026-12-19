@@ -136,6 +136,13 @@ function tgSendToChat(chatId, text, replyMarkup){
     description: (j && j.description) || ""
   })).catch(e => ({ok: false, description: String(e.message || e)}));
 }
+async function tgNotifyNewOrder(order){
+  if(!db.tg || !db.tg.token || !db.tg.chat) return {ok:false, description:"not configured"};
+  const text = "🆕 <b>НОВЫЙ ЗАКАЗ</b>\n\n" + tgOrderCard(order);
+  let kb = null;
+  try{ kb = tgOrderCardKeyboard(order); }catch(e){}
+  return await tgSendToChat(db.tg.chat, text, kb);
+}
 function helperTgChatIds(){
   const out = [];
   const seen = new Set();
@@ -1303,6 +1310,9 @@ const server = http.createServer(async function(req, res){
     };
     db.orders.push(order);
     saveDb();
+    try{
+      tgNotifyNewOrder(order).catch(e => console.error("tg new order notify:", e.message));
+    }catch(e){ console.error("tg new order notify:", e.message); }
     return json(res, 200, {order: order});
   }
 
