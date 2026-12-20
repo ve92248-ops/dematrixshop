@@ -1203,7 +1203,8 @@
   #userArea .user-chip:hover{border-color:var(--accent)}
   #userArea .user-chip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text);font:inherit;font-weight:600;font-size:13px;cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
   #userArea .user-chip:hover{box-shadow:0 4px 16px rgba(0,0,0,.28);transform:translateY(-1px)}
-  #userArea .user-ava{width:28px;height:28px;flex:0 0 28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2,#4a9cff))}
+  #userArea .user-ava{width:28px;height:28px;flex:0 0 28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2,#4a9cff));overflow:hidden}
+  #userArea .user-ava img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
   #userArea .user-name{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.1;min-width:0;flex:0 1 auto;padding-right:8px;border-right:1px solid var(--line)}
   #userArea .user-id{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.04em;margin-left:8px;flex:0 0 auto;line-height:1.1;opacity:.9;font-variant-numeric:tabular-nums}
   #userArea .gear-btn{background:var(--panel);border:1px solid var(--line);transition:border-color .18s,box-shadow .18s,transform .18s}
@@ -3245,7 +3246,10 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   .set-acc .set-card-title{margin-bottom:0}
   .set-acc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
   .set-user{margin:0;padding:14px 15px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
-  .set-user .avatar{width:44px;height:44px;font-size:17px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:900;flex:0 0 auto}
+  .set-user .avatar{width:44px;height:44px;font-size:17px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:900;flex:0 0 auto;overflow:hidden}
+  .set-user .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+  .rv-item .av{overflow:hidden;padding:0}
+  .rv-item .av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
   .set-user .ghost-btn{border-radius:11px;padding:9px 16px;font-weight:800}
   .set-footer{margin-top:16px;padding:13px 14px;border:1px dashed var(--line);border-radius:14px;background:rgba(var(--accent-rgb),.05);text-align:center;font-size:11.5px;color:var(--muted)}
 
@@ -4106,8 +4110,9 @@ addP("cr","80 гемов",96,199,"gem");
       : '';
     if(state.user){
       var initial = (state.user.name || "U").trim().charAt(0).toUpperCase();
+      var avSrcNow = userAvatarSrc();
       el.innerHTML = '<button class="user-chip" id="userChip" title="Профиль и настройки">'+
-        '<span class="user-ava" aria-hidden="true">' + esc(initial) + '</span>'+
+        '<span class="user-ava" aria-hidden="true">' + (avSrcNow ? '<img src="' + esc(avSrcNow) + '" alt="">' : esc(initial)) + '</span>'+
         '<span class="user-name">' + esc(state.user.name) + '</span>'+
         '<span class="user-id">ID ' + esc(state.user.uid || "—") + '</span></button>'+
         adminBtn+
@@ -4287,8 +4292,9 @@ addP("cr","80 гемов",96,199,"gem");
       '<div class="set-card set-acc">'+
         '<div class="set-acc-head"><div><div class="set-card-title">Аккаунт</div><div class="set-card-sub" style="margin-bottom:0">'+(state.user ? 'Вы вошли как <b>'+esc(state.user.name)+'</b>' : 'Войдите, чтобы покупать и писать отзывы')+'</div></div></div>';
     if(state.user){
+      var setAvSrc = userAvatarSrc();
       h += '<div class="set-user">'+
-        '<span class="avatar">'+esc((state.user.name||"U").trim().charAt(0).toUpperCase())+'</span>'+
+        (setAvSrc ? '<span class="avatar"><img src="'+esc(setAvSrc)+'" alt=""></span>' : '<span class="avatar">'+esc((state.user.name||"U").trim().charAt(0).toUpperCase())+'</span>')+
         '<div class="set-txt"><b>'+esc(state.user.name)+'</b><small>'+esc(state.user.email)+'</small></div>'+
         '<button class="ghost-btn" id="settingsLogout">Выйти</button></div>';
     } else {
@@ -6311,7 +6317,8 @@ addP("cr","80 гемов",96,199,"gem");
     }
     box.innerHTML = all.sort(function(x,y){ return y.ts - x.ts; }).map(function(r){
       var initial = (r.author || "U").trim().charAt(0).toUpperCase();
-      return '<article class="rv-item"><div class="hd"><span class="av">' + esc(initial) + '</span>' +
+      var rvAv = (state.user && String(r.uid) === String(state.user.uid)) ? userAvatarSrc() : profileAvatarSrc(r.uid);
+      return '<article class="rv-item"><div class="hd"><span class="av">' + (rvAv ? '<img src="' + esc(rvAv) + '" alt="">' : esc(initial)) + '</span>' +
         buyerLinkHtml(r.uid, r.author || "Покупатель", "nm rv-link") +
         '<div class="rv-right"><span class="rv-stars-badge">' + stars(r.stars) + '</span>' +
         (r.ts ? '<span class="tm">' + fmtDate(r.ts) + '</span>' : '') + '</div></div>' +
@@ -10886,7 +10893,7 @@ function renderProfOrders(purchased){
     {id:"avp-obsidian", label:"Обсидиан"}, {id:"avp-aurora", label:"Аврора"}, {id:"avp-neon", label:"Неон"}, {id:"avp-cyber", label:"Кибер"},
     {id:"avp-galaxy", label:"Галактика"}, {id:"avp-sunset", label:"Закат"}, {id:"avp-ocean", label:"Океан"}, {id:"avp-fire", label:"Огонь"},
     {id:"avp-ice", label:"Лёд"}, {id:"avp-sakura", label:"Сакура"}, {id:"avp-forest", label:"Лес"}, {id:"avp-royal", label:"Корона"}
-  ].map(function(a){ return {id:a.id, name:a.label, lvl:0, img:a.id + ".png"}; });
+  ].map(function(a){ return {id:a.id, name:a.label, lvl:0, img:a.id + ".jpg"}; });
   var NC_SOLIDS = ["#ff3b5c","#ff2e93","#ff6b9d","#ff8a65","#ffb300","#ffd54f","#c6e64a","#58d86a","#2ed3a0","#22d3ee","#38bdf8","#3b82f6","#6366f1","#8b5cf6","#a855f7","#d946ef","#ec4899","#f43f5e","#e11d48","#fb7185","#f97316","#f59e0b","#eab308","#84cc16","#10b981","#14b8a6","#06b6d4","#0ea5e9","#2563eb","#7c3aed","#c084fc","#e5e7eb"];
   var NC_GRADS = [["#ff5f6d","#ffc371"],["#ff2e93","#ff8a65"],["#f857a6","#ff5858"],["#ff9a9e","#fad0c4"],["#ffd200","#f7971e"],["#f6d365","#fda085"],["#a8e063","#56ab2f"],["#43e97b","#38f9d7"],["#2af598","#009efd"],["#30cfd0","#330867"],["#4facfe","#00f2fe"],["#667eea","#764ba2"],["#6a11cb","#2575fc"],["#8e2de2","#4a00e0"],["#c471f5","#fa71cd"],["#f093fb","#f5576c"],["#e8198b","#c2185b"],["#ff512f","#dd2476"],["#f43f5e","#fb923c"],["#fa709a","#fee140"],["#f6d365","#fda085"],["#f7971e","#ffd200"],["#d4fc79","#96e6a1"],["#84fab0","#8fd3f4"],["#43cea2","#185a9d"],["#1a2980","#26d0ce"],["#2193b0","#6dd5ed"],["#2b5876","#4e4376"],["#4776e6","#8e54e9"],["#9d50bb","#6e48aa"],["#ee9ca7","#ffdde1"],["#bdc3c7","#2c3e50"]];
   var NAME_COLOR_LIST = NC_SOLIDS.map(function(c,i){ return {id:"nc" + (i+1), label:"Цвет " + (i+1), css:c}; }).concat(NC_GRADS.map(function(g,i){ return {id:"ncg" + (i+1), label:"Градиент " + (i+1), css:"linear-gradient(90deg," + g[0] + "," + g[1] + ")"}; }));
@@ -11198,35 +11205,36 @@ function renderProfOrders(purchased){
     var st = document.createElement("style"); st.id = "profBgStyles"; st.textContent = css; document.head.appendChild(st);
   }
   var AVATAR_LIST = [
-    {id:"a2",  name:"Сияющий Dematrix",  lvl:0, img:"getVideoPreview.webp"},
-    {id:"a3",  name:"Тыква Dematrix",    lvl:0, img:"5f92df9368d754e6e298124bb08fd6d3.png"},
-    {id:"a4",  name:"Пуговая Dematrix",  lvl:0},
-    {id:"a5",  name:"Шесть сезонов",     lvl:0, img:"set-of-four-seasons-backgrounds-free-vector.jpg"},
-    {id:"a6",  name:"Рождество Dematrix", lvl:0, img:"b9cd8552b6470a1865cc01260dc2de24.jpg"},
-    {id:"a7",  name:"Новогодний Dematrix", lvl:0, img:"a736b2c838ac4b28670b5dd4bbb857ed.jpg"},
-    {id:"a8",  name:"Дематрикс по умолчанию", lvl:0},
-    {id:"a9",  name:"Ковбой Dematrix",   lvl:1},
-    {id:"a10", name:"Молодёжный Dematrix", lvl:2},
-    {id:"a11", name:"Космо Dematrix",    lvl:2},
-    {id:"a12", name:"Акацуки Dematrix",  lvl:3},
-    {id:"a13", name:"Клоунский Dematrix", lvl:3},
-    {id:"a14", name:"Панк Dematrix",     lvl:3},
-    {id:"a15", name:"Чайный Dematrix",   lvl:3},
-    {id:"a16", name:"Сим Dematrix",      lvl:3},
-    {id:"a17", name:"Копеечный Dematrix", lvl:3},
-    {id:"a18", name:"Хакерский Dematrix", lvl:4},
-    {id:"a19", name:"Детектив Dematrix", lvl:4},
-    {id:"a20", name:"Всезнайка Dematrix", lvl:4},
-    {id:"a21", name:"Гача Dematrix",     lvl:5},
-    {id:"a22", name:"Геймер Dematrix",   lvl:5},
-    {id:"a23", name:"Эпичный Dematrix",  lvl:10},
-    {id:"a24", name:"Ретро Dematrix",    lvl:30},
-    {id:"a25", name:"Романтик Dematrix", lvl:30},
-    {id:"a26", name:"Умный Dematrix",    lvl:40},
-    {id:"a27", name:"Ангельский Dematrix", lvl:50},
-    {id:"a28", name:"Спокойный Dematrix", lvl:60},
-    {id:"a29", name:"Выживший Dematrix", lvl:70},
-    {id:"a30", name:"Рич Dematrix",      lvl:80}
+    {id:"a1",  name:"Dematrix Профиль",   lvl:0, img:"av-a1.jpg"},
+    {id:"a2",  name:"Сияющий Dematrix",  lvl:0, img:"av-a2.jpg"},
+    {id:"a3",  name:"Тыква Dematrix",    lvl:0, img:"av-a3.jpg"},
+    {id:"a4",  name:"Пуговая Dematrix",  lvl:0, img:"av-a4.jpg"},
+    {id:"a5",  name:"Шесть сезонов",     lvl:0, img:"av-a5.jpg"},
+    {id:"a6",  name:"Рождество Dematrix", lvl:0, img:"av-a6.jpg"},
+    {id:"a7",  name:"Новогодний Dematrix", lvl:0, img:"av-a7.jpg"},
+    {id:"a8",  name:"Дематрикс по умолчанию", lvl:0, img:"av-a8.jpg"},
+    {id:"a9",  name:"Ковбой Dematrix",   lvl:1, img:"av-a9.jpg"},
+    {id:"a10", name:"Молодёжный Dematrix", lvl:2, img:"av-a10.jpg"},
+    {id:"a11", name:"Космо Dematrix",    lvl:2, img:"av-a11.jpg"},
+    {id:"a12", name:"Акацуки Dematrix",  lvl:3, img:"av-a12.jpg"},
+    {id:"a13", name:"Клоунский Dematrix", lvl:3, img:"av-a13.jpg"},
+    {id:"a14", name:"Панк Dematrix",     lvl:3, img:"av-a14.jpg"},
+    {id:"a15", name:"Чайный Dematrix",   lvl:3, img:"av-a15.jpg"},
+    {id:"a16", name:"Сим Dematrix",      lvl:3, img:"av-a16.jpg"},
+    {id:"a17", name:"Копеечный Dematrix", lvl:3, img:"av-a17.jpg"},
+    {id:"a18", name:"Хакерский Dematrix", lvl:4, img:"av-a18.jpg"},
+    {id:"a19", name:"Детектив Dematrix", lvl:4, img:"av-a19.jpg"},
+    {id:"a20", name:"Всезнайка Dematrix", lvl:4, img:"av-a20.jpg"},
+    {id:"a21", name:"Гача Dematrix",     lvl:5, img:"av-a21.jpg"},
+    {id:"a22", name:"Геймер Dematrix",   lvl:5, img:"av-a22.jpg"},
+    {id:"a23", name:"Эпичный Dematrix",  lvl:10, img:"av-a23.jpg"},
+    {id:"a24", name:"Ретро Dematrix",    lvl:30, img:"av-a24.jpg"},
+    {id:"a25", name:"Романтик Dematrix", lvl:30, img:"av-a25.jpg"},
+    {id:"a26", name:"Умный Dematrix",    lvl:40, img:"av-a26.jpg"},
+    {id:"a27", name:"Ангельский Dematrix", lvl:50, img:"av-a27.jpg"},
+    {id:"a28", name:"Спокойный Dematrix", lvl:60, img:"av-a28.jpg"},
+    {id:"a29", name:"Выживший Dematrix", lvl:70, img:"av-a29.jpg"},
+    {id:"a30", name:"Рич Dematrix",      lvl:80, img:"av-a30.jpg"}
   ];
   var AVATAR_ANIMS = [["pulse","Пульс"],["float","Парение"],["spin","Вращение"],["glow","Свечение"],["bounce","Прыжок"],["tilt","Наклон"],["breathe","Дыхание"],["flash","Вспышка"]];
   var AVATAR_ANIMATED_PACK = [];
@@ -11250,6 +11258,19 @@ function renderProfOrders(purchased){
   }
   function avatarImg(a){
     return a && a.img ? a.img : "";
+  }
+  function userAvatarSrc(){
+    try{ var a = avatarById(avatarId()); if(a && a.img) return a.img; }catch(e){}
+    return "profile-dematrix-main.jpg";
+  }
+  function profileAvatarSrc(uid){
+    try{
+      var list = AVATAR_LIST.filter(function(a){ return !!a.img; });
+      if(!list.length) return "profile-dematrix-main.jpg";
+      var s = String(uid || "0"), n = 0;
+      for(var i=0;i<s.length;i++){ n = (n * 31 + s.charCodeAt(i)) >>> 0; }
+      return list[n % list.length].img;
+    }catch(e){ return "profile-dematrix-main.jpg"; }
   }
   function avatarHtml(id, cls){
     var a = avatarById(id);
