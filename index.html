@@ -10805,7 +10805,8 @@ function renderProfOrders(purchased){
     var myRole = "";
     try{ myRole = roleOf(u.uid); }catch(e){}
     var roleTxt = myRole === "admin" ? "Admin" : (myRole === "helper" ? "Helper" : "Покупатель");
-    var acc = '<div class="prof-acc-card"><span class="prof-acc-ava">' + esc((u.name || "U").trim().charAt(0).toUpperCase()) + '</span>' +
+    var accAvSrc = userAvatarSrc();
+    var acc = '<div class="prof-acc-card"><span class="prof-acc-ava">' + (accAvSrc ? '<img src="' + esc(accAvSrc) + '" alt="">' : esc((u.name || "U").trim().charAt(0).toUpperCase())) + '</span>' +
       '<div class="prof-acc-info"><b>' + esc(u.name || "Гость") + '</b>' +
       (u.email ? '<small>' + esc(u.email) + '</small>' : '') +
       (u.uid ? '<small>DematrixID ' + esc(String(u.uid)) + '</small>' : '') +
