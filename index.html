@@ -1134,7 +1134,9 @@
   .chat-staff-ava{width:24px;height:24px;flex:0 0 24px;border-radius:50%;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 1.5px rgba(var(--accent-rgb),.55);color:#fff;font-size:10px;font-weight:800}
   .chat-staff-ava img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
   .chat-staff-ava b{font-size:10px;line-height:1}
-  .chat-staff-badge{height:18px;width:auto;object-fit:contain;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+  .chat-staff-prefix{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 3px;border-radius:999px;border:1px solid rgba(var(--accent-rgb),.45);background:linear-gradient(135deg,rgba(var(--accent-rgb),.26),rgba(0,210,168,.11));box-shadow:0 0 14px rgba(var(--accent-rgb),.25),inset 0 1px 0 rgba(255,255,255,.08);line-height:1}
+  .chat-staff-prefix img,.chat-staff-badge{height:24px;width:auto;object-fit:contain;display:block;filter:drop-shadow(0 2px 5px rgba(0,0,0,.3))}
+  .chat-staff-prefix b{font-size:9.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:var(--text)}
   .chat-staff-name{font-size:11.5px;font-weight:800;color:var(--text);letter-spacing:.01em}
   .chat-form{display:flex;align-items:center;gap:8px;margin:0 14px 14px;padding:6px 6px 6px 8px;border:1px solid rgba(255,255,255,.09);background:rgba(8,12,25,.55);border-radius:18px;position:relative;z-index:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 24px rgba(0,0,0,.18);transition:border-color .18s,box-shadow .18s}
   .chat-form:focus-within{border-color:rgba(var(--accent-rgb),.7);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.15),inset 0 1px 0 rgba(255,255,255,.05)}
@@ -1158,6 +1160,8 @@
     .chat-log{padding:13px}
     .chat-msg{max-width:88%;font-size:13px}
     .chat-staff-row{max-width:90%}
+    .chat-staff-prefix img,.chat-staff-badge{height:21px}
+    .chat-staff-prefix b{font-size:9px}
     .chat-form{margin:0 10px 10px;padding:5px 5px 5px 7px;gap:6px}
     .chat-form input{min-height:40px;font-size:13px;padding:8px 9px}
     .chat-form button{min-height:40px;padding:0 14px;font-size:12px}
@@ -1817,6 +1821,10 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   .bp-ava .prof-frame-img{left:-10px;top:-10px;width:calc(100% + 20px);height:calc(100% + 20px)}
   .bp-info{min-width:0;padding-bottom:2px;flex:1}
   .bp-name{font-size:21px;font-weight:800;line-height:1.2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}
+  .bp-role-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:999px;border:1px solid rgba(var(--accent-rgb),.5);background:linear-gradient(135deg,rgba(var(--accent-rgb),.28),rgba(0,210,168,.12));box-shadow:0 0 18px rgba(var(--accent-rgb),.28),inset 0 1px 0 rgba(255,255,255,.1);line-height:1;vertical-align:middle}
+  .bp-role-pill img,.bp-badge{height:36px;width:auto;object-fit:contain;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))}
+  .bp-role-pill b{font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--text)}
+  @media (max-width:480px){ .bp-role-pill{padding:2px 8px 2px 3px} .bp-role-pill img,.bp-badge{height:28px} .bp-role-pill b{font-size:10px} }
   .bp-sub{font-size:12px;color:var(--muted);margin-top:4px}
   .bp-stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
   .bp-stat{display:inline-flex;align-items:baseline;gap:4px;padding:6px 10px;border-radius:9px;background:var(--panel);border:1px solid var(--line);font-size:12px;color:var(--muted)}
@@ -11027,7 +11035,10 @@ function renderProfOrders(purchased){
     var role = p.role || roleOf(uid) || "";
     var badge = "";
     var buyerBadge = userBadgeInfo(uid, role, p.badge, p.badgeSet, p.level);
-    if(buyerBadge) badge = '<img src="' + esc(buyerBadge.file) + '" alt="' + (role === "admin" ? "Admin" : (role === "helper" ? "Helper" : "Плашка")) + '" title="' + esc(buyerBadge.label || role || "") + '" style="height:32px;vertical-align:middle">';
+    if(buyerBadge){
+      var roleLabel = role === "admin" ? "Admin" : (role === "helper" ? "Helper" : "Плашка");
+      badge = '<span class="bp-role-pill ' + (role === "helper" ? "helper" : "admin") + '"><img class="bp-badge" src="' + esc(buyerBadge.file) + '" alt="' + roleLabel + '" title="' + esc(buyerBadge.label || "") + '"><b>' + roleLabel + '</b></span>';
+    }
     var revs = buyerReviews(uid, name);
     var cnt = revs.length, sum = 0;
     revs.forEach(function(r){ sum += Number(r.stars) || 0; });
@@ -11418,7 +11429,8 @@ function renderProfOrders(purchased){
     var prof = s.profile || {};
     var badge = null;
     try{ badge = userBadgeInfo(s.uid, s.role, prof.badge, prof.badgeSet, prof.level); }catch(e){}
-    var badgeHtml = badge ? '<img class="chat-staff-badge" src="' + esc(badge.file) + '" alt="' + (s.role === "helper" ? "Helper" : "Admin") + '" title="' + esc(badge.label || "") + '">' : '';
+    var roleLabel = s.role === "helper" ? "Helper" : "Admin";
+    var badgeHtml = badge ? '<span class="chat-staff-prefix ' + (s.role === "helper" ? "helper" : "admin") + '"><img class="chat-staff-badge" src="' + esc(badge.file) + '" alt="' + roleLabel + '" title="' + esc(badge.label || "") + '"><b>' + roleLabel + '</b></span>' : '';
     return '<button type="button" class="chat-staff-head" data-staff-uid="' + esc(s.uid) + '" data-staff-name="' + esc(s.name) + '" data-staff-role="' + esc(s.role) + '" title="Открыть профиль">' +
       supportStaffAvatarHtml(prof, s.name) + badgeHtml + '<span class="chat-staff-name">' + esc(s.name) + '</span>' +
     '</button>';
