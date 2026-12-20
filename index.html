@@ -6,7 +6,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dematrix Admin">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="dematrixshop-logo-512.png">
+<link rel="apple-touch-icon" href="dematrixshop-logo-512.png">
 <meta charset="UTF-8">
 <meta name="zen-verification" content="K6h34JN1gEaOhvvm0Wl0Bta6kK73hqoFOYSsXdVn6GkjcDOVEd3M4D1bDprkslp3" />
 <meta name="zen-verification" content="K6h34JN1gEaOhvvm0Wl0Bta6kK73hqoFOYSsXdVn6GkjcD0VEd3M4D1bDprkslp3" />
@@ -6648,7 +6649,7 @@ addP("cr","80 гемов",96,199,"gem");
       return p && p.ref === "steam";
     });
   }
-  function cartTotal(){ return cartSubtotal(); }
+  function cartTotal(){ return withPayFee(cartSubtotal()); }
   function cartQty(){
     var n = 0;
     Object.keys(state.cart).forEach(function(id){ n += state.cart[id]; });
@@ -6667,7 +6668,7 @@ addP("cr","80 гемов",96,199,"gem");
   /* ---------- payment ---------- */
   var TBANK_PAY_URL = "https://www.tbank-online.com/rm/r_GvYUkvlwDO.eRSWFehqmt/o9Orl69814";
   function TBANK_URL(){ return TBANK_PAY_URL; }
-  var payMethod = (function(){ try{ var v = localStorage.getItem("dematrix-paymethod"); return (v === "sbp") ? "sbp" : "sbp"; }catch(e){ return "sbp"; } })();
+  var payMethod = (function(){ try{ var v = localStorage.getItem("dematrix-paymethod"); return (v === "ozon" || v === "sbp") ? v : "sbp"; }catch(e){ return "sbp"; } })();
 
   function styleOrderSum(){ return (state.styleOrder && Number(state.styleOrder.price)) ? Number(state.styleOrder.price) : 0; }
   function openPayment(){
@@ -6725,7 +6726,8 @@ addP("cr","80 гемов",96,199,"gem");
     if(isDir) rows += line("Товар", '<span style="max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(cartItemName(productById(state.directOrder.itemId))) + '</span>');
     rows += line(isRb ? 'Robux' : (isSt ? 'Пополнение Steam' : (isDir ? 'Цена' : (isStyle ? 'Цена стиля' : 'Товаров'))),
       isRb ? state.robloxOrder.amount + ' R$' : (isSt ? money(steamPaySum()) : (isDir ? money(directSum()) : (isStyle ? money(styleOrderSum()) : cartQty()))));
-    rows += (isSt || isDir || isRb)
+    var cartActive = !isStyle && !isRb && !isSt && !isDir && cartQty() > 0;
+    rows += (isSt || isDir || isRb || cartActive)
       ? line('Комиссия платёжной системы', '+' + money(commissionOf(sub)))
       : line('Сумма', money(sub));
     if(bonus[payMethod]) rows += line('Бонус способа оплаты', '−' + money(-bonus[payMethod]));
@@ -6751,6 +6753,7 @@ addP("cr","80 гемов",96,199,"gem");
         var m = this.dataset.method;
         if(!m || m === payMethod) return;
         payMethod = m;
+        try{ localStorage.setItem("dematrix-paymethod", m); }catch(e){}
         renderPayment();
       });
       el.addEventListener("keydown", function(e){
@@ -6875,7 +6878,7 @@ addP("cr","80 гемов",96,199,"gem");
           '<div class="sbp-sub">Переведите точную сумму в приложении Озон Банка — не через СБП</div>'+
           '<div class="sbp-req"><span>Банк</span><b>Озон Банк</b></div>'+
           '<div class="sbp-req"><span>Получатель</span><b>DematrixShop</b></div>'+
-          '<div class="sbp-req"><span>Карта</span><b>НЕ УКАЗАНА</b></div>'+
+          '<div class="sbp-req"><span>Перевод</span><b>по QR-коду</b></div>'+
           '<div class="sbp-req"><span>Сумма</span><b>'+money(paySum())+'</b></div>'+
         '</div>'+
       '</div>'+
@@ -9766,12 +9769,32 @@ var ADMIN_PASSWORD = "Dematrix2026";
   function renderAdminHelper(){
     renderRoleManager(document.getElementById("adminHelperBody"));
   }
+  function syncChatsFromServer(cb){
+    return apiFetch("/api/chats", {admin: true}).then(function(j){
+      if(j && j.chats && typeof j.chats === "object"){
+        var t = adminChats();
+        Object.keys(j.chats).forEach(function(k){
+          var c = j.chats[k];
+          if(!c || !Array.isArray(c.msgs)) return;
+          t[k] = {msgs: c.msgs.slice(), name: c.name || (t[k] && t[k].name) || k, email: c.email || k, updated: Number(c.updated) || Date.now()};
+        });
+        saveChats(t);
+      }
+      if(cb) cb(j);
+      return j;
+    });
+  }
   function openAdminChats(){
     closeModal("adminModal");
     closeModal("adminFaqModal");
     state.admChatKey = state.admChatKey || null;
     renderAdminChats();
     openModal("adminChatsModal");
+    syncChatsFromServer(function(){
+      renderAdminChats();
+      var lg = document.getElementById("admChatLog");
+      if(lg) lg.scrollTop = lg.scrollHeight;
+    });
   }
 
   function renderAdminChats(){
@@ -9798,6 +9821,7 @@ var ADMIN_PASSWORD = "Dematrix2026";
       var c = chats[k];
       c.msgs.forEach(function(m){ if(m.from === "user") m.read = true; });
       saveChats(chats);
+      apiFetch("/api/chat/read", {method: "POST", admin: true, body: {key: k}});
       h = '<button class="ghost-btn" id="admChatBack" style="margin-bottom:10px">&larr; Все обращения</button>' +
         '<div class="adm-chat-who"><b>' + esc(c.name) + '</b><br><small>' + esc(c.email || k) + '</small></div>' +
         '<div class="chat-log adm-log" id="admChatLog">' + c.msgs.map(function(m){
@@ -9833,9 +9857,21 @@ var ADMIN_PASSWORD = "Dematrix2026";
     if(inp && snd){
       var send = function(){
         var v = inp.value.trim();
-        if(!v) return;
-        pushMsg("admin", v);
-        renderAdminChats();
+        if(!v || !state.admChatKey) return;
+        var key = state.admChatKey;
+        var myUidVal = "";
+        try{ myUidVal = String(myUid() || ""); }catch(e){}
+        snd.disabled = true;
+        apiFetch("/api/chat", {method: "POST", admin: true, body: {key: key, text: v, from: "admin", name: (state.user && state.user.name) || "Поддержка", uid: myUidVal}}).then(function(j){
+          snd.disabled = false;
+          if(!j || !j.ok){ toast("Не удалось отправить ответ", true); return; }
+          var t = adminChats();
+          if(j.chat && Array.isArray(j.chat.msgs)) t[key] = j.chat;
+          saveChats(t);
+          inp.value = "";
+          renderAdminChats();
+          syncChatsFromServer(function(){ renderAdminChats(); });
+        });
       };
       snd.addEventListener("click", send);
       inp.addEventListener("keydown", function(e){ if(e.key === "Enter") send(); });
@@ -11724,7 +11760,7 @@ function renderProfOrders(purchased){
     document.addEventListener("visibilitychange", function(){ if(!document.hidden){ loadRemoteMaint(); loadRemoteGameMaint(); } });
     if(ADMIN_APP){ startAdminApp(); }
     bindAdminAppSwitch();
-    if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(function(){}); }
+    /* service worker отключён: отдельный sw.js не используется */
   }
 
   if (document.readyState === "loading"){

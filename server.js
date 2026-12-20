@@ -1307,8 +1307,15 @@ const server = http.createServer(async function(req, res){
     }
     const nextNum = Number(db.seq) || 1;
     db.seq = nextNum + 1;
+    const method = String(body.method || "sbp").slice(0, 20);
+    const idPrefix = method === "ozon" ? "OZ" : (method === "tbank" ? "TB" : "QR");
+    let orderId = String(body.id || "").trim().toUpperCase();
+    if(!/^(QR|OZ|TB)\d{6}$/.test(orderId) || db.orders.some(o => String(o.id) === orderId)){
+      let tries = 0;
+      do { orderId = idPrefix + String(Date.now() + (tries++)).slice(-6); } while(db.orders.some(o => String(o.id) === orderId));
+    }
     const order = {
-      id: "QR" + String(Date.now()).slice(-6),
+      id: orderId,
       num: nextNum,
       n: nextNum,
       ts: Date.now(),
@@ -1327,7 +1334,7 @@ const server = http.createServer(async function(req, res){
             };
           })
         : [],
-      method: String(body.method || "sbp").slice(0,20),
+      method: method,
       status: "created"
     };
     db.orders.push(order);
