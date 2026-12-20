@@ -3694,15 +3694,17 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
     {id:"cod",   name:"Call of Duty Mobile",   cur:"CP",       ic:"cp", c1:"#1b1d24", c2:"#c9a227", sub:"ACTIVISION"},
     {id:"mlbb",    name:"Mobile Legends: Bang Bang", cur:"Алмазы", ic:"gem", c1:"#0b2a4a", c2:"#f0b429", sub:"MOONTON"},
     {id:"genshin", name:"Genshin Impact",        cur:"Гемы",   ic:"moon", c1:"#2c3e63", c2:"#7ec8e3", sub:"HOYOVERSE"},
+    {id:"hsr",     name:"Honkai: Star Rail",    cur:"Нефриты", ic:"moon", c1:"#1a2748", c2:"#7fa8ff", sub:"HOYOVERSE"},
+    {id:"freefire", name:"Free Fire",           cur:"Алмазы",  ic:"gem", c1:"#2a1a1e", c2:"#ff6b35", sub:"GARENA"},
     {id:"roblox",  name:"Roblox",                cur:"Robux",  ic:"vbuck", c1:"#1f1f26", c2:"#e2231a", sub:"ROBLOX"},
     {id:"warframe", name:"Warframe",               cur:"Платина", ic:"gem", c1:"#0b1b2b", c2:"#4a90d9", sub:"DIGITAL EXTREMES"},
     {id:"stumble", name:"Stumble Guys",        cur:"Гемы",     ic:"gem", c1:"#1c2b1c", c2:"#7ed957", sub:"KITKAJU"},
     {id:"hayday", name:"Hay Day",             cur:"Алмазы",   ic:"gem", c1:"#2e4a1e", c2:"#f0c14b", sub:"SUPERCELL"}
   ];
   var GAME_ART = {
-    pubg:"coin", bs:"star", cr:"gem", coc:"shield", so2:"gem2", fn:"play", cod:"play", warframe:"gem"
+    pubg:"coin", bs:"star", cr:"gem", coc:"shield", so2:"gem2", fn:"play", cod:"play", warframe:"gem", hsr:"moon", freefire:"gem"
   };
-  var GAME_IMG = {pubg:"pubg-cover.png", bs:"brawl-cover.png", cr:"clash-royale-cover.png", coc:"clash-of-clans-cover.png", so2:"standoff-cover.png", fn:"fortnite-cover.jpg", cod:"cod-cover.jpg", mlbb:"mlbb-cover.png", genshin:"genshin-cover.jpg", roblox:"roblox-cover.png", warframe:"warframe-cover.png", stumble:"stumble-cover.png", hayday:"hayday-cover.jpg"};
+  var GAME_IMG = {pubg:"pubg-cover.png", bs:"brawl-cover.png", cr:"clash-royale-cover.png", coc:"clash-of-clans-cover.png", so2:"standoff-cover.png", fn:"fortnite-cover.jpg", cod:"cod-cover.jpg", mlbb:"mlbb-cover.png", genshin:"genshin-cover.jpg", hsr:"honkai-cover.jpg", freefire:"freefire-cover.jpg", roblox:"roblox-cover.png", warframe:"warframe-cover.png", stumble:"stumble-cover.png", hayday:"hayday-cover.jpg"};
   GAMES.forEach(function(g){ g.artKind = GAME_ART[g.id] || "gem"; g.cover = GAME_IMG[g.id] || cover(g); g.kind = "games"; });
 
   var CATEGORIES = {games:"Игры", services:"Сервисы"};
@@ -3828,6 +3830,25 @@ addP("cr","80 гемов",96,199,"gem");
   addP("genshin","980 + 110 кристаллов",1399,0,"sparkle");
   addP("genshin","1980 + 260 кристаллов",2799,0,"sparkle");
   addP("genshin","Благословение Полой Луны",459,0,"moon");
+  addP("hsr","60 Нефритов",89,109,"sparkle");
+  addP("hsr","300 + 30 Нефритов",439,479,"sparkle");
+  addP("hsr","980 + 110 Нефритов",1399,1490,"sparkle");
+  addP("hsr","1980 + 260 Нефритов",2799,2990,"sparkle");
+  addP("hsr","3280 + 600 Нефритов",4599,4890,"sparkle");
+  addP("hsr","6480 + 1600 Нефритов",8999,9690,"sparkle");
+  addP("hsr","Пропуск «Экспресс-снабжение»",459,0,"moon");
+  addP("hsr","Однопутевой билет ×5",699,0,"ticket");
+  addP("freefire","100 + 10 алмазов",89,109,"gem");
+  addP("freefire","310 + 30 алмазов",259,299,"gem");
+  addP("freefire","520 + 50 алмазов",439,499,"gem");
+  addP("freefire","1060 + 100 алмазов",869,999,"gem");
+  addP("freefire","2180 + 200 алмазов",1749,1999,"gem");
+  addP("freefire","5600 + 500 алмазов",4399,4999,"gem");
+  addP("freefire","10800 + 1000 алмазов",8299,8999,"gem");
+  addP("freefire","Недельный абонемент",199,0,"ticket");
+  addP("freefire","Месячный абонемент",649,0,"ticket");
+  addP("freefire","Пропуск Booyah",249,0,"voucher");
+  addP("freefire","Карта Booyah (30 дней)",499,0,"crown");
   addP("roblox","400 Robux",429,0,"vbuck");
   addP("roblox","800 Robux",849,0,"vbuck");
   addP("roblox","1700 Robux",1699,0,"vbuck");
@@ -5228,6 +5249,9 @@ addP("cr","80 гемов",96,199,"gem");
       discord:"Nitro и Nitro Basic для Discord: подписка зачисляется на ваш аккаунт сразу после оплаты.",
       warframe:"Платина для Warframe: официальное пополнение через вход в аккаунт. Зачисление в течение нескольких минут.",
       mlbb:"Алмазы и пропуска для Mobile Legends: Bang Bang. Зачисление на Player ID и Server ID сразу после оплаты.",
+      genshin:"Кристаллы и подписка для Genshin Impact. Пополнение по UID.",
+      hsr:"Звёздные нефриты и билеты для Honkai: Star Rail. Пополнение по UID.",
+      freefire:"Алмазы и пропуска для Free Fire. Пополнение по ID игрока.",
       tgstars:"Звёзды и Premium для Telegram — зачисление на ваш @username.",
       spotify:"Spotify Premium: музыка без рекламы, офлайн-режим и высокое качество звука. Подписка оформляется на ваш аккаунт после оплаты.",
       soundcloud:"SoundCloud Go+: музыка без рекламы и офлайн-прослушивание. Активация на ваш аккаунт SoundCloud."
@@ -6499,7 +6523,7 @@ addP("cr","80 гемов",96,199,"gem");
 
   /* ---------- cart ---------- */
 
-  var GAME_FIELDS = { pubg: [{k:"id", label:"ID в PUBG Mobile", type:"digits", ph:"Например 5123456789"}], tgstars: [{k:"tg", label:"Имя пользователя (username)", type:"tg", ph:"@username"}], bs: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], cr: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], coc: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], so2: [{k:"id", label:"ID в Standoff 2", type:"digits", ph:"Введите ID"}], fn: [{k:"login", label:"Электронная почта", type:"email", ph:"name@mail.ru"}, {k:"pass", label:"Пароль от аккаунта", type:"password", ph:"Пароль Epic Games"}], cod: [{k:"login", label:"Электронная почта", type:"email", ph:"name@mail.ru"}, {k:"pass", label:"Пароль от аккаунта", type:"password", ph:"Пароль аккаунта"}], mlbb: [{k:"id", label:"Player ID", type:"digits", ph:"Введите Player ID"}, {k:"server", label:"Server ID", type:"digits", ph:"Например 2001"}], genshin: [{k:"uid", label:"UID", type:"digits", ph:"Например 812345678"}], warframe: [{k:"login", label:"Логин Warframe", type:"text", ph:"Введите логин аккаунта"}], stumble: [{k:"nick", label:"Имя в игре", type:"text", ph:"Например DonnyCat"}], hayday: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], spotify: [{k:"login", label:"Email Spotify", type:"email", ph:"name@mail.ru"}, {k:"pass", label:"Пароль от аккаунта", type:"password", ph:"Пароль Spotify"}], soundcloud: [{k:"login", label:"Email SoundCloud", type:"email", ph:"name@mail.ru"}, {k:"pass", label:"Пароль от аккаунта", type:"password", ph:"Пароль SoundCloud"}]};
+  var GAME_FIELDS = { pubg: [{k:"id", label:"ID в PUBG Mobile", type:"digits", ph:"Например 5123456789"}], tgstars: [{k:"tg", label:"Имя пользователя (username)", type:"tg", ph:"@username"}], bs: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], cr: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], coc: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], so2: [{k:"id", label:"ID в Standoff 2", type:"digits", ph:"Введите ID"}], fn: [{k:"login", label:"Электронная почта", type:"email", ph:"name@mail.ru"}, {k:"pass", label:"Пароль от аккаунта", type:"password", ph:"Пароль Epic Games"}], cod: [{k:"login", label:"Электронная почта", type:"email", ph:"name@mail.ru"}, {k:"pass", label:"Пароль от аккаунта", type:"password", ph:"Пароль аккаунта"}], mlbb: [{k:"id", label:"Player ID", type:"digits", ph:"Введите Player ID"}, {k:"server", label:"Server ID", type:"digits", ph:"Например 2001"}], genshin: [{k:"uid", label:"UID", type:"digits", ph:"Например 812345678"}], hsr: [{k:"uid", label:"UID", type:"digits", ph:"Например 812345678"}], freefire: [{k:"id", label:"ID игрока", type:"digits", ph:"Например 123456789"}], warframe: [{k:"login", label:"Логин Warframe", type:"text", ph:"Введите логин аккаунта"}], stumble: [{k:"nick", label:"Имя в игре", type:"text", ph:"Например DonnyCat"}], hayday: [{k:"email", label:"Электронная почта Supercell ID", type:"email", ph:"name@mail.ru"}], spotify: [{k:"login", label:"Email Spotify", type:"email", ph:"name@mail.ru"}, {k:"pass", label:"Пароль от аккаунта", type:"password", ph:"Пароль Spotify"}], soundcloud: [{k:"login", label:"Email SoundCloud", type:"email", ph:"name@mail.ru"}, {k:"pass", label:"Пароль от аккаунта", type:"password", ph:"Пароль SoundCloud"}]};
   function gameNeedsId(ref){ return !!GAME_FIELDS[ref]; }
   function gameIdOf(ref){
     var ids = state.gameIds || {};
@@ -6512,7 +6536,7 @@ addP("cr","80 гемов",96,199,"gem");
     if(!body){ onOk(""); return; }
     var cur = gameIdOf(ref);
     var saved = (cur && typeof cur === "object") ? cur : {};
-    var hintText = {"pubg":"Для зачисления нужен ваш игровой ID — он указан в профиле игры.","tgstars":"Укажите @username вашего Telegram — на него зачислятся звёзды или Premium.","bs":"Для пополнения нужен email, привязанный к Supercell ID. Никогда не сообщайте нам пароль от почты.","cr":"Для пополнения нужен email, привязанный к Supercell ID. Никогда не сообщайте нам пароль от почты.","coc":"Для пополнения нужен email, привязанный к Supercell ID. Никогда не сообщайте нам пароль от почты.","so2":"Введите ID вашего аккаунта в Standoff 2 — он отображается в профиле игры.","fn":"Нужны данные аккаунта Epic Games для входа и пополнения В-баксов.","cod":"Нужны данные аккаунта Call of Duty Mobile для пополнения CP.","mlbb":"Player ID и Server ID можно увидеть в профиле игры (в скобках после ника).","genshin":"UID отображается в профиле игры в левом нижнем углу."}[ref] || "Укажите данные для зачисления.";
+    var hintText = {"pubg":"Для зачисления нужен ваш игровой ID — он указан в профиле игры.","tgstars":"Укажите @username вашего Telegram — на него зачислятся звёзды или Premium.","bs":"Для пополнения нужен email, привязанный к Supercell ID. Никогда не сообщайте нам пароль от почты.","cr":"Для пополнения нужен email, привязанный к Supercell ID. Никогда не сообщайте нам пароль от почты.","coc":"Для пополнения нужен email, привязанный к Supercell ID. Никогда не сообщайте нам пароль от почты.","so2":"Введите ID вашего аккаунта в Standoff 2 — он отображается в профиле игры.","fn":"Нужны данные аккаунта Epic Games для входа и пополнения В-баксов.","cod":"Нужны данные аккаунта Call of Duty Mobile для пополнения CP.","mlbb":"Player ID и Server ID можно увидеть в профиле игры (в скобках после ника).","genshin":"UID отображается в профиле игры в левом нижнем углу.","hsr":"UID отображается в профиле игры в левом нижнем углу.","freefire":"ID игрока можно найти в профиле Free Fire."}[ref] || "Укажите данные для зачисления.";
     var h = '<div class="hint-box" style="margin-bottom:12px">' + hintText + '</div>';
     fields.forEach(function(f, idx){
       var val = saved[f.k] || "";
