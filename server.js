@@ -143,6 +143,28 @@ async function tgNotifyNewOrder(order){
   try{ kb = tgOrderCardKeyboard(order); }catch(e){}
   return await tgSendToChat(db.tg.chat, text, kb);
 }
+function supportStaffSender(uid, fallbackName, fallbackRole){
+  uid = String(uid || "").replace(/\D/g, "");
+  const roles = (db.roles && typeof db.roles === "object" && !Array.isArray(db.roles)) ? db.roles : {};
+  if(!uid) uid = "955724";
+  const rec = roles[uid] || null;
+  const recRole = rec && rec.role === "helper" ? "helper" : (rec && rec.role === "admin" ? "admin" : "");
+  const role = recRole || (fallbackRole === "helper" ? "helper" : "admin");
+  const name = (rec && rec.name) || (uid === "955724" ? "Dematrix" : (fallbackName || "Поддержка"));
+  return {uid: uid, name: String(name).slice(0, 60), role: role};
+}
+function tgStaffSender(from){
+  const roles = (db.roles && typeof db.roles === "object" && !Array.isArray(db.roles)) ? db.roles : {};
+  let uid = "";
+  if(from && from.id){
+    for(const k of Object.keys(roles)){
+      const rec = roles[k] || {};
+      if(String(rec.tgChatId || "").trim() === String(from.id) && (rec.role === "admin" || rec.role === "helper")){ uid = k; break; }
+    }
+  }
+  if(uid) return supportStaffSender(uid, "", "admin");
+  return supportStaffSender("955724", "Dematrix", "admin");
+}
 function helperTgChatIds(){
   const out = [];
   const seen = new Set();
@@ -225,7 +247,7 @@ async function tgPoll(){
         db.tgDiag = {text: String(msg.text||"").slice(0,50), who: who, key: key || "", at: Date.now()};
         if(key && db.chats[key]){
           if(!Array.isArray(db.chats[key].msgs)) db.chats[key].msgs = [];
-          db.chats[key].msgs.push({from: "admin", text: String(msg.text), ts: Date.now(), read: true});
+          db.chats[key].msgs.push({from: "admin", text: String(msg.text), ts: Date.now(), read: true, sender: tgStaffSender(msg.from)});
           db.chats[key].updated = Date.now();
           changed = true;
           sseBroadcast(key, {type: "chat", key: key, chat: db.chats[key]});
@@ -1403,7 +1425,12 @@ const server = http.createServer(async function(req, res){
     if(from === "admin" && !adminGate(req, res, "chats", true)) return;
     if(from === "user" && !supOpenNow()) return json(res, 403, {error: "closed", message: "Поддержка закрыта — работаем с 9:00 до 23:00 (МСК)"});
     if(!db.chats[key]) db.chats[key] = {msgs: [], name: String(body.name || "").slice(0,80), email: key};
-    db.chats[key].msgs.push({from: from, text: text, ts: Date.now(), read: from === "admin"});
+    const chatMsg = {from: from, text: text, ts: Date.now(), read: from === "admin"};
+    if(from === "admin"){
+      const uid = String(req.headers["x-admin-uid"] || body.uid || "").replace(/\D/g, "");
+      chatMsg.sender = supportStaffSender(uid || "955724", String(body.name || ""), "admin");
+    }
+    db.chats[key].msgs.push(chatMsg);
     db.chats[key].updated = Date.now();
     saveDb();
     sseBroadcast(key, {type: "chat", key: key, chat: db.chats[key]});

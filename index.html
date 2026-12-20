@@ -1126,6 +1126,16 @@
   .chat-msg.me{align-self:flex-end;background:linear-gradient(135deg,var(--accent),#8b7bf0 55%,#4a9cff);color:#fff;border:1px solid rgba(255,255,255,.14);border-bottom-right-radius:7px;box-shadow:0 12px 26px rgba(var(--accent-rgb),.3)}
   .chat-msg.bot{align-self:flex-start;background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.045));border:1px solid rgba(255,255,255,.11);border-bottom-left-radius:7px;color:var(--text);backdrop-filter:blur(10px)}
   .chat-msg .t{display:block;font-size:10px;opacity:.55;margin-top:5px;text-align:right;letter-spacing:.02em}
+  .chat-staff-row{position:relative;z-index:1;align-self:flex-start;display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:min(82%,560px)}
+  .chat-staff-row .chat-msg{max-width:100%}
+  .chat-staff-head{display:inline-flex;align-items:center;gap:7px;padding:0;margin:0;border:none;background:none;color:var(--text);font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;line-height:1;text-align:left;transition:opacity .15s}
+  .chat-staff-head:hover .chat-staff-name{text-decoration:underline}
+  .chat-staff-head:hover{opacity:.95}
+  .chat-staff-ava{width:24px;height:24px;flex:0 0 24px;border-radius:50%;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 1.5px rgba(var(--accent-rgb),.55);color:#fff;font-size:10px;font-weight:800}
+  .chat-staff-ava img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+  .chat-staff-ava b{font-size:10px;line-height:1}
+  .chat-staff-badge{height:18px;width:auto;object-fit:contain;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+  .chat-staff-name{font-size:11.5px;font-weight:800;color:var(--text);letter-spacing:.01em}
   .chat-form{display:flex;align-items:center;gap:8px;margin:0 14px 14px;padding:6px 6px 6px 8px;border:1px solid rgba(255,255,255,.09);background:rgba(8,12,25,.55);border-radius:18px;position:relative;z-index:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 24px rgba(0,0,0,.18);transition:border-color .18s,box-shadow .18s}
   .chat-form:focus-within{border-color:rgba(var(--accent-rgb),.7);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.15),inset 0 1px 0 rgba(255,255,255,.05)}
   .chat-form input{flex:1;min-width:0;min-height:42px;background:transparent;border:none;color:#fff;border-radius:12px;padding:9px 11px;font-size:13.5px;font-family:inherit;outline:none}
@@ -1147,6 +1157,7 @@
     .chat-status{display:none}
     .chat-log{padding:13px}
     .chat-msg{max-width:88%;font-size:13px}
+    .chat-staff-row{max-width:90%}
     .chat-form{margin:0 10px 10px;padding:5px 5px 5px 7px;gap:6px}
     .chat-form input{min-height:40px;font-size:13px;padding:8px 9px}
     .chat-form button{min-height:40px;padding:0 14px;font-size:12px}
@@ -1158,6 +1169,7 @@
   body.theme-light .chat-log{background-image:radial-gradient(rgba(30,50,100,.07) 1px,transparent 1.25px);background-size:22px 22px}
   body.theme-light .chat-day{background:#f1f4fb;border-color:#e0e5f1;color:#6b7389}
   body.theme-light .chat-msg.bot{background:#fff;border-color:#e2e7f2;color:#1b2238;box-shadow:0 8px 22px rgba(30,50,90,.1)}
+  body.theme-light .chat-staff-name,body.theme-light .chat-staff-head{color:#1b2238}
   body.theme-light .chat-form{background:#f4f6fc;border-color:#dde2f0;box-shadow:none}
   body.theme-light .chat-form input{color:#1b2238}
   body.theme-light .chat-form input::placeholder{color:#8992ab}
@@ -9141,13 +9153,22 @@ var ADMIN_PASSWORD = "Dematrix2026";
     var t = adminChats();
     return t[chatThreadKey()] || {msgs: []};
   }
-  function pushMsg(from, text){
+  function pushMsg(from, text, meta){
+    meta = meta || {};
     var t = adminChats();
     var k = chatThreadKey();
     if(!t[k]){
       t[k] = {msgs: [], name: (state.user && state.user.name) || "Гость", email: (state.user && state.user.email) || "", updated: Date.now()};
     }
-    t[k].msgs.push({from: from, text: text, ts: Date.now(), read: from === "user" ? false : true});
+    var rec = {from: from, text: text, ts: Number(meta.ts) || Date.now(), read: from === "user" ? false : true};
+    if(meta.sender && typeof meta.sender === "object"){
+      rec.sender = {
+        uid: String(meta.sender.uid || "").replace(/\D/g, ""),
+        name: String(meta.sender.name || "").slice(0, 60),
+        role: meta.sender.role === "helper" ? "helper" : "admin"
+      };
+    }
+    t[k].msgs.push(rec);
     t[k].updated = Date.now();
     saveChats(t);
   }
@@ -9174,7 +9195,8 @@ var ADMIN_PASSWORD = "Dematrix2026";
         var sig = m.ts + "|" + m.text;
         if(seen[sig]) return;
         seen[sig] = true;
-        pushMsg("auto", m.text);
+        var snd = (m.sender && typeof m.sender === "object") ? m.sender : {uid: "955724", name: "Dematrix", role: "admin"};
+        pushMsg("auto", m.text, {ts: m.ts, sender: snd});
         added = true;
       });
       if(added && document.getElementById("chatLog")) renderProfile();
@@ -11034,16 +11056,17 @@ function renderProfOrders(purchased){
     try{ ensureProfileBgStyles(); }catch(e){}
     box.innerHTML = buyerProfileHtml(prof);
   }
-  function openBuyerProfile(uid, fallbackName){
+  function openBuyerProfile(uid, fallbackName, fallbackRole){
     var box = document.getElementById("buyerProfileBody");
     if(!box) return;
     var key = String(uid || "").replace(/\D/g, "");
     var nm = String(fallbackName || "").trim();
+    var fr = (fallbackRole === "helper" || fallbackRole === "admin") ? fallbackRole : "";
     var req = ++buyerProfileReq;
     openModal("buyerProfileModal");
     function showFallback(){
       if(req !== buyerProfileReq) return;
-      renderBuyerProfile({uid: key, name: nm || (key ? ("ID " + key) : "Покупатель"), avatar: "a1", avatarColor: "", banner: "", frame: "", nameColor: "", bg: "", role: key ? (roleOf(key) || "") : ""});
+      renderBuyerProfile({uid: key, name: nm || (key ? ("ID " + key) : "Покупатель"), avatar: "a1", avatarColor: "", banner: "", frame: "", nameColor: "", bg: "", role: key ? (roleOf(key) || fr || "") : ""});
     }
     if(!key){ showFallback(); return; }
     var cached = publicProfileCache[key];
@@ -11353,6 +11376,58 @@ function renderProfOrders(purchased){
     if(t >= 23 * 60 || t < 9 * 60) return "closed";
     return "break";
   }
+  var supportProfileReq = {};
+  function ensureSupportProfile(uid){
+    uid = String(uid || "").replace(/\D/g, "");
+    if(!uid || publicProfileCache[uid] || supportProfileReq[uid]) return;
+    supportProfileReq[uid] = true;
+    apiFetch("/api/profile?uid=" + encodeURIComponent(uid)).then(function(j){
+      if(j && j.ok && j.profile){
+        publicProfileCache[uid] = j.profile;
+        if(document.getElementById("chatLog")) renderProfile();
+      }
+    }).catch(function(){});
+  }
+  function supportSenderFor(m){
+    var s = (m && m.sender && typeof m.sender === "object") ? m.sender : {};
+    var uid = String(s.uid || "955724").replace(/\D/g, "") || "955724";
+    var prof = publicProfileCache[uid] || null;
+    var my = "";
+    try{ my = String(myUid() || "").replace(/\D/g, ""); }catch(e){}
+    if(!prof && my && uid === my && state.user){
+      prof = {uid: uid, name: state.user.name || "", avatar: avatarId(), avatarColor: avatarColor(), role: roleOf(uid) || s.role || ""};
+    }
+    var role = s.role === "helper" ? "helper" : (s.role === "admin" ? "admin" : "");
+    if(!role && prof && (prof.role === "admin" || prof.role === "helper")) role = prof.role;
+    if(!role){ try{ role = roleOf(uid) || ""; }catch(e){} }
+    if(role !== "helper" && role !== "admin") role = "admin";
+    var name = (prof && prof.name) || s.name || (uid === "955724" ? "Dematrix" : "Поддержка");
+    return {uid: uid, name: name, role: role, profile: prof};
+  }
+  function supportStaffAvatarHtml(prof, name){
+    var av = avatarById((prof && prof.avatar) || "a1");
+    var colRaw = String((prof && prof.avatarColor) || "");
+    var col = /^#[0-9a-fA-F]{3,8}$/.test(colRaw) ? colRaw : "";
+    var grad = col ? "linear-gradient(135deg," + col + ",#b9a6a0)" : "linear-gradient(135deg,#6c5ce7,#8b7bf0 55%,#00d2a8)";
+    var face = av.img ? '<img class="av-face' + (av.anim ? ' avatar-anim-' + av.anim : '') + '" src="' + esc(av.img) + '" alt="">' : '<b>' + esc(String(name || av.name || "D").charAt(0).toUpperCase()) + '</b>';
+    return '<span class="chat-staff-ava" style="background:' + grad + '">' + face + '</span>';
+  }
+  function supportStaffHeadHtml(m){
+    var s = supportSenderFor(m);
+    ensureSupportProfile(s.uid);
+    var prof = s.profile || {};
+    var badge = null;
+    try{ badge = userBadgeInfo(s.uid, s.role, prof.badge, prof.badgeSet, prof.level); }catch(e){}
+    var badgeHtml = badge ? '<img class="chat-staff-badge" src="' + esc(badge.file) + '" alt="' + (s.role === "helper" ? "Helper" : "Admin") + '" title="' + esc(badge.label || "") + '">' : '';
+    return '<button type="button" class="chat-staff-head" data-staff-uid="' + esc(s.uid) + '" data-staff-name="' + esc(s.name) + '" data-staff-role="' + esc(s.role) + '" title="Открыть профиль">' +
+      supportStaffAvatarHtml(prof, s.name) + badgeHtml + '<span class="chat-staff-name">' + esc(s.name) + '</span>' +
+    '</button>';
+  }
+  function chatMessageHtml(m){
+    var body = esc(m.text) + '<span class="t">' + esc(chatTimeOf(m)) + '</span>';
+    if(m.from === "user") return '<div class="chat-msg me">' + body + '</div>';
+    return '<div class="chat-staff-row">' + supportStaffHeadHtml(m) + '<div class="chat-msg bot">' + body + '</div></div>';
+  }
   function renderChatBox(){
     var mode = supMode();
     var modeLabel = mode === "online" ? "Онлайн" : (mode === "break" ? "Перерыв" : "Закрыто");
@@ -11369,7 +11444,7 @@ function renderProfOrders(purchased){
       : '<div class="chat-form"><input id="chatInput" type="text" placeholder="Напишите сообщение…" maxlength="500" autocomplete="off"><button id="chatSend">Отправить</button></div>';
     return '<div class="chat-box">' +
       '<div class="chat-head">' + head + '</div>' +
-      '<div class="chat-log" id="chatLog"><div class="chat-day">Сегодня</div>' + loadThread().msgs.map(function(m){ return '<div class="chat-msg ' + (m.from === "user" ? "me" : "bot") + '">' + esc(m.text) + '<span class="t">' + esc(chatTimeOf(m)) + '</span></div>'; }).join("") + '</div>' +
+      '<div class="chat-log" id="chatLog"><div class="chat-day">Сегодня</div>' + loadThread().msgs.map(chatMessageHtml).join("") + '</div>' +
       form +
     '</div>';
   }
@@ -11449,6 +11524,14 @@ function renderProfOrders(purchased){
       inp.addEventListener("keydown", function(e){ if(e.key === "Enter") doSend(); });
       inp.focus();
     }
+    document.querySelectorAll(".chat-staff-head[data-staff-uid]").forEach(function(btn){
+      if(btn.dataset.staffBound) return;
+      btn.dataset.staffBound = "1";
+      btn.addEventListener("click", function(e){
+        e.preventDefault();
+        openBuyerProfile(this.getAttribute("data-staff-uid") || "", this.getAttribute("data-staff-name") || "", this.getAttribute("data-staff-role") || "");
+      });
+    });
     var log = document.getElementById("chatLog");
     if(log) log.scrollTop = log.scrollHeight;
   }
