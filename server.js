@@ -34,6 +34,7 @@ function loadDb(){
     db.maint = {on: false, title: "Идут технические работы", text: "Мы обновляем магазин. Загляните чуть позже — всё вернётся в ближайшее время.", until: null, updated: 0};
   }
   if(!db.gameMaint || typeof db.gameMaint !== "object" || Array.isArray(db.gameMaint)) db.gameMaint = {};
+  if(!db.payBlocks || typeof db.payBlocks !== "object" || Array.isArray(db.payBlocks)) db.payBlocks = {};
   if(!db.adminBadge || typeof db.adminBadge !== "string") db.adminBadge = "original";
   if(!db.helperBadge || typeof db.helperBadge !== "string") db.helperBadge = "original";
   if(!db.seq) db.seq = db.orders.length + 1;
@@ -57,6 +58,7 @@ async function loadDbRemote(){
     if(r.data.rolesSeeded) db.rolesSeeded = true;
     if(r.data.maint && typeof r.data.maint === "object") db.maint = r.data.maint;
     if(r.data.gameMaint && typeof r.data.gameMaint === "object" && !Array.isArray(r.data.gameMaint)) db.gameMaint = r.data.gameMaint;
+    if(r.data.payBlocks && typeof r.data.payBlocks === "object" && !Array.isArray(r.data.payBlocks)) db.payBlocks = r.data.payBlocks;
     if(r.data.adminBadge && typeof r.data.adminBadge === "string") db.adminBadge = r.data.adminBadge;
     if(r.data.helperBadge && typeof r.data.helperBadge === "string") db.helperBadge = r.data.helperBadge;
     if(r.data.seq) db.seq = r.data.seq;
@@ -1012,6 +1014,29 @@ const server = http.createServer(async function(req, res){
     return json(res, 200, {ok: true, games: db.gameMaint});
   }
 
+  /* ---------- блокировка способов оплаты (банков) ---------- */
+  const PAY_BLOCK_KEYS = ["sbp", "ozon", "tbank"];
+  function cleanPayBlocks(){
+    if(!db.payBlocks || typeof db.payBlocks !== "object" || Array.isArray(db.payBlocks)) db.payBlocks = {};
+    Object.keys(db.payBlocks).forEach(k => { if(PAY_BLOCK_KEYS.indexOf(k) === -1 || !db.payBlocks[k]) delete db.payBlocks[k]; });
+    return db.payBlocks;
+  }
+  if(p === "/api/pay-blocks" && req.method === "GET"){
+    return json(res, 200, {ok: true, blocks: cleanPayBlocks()});
+  }
+  if(p === "/api/pay-blocks" && req.method === "POST"){
+    if(!adminGate(req, res, "gameMaint", false)) return;
+    const body = await readBody(req);
+    const method = String(body.method || "").trim().toLowerCase();
+    if(PAY_BLOCK_KEYS.indexOf(method) === -1) return json(res, 400, {ok: false, error: "bad_method"});
+    if(!db.payBlocks || typeof db.payBlocks !== "object" || Array.isArray(db.payBlocks)) db.payBlocks = {};
+    if(body.on) db.payBlocks[method] = true; else delete db.payBlocks[method];
+    cleanPayBlocks();
+    saveDb();
+    try{ await ghSaveNow(); }catch(e){}
+    return json(res, 200, {ok: true, blocks: db.payBlocks});
+  }
+
   /* ---------- цвет плашки Admin ---------- */
   if(p === "/api/admin-badge" && req.method === "GET"){
     return json(res, 200, {ok: true, color: db.adminBadge || "original"});
@@ -1296,6 +1321,10 @@ const server = http.createServer(async function(req, res){
 
   if(p === "/api/orders" && req.method === "POST"){
     const body = await readBody(req);
+    const reqMethod = String(body.method || "sbp").trim().toLowerCase();
+    if(db.payBlocks && db.payBlocks[reqMethod]){
+      return json(res, 409, {error: "pay_method_blocked", method: reqMethod, message: "Способ оплаты временно заблокирован"});
+    }
     const namesIn = Array.isArray(body.names) ? body.names.map(String) : [];
     for(const gid of Object.keys(db.gameMaint || {})){
       const gm = db.gameMaint[gid];
