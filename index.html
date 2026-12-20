@@ -10878,7 +10878,7 @@ function renderProfOrders(purchased){
     {id:"midnight", label:"Полночь"}, {id:"sakura", label:"Сакура"}, {id:"cyber", label:"Киберпанк"}, {id:"forest", label:"Лес"},
     {id:"desert", label:"Пустыня"}, {id:"arctic", label:"Арктика"}, {id:"halloween", label:"Хэллоуин"}, {id:"newyear", label:"Новый год"},
     {id:"christmas", label:"Рождество"}, {id:"valentine", label:"Валентин"}, {id:"royal", label:"Королевский"}, {id:"metal", label:"Металл"}
-  ].map(function(b){ return {id:b.id, label:b.label, img:"banner-" + b.id + ".png"}; });
+  ].map(function(b){ return {id:b.id, label:b.label, img:"banner-" + b.id + ".jpg"}; });
   var PROFILE_BANNER_ANIMS = [["pan","Панорама"],["zoom","Приближение"],["pulse","Пульс"],["sweep","Перелив"],["drift","Дрейф"],["breathe","Дыхание"],["tilt","Наклон"],["shine","Сияние"]];
   var PROFILE_BANNERS = PROFILE_BANNER_BASE.concat((function(){ var arr = []; PROFILE_BANNER_BASE.forEach(function(b){ PROFILE_BANNER_ANIMS.forEach(function(m){ arr.push({id:b.id + "~" + m[0], label:b.label + " · " + m[1], img:b.img, anim:m[0]}); }); }); return arr; })());
   var PROFILE_FRAME_BASE = PROFILE_BANNER_BASE.map(function(b){ return {id:b.id, label:b.label, img:"frame-" + b.id + ".png"}; });
