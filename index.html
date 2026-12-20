@@ -6559,7 +6559,9 @@ addP("cr","80 гемов",96,199,"gem");
     return p.name;
   }
   var COMMISSION_PCT = 3;
-  function commissionOf(sum){ sum = Number(sum) || 0; return Math.round(sum * COMMISSION_PCT / 100); }
+  var OZON_COMMISSION_PCT = 5;
+  function commissionPct(){ return payMethod === "ozon" ? OZON_COMMISSION_PCT : COMMISSION_PCT; }
+  function commissionOf(sum){ sum = Number(sum) || 0; return Math.round(sum * commissionPct() / 100); }
   function cartHasSteam(){
     return Object.keys(state.cart).some(function(id){
       var p = PRODUCTS.find(function(x){ return x.id === Number(id); });
@@ -6734,8 +6736,8 @@ addP("cr","80 гемов",96,199,"gem");
     if(state.steamOrder.pay) return state.steamOrder.pay;
     return state.steamOrder.amount ? Math.round(state.steamOrder.amount*1.08) : 0;
   }
-  /* Итог к оплате: сумма + 3% комиссии платёжной системы */
-  function withPayFee(sum){ return sum + Math.round(sum * COMMISSION_PCT / 100); }
+  /* Итог к оплате: сумма + комиссия платёжной системы (3%, для Озон Банка — 5%) */
+  function withPayFee(sum){ return sum + commissionOf(sum); }
   function paySum(){
     if(styleOrderSum()) return styleOrderSum();
     if(robloxPaySum()) return withPayFee(robloxPaySum());
