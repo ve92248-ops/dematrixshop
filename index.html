@@ -6709,7 +6709,8 @@ addP("cr","80 гемов",96,199,"gem");
   }
   var COMMISSION_PCT = 3;
   var OZON_COMMISSION_PCT = 5;
-  function commissionPct(){ return payMethod === "ozon" ? OZON_COMMISSION_PCT : COMMISSION_PCT; }
+  var TBANK_COMMISSION_PCT = 7;
+  function commissionPct(){ return payMethod === "ozon" ? OZON_COMMISSION_PCT : (payMethod === "tbank" ? TBANK_COMMISSION_PCT : COMMISSION_PCT); }
   function commissionOf(sum){ sum = Number(sum) || 0; return Math.round(sum * commissionPct() / 100); }
   function cartHasSteam(){
     return Object.keys(state.cart).some(function(id){
@@ -6736,7 +6737,7 @@ addP("cr","80 гемов",96,199,"gem");
   /* ---------- payment ---------- */
   var TBANK_PAY_URL = "https://www.tbank-online.com/rm/r_GvYUkvlwDO.eRSWFehqmt/o9Orl69814";
   function TBANK_URL(){ return TBANK_PAY_URL; }
-  var payMethod = (function(){ try{ var v = localStorage.getItem("dematrix-paymethod"); return (v === "ozon" || v === "sbp") ? v : "sbp"; }catch(e){ return "sbp"; } })();
+  var payMethod = (function(){ try{ var v = localStorage.getItem("dematrix-paymethod"); return (v === "ozon" || v === "tbank" || v === "sbp") ? v : "sbp"; }catch(e){ return "sbp"; } })();
 
   function styleOrderSum(){ return (state.styleOrder && Number(state.styleOrder.price)) ? Number(state.styleOrder.price) : 0; }
   function openPayment(){
@@ -6769,7 +6770,7 @@ addP("cr","80 гемов",96,199,"gem");
     var dirTotal = isDir ? (directSum() + commissionOf(directSum())) : 0;
     var sub = isStyle ? styleOrderSum() : (isRb ? robloxPaySum() : (isSt ? steamPaySum() : (isDir ? directSum() : cartSubtotal())));
     var total = isStyle ? styleOrderSum() : (isRb ? withPayFee(robloxPaySum()) : (isSt ? withPayFee(steamPaySum()) : (isDir ? dirTotal : cartTotal())));
-    var why = {"sbp":"QR или перевод по номеру","tbank":"Банковская карта","ozon":"Карта Озон Банка"};
+    var why = {"sbp":"QR или перевод по номеру","tbank":"Банковская карта · комиссия 7%","ozon":"Карта Озон Банка"};
     var bonus = {"sbp":0, "tbank":0, "ozon":0};
     var totalNow = total + (bonus[payMethod] || 0);
     var kicker = isStyle ? "Покупка стиля" : (isRb ? "Пополнение Roblox" : (isSt ? "Пополнение Steam" : "К оплате"));
@@ -6803,7 +6804,7 @@ addP("cr","80 гемов",96,199,"gem");
 
     h += '<div class="pay-sec-title"><span>Способ оплаты</span><i>Выберите удобный вариант</i></div>'+
       '<div class="pay-options" role="radiogroup" aria-label="Способ оплаты">'+
-        payOpt("tbank","<img class='pi-img' src='tbank-img.png' alt=''>","Т-Банк","Временно недоступно", true, "Недоступно")+
+        payOpt("tbank","<img class='pi-img' src='tbank-img.png' alt=''>","Т-Банк",why.tbank, false, "Активно")+
         payOpt("sbp","<img class='pi-img' src='sbp-img.png' alt=''>","СБП / перевод",why.sbp, false, "Активно")+
         payOpt("ozon","<img class='pi-img' src='ozon-img.jpg' alt='Озон Банк'>","Озон Банк",why.ozon, false, "Активно")+
       '</div>';
@@ -6887,7 +6888,7 @@ addP("cr","80 гемов",96,199,"gem");
     if(state.steamOrder.pay) return state.steamOrder.pay;
     return state.steamOrder.amount ? Math.round(state.steamOrder.amount*1.08) : 0;
   }
-  /* Итог к оплате: сумма + комиссия платёжной системы (3%, для Озон Банка — 5%) */
+  /* Итог к оплате: сумма + комиссия платёжной системы (3%, для Озон Банка — 5%, для Т-Банка — 7%) */
   function withPayFee(sum){ return sum + commissionOf(sum); }
   function paySum(){
     if(styleOrderSum()) return styleOrderSum();
