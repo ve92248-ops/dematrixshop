@@ -2199,14 +2199,14 @@ body.no-motion .promo-track{animation:promoMarquee 26s linear infinite !importan
   .sbp-qr{
     position:relative;width:164px;height:164px;flex-shrink:0;
     background:linear-gradient(145deg,#ffffff 0%,#f4f7ff 100%);border-radius:22px;padding:12px;
-    border:1px solid rgba(255,255,255,.92);
+    border:3px solid #ffd700;
     display:grid;place-items:center;overflow:hidden;
-    box-shadow:0 0 0 1px rgba(0,0,0,.08),0 0 0 6px rgba(var(--accent-rgb),.10),0 18px 38px rgba(0,0,0,.32),0 0 28px rgba(var(--accent-rgb),.18);
+    box-shadow:0 0 0 2px rgba(255,215,0,.55),0 0 0 6px rgba(255,215,0,.18),0 18px 38px rgba(0,0,0,.32),0 0 26px rgba(255,215,0,.34);
   }
-  .sbp-qr:before,.sbp-qr:after{content:"";position:absolute;width:22px;height:22px;border:2.5px solid var(--accent2);z-index:2;pointer-events:none;filter:drop-shadow(0 0 6px rgba(0,210,168,.35))}
+  .sbp-qr:before,.sbp-qr:after{content:"";position:absolute;width:22px;height:22px;border:2.5px solid #ffd700;z-index:2;pointer-events:none;filter:drop-shadow(0 0 6px rgba(255,215,0,.55))}
   .sbp-qr:before{left:7px;top:7px;border-right:none;border-bottom:none;border-radius:9px 0 0 0}
   .sbp-qr:after{right:7px;bottom:7px;border-left:none;border-top:none;border-radius:0 0 9px 0}
-  .sbp-qr svg,.sbp-qr img{width:100%;height:100%;display:block;object-fit:contain;border-radius:12px}
+  .sbp-qr svg,.sbp-qr img{width:100%;height:100%;max-width:100%;max-height:100%;display:block;object-fit:contain;border-radius:8px}
   .sbp-qr-cap{
     display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;color:var(--text);
     text-align:center;line-height:1.25;padding:5px 10px;border-radius:999px;
