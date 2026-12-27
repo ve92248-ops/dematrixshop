@@ -459,13 +459,13 @@ function buildOrderReceipt(o){
   const text = lines.join("\n");
 
   const detRows = (Array.isArray(o.details) ? o.details : []).filter(function(d){ return d && (d.label || d.value); }).map(function(d){
-    return '<tr><td style="padding:3px 0;font-size:13px;color:#64748b;vertical-align:top;">' + receiptEsc(d.label || "") + ':</td><td style="padding:3px 0 3px 10px;font-size:13px;color:#0f172a;font-weight:bold;">' + receiptEsc(d.value || "") + '</td></tr>';
+    return '<tr><td style="padding:3px 0;font-size:13px;color:#94a3b8;vertical-align:top;">' + receiptEsc(d.label || "") + ':</td><td style="padding:3px 0 3px 10px;font-size:13px;color:#f1f5f9;font-weight:bold;">' + receiptEsc(d.value || "") + '</td></tr>';
   }).join("");
   const detHtml = detRows
-    ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;"><tr><td style="padding:14px 16px;"><div style="font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#64748b;font-weight:bold;padding-bottom:6px;">Детали заказа</div><table role="presentation" cellpadding="0" cellspacing="0" border="0">' + detRows + '</table></td></tr></table>'
+    ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#111c33" style="margin-top:16px;background-color:#111c33;border:1px solid #24324d;border-radius:12px;"><tr><td style="padding:14px 16px;"><div style="font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#94a3b8;font-weight:bold;padding-bottom:6px;">Детали заказа</div><table role="presentation" cellpadding="0" cellspacing="0" border="0">' + detRows + '</table></td></tr></table>'
     : "";
   const itemsRows = items.map(function(it, i){
-    return '<tr><td style="padding:10px 0;border-bottom:1px solid #eef2f7;font-size:14px;color:#0f172a;line-height:1.45;">' + receiptEsc(it) + '</td><td align="right" valign="top" style="padding:10px 0 10px 12px;border-bottom:1px solid #eef2f7;font-size:12px;color:#94a3b8;white-space:nowrap;">' + (i + 1) + '</td></tr>';
+    return '<tr><td style="padding:10px 0;border-bottom:1px solid #1e293b;font-size:14px;color:#e2e8f0;line-height:1.45;">' + receiptEsc(it) + '</td><td align="right" valign="top" style="padding:10px 0 10px 12px;border-bottom:1px solid #1e293b;font-size:12px;color:#94a3b8;white-space:nowrap;">' + (i + 1) + '</td></tr>';
   }).join("");
 
   const html =
@@ -476,12 +476,13 @@ function buildOrderReceipt(o){
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${receiptEsc(subject)}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#eef2f7;">
-<div style="display:none;font-size:1px;color:#eef2f7;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">Чек DematrixShop: заказ ${receiptEsc(o.id)} оплачен на сумму ${receiptEsc(sumText)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#eef2f7;padding:28px 12px;">
+<body style="margin:0;padding:0;background-color:#060b18;">
+<div style="display:none;font-size:1px;color:#060b18;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">Чек DematrixShop: заказ ${receiptEsc(o.id)} оплачен на сумму ${receiptEsc(sumText)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#060b18" style="background-color:#060b18;padding:28px 12px;">
 <tr><td align="center">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid #dbe3ef;border-radius:18px;overflow:hidden;font-family:Arial,'Helvetica Neue',Helvetica,sans-serif;">
-<tr><td bgcolor="#0f172a" style="background-color:#0f172a;padding:24px 28px 22px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#0b1220" style="width:100%;max-width:600px;background-color:#0b1220;border:1px solid #1e293b;border-radius:18px;overflow:hidden;font-family:Arial,'Helvetica Neue',Helvetica,sans-serif;">
+<tr><td style="padding:0;font-size:0;line-height:0;"><img src="https://dematrixshop.onrender.com/banner-midnight.jpg" width="600" alt="DematrixShop" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none;"></td></tr>
+<tr><td bgcolor="#0b1220" style="background-color:#0b1220;padding:20px 28px 18px;border-bottom:1px solid #1e293b;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
 <tr>
 <td width="52" valign="middle" style="padding:0 12px 0 0;"><img src="https://dematrixshop.onrender.com/dematrixshop-logo-512.png" width="44" height="44" alt="DematrixShop" style="display:block;border:0;border-radius:10px;width:44px;height:44px;"></td>
@@ -492,49 +493,49 @@ function buildOrderReceipt(o){
 </table>
 </td></tr>
 <tr><td style="padding:26px 28px 8px;">
-<p style="margin:0 0 6px;font-size:16px;line-height:1.55;color:#0f172a;">${greetHtml}</p>
-<p style="margin:0 0 18px;font-size:14px;line-height:1.55;color:#475569;">Оплата получена — заказ успешно оформлен. Спасибо за покупку!</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">
+<p style="margin:0 0 6px;font-size:16px;line-height:1.55;color:#f1f5f9;">${greetHtml}</p>
+<p style="margin:0 0 18px;font-size:14px;line-height:1.55;color:#94a3b8;">Оплата получена — заказ успешно оформлен. Спасибо за покупку!</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#111c33" style="background-color:#111c33;border:1px solid #24324d;border-radius:12px;">
 <tr><td style="padding:14px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td style="padding:4px 0;font-size:13px;color:#64748b;">Номер заказа</td><td align="right" style="padding:4px 0;font-size:14px;color:#0f172a;font-weight:bold;font-family:Consolas,Menlo,monospace;">${receiptEsc(o.id)}${num ? " · №" + receiptEsc(num) : ""}</td></tr>
-<tr><td style="padding:4px 0;font-size:13px;color:#64748b;">Дата</td><td align="right" style="padding:4px 0;font-size:14px;color:#0f172a;">${receiptEsc(dateText)}</td></tr>
-<tr><td style="padding:4px 0;font-size:13px;color:#64748b;">Способ оплаты</td><td align="right" style="padding:4px 0;font-size:14px;color:#0f172a;">${receiptEsc(methodLabel)}</td></tr>
-<tr><td style="padding:4px 0;font-size:13px;color:#64748b;">Статус</td><td align="right" style="padding:4px 0;font-size:14px;color:#15803d;font-weight:bold;">ОПЛАЧЕНО</td></tr>
+<tr><td style="padding:4px 0;font-size:13px;color:#94a3b8;">Номер заказа</td><td align="right" style="padding:4px 0;font-size:14px;color:#f1f5f9;font-weight:bold;font-family:Consolas,Menlo,monospace;">${receiptEsc(o.id)}${num ? " · №" + receiptEsc(num) : ""}</td></tr>
+<tr><td style="padding:4px 0;font-size:13px;color:#94a3b8;">Дата</td><td align="right" style="padding:4px 0;font-size:14px;color:#f1f5f9;">${receiptEsc(dateText)}</td></tr>
+<tr><td style="padding:4px 0;font-size:13px;color:#94a3b8;">Способ оплаты</td><td align="right" style="padding:4px 0;font-size:14px;color:#f1f5f9;">${receiptEsc(methodLabel)}</td></tr>
+<tr><td style="padding:4px 0;font-size:13px;color:#94a3b8;">Статус</td><td align="right" style="padding:4px 0;font-size:14px;color:#4ade80;font-weight:bold;">ОПЛАЧЕНО</td></tr>
 </table>
 </td></tr>
 </table>
-${items.length ? '<div style="padding:22px 0 0;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#64748b;font-weight:bold;">Состав заказа</div>\n<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:4px;">\n' + itemsRows + '\n</table>' : ""}
+${items.length ? '<div style="padding:22px 0 0;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#94a3b8;font-weight:bold;">Состав заказа</div>\n<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:4px;">\n' + itemsRows + '\n</table>' : ""}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;">
-<tr><td style="padding:16px 0 4px;font-size:15px;color:#0f172a;font-weight:bold;">Итого к оплате</td><td align="right" style="padding:16px 0 4px;font-size:26px;color:#4f46e5;font-weight:bold;white-space:nowrap;">${receiptEsc(sumText)}</td></tr>
+<tr><td style="padding:16px 0 4px;font-size:15px;color:#e2e8f0;font-weight:bold;">Итого к оплате</td><td align="right" style="padding:16px 0 4px;font-size:26px;color:#a5b4fc;font-weight:bold;white-space:nowrap;">${receiptEsc(sumText)}</td></tr>
 </table>
 ${detHtml}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;background-color:#eef2ff;border:1px solid #c7d2fe;border-radius:14px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#141f3a" style="margin-top:22px;background-color:#141f3a;border:1px solid #3b4a7a;border-radius:14px;">
 <tr><td style="padding:18px 20px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
 <tr>
 <td valign="middle">
-<div style="font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#6366f1;font-weight:bold;">Электронная подпись</div>
-<div style="padding:10px 0 2px;font-family:'Segoe Script','Brush Script MT','Snell Roundhand',cursive;font-size:32px;line-height:1.05;color:#3730a3;">DematrixShop</div>
+<div style="font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#a5b4fc;font-weight:bold;">Электронная подпись</div>
+<div style="padding:10px 0 2px;font-family:'Segoe Script','Brush Script MT','Snell Roundhand',cursive;font-size:32px;line-height:1.05;color:#e0e7ff;">DematrixShop</div>
 <div style="width:180px;border-top:2px solid #818cf8;font-size:1px;line-height:1px;padding-top:1px;">&nbsp;</div>
-<div style="padding-top:8px;font-size:12px;color:#64748b;">Подписано: ${receiptEsc(dateText)}</div>
+<div style="padding-top:8px;font-size:12px;color:#94a3b8;">Подписано: ${receiptEsc(dateText)}</div>
 </td>
 <td valign="middle" align="right" width="96">
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="right"><tr><td align="center" valign="middle" width="88" height="88" bgcolor="#ffffff" style="width:88px;height:88px;background-color:#ffffff;border:2px solid #6366f1;border-radius:44px;">
-<div style="font-size:9px;letter-spacing:1px;color:#4f46e5;font-weight:bold;padding-top:18px;">ПОДПИСАНО</div>
-<div style="font-size:20px;line-height:22px;color:#4338ca;font-weight:bold;">✓</div>
-<div style="font-size:8px;letter-spacing:0.6px;color:#6366f1;font-weight:bold;">DEMATRIX SHOP</div>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="right"><tr><td align="center" valign="middle" width="88" height="88" bgcolor="#1e1b4b" style="width:88px;height:88px;background-color:#1e1b4b;border:2px solid #818cf8;border-radius:44px;">
+<div style="font-size:9px;letter-spacing:1px;color:#c7d2fe;font-weight:bold;padding-top:18px;">ПОДПИСАНО</div>
+<div style="font-size:20px;line-height:22px;color:#a5b4fc;font-weight:bold;">✓</div>
+<div style="font-size:8px;letter-spacing:0.6px;color:#a5b4fc;font-weight:bold;">DEMATRIX SHOP</div>
 </td></tr></table>
 </td>
 </tr>
 </table>
-<div style="margin-top:12px;padding-top:10px;border-top:1px solid #dbe0ff;font-size:12px;line-height:1.5;color:#475569;">Документ подписан простой электронной подписью продавца <b style="color:#3730a3;">DematrixShop</b>.</div>
+<div style="margin-top:12px;padding-top:10px;border-top:1px solid #2c3a5e;font-size:12px;line-height:1.5;color:#94a3b8;">Документ подписан простой электронной подписью продавца <b style="color:#c7d2fe;">DematrixShop</b>.</div>
 </td></tr>
 </table>
 </td></tr>
-<tr><td style="padding:18px 28px 26px;">
-<p style="margin:0;font-size:12px;line-height:1.6;color:#94a3b8;">Если у вас остались вопросы — напишите в поддержку в <a href="https://dematrixshop.onrender.com/" style="color:#6366f1;text-decoration:none;font-weight:bold;">DematrixShop</a>.<br>Письмо сформировано автоматически — отвечать на него не нужно.</p>
-<p style="margin:10px 0 0;font-size:11px;color:#b6c2d6;">© 2026 DematrixShop</p>
+<tr><td style="padding:18px 28px 26px;border-top:1px solid #1e293b;">
+<p style="margin:0;font-size:12px;line-height:1.6;color:#94a3b8;">Если у вас остались вопросы — напишите в поддержку в <a href="https://dematrixshop.onrender.com/" style="color:#818cf8;text-decoration:none;font-weight:bold;">DematrixShop</a>.<br>Письмо сформировано автоматически — отвечать на него не нужно.</p>
+<p style="margin:10px 0 0;font-size:11px;color:#475569;">© 2026 DematrixShop</p>
 </td></tr>
 </table>
 </td></tr>
