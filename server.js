@@ -1,4 +1,4 @@
-﻿// DematrixShop — сервер заявок и чата поддержки
+// DematrixShop — сервер заявок и чата поддержки
 // Запуск: node server.js   (Node 16+, без зависимостей)
 // Сайт и API раздаются с одного адреса, данные лежат в data.json
 
@@ -268,7 +268,7 @@ async function tgPoll(){
     const o = db.orders.find(x => x.id === id);
     let answer = "";
     if(!o){ answer = "Заказ не найден"; }
-    else if(act === "ok"){ o.status = "paid"; o.updated = Date.now(); changed = true; answer = "Оплата подтверждена — " + id; }
+    else if(act === "ok"){ o.status = "paid"; o.updated = Date.now(); changed = true; answer = "Оплата подтверждена — " + id; orderEmailReceipt(o); }
     else if(act === "work"){ o.status = "processing"; o.updated = Date.now(); changed = true; answer = "В работе — " + id; }
     else if(act === "done"){ o.status = "done"; o.updated = Date.now(); changed = true; answer = "Выдано — " + id; }
     else if(act === "no"){ o.cancelledFrom = o.status || "created"; o.status = "cancelled"; o.updated = Date.now(); changed = true; answer = "Заказ отменён — " + id; }
@@ -391,6 +391,259 @@ function readBody(req){
     });
   });
 }
+/* ================= E-mail чек об оплате ================= */
+function receiptEsc(s){
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function receiptDate(ts){
+  const d = ts ? new Date(ts) : new Date();
+  function p(n){ return (n < 10 ? "0" : "") + n; }
+  return p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function receiptMethodLabel(m){
+  m = String(m || "").toLowerCase();
+  if(m === "tbank") return "Т-Банк";
+  if(m === "sbp") return "СБП";
+  if(m === "ozon") return "Ozon";
+  return m || "—";
+}
+function receiptItems(o){
+  const out = [];
+  if(Array.isArray(o.names)) o.names.forEach(function(n){ if(n) out.push(String(n)); });
+  if(out.length === 0 && Array.isArray(o.items)) o.items.forEach(function(it){
+    if(it && typeof it === "object") out.push(String(it.name || it.title || it.label || ""));
+    else if(it) out.push(String(it));
+  });
+  return out;
+}
+function buildOrderReceipt(o){
+  const items = receiptItems(o);
+  const sumNum = Number(o.sum || 0);
+  const sumText = sumNum.toLocaleString("ru-RU") + " ₽";
+  const num = String(o.num || o.n || "");
+  const subject = "Чек по заказу " + (num ? "№" + num + " " : "") + o.id + " — DematrixShop";
+  const lines = [];
+  lines.push("Здравствуйте" + (o.user ? ", " + o.user : "") + "!");
+  lines.push("");
+  lines.push("Оплата получена. Спасибо за покупку!");
+  lines.push("");
+  lines.push("Номер заказа: " + o.id + (num ? " (№" + num + ")" : ""));
+  lines.push("Дата: " + receiptDate(o.ts));
+  if(items.length) lines.push("Товар: " + items.join("; "));
+  lines.push("Сумма: " + sumText);
+  lines.push("Способ оплаты: " + receiptMethodLabel(o.method));
+  lines.push("Статус: ОПЛАЧЕН");
+  if(Array.isArray(o.details) && o.details.length){
+    lines.push("");
+    lines.push("Детали:");
+    o.details.forEach(function(d){
+      if(d && (d.label || d.value)) lines.push("- " + (d.label || "") + ": " + (d.value || ""));
+    });
+  }
+  lines.push("");
+  lines.push("Если у вас остались вопросы — напишите в поддержку.");
+  const text = lines.join("\n");
+  let detHtml = "";
+  if(Array.isArray(o.details) && o.details.length){
+    const parts = o.details.filter(function(d){ return d && (d.label || d.value); }).map(function(d){
+      return "<li>" + receiptEsc(d.label || "") + ": " + receiptEsc(d.value || "") + "</li>";
+    });
+    if(parts.length) detHtml = "<p style=\"margin:10px 0 4px\"><b>Детали:</b></p><ul style=\"margin:0;padding-left:18px\">" + parts.join("") + "</ul>";
+  }
+  const html = "<div style=\"font-family:Arial,sans-serif;font-size:14px;color:#222;line-height:1.5\">" +
+    "<h2 style=\"margin:0 0 12px\">DematrixShop — чек об оплате</h2>" +
+    "<p>Здравствуйте" + (o.user ? ", <b>" + receiptEsc(o.user) + "</b>" : "") + "! Оплата получена. Спасибо за покупку!</p>" +
+    "<table style=\"border-collapse:collapse\">" +
+    "<tr><td style=\"padding:4px 12px 4px 0;color:#666\">Номер заказа</td><td><b>" + receiptEsc(o.id) + "</b>" + (num ? " (№" + receiptEsc(num) + ")" : "") + "</td></tr>" +
+    "<tr><td style=\"padding:4px 12px 4px 0;color:#666\">Дата</td><td>" + receiptEsc(receiptDate(o.ts)) + "</td></tr>" +
+    (items.length ? "<tr><td style=\"padding:4px 12px 4px 0;color:#666\">Товар</td><td>" + receiptEsc(items.join("; ")) + "</td></tr>" : "") +
+    "<tr><td style=\"padding:4px 12px 4px 0;color:#666\">Сумма</td><td><b>" + receiptEsc(sumText) + "</b></td></tr>" +
+    "<tr><td style=\"padding:4px 12px 4px 0;color:#666\">Способ оплаты</td><td>" + receiptEsc(receiptMethodLabel(o.method)) + "</td></tr>" +
+    "<tr><td style=\"padding:4px 12px 4px 0;color:#666\">Статус</td><td><b>ОПЛАЧЕН</b></td></tr>" +
+    "</table>" + detHtml +
+    "<p style=\"color:#666;font-size:12px\">Письмо сформировано автоматически.</p></div>";
+  return { subject: subject, text: text, html: html };
+}
+function receiptEncodeWord(s){
+  s = String(s || "");
+  return /^[\x20-\x7E]*$/.test(s) ? s : ("=?UTF-8?B?" + Buffer.from(s, "utf8").toString("base64") + "?=");
+}
+function buildReceiptMime(o, rc){
+  const from = String(process.env.SMTP_FROM || process.env.SMTP_USER || "").trim();
+  const fromName = String(process.env.SMTP_FROM_NAME || "DematrixShop").trim();
+  const to = String(o.email || "").trim();
+  const boundary = "=_dematrix_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+  const b64 = function(s){ return Buffer.from(String(s), "utf8").toString("base64").replace(/(.{76})/g, "$1\r\n"); };
+  const mid = "<" + Date.now().toString(36) + "." + Math.random().toString(36).slice(2) + "@dematrixshop>";
+  const h = [];
+  h.push("From: " + receiptEncodeWord(fromName) + " <" + from + ">");
+  h.push("To: <" + to + ">");
+  h.push("Subject: " + receiptEncodeWord(rc.subject));
+  h.push("Date: " + new Date().toUTCString());
+  h.push("Message-ID: " + mid);
+  h.push("MIME-Version: 1.0");
+  h.push("Content-Type: multipart/alternative; boundary=\"" + boundary + "\"");
+  h.push("");
+  h.push("--" + boundary);
+  h.push("Content-Type: text/plain; charset=utf-8");
+  h.push("Content-Transfer-Encoding: base64");
+  h.push("");
+  h.push(b64(rc.text.replace(/\r?\n/g, "\r\n")));
+  h.push("--" + boundary);
+  h.push("Content-Type: text/html; charset=utf-8");
+  h.push("Content-Transfer-Encoding: base64");
+  h.push("");
+  h.push(b64(rc.html.replace(/\r?\n/g, "\r\n")));
+  h.push("--" + boundary + "--");
+  h.push("");
+  return h.join("\r\n");
+}
+function smtpSendMail(to, subject, mimeBody){
+  return new Promise(function(resolve, reject){
+    const host = String(process.env.SMTP_HOST || "").trim();
+    const port = Number(process.env.SMTP_PORT || 465);
+    const user = String(process.env.SMTP_USER || "").trim();
+    const pass = String(process.env.SMTP_PASS || "");
+    if(!host || !user || !pass) return reject(new Error("SMTP не настроен: нужны SMTP_HOST, SMTP_USER, SMTP_PASS"));
+    if(!to) return reject(new Error("не указан e-mail получателя"));
+    const netMod = require("net");
+    const tlsMod = require("tls");
+    const implicit = port === 465 || String(process.env.SMTP_SECURE || "").toLowerCase() === "true";
+    let sock = null, settled = false, buf = "", queue = [], waiters = [];
+    const timer = setTimeout(function(){ finish(new Error("SMTP: таймаут")); }, 30000);
+    function finish(err){
+      if(settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try{ if(sock) sock.destroy(); }catch(e){}
+      if(err) reject(err); else resolve(true);
+    }
+    function pump(){
+      if(!waiters.length) return;
+      let last = -1;
+      for(let i = 0; i < queue.length; i++){
+        const ln = queue[i];
+        if(ln.length >= 4 && ln.charAt(3) === " "){ last = i; break; }
+      }
+      if(last < 0) return;
+      const got = queue.splice(0, last + 1);
+      const w = waiters.shift();
+      const code = Number(String(got[got.length - 1] || "").slice(0, 3)) || 0;
+      w({ code: code, lines: got });
+    }
+    function wait(){
+      return new Promise(function(res){
+        waiters.push(res);
+        pump();
+      });
+    }
+    function onData(d){
+      buf += d.toString("utf8");
+      let i;
+      while((i = buf.indexOf("\n")) >= 0){
+        queue.push(buf.slice(0, i).replace(/\r$/, ""));
+        buf = buf.slice(i + 1);
+      }
+      pump();
+    }
+    function attach(s){
+      s.on("data", onData);
+      s.on("error", function(e){ finish(e); });
+      s.on("timeout", function(){ finish(new Error("SMTP: таймаут соединения")); });
+      s.setTimeout(22000);
+    }
+    function say(line){
+      return new Promise(function(res){
+        if(!sock){ return res(); }
+        sock.write(line + "\r\n", function(){ res(); });
+      });
+    }
+    function endLine(r){ return (r && r.lines && r.lines[r.lines.length - 1]) || ""; }
+    async function dialog(){
+      try{
+        let r = await wait();
+        if(r.code !== 220) throw new Error("SMTP greeting: " + endLine(r));
+        await say("EHLO dematrixshop");
+        r = await wait();
+        if(r.code !== 250) throw new Error("SMTP EHLO: " + endLine(r));
+        if(!implicit){
+          await say("STARTTLS");
+          r = await wait();
+          if(r.code !== 220) throw new Error("SMTP STARTTLS: " + endLine(r));
+          const old = sock;
+          old.removeAllListeners("data");
+          old.removeAllListeners("error");
+          old.removeAllListeners("timeout");
+          sock = await new Promise(function(res, rej){
+            const up = tlsMod.connect({ socket: old, servername: host, rejectUnauthorized: true }, function(){ res(up); });
+            up.on("error", rej);
+          });
+          attach(sock);
+          await say("EHLO dematrixshop");
+          r = await wait();
+          if(r.code !== 250) throw new Error("SMTP EHLO(2): " + endLine(r));
+        }
+        await say("AUTH LOGIN");
+        r = await wait();
+        if(r.code !== 334) throw new Error("SMTP AUTH: " + endLine(r));
+        await say(Buffer.from(user, "utf8").toString("base64"));
+        r = await wait();
+        if(r.code !== 334) throw new Error("SMTP AUTH user: " + endLine(r));
+        await say(Buffer.from(pass, "utf8").toString("base64"));
+        r = await wait();
+        if(r.code !== 235) throw new Error("SMTP AUTH pass: " + endLine(r));
+        await say("MAIL FROM:<" + String(process.env.SMTP_FROM || user).trim() + ">");
+        r = await wait();
+        if(r.code !== 250) throw new Error("SMTP MAIL FROM: " + endLine(r));
+        await say("RCPT TO:<" + to + ">");
+        r = await wait();
+        if(r.code !== 250 && r.code !== 251) throw new Error("SMTP RCPT TO: " + endLine(r));
+        await say("DATA");
+        r = await wait();
+        if(r.code !== 354) throw new Error("SMTP DATA: " + endLine(r));
+        sock.write(mimeBody + "\r\n.\r\n");
+        r = await wait();
+        if(r.code !== 250) throw new Error("SMTP send: " + endLine(r));
+        try{ sock.write("QUIT\r\n"); }catch(e){}
+        finish(null);
+        try{ sock.end(); }catch(e){}
+      }catch(e){ finish(e); }
+    }
+    try{
+      if(implicit){
+        sock = tlsMod.connect({ host: host, port: port, servername: host, rejectUnauthorized: true });
+        attach(sock);
+        sock.once("secureConnect", function(){ dialog(); });
+      } else {
+        sock = netMod.connect({ host: host, port: port });
+        attach(sock);
+        sock.once("connect", function(){ dialog(); });
+      }
+    }catch(e){ finish(e); }
+  });
+}
+function orderEmailReceipt(o){
+  if(!o) return;
+  if(o.receipt && o.receipt.ok) return;
+  const to = String(o.email || "").trim();
+  if(!to) return;
+  const rc = buildOrderReceipt(o);
+  const mime = buildReceiptMime(o, rc);
+  o.receipt = { to: to, at: Date.now(), ok: false };
+  try{ saveDb(); }catch(e){}
+  smtpSendMail(to, rc.subject, mime).then(function(){
+    o.receipt.ok = true;
+    o.receipt.at = Date.now();
+    if(o.receipt.error) delete o.receipt.error;
+    try{ saveDb(); }catch(e){}
+  }).catch(function(e){
+    o.receipt.error = String((e && e.message) || e).slice(0, 300);
+    try{ saveDb(); }catch(err){}
+    console.error("receipt email error:", o.receipt.error);
+  });
+}
+/* =============== конец блока e-mail чека =============== */
+
 function isAdmin(req){
   var raw = String(req.headers["x-admin-pass"] || "");
   if(raw.indexOf("dmx.") === 0){
@@ -1384,6 +1637,7 @@ const server = http.createServer(async function(req, res){
     o.status = body.status;
     o.updated = Date.now();
     saveDb();
+    if(o.status === "paid") orderEmailReceipt(o);
     return json(res, 200, {order: o});
   }
 
@@ -1934,7 +2188,7 @@ function tgFindOrders(query){
 }
 function tgApplyOrderAction(o, act){
   if(!o) return {changed:false, answer:"Заказ не найден"};
-  if(act === "ok"){ o.status = "paid"; o.updated = Date.now(); return {changed:true, answer:"Оплата подтверждена — " + o.id}; }
+  if(act === "ok"){ o.status = "paid"; o.updated = Date.now(); orderEmailReceipt(o); return {changed:true, answer:"Оплата подтверждена — " + o.id}; }
   if(act === "work"){ o.status = "processing"; o.updated = Date.now(); return {changed:true, answer:"В работе — " + o.id}; }
   if(act === "done"){ o.status = "done"; o.updated = Date.now(); return {changed:true, answer:"Выдано — " + o.id}; }
   if(act === "no"){ o.cancelledFrom = o.status || "created"; o.status = "cancelled"; o.updated = Date.now(); return {changed:true, answer:"Заказ отменён — " + o.id}; }
