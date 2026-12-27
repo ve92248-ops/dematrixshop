@@ -417,13 +417,6 @@ function receiptItems(o){
   });
   return out;
 }
-function receiptSignCode(o){
-  try{
-    const crypto = require("crypto");
-    const h = crypto.createHash("sha256").update(String(o.id || "") + "|" + String(o.ts || 0) + "|" + String(o.sum || 0)).digest("hex").toUpperCase().slice(0, 12);
-    return h.slice(0, 4) + "-" + h.slice(4, 8) + "-" + h.slice(8, 12);
-  }catch(e){ return "0000-0000-0000"; }
-}
 function buildOrderReceipt(o){
   const items = receiptItems(o);
   const sumNum = Number(o.sum || 0);
@@ -432,7 +425,6 @@ function buildOrderReceipt(o){
   const subject = "Чек по заказу " + (num ? "№" + num + " " : "") + o.id + " — DematrixShop";
   const dateText = receiptDate(o.ts);
   const methodLabel = receiptMethodLabel(o.method);
-  const signCode = receiptSignCode(o);
   const greetHtml = o.user ? "Здравствуйте, <b>" + receiptEsc(o.user) + "</b>!" : "Здравствуйте!";
 
   const lines = [];
@@ -460,8 +452,7 @@ function buildOrderReceipt(o){
   }
   lines.push("");
   lines.push("Электронная подпись: DematrixShop");
-  lines.push("Код подписи: " + signCode);
-  lines.push("Дата подписи: " + dateText);
+  lines.push("Подписано: " + dateText);
   lines.push("Документ подписан простой электронной подписью продавца.");
   lines.push("");
   lines.push("Если у вас остались вопросы — напишите в поддержку.");
@@ -490,13 +481,14 @@ function buildOrderReceipt(o){
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#eef2f7;padding:28px 12px;">
 <tr><td align="center">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid #dbe3ef;border-radius:18px;overflow:hidden;font-family:Arial,'Helvetica Neue',Helvetica,sans-serif;">
-<tr><td bgcolor="#0f172a" style="background-color:#0f172a;padding:26px 28px 22px;">
+<tr><td bgcolor="#0f172a" style="background-color:#0f172a;padding:24px 28px 22px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
 <tr>
-<td style="font-size:22px;font-weight:bold;color:#ffffff;letter-spacing:1px;">Dematrix<span style="color:#818cf8;">Shop</span></td>
-<td align="right"><span style="display:inline-block;padding:6px 12px;border-radius:999px;background-color:#dcfce7;color:#15803d;font-size:12px;font-weight:bold;letter-spacing:0.6px;white-space:nowrap;">✓ ОПЛАЧЕНО</span></td>
+<td width="52" valign="middle" style="padding:0 12px 0 0;"><img src="https://dematrixshop.onrender.com/dematrixshop-logo-512.png" width="44" height="44" alt="DematrixShop" style="display:block;border:0;border-radius:10px;width:44px;height:44px;"></td>
+<td valign="middle" style="font-size:22px;font-weight:bold;color:#ffffff;letter-spacing:1px;line-height:1.15;">Dematrix<span style="color:#818cf8;">Shop</span><div style="font-size:9px;font-weight:normal;letter-spacing:1.8px;text-transform:uppercase;color:#94a3b8;padding-top:4px;">игры, сервисы и софт</div></td>
+<td align="right" valign="middle"><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="background-color:#16a34a;background-image:linear-gradient(135deg,#22c55e 0%,#15803d 100%);border-radius:999px;border:2px solid #4ade80;"><tr><td style="padding:8px 16px;font-size:13px;font-weight:bold;color:#ffffff;letter-spacing:0.8px;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,0.25);">✓ ОПЛАЧЕНО</td></tr></table></td>
 </tr>
-<tr><td colspan="2" style="padding-top:16px;font-size:12px;color:#94a3b8;letter-spacing:2.4px;text-transform:uppercase;">Чек об оплате</td></tr>
+<tr><td colspan="3" style="padding-top:18px;font-size:12px;color:#94a3b8;letter-spacing:2.4px;text-transform:uppercase;">Чек об оплате</td></tr>
 </table>
 </td></tr>
 <tr><td style="padding:26px 28px 8px;">
@@ -517,22 +509,26 @@ ${items.length ? '<div style="padding:22px 0 0;font-size:11px;letter-spacing:1.2
 <tr><td style="padding:16px 0 4px;font-size:15px;color:#0f172a;font-weight:bold;">Итого к оплате</td><td align="right" style="padding:16px 0 4px;font-size:26px;color:#4f46e5;font-weight:bold;white-space:nowrap;">${receiptEsc(sumText)}</td></tr>
 </table>
 ${detHtml}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;background-color:#f5f7ff;border:1px dashed #c7d2fe;border-radius:12px;">
-<tr><td style="padding:16px 18px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;background-color:#eef2ff;border:1px solid #c7d2fe;border-radius:14px;">
+<tr><td style="padding:18px 20px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
 <tr>
-<td valign="top">
-<div style="font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#6366f1;font-weight:bold;">Электронная подпись</div>
-<div style="padding:6px 0 2px;font-family:'Brush Script MT','Segoe Script','Snell Roundhand',cursive;font-size:30px;line-height:1.1;color:#4338ca;">DematrixShop</div>
+<td valign="middle">
+<div style="font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#6366f1;font-weight:bold;">Электронная подпись</div>
+<div style="padding:10px 0 2px;font-family:'Segoe Script','Brush Script MT','Snell Roundhand',cursive;font-size:32px;line-height:1.05;color:#3730a3;">DematrixShop</div>
+<div style="width:180px;border-top:2px solid #818cf8;font-size:1px;line-height:1px;padding-top:1px;">&nbsp;</div>
+<div style="padding-top:8px;font-size:12px;color:#64748b;">Подписано: ${receiptEsc(dateText)}</div>
 </td>
-<td valign="top" align="right">
-<div style="font-size:11px;color:#64748b;">Код подписи</div>
-<div style="font-family:Consolas,Menlo,monospace;font-size:14px;font-weight:bold;color:#0f172a;letter-spacing:0.5px;white-space:nowrap;">${receiptEsc(signCode)}</div>
-<div style="font-size:11px;color:#64748b;padding-top:4px;">Подписано: ${receiptEsc(dateText)}</div>
+<td valign="middle" align="right" width="96">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="right"><tr><td align="center" valign="middle" width="88" height="88" bgcolor="#ffffff" style="width:88px;height:88px;background-color:#ffffff;border:2px solid #6366f1;border-radius:44px;">
+<div style="font-size:9px;letter-spacing:1px;color:#4f46e5;font-weight:bold;padding-top:18px;">ПОДПИСАНО</div>
+<div style="font-size:20px;line-height:22px;color:#4338ca;font-weight:bold;">✓</div>
+<div style="font-size:8px;letter-spacing:0.6px;color:#6366f1;font-weight:bold;">DEMATRIX SHOP</div>
+</td></tr></table>
 </td>
 </tr>
 </table>
-<div style="margin-top:10px;padding-top:10px;border-top:1px solid #dbe0ff;font-size:12px;line-height:1.5;color:#475569;">Документ подписан простой электронной подписью продавца DematrixShop. Код подписи привязан к номеру, дате и сумме заказа.</div>
+<div style="margin-top:12px;padding-top:10px;border-top:1px solid #dbe0ff;font-size:12px;line-height:1.5;color:#475569;">Документ подписан простой электронной подписью продавца <b style="color:#3730a3;">DematrixShop</b>.</div>
 </td></tr>
 </table>
 </td></tr>
