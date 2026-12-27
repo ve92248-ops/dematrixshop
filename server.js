@@ -396,9 +396,10 @@ function receiptEsc(s){
   return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 function receiptDate(ts){
-  const d = ts ? new Date(ts) : new Date();
+  /* всегда показываем московское время (UTC+3), независимо от TZ сервера */
+  const d = new Date((ts ? Number(ts) : Date.now()) + 3 * 3600 * 1000);
   function p(n){ return (n < 10 ? "0" : "") + n; }
-  return p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  return p(d.getUTCDate()) + "." + p(d.getUTCMonth() + 1) + "." + d.getUTCFullYear() + " " + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes());
 }
 function receiptMethodLabel(m){
   m = String(m || "").toLowerCase();
