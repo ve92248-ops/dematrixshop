@@ -622,6 +622,27 @@ function smtpSendMail(to, subject, mimeBody){
     }catch(e){ finish(e); }
   });
 }
+function mailSendHttps(to, rc){
+  const url = String(process.env.MAIL_WEBAPP_URL || "").trim();
+  const token = String(process.env.MAIL_WEBAPP_TOKEN || "").trim();
+  if(!url) return Promise.reject(new Error("MAIL_WEBAPP_URL не настроен"));
+  if(!to) return Promise.reject(new Error("не указан e-mail получателя"));
+  const payload = JSON.stringify({ token: token, to: to, subject: rc.subject, text: rc.text, html: rc.html });
+  return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: payload, redirect: "follow" })
+    .then(function(r){
+      return r.text().then(function(txt){ return { status: r.status, text: txt }; });
+    })
+    .then(function(res){
+      let j = null;
+      try{ j = JSON.parse(res.text); }catch(e){}
+      if(res.status >= 200 && res.status < 300 && j && j.ok === true) return true;
+      throw new Error("mail https: " + (j && j.error ? j.error : ("HTTP " + res.status + " " + String(res.text || "").slice(0, 140))));
+    });
+}
+function sendReceiptMail(to, subject, mime, rc){
+  if(String(process.env.MAIL_WEBAPP_URL || "").trim()) return mailSendHttps(to, rc);
+  return smtpSendMail(to, subject, mime);
+}
 function orderEmailReceipt(o){
   if(!o) return;
   if(o.receipt && o.receipt.ok) return;
@@ -631,7 +652,7 @@ function orderEmailReceipt(o){
   const mime = buildReceiptMime(o, rc);
   o.receipt = { to: to, at: Date.now(), ok: false };
   try{ saveDb(); }catch(e){}
-  smtpSendMail(to, rc.subject, mime).then(function(){
+  sendReceiptMail(to, rc.subject, mime, rc).then(function(){
     o.receipt.ok = true;
     o.receipt.at = Date.now();
     if(o.receipt.error) delete o.receipt.error;
