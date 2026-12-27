@@ -416,23 +416,40 @@ function receiptItems(o){
   });
   return out;
 }
+function receiptSignCode(o){
+  try{
+    const crypto = require("crypto");
+    const h = crypto.createHash("sha256").update(String(o.id || "") + "|" + String(o.ts || 0) + "|" + String(o.sum || 0)).digest("hex").toUpperCase().slice(0, 12);
+    return h.slice(0, 4) + "-" + h.slice(4, 8) + "-" + h.slice(8, 12);
+  }catch(e){ return "0000-0000-0000"; }
+}
 function buildOrderReceipt(o){
   const items = receiptItems(o);
   const sumNum = Number(o.sum || 0);
   const sumText = sumNum.toLocaleString("ru-RU") + " ₽";
   const num = String(o.num || o.n || "");
   const subject = "Чек по заказу " + (num ? "№" + num + " " : "") + o.id + " — DematrixShop";
+  const dateText = receiptDate(o.ts);
+  const methodLabel = receiptMethodLabel(o.method);
+  const signCode = receiptSignCode(o);
+  const greetHtml = o.user ? "Здравствуйте, <b>" + receiptEsc(o.user) + "</b>!" : "Здравствуйте!";
+
   const lines = [];
   lines.push("Здравствуйте" + (o.user ? ", " + o.user : "") + "!");
   lines.push("");
-  lines.push("Оплата получена. Спасибо за покупку!");
-  lines.push("");
-  lines.push("Номер заказа: " + o.id + (num ? " (№" + num + ")" : ""));
-  lines.push("Дата: " + receiptDate(o.ts));
-  if(items.length) lines.push("Товар: " + items.join("; "));
+  lines.push("ОПЛАТА ПОЛУЧЕНА — СПАСИБО ЗА ПОКУПКУ!");
+  lines.push("────────────────────────────");
+  if(num) lines.push("Заказ №" + num);
+  lines.push("Номер заказа: " + o.id);
+  lines.push("Дата: " + dateText);
+  lines.push("Способ оплаты: " + methodLabel);
+  lines.push("Статус: ОПЛАЧЕНО");
+  if(items.length){
+    lines.push("");
+    lines.push("Состав заказа:");
+    items.forEach(function(it, i){ lines.push("  " + (i + 1) + ". " + it); });
+  }
   lines.push("Сумма: " + sumText);
-  lines.push("Способ оплаты: " + receiptMethodLabel(o.method));
-  lines.push("Статус: ОПЛАЧЕН");
   if(Array.isArray(o.details) && o.details.length){
     lines.push("");
     lines.push("Детали:");
@@ -441,27 +458,92 @@ function buildOrderReceipt(o){
     });
   }
   lines.push("");
+  lines.push("Электронная подпись: DematrixShop");
+  lines.push("Код подписи: " + signCode);
+  lines.push("Дата подписи: " + dateText);
+  lines.push("Документ подписан простой электронной подписью продавца.");
+  lines.push("");
   lines.push("Если у вас остались вопросы — напишите в поддержку.");
   const text = lines.join("\n");
-  let detHtml = "";
-  if(Array.isArray(o.details) && o.details.length){
-    const parts = o.details.filter(function(d){ return d && (d.label || d.value); }).map(function(d){
-      return "<li>" + receiptEsc(d.label || "") + ": " + receiptEsc(d.value || "") + "</li>";
-    });
-    if(parts.length) detHtml = "<p style=\"margin:10px 0 4px\"><b>Детали:</b></p><ul style=\"margin:0;padding-left:18px\">" + parts.join("") + "</ul>";
-  }
-  const html = "<div style=\"font-family:Arial,sans-serif;font-size:14px;color:#222;line-height:1.5\">" +
-    "<h2 style=\"margin:0 0 12px\">DematrixShop — чек об оплате</h2>" +
-    "<p>Здравствуйте" + (o.user ? ", <b>" + receiptEsc(o.user) + "</b>" : "") + "! Оплата получена. Спасибо за покупку!</p>" +
-    "<table style=\"border-collapse:collapse\">" +
-    "<tr><td style=\"padding:4px 12px 4px 0;color:#666\">Номер заказа</td><td><b>" + receiptEsc(o.id) + "</b>" + (num ? " (№" + receiptEsc(num) + ")" : "") + "</td></tr>" +
-    "<tr><td style=\"padding:4px 12px 4px 0;color:#666\">Дата</td><td>" + receiptEsc(receiptDate(o.ts)) + "</td></tr>" +
-    (items.length ? "<tr><td style=\"padding:4px 12px 4px 0;color:#666\">Товар</td><td>" + receiptEsc(items.join("; ")) + "</td></tr>" : "") +
-    "<tr><td style=\"padding:4px 12px 4px 0;color:#666\">Сумма</td><td><b>" + receiptEsc(sumText) + "</b></td></tr>" +
-    "<tr><td style=\"padding:4px 12px 4px 0;color:#666\">Способ оплаты</td><td>" + receiptEsc(receiptMethodLabel(o.method)) + "</td></tr>" +
-    "<tr><td style=\"padding:4px 12px 4px 0;color:#666\">Статус</td><td><b>ОПЛАЧЕН</b></td></tr>" +
-    "</table>" + detHtml +
-    "<p style=\"color:#666;font-size:12px\">Письмо сформировано автоматически.</p></div>";
+
+  const detRows = (Array.isArray(o.details) ? o.details : []).filter(function(d){ return d && (d.label || d.value); }).map(function(d){
+    return '<tr><td style="padding:3px 0;font-size:13px;color:#64748b;vertical-align:top;">' + receiptEsc(d.label || "") + ':</td><td style="padding:3px 0 3px 10px;font-size:13px;color:#0f172a;font-weight:bold;">' + receiptEsc(d.value || "") + '</td></tr>';
+  }).join("");
+  const detHtml = detRows
+    ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;"><tr><td style="padding:14px 16px;"><div style="font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#64748b;font-weight:bold;padding-bottom:6px;">Детали заказа</div><table role="presentation" cellpadding="0" cellspacing="0" border="0">' + detRows + '</table></td></tr></table>'
+    : "";
+  const itemsRows = items.map(function(it, i){
+    return '<tr><td style="padding:10px 0;border-bottom:1px solid #eef2f7;font-size:14px;color:#0f172a;line-height:1.45;">' + receiptEsc(it) + '</td><td align="right" valign="top" style="padding:10px 0 10px 12px;border-bottom:1px solid #eef2f7;font-size:12px;color:#94a3b8;white-space:nowrap;">' + (i + 1) + '</td></tr>';
+  }).join("");
+
+  const html =
+`<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${receiptEsc(subject)}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#eef2f7;">
+<div style="display:none;font-size:1px;color:#eef2f7;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">Чек DematrixShop: заказ ${receiptEsc(o.id)} оплачен на сумму ${receiptEsc(sumText)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#eef2f7;padding:28px 12px;">
+<tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid #dbe3ef;border-radius:18px;overflow:hidden;font-family:Arial,'Helvetica Neue',Helvetica,sans-serif;">
+<tr><td bgcolor="#0f172a" style="background-color:#0f172a;padding:26px 28px 22px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td style="font-size:22px;font-weight:bold;color:#ffffff;letter-spacing:1px;">Dematrix<span style="color:#818cf8;">Shop</span></td>
+<td align="right"><span style="display:inline-block;padding:6px 12px;border-radius:999px;background-color:#dcfce7;color:#15803d;font-size:12px;font-weight:bold;letter-spacing:0.6px;white-space:nowrap;">✓ ОПЛАЧЕНО</span></td>
+</tr>
+<tr><td colspan="2" style="padding-top:16px;font-size:12px;color:#94a3b8;letter-spacing:2.4px;text-transform:uppercase;">Чек об оплате</td></tr>
+</table>
+</td></tr>
+<tr><td style="padding:26px 28px 8px;">
+<p style="margin:0 0 6px;font-size:16px;line-height:1.55;color:#0f172a;">${greetHtml}</p>
+<p style="margin:0 0 18px;font-size:14px;line-height:1.55;color:#475569;">Оплата получена — заказ успешно оформлен. Спасибо за покупку!</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">
+<tr><td style="padding:14px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td style="padding:4px 0;font-size:13px;color:#64748b;">Номер заказа</td><td align="right" style="padding:4px 0;font-size:14px;color:#0f172a;font-weight:bold;font-family:Consolas,Menlo,monospace;">${receiptEsc(o.id)}${num ? " · №" + receiptEsc(num) : ""}</td></tr>
+<tr><td style="padding:4px 0;font-size:13px;color:#64748b;">Дата</td><td align="right" style="padding:4px 0;font-size:14px;color:#0f172a;">${receiptEsc(dateText)}</td></tr>
+<tr><td style="padding:4px 0;font-size:13px;color:#64748b;">Способ оплаты</td><td align="right" style="padding:4px 0;font-size:14px;color:#0f172a;">${receiptEsc(methodLabel)}</td></tr>
+<tr><td style="padding:4px 0;font-size:13px;color:#64748b;">Статус</td><td align="right" style="padding:4px 0;font-size:14px;color:#15803d;font-weight:bold;">ОПЛАЧЕНО</td></tr>
+</table>
+</td></tr>
+</table>
+${items.length ? '<div style="padding:22px 0 0;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#64748b;font-weight:bold;">Состав заказа</div>\n<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:4px;">\n' + itemsRows + '\n</table>' : ""}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;">
+<tr><td style="padding:16px 0 4px;font-size:15px;color:#0f172a;font-weight:bold;">Итого к оплате</td><td align="right" style="padding:16px 0 4px;font-size:26px;color:#4f46e5;font-weight:bold;white-space:nowrap;">${receiptEsc(sumText)}</td></tr>
+</table>
+${detHtml}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;background-color:#f5f7ff;border:1px dashed #c7d2fe;border-radius:12px;">
+<tr><td style="padding:16px 18px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td valign="top">
+<div style="font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#6366f1;font-weight:bold;">Электронная подпись</div>
+<div style="padding:6px 0 2px;font-family:'Brush Script MT','Segoe Script','Snell Roundhand',cursive;font-size:30px;line-height:1.1;color:#4338ca;">DematrixShop</div>
+</td>
+<td valign="top" align="right">
+<div style="font-size:11px;color:#64748b;">Код подписи</div>
+<div style="font-family:Consolas,Menlo,monospace;font-size:14px;font-weight:bold;color:#0f172a;letter-spacing:0.5px;white-space:nowrap;">${receiptEsc(signCode)}</div>
+<div style="font-size:11px;color:#64748b;padding-top:4px;">Подписано: ${receiptEsc(dateText)}</div>
+</td>
+</tr>
+</table>
+<div style="margin-top:10px;padding-top:10px;border-top:1px solid #dbe0ff;font-size:12px;line-height:1.5;color:#475569;">Документ подписан простой электронной подписью продавца DematrixShop. Код подписи привязан к номеру, дате и сумме заказа.</div>
+</td></tr>
+</table>
+</td></tr>
+<tr><td style="padding:18px 28px 26px;">
+<p style="margin:0;font-size:12px;line-height:1.6;color:#94a3b8;">Если у вас остались вопросы — напишите в поддержку в <a href="https://dematrixshop.onrender.com/" style="color:#6366f1;text-decoration:none;font-weight:bold;">DematrixShop</a>.<br>Письмо сформировано автоматически — отвечать на него не нужно.</p>
+<p style="margin:10px 0 0;font-size:11px;color:#b6c2d6;">© 2026 DematrixShop</p>
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>`;
   return { subject: subject, text: text, html: html };
 }
 function receiptEncodeWord(s){
