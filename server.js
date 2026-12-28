@@ -1801,6 +1801,39 @@ const server = http.createServer(async function(req, res){
     return json(res, 200, {order: {id: o.id, status: o.status, sum: o.sum, ts: o.ts, updated: o.updated || o.ts || 0, method: o.method || "sbp"}});
   }
 
+  // Последние оплаченные покупки DemCraft (только заказы с сайта DemCraft, пришедшие в бота).
+  // Публичный, без персональных данных: ник Minecraft, товар, время.
+  if(p === "/api/recent-demcraft" && req.method === "GET"){
+    const paidSt = {paid: 1, processing: 1, done: 1};
+    const isDemCraftOrder = function(o){
+      const names = Array.isArray(o.names) ? o.names : [];
+      const det = Array.isArray(o.details) ? o.details : [];
+      return names.some(n => /^\s*demcraft\s*[—–-]/i.test(String(n)))
+        || det.some(d => d && /^\s*minecraft\s*[·•.]\s*ник\s*$/i.test(String(d.label || "")));
+    };
+    const items = db.orders
+      .filter(o => paidSt[String(o.status || "")] && isDemCraftOrder(o))
+      .sort((a, b) => (b.updated || b.ts || 0) - (a.updated || a.ts || 0))
+      .slice(0, 8)
+      .map(function(o){
+        const det = Array.isArray(o.details) ? o.details : [];
+        const nickDet = det.find(d => d && /^\s*minecraft\s*[·•.]\s*ник\s*$/i.test(String(d.label || "")));
+        const nick = String((nickDet && nickDet.value) || o.user || "").trim().slice(0, 40);
+        let item = String((Array.isArray(o.names) && o.names[0]) || "Покупка");
+        item = item.replace(/^\s*demcraft\s*[—–-]\s*/i, "").replace(/\s*\([^()]*₽\)\s*$/i, "").trim() || "Покупка";
+        const term = det.find(d => d && String(d.label || "").trim() === "Срок");
+        if(term && term.value && item.indexOf("Привилегия") !== -1) item += " · " + String(term.value).slice(0, 40);
+        const coins = det.find(d => d && String(d.label || "").trim() === "ДемКоины (кол-во)");
+        if(coins && coins.value && item.indexOf("ДемКоины") !== -1){
+          const n = Number(String(coins.value).replace(/\D/g, ""));
+          if(n > 0) item = "ДемКоины ×" + n.toLocaleString("ru-RU");
+        }
+        return {nick: nick, item: item, ts: Number(o.updated || o.ts || 0)};
+      })
+      .filter(x => x.nick);
+    return json(res, 200, {items: items});
+  }
+
   if(p === "/api/chats" && req.method === "GET"){
     if(!adminGate(req, res, "chats", true)) return;
     return json(res, 200, {chats: db.chats});
